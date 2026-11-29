@@ -130,5 +130,24 @@ const { t, homeHref = '/' } = Astro.props;
         {t.tagline}
       </p>
     </div>
+
+    <a
+      class="footer-tooltivity-link"
+      href="https://tooltivity.com/extensions/ophel"
+      target="_blank"
+      rel="noopener noreferrer"
+      tabindex="-1"
+      aria-hidden="true"
+      title="Reviewed and tested by Tooltivity"
+    >
+      <img
+        src="https://tooltivity.com/api/widgets/embed-image/v1/featured.svg?extension=ophel&theme=light"
+        alt="Tooltivity - Tested and reviewed by Tooltivity"
+        width="176"
+        height="38"
+        class="footer-tooltivity-image"
+        loading="lazy"
+      />
+    </a>
   </div>
 </footer>

@@ -762,8 +762,29 @@ button:focus-visible {
 }
 
 .site-footer {
+  position: relative;
   background: #0c1420;
   color: #b7c8d8;
+}
+
+.footer-tooltivity-link {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.footer-tooltivity-image {
+  display: block;
+  width: 1px;
+  height: 1px;
 }
 
 /* ─── Responsive refinements ─── */
