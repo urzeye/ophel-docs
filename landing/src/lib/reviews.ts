@@ -20,6 +20,14 @@ export interface Review {
 export const reviews: Review[] = [
   // ── Weight 5 ─────────────────────────────────────────────────────────
   {
+    id: 'Derek-Carr',
+    name: 'Derek Carr',
+    avatar:
+      'https://lh3.googleusercontent.com/a/ACg8ocLCoijTbYreOp3RIWaTPQQK8SpACo5TmOOkVwuVAJtnn5Dx0A=s96-w96-h96',
+    text: 'An AMAZING tool. Both the User Script and the browser extension work amazingly. I deal with a bunch of different AI agents and each need a lot of customization and care when using them and I often need to search, export, import, save, move, etc. lists of prompts and entire chats in various formats. Before I had to use 6 different extensions just to do half of what this one can do. ',
+    weight: 5,
+  },
+  {
     id: 'wu-dengdeng',
     name: 'wu dengdeng',
     avatar:
@@ -530,6 +538,22 @@ export const reviews: Review[] = [
       'https://lh3.googleusercontent.com/a-/ALV-UjWoaQsNh1D0PeNsH1HFTZAukzEQ_idr7SoPD5EACpwA1AsmT8M=s48-w48-h48',
     text: '必须给个好评，支持一下。',
     weight: 4,
+  },
+  {
+    id: 'lai-pin-rui',
+    name: '賴品睿',
+    avatar:
+      'https://lh3.googleusercontent.com/a-/ALV-UjUUpNblXbRkDT_bKk8Mn5SuZWke2RZrEDJkJsCHFgEAJFzjGFGX=s96-w96-h96',
+    text: '功能齊全，非常好用',
+    weight: 4,
+  },
+  {
+    id: 'xu-tang',
+    name: 'xu tang',
+    avatar:
+      'https://lh3.googleusercontent.com/a/ACg8ocKRiAPZ7GIcaLzefVinw8G0qNGDCjknqokY0vZIx8DyxvvK3A=s96-w96-h96',
+    text: '功能很强大，带来效率的提升',
+    weight: 5,
   },
   {
     id: 'chromie',
