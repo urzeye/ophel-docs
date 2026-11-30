@@ -15,10 +15,13 @@ const LANDING_ROUTES = new Set([
 ]);
 
 const STATIC_PREFIXES = ['/images/', '/icons/', '/media/', '/favicon'];
+const STATIC_ASSET_EXT_RE =
+  /\.(?:png|jpe?g|gif|webp|avif|svg|ico|mp4|webm|pdf|txt|xml|json|css|m?js|map|woff2?|ttf|otf|zip)$/i;
 
 /**
  * Normalizes a documentation link into a unified Astro route.
  * - Leaves external URLs, protocol-relative URLs, fragment-only links, and static asset paths untouched.
+ * - Rewrites legacy /docs/images/* asset paths to /images/* without adding trailing slashes.
  * - Preserves landing-page routes (e.g. /changelog/, /download/).
  * - Rewrites legacy Mintlify root-relative doc paths (e.g. /features/outline, /zh/panel-overview)
  *   to /docs/... with trailing slashes and preserved query/hash fragments.
@@ -37,8 +40,7 @@ export function normalizeDocsHref(rawHref) {
     href.startsWith('https://') ||
     href.startsWith('mailto:') ||
     href.startsWith('tel:') ||
-    !href.startsWith('/') ||
-    STATIC_PREFIXES.some((prefix) => href.startsWith(prefix))
+    !href.startsWith('/')
   ) {
     return href;
   }
@@ -52,14 +54,33 @@ export function normalizeDocsHref(rawHref) {
   const rawPath = queryIdx >= 0 ? beforeHash.slice(0, queryIdx) : beforeHash;
   const query = queryIdx >= 0 ? beforeHash.slice(queryIdx) : '';
 
+  // Rewrite legacy /docs/images/* asset paths to unified /images/* without adding trailing slashes
+  if (rawPath.startsWith('/docs/images/')) {
+    return `${rawPath.slice('/docs'.length)}${query}${hash}`;
+  }
+
+  // Leave static asset prefixes and file-extension paths untouched
+  if (
+    STATIC_PREFIXES.some((prefix) => rawPath.startsWith(prefix)) ||
+    STATIC_ASSET_EXT_RE.test(rawPath)
+  ) {
+    return href;
+  }
+
   const trimmedPath = rawPath.replace(/\/+$/, '') || '/';
 
-  // Redirect legacy changelog doc links directly to the unified landing changelog
+  // Redirect legacy changelog & download doc links directly to unified landing routes
   if (trimmedPath === '/changelog' || trimmedPath === '/docs/changelog') {
     return `/changelog/${query}${hash}`;
   }
   if (trimmedPath === '/zh/changelog' || trimmedPath === '/docs/zh/changelog') {
     return `/zh/changelog/${query}${hash}`;
+  }
+  if (trimmedPath === '/download' || trimmedPath === '/docs/download') {
+    return `/download/${query}${hash}`;
+  }
+  if (trimmedPath === '/zh/download' || trimmedPath === '/docs/zh/download') {
+    return `/zh/download/${query}${hash}`;
   }
 
   // Preserve other landing-page routes

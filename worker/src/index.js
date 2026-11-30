@@ -2,6 +2,10 @@ const PAGES_HOST = "ophel-docs.pages.dev";
 const LEGACY_DOCS_IMAGE_PREFIX = "/docs/images/";
 
 export default {
+	/**
+	 * @param {Request} request
+	 * @returns {Promise<Response>}
+	 */
 	async fetch(request) {
 		try {
 			const url = new URL(request.url);

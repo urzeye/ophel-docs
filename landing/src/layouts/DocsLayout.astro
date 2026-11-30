@@ -297,6 +297,7 @@ const editUrl = `https://github.com/urzeye/ophel-docs/edit/main/landing/src/cont
           class="docs-prose"
           data-copy-label={isZh ? '复制代码' : 'Copy code'}
           data-copied-label={isZh ? '已复制' : 'Copied'}
+          data-zoom-label={isZh ? '放大查看图片' : 'Zoom image'}
         >
           <slot />
         </article>
@@ -367,29 +368,108 @@ const editUrl = `https://github.com/urzeye/ophel-docs/edit/main/landing/src/cont
 </BaseLayout>
 
 <script>
-  // 1. Mobile drawer toggle
+  // 0. Keep sticky offsets & scroll-margin synced with real header/sub-bar heights (font zoom / narrow screens)
+  const siteHeader = document.getElementById('site-header');
+  const mobileBar = document.querySelector<HTMLElement>('.docs-mobile-bar');
+  let lastHeaderH = -1;
+  let lastMobileBarH = -1;
+
+  const syncStickyMetrics = () => {
+    if (siteHeader) {
+      const h = Math.round(siteHeader.getBoundingClientRect().height * 100) / 100;
+      if (h > 0 && h !== lastHeaderH) {
+        lastHeaderH = h;
+        document.documentElement.style.setProperty('--docs-header-h', `${h}px`);
+      }
+    }
+    if (mobileBar) {
+      const bh = Math.round(mobileBar.getBoundingClientRect().height * 100) / 100;
+      if (bh !== lastMobileBarH) {
+        lastMobileBarH = bh;
+        document.documentElement.style.setProperty('--docs-mobile-bar-h', `${bh}px`);
+      }
+    }
+  };
+
+  syncStickyMetrics();
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(syncStickyMetrics);
+    if (siteHeader) ro.observe(siteHeader);
+    if (mobileBar) ro.observe(mobileBar);
+  }
+  window.addEventListener('resize', syncStickyMetrics, { passive: true });
+
+  // 1. Mobile drawer & TOC dropdown controls
   const drawer = document.getElementById('docs-mobile-drawer');
   const openBtn = document.querySelector<HTMLButtonElement>('[data-docs-drawer-open]');
   const closeEls = document.querySelectorAll('[data-docs-drawer-close]');
+  const mobileToc = document.querySelector<HTMLDetailsElement>('.docs-mobile-toc');
+
+  const lightbox = document.getElementById('docs-lightbox');
+  const lightboxImg = document.getElementById('docs-lightbox-img') as HTMLImageElement | null;
+  const lightboxClose = lightbox?.querySelector<HTMLButtonElement>('[data-docs-lightbox-close]');
+  let lastLightboxTrigger: HTMLElement | null = null;
+
+  const isDrawerOpen = () => drawer?.getAttribute('data-open') === 'true';
+  const isLightboxOpen = () => lightbox?.getAttribute('data-open') === 'true';
+
+  const syncBodyScrollLock = () => {
+    document.body.style.overflow = isDrawerOpen() || isLightboxOpen() ? 'hidden' : '';
+  };
 
   const setDrawerOpen = (open: boolean) => {
     if (!drawer) return;
+    if (open && mobileToc) mobileToc.open = false;
     drawer.setAttribute('data-open', open ? 'true' : 'false');
     drawer.setAttribute('aria-hidden', open ? 'false' : 'true');
     openBtn?.setAttribute('aria-expanded', open ? 'true' : 'false');
-    document.body.style.overflow = open ? 'hidden' : '';
+    syncBodyScrollLock();
+  };
+
+  const setLightboxOpen = (
+    open: boolean,
+    src = '',
+    alt = '',
+    trigger: HTMLElement | null = null,
+  ) => {
+    if (!lightbox || !lightboxImg) return;
+    if (open) {
+      lastLightboxTrigger = trigger;
+      lightboxImg.src = src;
+      lightboxImg.alt = alt;
+      lightbox.setAttribute('data-open', 'true');
+      lightbox.setAttribute('aria-hidden', 'false');
+      syncBodyScrollLock();
+      lightboxClose?.focus();
+    } else {
+      if (!isLightboxOpen()) return;
+      lightbox.setAttribute('data-open', 'false');
+      lightbox.setAttribute('aria-hidden', 'true');
+      syncBodyScrollLock();
+      if (lastLightboxTrigger && document.contains(lastLightboxTrigger)) {
+        lastLightboxTrigger.focus();
+      }
+      lastLightboxTrigger = null;
+    }
   };
 
   openBtn?.addEventListener('click', () => setDrawerOpen(true));
   closeEls.forEach((el) => el.addEventListener('click', () => setDrawerOpen(false)));
 
-  // Close mobile TOC dropdown after choosing an item
+  // Close mobile TOC dropdown after choosing an item or clicking outside
   document.querySelectorAll('.docs-mobile-toc-link').forEach((link) => {
     link.addEventListener('click', () => {
       const details = link.closest('details');
       if (details) details.open = false;
     });
   });
+
+  if (mobileToc) {
+    document.addEventListener('click', (e) => {
+      if (!mobileToc.open) return;
+      if (!mobileToc.contains(e.target as Node)) mobileToc.open = false;
+    });
+  }
 
   // 1b. Collapsible sidebar groups with separate clickable root links
   document.querySelectorAll<HTMLButtonElement>('[data-docs-nav-toggle]').forEach((btn) => {
@@ -557,6 +637,34 @@ const editUrl = `https://github.com/urzeye/ophel-docs/edit/main/landing/src/cont
   if (prose) {
     const copyLabel = prose.dataset.copyLabel || 'Copy code';
     const copiedLabel = prose.dataset.copiedLabel || 'Copied';
+    const zoomLabel = prose.dataset.zoomLabel || 'Zoom image';
+
+    const copyCodeText = async (text: string): Promise<boolean> => {
+      if (navigator.clipboard?.writeText) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch {
+          // Fall back to execCommand when clipboard API is blocked or unavailable
+        }
+      }
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '0';
+        ta.style.left = '-9999px';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        ta.remove();
+        return ok;
+      } catch {
+        return false;
+      }
+    };
 
     // Heading anchors
     prose.querySelectorAll<HTMLElement>('h2[id], h3[id]').forEach((heading) => {
@@ -579,6 +687,11 @@ const editUrl = `https://github.com/urzeye/ophel-docs/edit/main/landing/src/cont
     });
 
     // Code block header bar (language label + copy button) so controls never overlap long lines
+    const COPY_ICON_SVG =
+      '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>';
+    const COPIED_ICON_SVG =
+      '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+
     prose.querySelectorAll<HTMLPreElement>('pre.astro-code').forEach((pre) => {
       if (pre.parentElement?.classList.contains('docs-code-wrap')) return;
       const wrapper = document.createElement('div');
@@ -601,26 +714,24 @@ const editUrl = `https://github.com/urzeye/ophel-docs/edit/main/landing/src/cont
       btn.className = 'docs-code-copy';
       btn.setAttribute('aria-label', copyLabel);
       btn.title = copyLabel;
-      btn.innerHTML =
-        '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>';
+      btn.innerHTML = COPY_ICON_SVG;
 
       let timer: number | undefined;
       btn.addEventListener('click', async () => {
         const code = pre.querySelector('code')?.textContent ?? pre.textContent ?? '';
-        try {
-          await navigator.clipboard.writeText(code);
-          btn.setAttribute('data-copied', 'true');
-          btn.setAttribute('aria-label', copiedLabel);
-          btn.innerHTML =
-            '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
-          if (timer) window.clearTimeout(timer);
-          timer = window.setTimeout(() => {
-            btn.removeAttribute('data-copied');
-            btn.setAttribute('aria-label', copyLabel);
-            btn.innerHTML =
-              '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>';
-          }, 1800);
-        } catch {}
+        const copied = await copyCodeText(code);
+        if (!copied) return;
+        btn.setAttribute('data-copied', 'true');
+        btn.setAttribute('aria-label', copiedLabel);
+        btn.title = copiedLabel;
+        btn.innerHTML = COPIED_ICON_SVG;
+        if (timer) window.clearTimeout(timer);
+        timer = window.setTimeout(() => {
+          btn.removeAttribute('data-copied');
+          btn.setAttribute('aria-label', copyLabel);
+          btn.title = copyLabel;
+          btn.innerHTML = COPY_ICON_SVG;
+        }, 1800);
       });
 
       header.appendChild(btn);
@@ -628,20 +739,7 @@ const editUrl = `https://github.com/urzeye/ophel-docs/edit/main/landing/src/cont
       wrapper.appendChild(pre);
     });
 
-    // Click-to-zoom lightbox on standalone content screenshots (skip small inline/UI icons)
-    const lightbox = document.getElementById('docs-lightbox');
-    const lightboxImg = document.getElementById('docs-lightbox-img') as HTMLImageElement | null;
-    const setLightboxOpen = (open: boolean, src = '', alt = '') => {
-      if (!lightbox || !lightboxImg) return;
-      if (open) {
-        lightboxImg.src = src;
-        lightboxImg.alt = alt;
-      }
-      lightbox.setAttribute('data-open', open ? 'true' : 'false');
-      lightbox.setAttribute('aria-hidden', open ? 'false' : 'true');
-      document.body.style.overflow = open ? 'hidden' : '';
-    };
-
+    // Click/keyboard-to-zoom lightbox on standalone content screenshots (skip small inline/UI/linked icons)
     const parseExplicitPxWidth = (img: HTMLImageElement): number | null => {
       const raw = img.getAttribute('width');
       if (!raw) return null;
@@ -651,17 +749,29 @@ const editUrl = `https://github.com/urzeye/ophel-docs/edit/main/landing/src/cont
 
     prose.querySelectorAll<HTMLImageElement>('img').forEach((img) => {
       const explicitWidth = parseExplicitPxWidth(img);
+      if (explicitWidth !== null && explicitWidth <= 32) {
+        img.classList.add('docs-ui-icon');
+        return;
+      }
       if (
         img.classList.contains('docs-inline-icon') ||
         img.classList.contains('docs-ui-icon') ||
         img.closest('.docs-card-icon') ||
-        (explicitWidth !== null && explicitWidth <= 32)
+        img.closest('a')
       ) {
         return;
       }
       img.classList.add('docs-zoomable-img');
-      img.addEventListener('click', () => {
-        setLightboxOpen(true, img.currentSrc || img.src, img.alt);
+      img.setAttribute('tabindex', '0');
+      img.setAttribute('role', 'button');
+      img.setAttribute('aria-label', img.alt ? `${zoomLabel}: ${img.alt}` : zoomLabel);
+      const openImg = () => setLightboxOpen(true, img.currentSrc || img.src, img.alt, img);
+      img.addEventListener('click', openImg);
+      img.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openImg();
+        }
       });
     });
 
@@ -677,14 +787,10 @@ const editUrl = `https://github.com/urzeye/ophel-docs/edit/main/landing/src/cont
 
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-      setDrawerOpen(false);
-      setWidthMenuOpen(false);
-      const lb = document.getElementById('docs-lightbox');
-      if (lb?.getAttribute('data-open') === 'true') {
-        lb.setAttribute('data-open', 'false');
-        lb.setAttribute('aria-hidden', 'true');
-        document.body.style.overflow = '';
-      }
+      if (isLightboxOpen()) setLightboxOpen(false);
+      if (isDrawerOpen()) setDrawerOpen(false);
+      if (widthControl?.getAttribute('data-open') === 'true') setWidthMenuOpen(false);
+      if (mobileToc?.open) mobileToc.open = false;
     }
   });
 </script>

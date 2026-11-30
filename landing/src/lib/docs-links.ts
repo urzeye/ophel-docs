@@ -2,7 +2,14 @@ export { normalizeDocsHref } from './docs-href.mjs';
 
 export function isExternalHref(href?: string): boolean {
   if (!href) return false;
-  return href.startsWith('http://') || href.startsWith('https://') || href.startsWith('mailto:');
+  const trimmed = href.trim();
+  return (
+    trimmed.startsWith('http://') ||
+    trimmed.startsWith('https://') ||
+    trimmed.startsWith('//') ||
+    trimmed.startsWith('mailto:') ||
+    trimmed.startsWith('tel:')
+  );
 }
 
 /**

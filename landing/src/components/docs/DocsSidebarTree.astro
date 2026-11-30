@@ -80,14 +80,19 @@ const isZh = locale === 'zh';
       // Uses sibling <a> + <button aria-expanded> instead of nesting <a> inside <summary>.
       if (group.root) {
         const subListId = `${idPrefix}-group-${group.root.id.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
-        const toggleLabel = isZh ? `展开或收起 ${group.label}` : `Toggle ${group.label}`;
+        const toggleLabel = isZh ? `展开或收起${group.label}` : `Toggle ${group.label}`;
+        const rowStateClass = isRootActive
+          ? 'docs-nav-link--active'
+          : containsActive
+            ? 'docs-nav-sub-row--active'
+            : '';
         return (
           <li
             class="docs-nav-sub docs-nav-sub--collapsible"
             data-docs-nav-group
             data-open={isOpen ? 'true' : 'false'}
           >
-            <div class={`docs-nav-sub-row ${isRootActive ? 'docs-nav-link--active' : ''}`}>
+            <div class={`docs-nav-sub-row ${rowStateClass}`.trim()}>
               <a
                 href={group.root.href}
                 aria-current={isRootActive ? 'page' : undefined}
