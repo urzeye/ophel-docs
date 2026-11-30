@@ -101,6 +101,14 @@ const { t, homeHref = '/' } = Astro.props;
               {t.links.issue}
             </a>
           </li>
+          <li>
+            <a
+              href={t.links.sponsorHref}
+              class="inline-flex min-h-[34px] items-center transition-colors hover:text-[color:var(--title)]"
+            >
+              {t.links.sponsor}
+            </a>
+          </li>
         </ul>
       </div>
 

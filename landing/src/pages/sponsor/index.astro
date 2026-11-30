@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Navbar from '../../components/Navbar.astro';
+import Footer from '../../components/Footer.astro';
+import { SponsorView } from '../../components/SponsorView';
+import { getSupportersData } from '../../lib/supporters';
+import { translations } from '../../i18n';
+
+const t = translations.en;
+const supporters = getSupportersData();
+---
+
+<BaseLayout
+  title="Sponsor · Ophel"
+  description="Support Ophel Atlas — a free, local-first GPLv3 open-source extension for AI chats — via Ko-fi, Afdian, WeChat Pay, Alipay, or sharing with your community."
+  lang="en"
+  zhPath="/zh/sponsor/"
+>
+  <Navbar t={t.nav} langSwitchHref="/zh/sponsor/" />
+  <main id="main-content" class="min-h-screen bg-[color:var(--bg)] pb-14 sm:pb-20">
+    <SponsorView
+      client:load
+      locale="en"
+      featured={supporters.featured}
+      regular={supporters.regular}
+      totalCount={supporters.total}
+    />
+  </main>
+  <Footer t={t.footer} />
+</BaseLayout>

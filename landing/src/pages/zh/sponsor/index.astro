@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Navbar from '../../../components/Navbar.astro';
+import Footer from '../../../components/Footer.astro';
+import { SponsorView } from '../../../components/SponsorView';
+import { getSupportersData } from '../../../lib/supporters';
+import { translations } from '../../../i18n';
+
+const t = translations.zh;
+const supporters = getSupportersData();
+---
+
+<BaseLayout
+  title="赞助支持 · Ophel"
+  description="如果 Ophel Atlas 点亮了你的工作流，欢迎通过微信赞赏、支付宝、爱发电、Ko-fi 或分享推荐支持这个 GPLv3 开源项目。"
+  lang="zh-CN"
+  enPath="/sponsor/"
+>
+  <Navbar t={t.nav} homeHref="/zh/" langSwitchHref="/sponsor/" />
+  <main id="main-content" class="min-h-screen bg-[color:var(--bg)] pb-14 sm:pb-20">
+    <SponsorView
+      client:load
+      locale="zh"
+      featured={supporters.featured}
+      regular={supporters.regular}
+      totalCount={supporters.total}
+    />
+  </main>
+  <Footer t={t.footer} homeHref="/zh/" />
+</BaseLayout>
