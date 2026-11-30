@@ -9,9 +9,9 @@ related_targets: ['src/pages/zh/changelog/index.astro']
 
 - **Scope**: Bilingual release notes pages (`/changelog/` and `/zh/changelog/`).
 - **Visitor mode**: Read.
-- **Audience & job**: Existing and evaluating Ophel Atlas users scanning what changed in the latest version, verifying platform bug fixes, or looking up historical releases across 90 versions (`v1.0.0`–`v1.3.6`).
-- **Primary action**: Read release updates comfortably, jump directly to a version permalink (`#v1.3.6`), filter by release series/category/keyword, and open the latest download or GitHub Release tag.
-- **Constraints**: Build-time read strictly from `../changelog.mdx` and `../zh/changelog.mdx` (never fabricate dates or claims); preserve full light/dark parity using `DESIGN.md` tokens; strip raw emoji prefixes from category headings in favor of custom calibrated category SVG icons (rocket / sparkles / wrench & screwdriver); render leading release announcements in calm hairline callout notices and per-release `@username` mentions as circular GitHub contributor avatars; properly render nested bullets, `h4` subheadings, links, images, and blockquotes without leaking MDX comments or reference-link definitions.
+- **Audience & job**: Existing and evaluating Ophel Atlas users scanning what changed in the latest version, verifying platform bug fixes, or looking up historical releases across 91 versions (`v1.0.0`–`v1.3.7`).
+- **Primary action**: Read release updates comfortably, jump directly to a version permalink (`#v1.3.7`), filter by release series/category/keyword (including ISO dates and `@username`), and open the latest download or GitHub Release tag.
+- **Constraints**: Build-time read strictly from `../changelog.mdx` and `../zh/changelog.mdx` (preserving synced `description="YYYY-MM-DD"` release dates without fabricating missing early dates); preserve full light/dark parity using `DESIGN.md` tokens; strip raw emoji prefixes from category headings in favor of custom calibrated category SVG icons (rocket / sparkles / wrench & screwdriver); render leading release announcements in calm hairline callout notices and per-release `@username` mentions as circular GitHub contributor avatars; properly render nested bullets, `h4` subheadings, links, images, and blockquotes without leaking MDX comments or reference-link definitions.
 
 ## Direction contract
 

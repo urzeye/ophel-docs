@@ -37,18 +37,18 @@ A local-first, zero-account, open-source workbench that sits natively beside AI 
 
 ## Brand Commitments
 
-- **Craft bar & aesthetic pin (user-confirmed)**: Prioritize desktop-instrument restraint, precision, and typographic polish — crisp pure-white / deep-charcoal dual light/dark neutral surfaces (`#ffffff` / `#f8f8f9` and `#0f1012` / `#16171a`), `0.5px` hairline borders, refined medium-weight display typography (`540–560`), generous vertical rhythm, minimal pill clutter, and one restrained teal accent (`#0d7a75` light / `#2dd4bf` dark).
+- **Craft bar & aesthetic pin (user-confirmed)**: Prioritize desktop-instrument restraint, precision, and typographic polish — crisp pure-white / deep-charcoal dual light/dark neutral surfaces (`#ffffff` / `#f7f7f8` and `#0e0f11` / `#15171a`), `0.5px` hairline borders, calibrated `Inter Variable` display typography (`580` EN / `650` ZH), generous vertical rhythm, architectural rectangles over pill clutter, and one restrained teal accent (`#0b6e69` light / `#2dd4bf` dark).
 - **Presentation strategy (user-confirmed)**: Hybrid sharp showcase combining interactive HTML/CSS live UI components (Hero workbench, light/dark theme comparison slider, interactive outline & anchor explorer, `⌘K` search & bento UI miniatures) alongside the real 24-second DeepSeek screen recording (`ophel-demo.webm` / `.mp4`) presented cleanly without heavy dark chrome.
-- **Scope**: First ship the redesigned English (`/`) and Simplified Chinese (`/zh/`) homepages; subpages follow in a later pass while staying intact now.
+- **Scope**: English (`/`) and Simplified Chinese (`/zh/`) homepages, editorial changelog pages (`/changelog/`, `/zh/changelog/`), and browser installation pages (`/download/`, `/zh/download/`) share the unified `DESIGN.md` system; remaining legal/utility pages stay token-compatible.
 
 ## Evidence on Hand
 
 - Real 24s DeepSeek demo recording: `public/media/ophel-demo.webm`, `public/media/ophel-demo.mp4`, `public/media/ophel-demo-poster.webp`.
 - Real Chrome Web Store 5-star reviews with authentic names and avatars: `src/lib/reviews.ts`.
 - Real platform & Site Pack registry and icons: `src/lib/supported-platforms.ts`, `public/icons/`.
-- Real release version from changelog parser: `src/lib/changelog.ts`.
+- Real release versions and synced dates from changelog parser: `src/lib/changelog.ts`.
 - Brand logo: `public/logo.png`, `public/favicon.*`.
-- Absent: live GitHub star API fetch is avoided at runtime to keep zero external runtime tracking; do not invent hardcoded star numbers.
+- GitHub stars count: fetched at build time (`src/lib/github.ts`) and refreshed client-side via CDN-cached Shields JSON (`img.shields.io/github/stars/urzeye/ophel.json`, 15-minute `sessionStorage` cache) rather than hardcoded.
 
 ## Product Principles
 
