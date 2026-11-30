@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowRight, Check, Copy, Download } from 'lucide-react';
+import { TOTAL_SUPPORTED_SITES } from '../lib/supported-platforms';
 import { WorkspaceWindow } from './WorkspaceWindow';
 
 interface BrowserCta {
@@ -71,7 +72,8 @@ const COPY = {
     copiedLink: 'Link copied',
     channelsMeta: 'Chrome · Edge · Firefox · Safari · Userscript',
     openSource: 'GPLv3 · Local-first · Zero account',
-    stripLabel: 'Works across the AI platforms you already use',
+    stripLabel: (total: number) => `Works across ${total}+ AI platforms & Site Packs`,
+    moreSites: (rest: number) => `+${rest} more`,
     changelogHref: '/changelog/',
   },
   zh: {
@@ -80,7 +82,8 @@ const COPY = {
     copiedLink: '已复制安装链接',
     channelsMeta: 'Chrome · Edge · Firefox · Safari · 油猴脚本',
     openSource: 'GPLv3 开源 · 本地存储 · 零账号',
-    stripLabel: '支持你已经在用的 AI 平台',
+    stripLabel: (total: number) => `已支持 ${total}+ AI 平台与社区适配包`,
+    moreSites: (rest: number) => `+${rest} 更多`,
     changelogHref: '/zh/changelog/',
   },
 } as const;
@@ -233,12 +236,12 @@ export function Hero({
           <WorkspaceWindow locale={locale} forcedTheme="auto" interactive={true} />
         </div>
 
-        {/* Quiet static borderless horizontal platform strip */}
-        <div className="mt-10 sm:mt-12" aria-label={ui.stripLabel}>
+        {/* Quiet static borderless horizontal platform strip with +N more anchor */}
+        <div className="mt-10 sm:mt-12" aria-label={ui.stripLabel(TOTAL_SUPPORTED_SITES)}>
           <p className="mb-4 text-center text-[12.5px] text-[color:var(--faint)]">
-            {ui.stripLabel}
+            {ui.stripLabel(TOTAL_SUPPORTED_SITES)}
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-x-7 gap-y-3 sm:gap-x-9">
+          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 sm:gap-x-8">
             {STRIP_PLATFORMS.map((platform) => (
               <span
                 key={platform.name}
@@ -256,6 +259,13 @@ export function Hero({
                 <span>{locale === 'zh' ? (platform.zhName ?? platform.name) : platform.name}</span>
               </span>
             ))}
+            <a
+              href="#platforms"
+              className="inline-flex shrink-0 items-center gap-1 rounded-[7px] bg-[color:var(--accent-tint)] px-2.5 py-1 text-[13px] font-medium text-[color:var(--accent)] transition-opacity hover:opacity-85"
+            >
+              <span>{ui.moreSites(TOTAL_SUPPORTED_SITES - STRIP_PLATFORMS.length)}</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
           </div>
         </div>
       </div>

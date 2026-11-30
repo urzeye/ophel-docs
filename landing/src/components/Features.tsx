@@ -3,7 +3,6 @@ import {
   Anchor,
   Check,
   ChevronRight,
-  Command,
   Folder,
   ListTree,
   Loader2,
@@ -173,18 +172,23 @@ const COPY = {
         id: 'depth',
         title: '1–6 级深度滑块',
         desc: '按需展开或一键收起次级小节，整篇长聊结构瞬间清晰。',
+        videoSec: 0,
       },
       {
         id: 'stars',
         title: '星标只看关键结论',
         desc: '给重要回复点亮星标，复盘时一键滤掉中间寒暄与草稿。',
+        videoSec: 14,
       },
       {
         id: 'anchor',
         title: '返回锚点一键回溯',
         desc: '跳去翻看上文后，点一下底部锚点立刻回到刚才的阅读坐标。',
+        videoSec: 17,
       },
     ],
+    outlineModeInteractive: '交互式大纲',
+    outlineModeVideo: '24 秒实机录屏',
     outlineDemoHeadings: [
       { id: 'h1', level: 1, label: '1. 产品背景与核心指标', starred: false },
       { id: 'h2', level: 2, label: '1.1 关键延迟约束 (P99 < 120ms)', starred: true },
@@ -199,11 +203,10 @@ const COPY = {
     searchSub: '无需来回切标签页。一次搜遍当前大纲、各平台已同步对话、提示词词库与设置。',
     searchBullets: [
       '支持按当前大纲、历史对话、提示词快速分流',
-      '同步多平台历史记录，按项目文件夹与标签精准召回',
-      '支持在右侧一键切入 24 秒 DeepSeek 真实录屏',
+      '支持 folder:、tag: 与关键词组合，按项目精准召回',
+      '随时按 ⌘K 或双击 Shift 唤起，手不用离开键盘',
     ],
-    modeInteractive: '交互式 ⌘K 体验',
-    modeVideo: '24 秒实机录屏',
+    searchShortcutNote: '⌘K / 双击 Shift',
     searchInputPlaceholder: '试试输入“隔离”、“Kafka”或“变量”…',
     filterAll: '全部',
     filterOutline: '大纲',
@@ -242,18 +245,23 @@ const COPY = {
         id: 'depth',
         title: '1–6 heading depth slider',
         desc: 'Collapse noisy sub-bullets to scan only top-level sections when threads grow.',
+        videoSec: 0,
       },
       {
         id: 'stars',
         title: 'Starred-only focus view',
         desc: 'Bookmark decisive conclusions and filter out intermediate drafts in one click.',
+        videoSec: 14,
       },
       {
         id: 'anchor',
         title: 'Return anchor bounce-back',
         desc: 'Jump up to check context, then click the bottom anchor to land right back where you left off.',
+        videoSec: 17,
       },
     ],
+    outlineModeInteractive: 'Interactive outline',
+    outlineModeVideo: '24s live recording',
     outlineDemoHeadings: [
       { id: 'h1', level: 1, label: '1. Goals & Latency Budget', starred: false },
       { id: 'h2', level: 2, label: '1.1 P99 Constraint (< 120ms)', starred: true },
@@ -269,11 +277,10 @@ const COPY = {
       'Search your live outline, synced chats across platforms, prompts, and settings from one bar.',
     searchBullets: [
       'Filter instantly by outline headings, saved chats, or prompts',
-      'Recall past answers across ChatGPT, Claude, Gemini, and DeepSeek',
-      'Toggle right into the unedited 24-second DeepSeek recording anytime',
+      'Combine folder:, tag:, and keywords to narrow multi-site history',
+      'Invoke anytime with ⌘K or double-tap Shift — no tab hunting',
     ],
-    modeInteractive: 'Interactive ⌘K',
-    modeVideo: '24s Live Recording',
+    searchShortcutNote: '⌘K / Double Shift',
     searchInputPlaceholder: 'Try “RLS”, “Kafka”, or “template”…',
     filterAll: 'All',
     filterOutline: 'Outline',
@@ -320,15 +327,94 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
     };
   }, []);
 
-  // ── 2. Outline Explorer state ──
+  // ── 2. Outline Explorer + Clean 24s Outline Recording state ──
+  const [outlineView, setOutlineView] = useState<'interactive' | 'video'>('interactive');
   const [outlineFocusMode, setOutlineFocusMode] = useState<'depth' | 'stars' | 'anchor'>('depth');
   const [explorerDepth, setExplorerDepth] = useState(2);
   const [explorerStarOnly, setExplorerStarOnly] = useState(false);
   const [explorerActive, setExplorerActive] = useState('h3');
   const [explorerAnchorFrom, setExplorerAnchorFrom] = useState('h6');
 
-  const activateOutlineMode = (mode: 'depth' | 'stars' | 'anchor') => {
+  // Video player controls (lazy-load only when user switches to 24s recording in Section 3)
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const pendingSeekRef = useRef<number | null>(null);
+  const [hasLoadedVideo, setHasLoadedVideo] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [isBuffering, setIsBuffering] = useState(false);
+  const [videoTime, setVideoTime] = useState(0);
+  const [activeChapter, setActiveChapter] = useState(0);
+
+  const openVideoMode = (seekSec?: number) => {
+    setOutlineView('video');
+    if (typeof seekSec === 'number') {
+      pendingSeekRef.current = seekSec;
+      setVideoTime(seekSec);
+    }
+    if (!hasLoadedVideo) {
+      setHasLoadedVideo(true);
+      setIsBuffering(true);
+    } else if (
+      typeof seekSec === 'number' &&
+      videoRef.current &&
+      videoRef.current.readyState >= 1
+    ) {
+      videoRef.current.currentTime = seekSec;
+      pendingSeekRef.current = null;
+      videoRef.current.play().catch(() => setIsBuffering(false));
+    }
+  };
+
+  useEffect(() => {
+    if (outlineView !== 'video' || !hasLoadedVideo) return;
+    const v = videoRef.current;
+    if (!v) return;
+    v.load();
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!prefersReduced) {
+      v.play().catch(() => setIsBuffering(false));
+    } else {
+      setIsBuffering(false);
+    }
+  }, [outlineView, hasLoadedVideo]);
+
+  const togglePlay = () => {
+    const v = videoRef.current;
+    if (!v) return;
+    if (v.paused) {
+      v.play().catch(() => setIsBuffering(false));
+    } else {
+      v.pause();
+    }
+  };
+
+  const seekToSeconds = (targetSec: number) => {
+    setVideoTime(targetSec);
+    const matched = chapters.findIndex((c) => targetSec >= c.startSec && targetSec < c.endSec);
+    if (matched !== -1) setActiveChapter(matched);
+    const v = videoRef.current;
+    if (!v) return;
+    if (v.readyState >= 1) {
+      v.currentTime = targetSec;
+      pendingSeekRef.current = null;
+    } else {
+      pendingSeekRef.current = targetSec;
+    }
+    v.play().catch(() => setIsBuffering(false));
+  };
+
+  const seekChapter = (idx: number) => {
+    const target = chapters[idx];
+    if (!target) return;
+    setActiveChapter(idx);
+    seekToSeconds(target.startSec);
+  };
+
+  const activateOutlineMode = (mode: 'depth' | 'stars' | 'anchor', videoSec: number) => {
     setOutlineFocusMode(mode);
+    if (outlineView === 'video') {
+      seekToSeconds(videoSec);
+      return;
+    }
     if (mode === 'depth') {
       setExplorerStarOnly(false);
       setExplorerDepth(2);
@@ -353,8 +439,7 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
     ui.outlineDemoHeadings.find((h) => h.id === explorerAnchorFrom)?.label ??
     ui.outlineDemoHeadings[5].label;
 
-  // ── 3. Global Search + Clean 24s Video state ──
-  const [rightMode, setRightMode] = useState<'search' | 'video'>('search');
+  // ── 3. Pure Global Search ⌘K state ──
   const [searchText, setSearchText] = useState('');
   const [searchFilter, setSearchFilter] = useState<'all' | 'outline' | 'chats' | 'prompts'>('all');
   const [searchActiveIdx, setSearchActiveIdx] = useState(0);
@@ -399,57 +484,6 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
       e.preventDefault();
       triggerSearchSelect(searchActiveIdx);
     }
-  };
-
-  // Video player controls (lazy-load only when user switches to video)
-  const videoRef = useRef<HTMLVideoElement | null>(null);
-  const [hasLoadedVideo, setHasLoadedVideo] = useState(false);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [isBuffering, setIsBuffering] = useState(false);
-  const [videoTime, setVideoTime] = useState(0);
-  const [activeChapter, setActiveChapter] = useState(0);
-
-  const openVideoMode = () => {
-    setRightMode('video');
-    if (!hasLoadedVideo) {
-      setHasLoadedVideo(true);
-      setIsBuffering(true);
-    }
-  };
-
-  useEffect(() => {
-    if (rightMode !== 'video' || !hasLoadedVideo) return;
-    const v = videoRef.current;
-    if (!v) return;
-    v.load();
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!prefersReduced) {
-      v.play().catch(() => setIsBuffering(false));
-    } else {
-      setIsBuffering(false);
-    }
-  }, [rightMode, hasLoadedVideo]);
-
-  const togglePlay = () => {
-    const v = videoRef.current;
-    if (!v) return;
-    if (v.paused) {
-      v.play().catch(() => setIsBuffering(false));
-    } else {
-      v.pause();
-    }
-  };
-
-  const seekChapter = (idx: number) => {
-    const target = chapters[idx];
-    const v = videoRef.current;
-    if (!target || !v) return;
-    setActiveChapter(idx);
-    setVideoTime(target.startSec);
-    if (v.readyState >= 1) {
-      v.currentTime = target.startSec;
-    }
-    v.play().catch(() => setIsBuffering(false));
   };
 
   return (
@@ -549,129 +583,306 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
         </div>
       </section>
 
-      {/* ─── Section 3: Interactive Outline & Anchor Explorer ─── */}
+      {/* ─── Section 3: Interactive Outline Explorer + 24s Live Outline Recording ─── */}
       <section className="k-sec">
         <div className="k-wrap">
           <div className="k-sec-head">
             <h2 className="k-h2">{ui.outlineTitle}</h2>
             <p className="k-lede">{ui.outlineSub}</p>
+
+            {/* Clean segmented toggle between interactive outline & real 24s DeepSeek recording */}
+            <div className="mt-2 inline-flex items-center gap-1 rounded-[10px] bg-[color:var(--bg-soft)] p-1 [box-shadow:inset_0_0_0_0.5px_var(--line)]">
+              <button
+                type="button"
+                onClick={() => setOutlineView('interactive')}
+                aria-pressed={outlineView === 'interactive'}
+                className={`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[7px] px-3 text-[13px] font-medium transition-all ${
+                  outlineView === 'interactive'
+                    ? 'bg-[color:var(--card)] text-[color:var(--title)] [box-shadow:var(--shadow)]'
+                    : 'text-[color:var(--muted)] hover:text-[color:var(--title)]'
+                }`}
+              >
+                <ListTree className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{ui.outlineModeInteractive}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => openVideoMode()}
+                aria-pressed={outlineView === 'video'}
+                className={`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[7px] px-3 text-[13px] font-medium transition-all ${
+                  outlineView === 'video'
+                    ? 'bg-[color:var(--card)] text-[color:var(--title)] [box-shadow:var(--shadow)]'
+                    : 'text-[color:var(--muted)] hover:text-[color:var(--title)]'
+                }`}
+              >
+                <Video className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{ui.outlineModeVideo}</span>
+              </button>
+            </div>
           </div>
 
-          <div className="k-panel-card grid grid-cols-1 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
-            {/* Left: Magnified interactive Ophel Outline miniature (integrated split panel, zero nested card) */}
-            <div className="flex flex-col justify-between border-b border-[color:var(--line)] lg:border-r lg:border-b-0">
-              <div className="flex items-center justify-between border-b border-[color:var(--line)] px-5 py-3.5">
-                <span className="inline-flex items-center gap-2 text-[13.5px] font-medium text-[color:var(--title)]">
-                  <ListTree className="h-4 w-4 text-[color:var(--accent)]" aria-hidden="true" />
-                  <span>{locale === 'zh' ? '实时大纲' : 'Live Outline'}</span>
-                </span>
+          <div
+            className={`k-panel-card grid grid-cols-1 ${
+              outlineView === 'video'
+                ? 'lg:grid-cols-[minmax(0,1.28fr)_minmax(0,0.72fr)]'
+                : 'lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]'
+            }`}
+          >
+            {/* Left: Interactive outline panel OR clean 24s DeepSeek recording */}
+            {outlineView === 'interactive' ? (
+              <div className="flex flex-col justify-between border-b border-[color:var(--line)] lg:border-r lg:border-b-0">
+                <div className="flex items-center justify-between border-b border-[color:var(--line)] px-5 py-3.5">
+                  <span className="inline-flex items-center gap-2 text-[13.5px] font-medium text-[color:var(--title)]">
+                    <ListTree className="h-4 w-4 text-[color:var(--accent)]" aria-hidden="true" />
+                    <span>{locale === 'zh' ? '实时大纲' : 'Live Outline'}</span>
+                  </span>
 
-                <div className="flex items-center gap-1.5">
-                  <div
-                    className="inline-flex items-center gap-1 rounded-[7px] bg-[color:var(--bg-soft)] px-2 py-1 text-[12px] font-mono text-[color:var(--muted)]"
-                    role="group"
-                    aria-label={locale === 'zh' ? '标题深度层级' : 'Heading depth'}
-                  >
-                    <SlidersHorizontal className="mr-0.5 h-3 w-3" aria-hidden="true" />
-                    {[1, 2, 3].map((d) => (
-                      <button
-                        key={d}
-                        type="button"
-                        onClick={() => {
-                          setExplorerDepth(d);
-                          setExplorerStarOnly(false);
-                          setOutlineFocusMode('depth');
-                        }}
-                        aria-pressed={explorerDepth === d && !explorerStarOnly}
-                        className={`h-5 w-5 cursor-pointer rounded text-[12px] transition-colors ${
-                          explorerDepth === d && !explorerStarOnly
-                            ? 'bg-[color:var(--accent-tint)] font-semibold text-[color:var(--accent)]'
-                            : 'text-[color:var(--muted)] hover:bg-[color:var(--wash)] hover:text-[color:var(--title)]'
-                        }`}
-                      >
-                        {d}
-                      </button>
-                    ))}
+                  <div className="flex items-center gap-1.5">
+                    <div
+                      className="inline-flex items-center gap-1 rounded-[7px] bg-[color:var(--bg-soft)] px-2 py-1 text-[12px] font-mono text-[color:var(--muted)]"
+                      role="group"
+                      aria-label={locale === 'zh' ? '标题深度层级' : 'Heading depth'}
+                    >
+                      <SlidersHorizontal className="mr-0.5 h-3 w-3" aria-hidden="true" />
+                      {[1, 2, 3].map((d) => (
+                        <button
+                          key={d}
+                          type="button"
+                          onClick={() => {
+                            setExplorerDepth(d);
+                            setExplorerStarOnly(false);
+                            setOutlineFocusMode('depth');
+                          }}
+                          aria-pressed={explorerDepth === d && !explorerStarOnly}
+                          className={`h-5 w-5 cursor-pointer rounded text-[12px] transition-colors ${
+                            explorerDepth === d && !explorerStarOnly
+                              ? 'bg-[color:var(--accent-tint)] font-semibold text-[color:var(--accent)]'
+                              : 'text-[color:var(--muted)] hover:bg-[color:var(--wash)] hover:text-[color:var(--title)]'
+                          }`}
+                        >
+                          {d}
+                        </button>
+                      ))}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setExplorerStarOnly((s) => !s);
+                        setOutlineFocusMode('stars');
+                      }}
+                      aria-pressed={explorerStarOnly}
+                      aria-label={locale === 'zh' ? '切换只看星标' : 'Toggle starred only'}
+                      className={`inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[7px] transition-colors ${
+                        explorerStarOnly
+                          ? 'bg-[color:var(--accent-tint)] text-[color:var(--accent)]'
+                          : 'bg-[color:var(--bg-soft)] text-[color:var(--muted)] hover:text-[color:var(--title)]'
+                      }`}
+                    >
+                      <Star
+                        className={`h-3.5 w-3.5 ${explorerStarOnly ? 'fill-current' : ''}`}
+                        aria-hidden="true"
+                      />
+                    </button>
                   </div>
+                </div>
+
+                <div className="flex-1 p-4">
+                  <ul className="space-y-0.5">
+                    {visibleExplorerHeadings.map((item) => {
+                      const active = item.id === explorerActive;
+                      const pad = item.level === 1 ? 'pl-2.5' : item.level === 2 ? 'pl-6' : 'pl-10';
+                      return (
+                        <li key={item.id}>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (item.id !== explorerActive) {
+                                setExplorerAnchorFrom(explorerActive);
+                                setExplorerActive(item.id);
+                              }
+                            }}
+                            className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-[8px] py-2 pr-3 text-left text-[13.5px] transition-colors ${pad} ${
+                              active
+                                ? 'bg-[color:var(--accent-tint)] font-medium text-[color:var(--accent)]'
+                                : 'text-[color:var(--ink)] hover:bg-[color:var(--wash)]'
+                            }`}
+                          >
+                            <span className="truncate">{item.label}</span>
+                            {item.starred && (
+                              <Star
+                                className="h-3.5 w-3.5 shrink-0 fill-amber-500 text-amber-500"
+                                aria-hidden="true"
+                              />
+                            )}
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+
+                {/* Interactive return anchor footer */}
+                <div className="flex items-center justify-between gap-3 border-t border-[color:var(--line)] bg-[color:var(--bg-soft)] px-5 py-3 text-[12.5px]">
+                  <span className="truncate text-[color:var(--muted)]">
+                    {ui.anchorStatus(anchorSourceLabel)}
+                  </span>
                   <button
                     type="button"
                     onClick={() => {
-                      setExplorerStarOnly((s) => !s);
-                      setOutlineFocusMode('stars');
+                      const next = explorerAnchorFrom;
+                      setExplorerAnchorFrom(explorerActive);
+                      setExplorerActive(next);
+                      setOutlineFocusMode('anchor');
                     }}
-                    aria-pressed={explorerStarOnly}
-                    aria-label={locale === 'zh' ? '切换只看星标' : 'Toggle starred only'}
-                    className={`inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[7px] transition-colors ${
-                      explorerStarOnly
-                        ? 'bg-[color:var(--accent-tint)] text-[color:var(--accent)]'
-                        : 'bg-[color:var(--bg-soft)] text-[color:var(--muted)] hover:text-[color:var(--title)]'
-                    }`}
+                    className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-[7px] bg-[color:var(--accent-tint)] px-2.5 py-1 text-[12px] font-medium text-[color:var(--accent)] transition-opacity hover:opacity-85"
                   >
-                    <Star
-                      className={`h-3.5 w-3.5 ${explorerStarOnly ? 'fill-current' : ''}`}
-                      aria-hidden="true"
-                    />
+                    <Anchor className="h-3 w-3" aria-hidden="true" />
+                    <span>{ui.anchorJumpBtn}</span>
                   </button>
                 </div>
               </div>
+            ) : (
+              /* Clean 24s DeepSeek recording focused on outline navigation */
+              <div className="flex flex-col justify-between border-b border-[color:var(--line)] lg:border-r lg:border-b-0">
+                <div className="flex items-center justify-between border-b border-[color:var(--line)] px-4 py-2.5">
+                  <span className="inline-flex items-center gap-2 text-[12.5px] font-medium text-[color:var(--muted)]">
+                    <span
+                      className={`h-2 w-2 rounded-full ${
+                        isPlaying ? 'bg-[color:var(--accent)]' : 'bg-[color:var(--faint)]'
+                      }`}
+                      aria-hidden="true"
+                    />
+                    <span>{ui.videoBadge}</span>
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={togglePlay}
+                      aria-label={isPlaying ? ui.videoPause : ui.videoPlay}
+                      className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[7px] bg-[color:var(--bg-soft)] text-[color:var(--title)] [box-shadow:inset_0_0_0_0.5px_var(--line)] hover:bg-[color:var(--wash)]"
+                    >
+                      {isPlaying ? (
+                        <Pause className="h-3.5 w-3.5" aria-hidden="true" />
+                      ) : (
+                        <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => seekChapter(0)}
+                      aria-label={ui.videoRestart}
+                      className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[7px] bg-[color:var(--bg-soft)] text-[color:var(--muted)] [box-shadow:inset_0_0_0_0.5px_var(--line)] hover:text-[color:var(--title)]"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
 
-              <div className="flex-1 p-4">
-                <ul className="space-y-0.5">
-                  {visibleExplorerHeadings.map((item) => {
-                    const active = item.id === explorerActive;
-                    const pad = item.level === 1 ? 'pl-2.5' : item.level === 2 ? 'pl-6' : 'pl-10';
+                <div className="relative bg-[color:var(--bg-soft)]">
+                  <video
+                    ref={videoRef}
+                    width="1200"
+                    height="676"
+                    className="block aspect-[1200/676] w-full cursor-pointer object-contain"
+                    poster="/media/ophel-demo-poster.webp"
+                    muted
+                    playsInline
+                    loop
+                    preload="none"
+                    onLoadedMetadata={() => {
+                      const v = videoRef.current;
+                      if (v && pendingSeekRef.current !== null) {
+                        v.currentTime = pendingSeekRef.current;
+                        pendingSeekRef.current = null;
+                      }
+                    }}
+                    onCanPlay={() => {
+                      setIsBuffering(false);
+                      const v = videoRef.current;
+                      if (v && pendingSeekRef.current !== null) {
+                        v.currentTime = pendingSeekRef.current;
+                        pendingSeekRef.current = null;
+                      }
+                    }}
+                    onWaiting={() => setIsBuffering(true)}
+                    onPlaying={() => {
+                      setIsBuffering(false);
+                      setIsPlaying(true);
+                    }}
+                    onPlay={() => setIsPlaying(true)}
+                    onPause={() => setIsPlaying(false)}
+                    onTimeUpdate={() => {
+                      const v = videoRef.current;
+                      if (!v) return;
+                      const t = v.currentTime;
+                      setVideoTime(t);
+                      const idx = chapters.findIndex((c) => t >= c.startSec && t < c.endSec);
+                      if (idx !== -1) setActiveChapter(idx);
+                      if (t < 14) setOutlineFocusMode('depth');
+                      else if (t < 17) setOutlineFocusMode('stars');
+                      else if (t < 21) setOutlineFocusMode('anchor');
+                    }}
+                    onClick={togglePlay}
+                  >
+                    {hasLoadedVideo && (
+                      <>
+                        <source src="/media/ophel-demo.webm" type="video/webm" />
+                        <source src="/media/ophel-demo.mp4" type="video/mp4" />
+                      </>
+                    )}
+                  </video>
+
+                  {isBuffering && (
+                    <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-black/75 px-3 py-1 text-[12px] text-white backdrop-blur-sm">
+                        <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
+                        <span>{ui.videoLoading}</span>
+                      </span>
+                    </div>
+                  )}
+                </div>
+
+                {/* Minimal 4-chapter hairline progress bar */}
+                <div className="grid grid-cols-4 gap-2 border-t border-[color:var(--line)] p-3">
+                  {chapters.map((ch, idx) => {
+                    let pct = 0;
+                    if (idx < activeChapter) pct = 100;
+                    else if (idx === activeChapter) {
+                      pct = Math.min(
+                        100,
+                        Math.max(0, ((videoTime - ch.startSec) / (ch.endSec - ch.startSec)) * 100),
+                      );
+                    }
                     return (
-                      <li key={item.id}>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            if (item.id !== explorerActive) {
-                              setExplorerAnchorFrom(explorerActive);
-                              setExplorerActive(item.id);
-                            }
-                          }}
-                          className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-[8px] py-2 pr-3 text-left text-[13.5px] transition-colors ${pad} ${
-                            active
-                              ? 'bg-[color:var(--accent-tint)] font-medium text-[color:var(--accent)]'
-                              : 'text-[color:var(--ink)] hover:bg-[color:var(--wash)]'
+                      <button
+                        key={ch.id}
+                        type="button"
+                        onClick={() => seekChapter(idx)}
+                        className="group cursor-pointer text-left"
+                      >
+                        <div className="h-1 w-full overflow-hidden rounded-full bg-[color:var(--line)]">
+                          <div
+                            className="h-full rounded-full bg-[color:var(--accent)] transition-[width] duration-150"
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
+                        <span
+                          className={`mt-1.5 block truncate text-[12px] transition-colors ${
+                            idx === activeChapter
+                              ? 'font-medium text-[color:var(--title)]'
+                              : 'text-[color:var(--faint)] group-hover:text-[color:var(--title)]'
                           }`}
                         >
-                          <span className="truncate">{item.label}</span>
-                          {item.starred && (
-                            <Star
-                              className="h-3.5 w-3.5 shrink-0 fill-amber-500 text-amber-500"
-                              aria-hidden="true"
-                            />
-                          )}
-                        </button>
-                      </li>
+                          {ch.label}
+                        </span>
+                      </button>
                     );
                   })}
-                </ul>
+                </div>
               </div>
+            )}
 
-              {/* Interactive return anchor footer */}
-              <div className="flex items-center justify-between gap-3 border-t border-[color:var(--line)] bg-[color:var(--bg-soft)] px-5 py-3 text-[12.5px]">
-                <span className="truncate text-[color:var(--muted)]">
-                  {ui.anchorStatus(anchorSourceLabel)}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const next = explorerAnchorFrom;
-                    setExplorerAnchorFrom(explorerActive);
-                    setExplorerActive(next);
-                    setOutlineFocusMode('anchor');
-                  }}
-                  className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-[7px] bg-[color:var(--accent-tint)] px-2.5 py-1 text-[12px] font-medium text-[color:var(--accent)] transition-opacity hover:opacity-85"
-                >
-                  <Anchor className="h-3 w-3" aria-hidden="true" />
-                  <span>{ui.anchorJumpBtn}</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Right: 3 interactive state explainer rows */}
+            {/* Right: 3 interactive state explainer rows (synced with both outline & recording) */}
             <div className="flex flex-col justify-center gap-2 bg-[color:var(--bg-soft)] p-5 sm:p-7">
               {ui.outlineModes.map((mode) => {
                 const selected = outlineFocusMode === mode.id;
@@ -681,7 +892,9 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
                   <button
                     key={mode.id}
                     type="button"
-                    onClick={() => activateOutlineMode(mode.id as 'depth' | 'stars' | 'anchor')}
+                    onClick={() =>
+                      activateOutlineMode(mode.id as 'depth' | 'stars' | 'anchor', mode.videoSec)
+                    }
                     className={`flex w-full cursor-pointer items-start gap-3.5 rounded-[12px] p-4 text-left transition-colors ${
                       selected ? 'bg-[color:var(--card)]' : 'hover:bg-[color:var(--wash)]'
                     }`}
@@ -712,11 +925,11 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
         </div>
       </section>
 
-      {/* ─── Section 4: Asymmetric Global Search ⌘K + Clean 24s Recording ─── */}
+      {/* ─── Section 4: Pure Asymmetric Global Search ⌘K ─── */}
       <section className="k-sec">
         <div className="k-wrap">
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(0,0.44fr)_minmax(0,0.56fr)] lg:gap-14">
-            {/* Left column: Crisp copy + mode switch */}
+            {/* Left column: Pure Global Search copy */}
             <div>
               <div className="k-sec-head k-sec-head--left">
                 <h2 className="k-h2">{ui.searchTitle}</h2>
@@ -733,303 +946,139 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
                   </li>
                 ))}
               </ul>
-
-              {/* Segmented switch between live ⌘K and 24s real video */}
-              <div className="mt-7 inline-flex items-center gap-1 rounded-[10px] bg-[color:var(--bg-soft)] p-1 [box-shadow:inset_0_0_0_0.5px_var(--line)]">
-                <button
-                  type="button"
-                  onClick={() => setRightMode('search')}
-                  className={`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[7px] px-3 text-[13px] font-medium transition-all ${
-                    rightMode === 'search'
-                      ? 'bg-[color:var(--card)] text-[color:var(--title)] [box-shadow:var(--shadow)]'
-                      : 'text-[color:var(--muted)] hover:text-[color:var(--title)]'
-                  }`}
-                >
-                  <Command className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{ui.modeInteractive}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={openVideoMode}
-                  className={`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[7px] px-3 text-[13px] font-medium transition-all ${
-                    rightMode === 'video'
-                      ? 'bg-[color:var(--card)] text-[color:var(--title)] [box-shadow:var(--shadow)]'
-                      : 'text-[color:var(--muted)] hover:text-[color:var(--title)]'
-                  }`}
-                >
-                  <Video className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{ui.modeVideo}</span>
-                </button>
-              </div>
             </div>
 
-            {/* Right column: Interactive ⌘K card OR clean 24s recording */}
+            {/* Right column: Pure Interactive ⌘K Global Search Card */}
             <div className="min-w-0">
-              {rightMode === 'search' ? (
-                <div className="k-card overflow-hidden">
-                  {/* Search input row */}
-                  <div className="flex items-center gap-2.5 border-b border-[color:var(--line)] px-4 py-3.5">
-                    <Search
-                      className="h-4 w-4 shrink-0 text-[color:var(--faint)]"
-                      aria-hidden="true"
-                    />
-                    <input
-                      type="text"
-                      value={searchText}
-                      onChange={(e) => {
-                        setSearchText(e.target.value);
-                        setSelectedJumpTitle(null);
-                      }}
-                      onKeyDown={handleSearchKeyDown}
-                      placeholder={ui.searchInputPlaceholder}
-                      aria-label={ui.searchInputPlaceholder}
-                      className="w-full bg-transparent text-[14px] text-[color:var(--title)] outline-none placeholder:text-[color:var(--faint)]"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSearchText('');
-                        setSelectedJumpTitle(null);
-                      }}
-                      className="hidden shrink-0 cursor-pointer rounded-[5px] bg-[color:var(--bg-soft)] px-1.5 py-0.5 font-mono text-[12px] text-[color:var(--faint)] [box-shadow:inset_0_0_0_0.5px_var(--line)] hover:text-[color:var(--title)] sm:inline-block"
-                    >
-                      ESC
-                    </button>
-                  </div>
-
-                  {/* Scope filter bar */}
-                  <div className="flex items-center gap-1.5 border-b border-[color:var(--line)] bg-[color:var(--bg-soft)] px-4 py-2">
-                    {(
-                      [
-                        { id: 'all', label: ui.filterAll },
-                        { id: 'outline', label: ui.filterOutline },
-                        { id: 'chats', label: ui.filterChats },
-                        { id: 'prompts', label: ui.filterPrompts },
-                      ] as const
-                    ).map((tab) => (
-                      <button
-                        key={tab.id}
-                        type="button"
-                        onClick={() => setSearchFilter(tab.id)}
-                        className={`cursor-pointer rounded-[6px] px-2.5 py-1 text-[12px] font-medium transition-colors ${
-                          searchFilter === tab.id
-                            ? 'bg-[color:var(--card)] text-[color:var(--title)] [box-shadow:var(--shadow)]'
-                            : 'text-[color:var(--muted)] hover:text-[color:var(--title)]'
-                        }`}
-                      >
-                        {tab.label}
-                      </button>
-                    ))}
-                  </div>
-
-                  {/* Live results with empty state and click/keyboard selection */}
-                  {filteredResults.length === 0 ? (
-                    <div className="px-4 py-10 text-center text-[13.5px] text-[color:var(--muted)]">
-                      {locale === 'zh'
-                        ? `未找到匹配「${searchText}」的结果，按 ESC 清空筛选`
-                        : `No matches for “${searchText}”. Press ESC to clear.`}
-                    </div>
-                  ) : (
-                    <ul className="divide-y divide-[color:var(--line)]">
-                      {filteredResults.map((res, idx) => {
-                        const TypeIcon =
-                          res.type === 'outline'
-                            ? ListTree
-                            : res.type === 'chats'
-                              ? Folder
-                              : Sparkles;
-                        const isSelected = idx === searchActiveIdx;
-                        return (
-                          <li key={res.id}>
-                            <button
-                              type="button"
-                              onClick={() => triggerSearchSelect(idx)}
-                              onMouseEnter={() => setSearchActiveIdx(idx)}
-                              className={`flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 text-left transition-colors ${
-                                isSelected
-                                  ? 'bg-[color:var(--wash)]'
-                                  : 'hover:bg-[color:var(--wash)]'
-                              }`}
-                            >
-                              <div className="flex min-w-0 items-center gap-3">
-                                <span
-                                  className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] [box-shadow:inset_0_0_0_0.5px_var(--line)] ${
-                                    isSelected
-                                      ? 'bg-[color:var(--accent-tint)] text-[color:var(--accent)]'
-                                      : 'bg-[color:var(--bg-soft)] text-[color:var(--muted)]'
-                                  }`}
-                                >
-                                  <TypeIcon className="h-4 w-4" aria-hidden="true" />
-                                </span>
-                                <div className="min-w-0">
-                                  <div className="truncate text-[13.5px] font-medium text-[color:var(--title)]">
-                                    {res.title}
-                                  </div>
-                                  <div className="mt-0.5 flex items-center gap-2 text-[12px] text-[color:var(--faint)]">
-                                    <span>{res.meta}</span>
-                                    <span aria-hidden="true">·</span>
-                                    <span>{res.site}</span>
-                                  </div>
-                                </div>
-                              </div>
-                              <ChevronRight
-                                className="h-4 w-4 shrink-0 text-[color:var(--faint)]"
-                                aria-hidden="true"
-                              />
-                            </button>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  )}
-
-                  {/* Quiet keyboard hint footer + jump feedback */}
-                  <div className="flex items-center justify-between gap-3 border-t border-[color:var(--line)] bg-[color:var(--bg-soft)] px-4 py-2 font-mono text-[12px] text-[color:var(--faint)]">
-                    <span className="truncate">
-                      {selectedJumpTitle
-                        ? locale === 'zh'
-                          ? `已定位：${selectedJumpTitle}`
-                          : `Jumped: ${selectedJumpTitle}`
-                        : locale === 'zh'
-                          ? '↑↓ 选择 · ↵ 跳转'
-                          : '↑↓ navigate · ↵ jump'}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={openVideoMode}
-                      className="inline-flex shrink-0 cursor-pointer items-center gap-1 font-sans text-[12px] font-medium text-[color:var(--accent)] hover:underline"
-                    >
-                      <Play className="h-3 w-3 fill-current" aria-hidden="true" />
-                      <span>{ui.modeVideo}</span>
-                    </button>
-                  </div>
+              <div className="k-card overflow-hidden">
+                {/* Search input row */}
+                <div className="flex items-center gap-2.5 border-b border-[color:var(--line)] px-4 py-3.5">
+                  <Search
+                    className="h-4 w-4 shrink-0 text-[color:var(--faint)]"
+                    aria-hidden="true"
+                  />
+                  <input
+                    type="text"
+                    value={searchText}
+                    onChange={(e) => {
+                      setSearchText(e.target.value);
+                      setSelectedJumpTitle(null);
+                    }}
+                    onKeyDown={handleSearchKeyDown}
+                    placeholder={ui.searchInputPlaceholder}
+                    aria-label={ui.searchInputPlaceholder}
+                    className="w-full bg-transparent text-[14px] text-[color:var(--title)] outline-none placeholder:text-[color:var(--faint)]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearchText('');
+                      setSelectedJumpTitle(null);
+                    }}
+                    className="hidden shrink-0 cursor-pointer rounded-[5px] bg-[color:var(--bg-soft)] px-1.5 py-0.5 font-mono text-[12px] text-[color:var(--faint)] [box-shadow:inset_0_0_0_0.5px_var(--line)] hover:text-[color:var(--title)] sm:inline-block"
+                  >
+                    ESC
+                  </button>
                 </div>
-              ) : (
-                /* Clean light-bordered 24s DeepSeek recording stage */
-                <div className="k-card overflow-hidden">
-                  <div className="flex items-center justify-between border-b border-[color:var(--line)] px-4 py-2.5">
-                    <span className="inline-flex items-center gap-2 text-[12.5px] font-medium text-[color:var(--muted)]">
-                      <span
-                        className={`h-2 w-2 rounded-full ${
-                          isPlaying ? 'bg-[color:var(--accent)]' : 'bg-[color:var(--faint)]'
-                        }`}
-                        aria-hidden="true"
-                      />
-                      <span>{ui.videoBadge}</span>
-                    </span>
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={togglePlay}
-                        aria-label={isPlaying ? ui.videoPause : ui.videoPlay}
-                        className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[7px] bg-[color:var(--bg-soft)] text-[color:var(--title)] [box-shadow:inset_0_0_0_0.5px_var(--line)] hover:bg-[color:var(--wash)]"
-                      >
-                        {isPlaying ? (
-                          <Pause className="h-3.5 w-3.5" aria-hidden="true" />
-                        ) : (
-                          <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
-                        )}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => seekChapter(0)}
-                        aria-label={ui.videoRestart}
-                        className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[7px] bg-[color:var(--bg-soft)] text-[color:var(--muted)] [box-shadow:inset_0_0_0_0.5px_var(--line)] hover:text-[color:var(--title)]"
-                      >
-                        <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                      </button>
-                    </div>
-                  </div>
 
-                  <div className="relative bg-[color:var(--bg-soft)]">
-                    <video
-                      ref={videoRef}
-                      width="1200"
-                      height="676"
-                      className="block aspect-[1200/676] w-full cursor-pointer object-contain"
-                      poster="/media/ophel-demo-poster.webp"
-                      muted
-                      playsInline
-                      loop
-                      preload="none"
-                      onCanPlay={() => setIsBuffering(false)}
-                      onWaiting={() => setIsBuffering(true)}
-                      onPlaying={() => {
-                        setIsBuffering(false);
-                        setIsPlaying(true);
-                      }}
-                      onPlay={() => setIsPlaying(true)}
-                      onPause={() => setIsPlaying(false)}
-                      onTimeUpdate={() => {
-                        const v = videoRef.current;
-                        if (!v) return;
-                        const t = v.currentTime;
-                        setVideoTime(t);
-                        const idx = chapters.findIndex((c) => t >= c.startSec && t < c.endSec);
-                        if (idx !== -1) setActiveChapter(idx);
-                      }}
-                      onClick={togglePlay}
+                {/* Scope filter bar */}
+                <div className="flex items-center gap-1.5 border-b border-[color:var(--line)] bg-[color:var(--bg-soft)] px-4 py-2">
+                  {(
+                    [
+                      { id: 'all', label: ui.filterAll },
+                      { id: 'outline', label: ui.filterOutline },
+                      { id: 'chats', label: ui.filterChats },
+                      { id: 'prompts', label: ui.filterPrompts },
+                    ] as const
+                  ).map((tab) => (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setSearchFilter(tab.id)}
+                      className={`cursor-pointer rounded-[6px] px-2.5 py-1 text-[12px] font-medium transition-colors ${
+                        searchFilter === tab.id
+                          ? 'bg-[color:var(--card)] text-[color:var(--title)] [box-shadow:var(--shadow)]'
+                          : 'text-[color:var(--muted)] hover:text-[color:var(--title)]'
+                      }`}
                     >
-                      {hasLoadedVideo && (
-                        <>
-                          <source src="/media/ophel-demo.webm" type="video/webm" />
-                          <source src="/media/ophel-demo.mp4" type="video/mp4" />
-                        </>
-                      )}
-                    </video>
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
 
-                    {isBuffering && (
-                      <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-black/75 px-3 py-1 text-[12px] text-white backdrop-blur-sm">
-                          <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
-                          <span>{ui.videoLoading}</span>
-                        </span>
-                      </div>
-                    )}
+                {/* Live results with empty state and click/keyboard selection */}
+                {filteredResults.length === 0 ? (
+                  <div className="px-4 py-10 text-center text-[13.5px] text-[color:var(--muted)]">
+                    {locale === 'zh'
+                      ? `未找到匹配「${searchText}」的结果，按 ESC 清空筛选`
+                      : `No matches for “${searchText}”. Press ESC to clear.`}
                   </div>
-
-                  {/* Minimal 4-chapter hairline progress bar */}
-                  <div className="grid grid-cols-4 gap-2 border-t border-[color:var(--line)] p-3">
-                    {chapters.map((ch, idx) => {
-                      let pct = 0;
-                      if (idx < activeChapter) pct = 100;
-                      else if (idx === activeChapter) {
-                        pct = Math.min(
-                          100,
-                          Math.max(
-                            0,
-                            ((videoTime - ch.startSec) / (ch.endSec - ch.startSec)) * 100,
-                          ),
-                        );
-                      }
+                ) : (
+                  <ul className="divide-y divide-[color:var(--line)]">
+                    {filteredResults.map((res, idx) => {
+                      const TypeIcon =
+                        res.type === 'outline'
+                          ? ListTree
+                          : res.type === 'chats'
+                            ? Folder
+                            : Sparkles;
+                      const isSelected = idx === searchActiveIdx;
                       return (
-                        <button
-                          key={ch.id}
-                          type="button"
-                          onClick={() => seekChapter(idx)}
-                          className="group cursor-pointer text-left"
-                        >
-                          <div className="h-1 w-full overflow-hidden rounded-full bg-[color:var(--line)]">
-                            <div
-                              className="h-full rounded-full bg-[color:var(--accent)] transition-[width] duration-150"
-                              style={{ width: `${pct}%` }}
-                            />
-                          </div>
-                          <span
-                            className={`mt-1.5 block truncate text-[12px] transition-colors ${
-                              idx === activeChapter
-                                ? 'font-medium text-[color:var(--title)]'
-                                : 'text-[color:var(--faint)] group-hover:text-[color:var(--title)]'
+                        <li key={res.id}>
+                          <button
+                            type="button"
+                            onClick={() => triggerSearchSelect(idx)}
+                            onMouseEnter={() => setSearchActiveIdx(idx)}
+                            className={`flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 text-left transition-colors ${
+                              isSelected ? 'bg-[color:var(--wash)]' : 'hover:bg-[color:var(--wash)]'
                             }`}
                           >
-                            {ch.label}
-                          </span>
-                        </button>
+                            <div className="flex min-w-0 items-center gap-3">
+                              <span
+                                className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] [box-shadow:inset_0_0_0_0.5px_var(--line)] ${
+                                  isSelected
+                                    ? 'bg-[color:var(--accent-tint)] text-[color:var(--accent)]'
+                                    : 'bg-[color:var(--bg-soft)] text-[color:var(--muted)]'
+                                }`}
+                              >
+                                <TypeIcon className="h-4 w-4" aria-hidden="true" />
+                              </span>
+                              <div className="min-w-0">
+                                <div className="truncate text-[13.5px] font-medium text-[color:var(--title)]">
+                                  {res.title}
+                                </div>
+                                <div className="mt-0.5 flex items-center gap-2 text-[12px] text-[color:var(--faint)]">
+                                  <span>{res.meta}</span>
+                                  <span aria-hidden="true">·</span>
+                                  <span>{res.site}</span>
+                                </div>
+                              </div>
+                            </div>
+                            <ChevronRight
+                              className="h-4 w-4 shrink-0 text-[color:var(--faint)]"
+                              aria-hidden="true"
+                            />
+                          </button>
+                        </li>
                       );
                     })}
-                  </div>
+                  </ul>
+                )}
+
+                {/* Quiet keyboard hint footer + jump feedback */}
+                <div className="flex items-center justify-between gap-3 border-t border-[color:var(--line)] bg-[color:var(--bg-soft)] px-4 py-2 font-mono text-[12px] text-[color:var(--faint)]">
+                  <span className="truncate">
+                    {selectedJumpTitle
+                      ? locale === 'zh'
+                        ? `已定位：${selectedJumpTitle}`
+                        : `Jumped: ${selectedJumpTitle}`
+                      : locale === 'zh'
+                        ? '↑↓ 选择 · ↵ 跳转'
+                        : '↑↓ navigate · ↵ jump'}
+                  </span>
+                  <span className="shrink-0">{ui.searchShortcutNote}</span>
                 </div>
-              )}
+              </div>
             </div>
           </div>
         </div>
