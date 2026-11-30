@@ -1,0 +1,608 @@
+---
+import {
+  CHROME_STORE_URL,
+  EDGE_STORE_URL,
+  FIREFOX_STORE_URL,
+  GITHUB_RELEASES_URL,
+  GREASYFORK_URL,
+  SCRIPTCAT_URL,
+} from '../i18n';
+import { getLatestVersion } from '../lib/changelog';
+import {
+  BUILTIN_PLATFORM_COUNT,
+  DARK_INVERT_SITE_PACKS,
+  SITE_PACK_COUNT,
+  getSitePacks,
+  getSupportedPlatforms,
+} from '../lib/supported-platforms';
+
+interface Props {
+  locale: 'en' | 'zh';
+}
+
+const { locale } = Astro.props;
+const isZh = locale === 'zh';
+const latestVersion = getLatestVersion();
+const builtInSites = getSupportedPlatforms(locale);
+const sitePacks = getSitePacks(locale);
+
+const ui = isZh
+  ? {
+      title: '安装 Ophel Atlas',
+      ledeParts: [
+        '开源免费（GPLv3），无需注册账号。',
+        '开箱支持主流内置 AI 平台与持续扩充的',
+        '社区站点适配包。',
+      ],
+      latestLabel: (v: string) => `当前最新 v${v}`,
+      platformSummary: `${BUILTIN_PLATFORM_COUNT} 个内置平台 + ${SITE_PACK_COUNT} 个适配包`,
+      changelogText: '更新日志',
+      changelogHref: '/zh/changelog/',
+      installGuideText: '安装文档',
+      installGuideHref: 'https://ophel.app/docs/zh/installation',
+      sitePacksDocsText: '了解适配中心',
+      sitePacksDocsHref: 'https://ophel.app/docs/zh/enhancements/site-extensions',
+      officialTitle: '官方浏览器商店',
+      officialHint: '推荐方式 · 自动更新',
+      recommendedBadge: '推荐',
+      currentBrowserBadge: '当前浏览器',
+      otherTitle: '脚本管理器与实验支持',
+      otherHint: '油猴脚本与 macOS Safari',
+      githubTitle: 'GitHub Releases（离线与手动安装）',
+      githubBadge: '离线构建',
+      githubDesc:
+        '每次发布均第一时间提供 Chrome (.zip)、Firefox 未签名 (.zip)、Safari 实验包 (.zip) 与油猴脚本 (.user.js)。各浏览器应用商店因独立审核队列，上架时间可能比 GitHub 晚 1–3 天。',
+      githubCta: '打开 GitHub Releases',
+      builtInTitle: '内置主流 AI 平台',
+      builtInHint: '安装即用，无需额外配置',
+      packsTitle: '社区站点适配包',
+      packsHint: '在「设置 → 适配中心」一键启用',
+      selfHostedLabel: '自部署',
+      quickStartTitle: '三步快速上手',
+      steps: [
+        {
+          num: '01',
+          title: '安装对应浏览器的 Ophel 扩展',
+          desc: '选择上方任一商店或脚本渠道完成安装，无需注册账号，也无需配置 API Key。',
+        },
+        {
+          num: '02',
+          title: '打开任意受支持的 AI 网站',
+          desc: '访问 ChatGPT、Gemini、Claude、DeepSeek、豆包 / Dola 等主流平台，或在「设置 → 适配中心」启用更多适配包。',
+        },
+        {
+          num: '03',
+          title: '开始使用大纲、对话管理与全局搜索',
+          descBefore: 'Ophel 面板会自动停靠在对话页一侧；随时按下',
+          descAfter: '即可唤起全局语法搜索。',
+        },
+      ],
+    }
+  : {
+      title: 'Install Ophel Atlas',
+      ledeParts: [
+        'Free and open-source (GPLv3), no account required.',
+        'Works across major built-in AI platforms and an expanding library of community Site Packs.',
+      ],
+      latestLabel: (v: string) => `Latest v${v}`,
+      platformSummary: `${BUILTIN_PLATFORM_COUNT} built-in platforms + ${SITE_PACK_COUNT} Site Packs`,
+      changelogText: 'Changelog',
+      changelogHref: '/changelog/',
+      installGuideText: 'Install guide',
+      installGuideHref: 'https://ophel.app/docs/installation',
+      sitePacksDocsText: 'About Site Packs',
+      sitePacksDocsHref: 'https://ophel.app/docs/enhancements/site-extensions',
+      officialTitle: 'Official browser stores',
+      officialHint: 'Recommended · Automatic updates',
+      recommendedBadge: 'Recommended',
+      currentBrowserBadge: 'Your browser',
+      otherTitle: 'Userscripts & experimental builds',
+      otherHint: 'Tampermonkey, ScriptCat & macOS Safari',
+      githubTitle: 'GitHub Releases (Offline & Manual)',
+      githubBadge: 'Direct packages',
+      githubDesc:
+        'Tagged builds (Chrome .zip, unsigned Firefox .zip, experimental macOS Safari .zip, and .user.js) publish immediately on GitHub Releases. Browser web stores review updates separately and may roll out 1–3 days later.',
+      githubCta: 'Open GitHub Releases',
+      builtInTitle: 'Built-in AI platforms',
+      builtInHint: 'Ready out of the box',
+      packsTitle: 'Community Site Packs',
+      packsHint: 'One-click enable in Settings → Site Packs',
+      selfHostedLabel: 'Self-hosted',
+      quickStartTitle: 'Quick start in 3 steps',
+      steps: [
+        {
+          num: '01',
+          title: 'Install Ophel for your browser',
+          desc: 'Pick any official store or userscript channel above. No account or API key required.',
+        },
+        {
+          num: '02',
+          title: 'Open any supported AI site',
+          desc: 'Visit ChatGPT, Gemini, Claude, Gemini Notebook, DeepSeek, or enable additional packs in Settings → Site Packs.',
+        },
+        {
+          num: '03',
+          title: 'Navigate with outlines, chats & Global Search',
+          descBefore: 'The Ophel panel docks beside your conversation. Press',
+          descAfter: 'anytime to open Global Search.',
+        },
+      ],
+    };
+
+const officialChannels = [
+  {
+    key: 'chrome',
+    name: 'Chrome',
+    icon: '/icons/chrome.svg',
+    invertOnDark: false,
+    recommended: true,
+    desc: isZh
+      ? '从 Chrome 网上应用店安装，适用于 Chrome、Brave、Arc、Vivaldi 及所有 Chromium 内核浏览器。'
+      : 'Install from the Chrome Web Store. Works on Chrome, Brave, Arc, Vivaldi, and Chromium browsers.',
+    cta: isZh ? '安装到 Chrome' : 'Install on Chrome',
+    href: CHROME_STORE_URL,
+    note: isZh ? 'Chrome 88+ · 自动更新' : 'Chrome 88+ · Auto updates',
+  },
+  {
+    key: 'edge',
+    name: 'Microsoft Edge',
+    icon: '/icons/edge.svg',
+    invertOnDark: false,
+    recommended: false,
+    desc: isZh
+      ? '从 Microsoft Edge 外接程序商店直接安装，无需跨区即可在 Edge 中高速下载与更新。'
+      : 'Install directly from the Microsoft Edge Add-ons store for native Edge updates.',
+    cta: isZh ? '安装到 Edge' : 'Install on Edge',
+    href: EDGE_STORE_URL,
+    note: isZh ? 'Edge 88+ · 官方商店' : 'Edge 88+ · Edge Add-ons',
+  },
+  {
+    key: 'firefox',
+    name: 'Firefox',
+    icon: '/icons/firefox.svg',
+    invertOnDark: false,
+    recommended: false,
+    desc: isZh
+      ? '从 Mozilla Firefox 附加组件商店安装，具备完整功能体验与本地隐私保护。'
+      : 'Install from Mozilla Firefox Add-ons with full feature parity and local-only privacy.',
+    cta: isZh ? '安装到 Firefox' : 'Install on Firefox',
+    href: FIREFOX_STORE_URL,
+    note: isZh ? 'Firefox 109+ · AMO 签名' : 'Firefox 109+ · AMO signed',
+  },
+];
+
+const secondaryChannels = [
+  {
+    id: 'userscript',
+    key: 'tampermonkey',
+    name: isZh ? 'Tampermonkey 油猴脚本' : 'Tampermonkey',
+    icon: '/icons/tampermonkey.svg',
+    invertOnDark: true,
+    badge: null as string | null,
+    badgeTone: 'neutral' as const,
+    desc: isZh
+      ? '通过 Greasy Fork 安装油猴脚本版本，适用于已安装 Tampermonkey 或 Violentmonkey 的浏览器。'
+      : 'Install as a userscript via Greasy Fork in any browser with Tampermonkey or Violentmonkey.',
+    cta: isZh ? '从 Greasy Fork 安装' : 'Install via Greasy Fork',
+    href: GREASYFORK_URL,
+    note: isZh ? '需要 Tampermonkey / Violentmonkey' : 'Requires Tampermonkey or Violentmonkey',
+  },
+  {
+    id: undefined,
+    key: 'scriptcat',
+    name: isZh ? 'ScriptCat 脚本猫' : 'ScriptCat',
+    icon: '/icons/scriptcat.png',
+    invertOnDark: false,
+    badge: null as string | null,
+    badgeTone: 'neutral' as const,
+    desc: isZh
+      ? '从 ScriptCat 脚本站一键安装，适合偏好使用脚本猫管理器的用户。'
+      : 'Install the userscript directly from ScriptCat if you use the ScriptCat manager.',
+    cta: isZh ? '从 ScriptCat 安装' : 'Install via ScriptCat',
+    href: SCRIPTCAT_URL,
+    note: isZh ? '需要 ScriptCat 脚本猫管理器' : 'Requires ScriptCat manager',
+  },
+  {
+    id: 'safari',
+    key: 'safari',
+    name: 'Safari',
+    icon: '/icons/safari.svg',
+    invertOnDark: false,
+    badge: isZh ? 'macOS 实验版' : 'macOS · Experimental',
+    badgeTone: 'amber' as const,
+    desc: isZh
+      ? '从 GitHub Releases 下载 macOS 桌面端实验扩展包，通过开发者功能加载。临时扩展在 24 小时后或退出 Safari 时会自动移除。'
+      : 'Download the experimental Safari Web Extension ZIP from GitHub Releases for macOS Safari. Temporary extensions expire after 24 hours or when Safari quits.',
+    cta: isZh ? '前往 GitHub 下载' : 'Download on GitHub',
+    href: GITHUB_RELEASES_URL,
+    note: isZh
+      ? 'macOS Safari · 开发者 → 添加临时扩展'
+      : 'macOS Safari · Developer → Add Temporary Extension',
+  },
+];
+---
+
+<div class="dl-wrap">
+  <!-- Centered Editorial Masthead -->
+  <header class="dl-masthead">
+    <h1 class="k-h1">{ui.title}</h1>
+    <p class="k-lede mt-4">
+      {
+        isZh ? (
+          <>
+            <span class="inline-block">{ui.ledeParts[0]}</span>
+            <br class="hidden sm:inline" />
+            <span>
+              {ui.ledeParts[1]}
+              <span class="inline-block">{ui.ledeParts[2]}</span>
+            </span>
+          </>
+        ) : (
+          ui.ledeParts.map((part, idx) => (
+            <span class={idx > 0 ? 'inline sm:ml-1' : 'inline-block'}>{part}</span>
+          ))
+        )
+      }
+    </p>
+
+    <div
+      class="mt-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-[13px] text-[color:var(--faint)] tabular-nums"
+    >
+      {
+        latestVersion && (
+          <>
+            <span class="font-mono text-[color:var(--muted)]">{ui.latestLabel(latestVersion)}</span>
+            <span aria-hidden="true">·</span>
+          </>
+        )
+      }
+      <span>{ui.platformSummary}</span>
+      <span class="hidden sm:inline" aria-hidden="true">·</span>
+      <span class="inline-flex items-center gap-3">
+        <a href={ui.changelogHref} class="dl-meta-link">
+          <span>{ui.changelogText}</span>
+          <span aria-hidden="true" class="text-[11px] opacity-70">↗</span>
+        </a>
+        <span aria-hidden="true">·</span>
+        <a href={ui.installGuideHref} class="dl-meta-link">
+          <span>{ui.installGuideText}</span>
+          <span aria-hidden="true" class="text-[11px] opacity-70">↗</span>
+        </a>
+      </span>
+    </div>
+  </header>
+
+  <!-- Tier 1: Official Browser Stores -->
+  <section class="dl-section" aria-labelledby="dl-official-heading">
+    <div class="dl-section-head">
+      <h2 id="dl-official-heading" class="dl-section-title">{ui.officialTitle}</h2>
+      <span class="dl-section-hint">{ui.officialHint}</span>
+    </div>
+
+    <div class="grid gap-4 md:grid-cols-3">
+      {
+        officialChannels.map((ch) => (
+          <article
+            class="dl-card"
+            data-channel={ch.key}
+            data-recommended={ch.recommended ? 'true' : 'false'}
+          >
+            <div class="flex items-start justify-between gap-3">
+              <div class="dl-icon-box">
+                <img
+                  src={ch.icon}
+                  alt=""
+                  width="26"
+                  height="26"
+                  class={`h-[26px] w-[26px] object-contain ${ch.invertOnDark ? 'icon-invert-on-dark' : ''}`}
+                />
+              </div>
+              {ch.recommended ? (
+                <span class="dl-badge dl-badge--accent" data-badge-role="status">
+                  {ui.recommendedBadge}
+                </span>
+              ) : (
+                <span class="dl-badge dl-badge--accent" data-badge-role="detected" hidden>
+                  {ui.currentBrowserBadge}
+                </span>
+              )}
+            </div>
+
+            <h3 class="mt-4 font-display text-[17px] font-semibold tracking-[-0.015em] text-[color:var(--title)]">
+              {ch.name}
+            </h3>
+            <p class="mt-2 mb-5 flex-1 text-[13.5px] leading-[1.65] text-[color:var(--muted)]">
+              {ch.desc}
+            </p>
+
+            <div class="mt-auto">
+              <a
+                href={ch.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-cta-btn={ch.key}
+                class={`${ch.recommended ? 'k-btn-primary' : 'k-btn-secondary'} w-full justify-center text-[13.5px]`}
+              >
+                <span>{ch.cta}</span>
+                <span aria-hidden="true" class="text-[12px] opacity-75">
+                  ↗
+                </span>
+              </a>
+              <p class="mt-2.5 mb-0 text-center font-mono text-[12px] text-[color:var(--faint)]">
+                {ch.note}
+              </p>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- Tier 2: Userscripts & Experimental Safari -->
+  <section class="dl-section" aria-labelledby="dl-other-heading">
+    <div class="dl-section-head">
+      <h2 id="dl-other-heading" class="dl-section-title">{ui.otherTitle}</h2>
+      <span class="dl-section-hint">{ui.otherHint}</span>
+    </div>
+
+    <div class="grid gap-4 md:grid-cols-3">
+      {
+        secondaryChannels.map((ch) => (
+          <article id={ch.id} class="dl-card dl-card--secondary scroll-mt-24" data-channel={ch.key}>
+            <div class="flex items-start justify-between gap-3">
+              <div class="dl-icon-box">
+                <img
+                  src={ch.icon}
+                  alt=""
+                  width="24"
+                  height="24"
+                  class={`h-6 w-6 object-contain ${ch.invertOnDark ? 'icon-invert-on-dark' : ''}`}
+                />
+              </div>
+              {ch.badge && (
+                <span
+                  class={`dl-badge ${ch.badgeTone === 'amber' ? 'dl-badge--amber' : 'dl-badge--neutral'}`}
+                >
+                  {ch.badge}
+                </span>
+              )}
+            </div>
+
+            <h3 class="mt-4 font-display text-[16px] font-semibold tracking-[-0.015em] text-[color:var(--title)]">
+              {ch.name}
+            </h3>
+            <p class="mt-2 mb-5 flex-1 text-[13.5px] leading-[1.65] text-[color:var(--muted)]">
+              {ch.desc}
+            </p>
+
+            <div class="mt-auto">
+              <a
+                href={ch.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="k-btn-secondary k-btn-sm w-full justify-center"
+              >
+                <span>{ch.cta}</span>
+                <span aria-hidden="true" class="text-[11px] opacity-75">
+                  ↗
+                </span>
+              </a>
+              <p class="mt-2.5 mb-0 font-mono text-[12px] text-[color:var(--faint)]">{ch.note}</p>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- Tier 3: Unified GitHub Releases & Store Rollout Notice Band -->
+  <section class="dl-section" aria-labelledby="dl-github-heading">
+    <div class="dl-release-band">
+      <div class="flex min-w-0 items-start gap-4">
+        <div class="dl-icon-box shrink-0">
+          <img
+            src="/icons/github.svg"
+            alt=""
+            width="22"
+            height="22"
+            class="h-[22px] w-[22px] object-contain icon-invert-on-dark"
+          />
+        </div>
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <h2
+              id="dl-github-heading"
+              class="m-0 font-display text-[15.5px] font-semibold text-[color:var(--title)]"
+            >
+              {ui.githubTitle}
+            </h2>
+            <span class="dl-badge dl-badge--neutral">{ui.githubBadge}</span>
+          </div>
+          <p
+            class="mt-1.5 mb-0 max-w-[66ch] text-[13.5px] leading-[1.68] text-[color:var(--muted)]"
+          >
+            {ui.githubDesc}
+          </p>
+        </div>
+      </div>
+
+      <div
+        class="flex shrink-0 flex-wrap items-center gap-3 md:flex-col md:items-end md:justify-center"
+      >
+        <a
+          href={GITHUB_RELEASES_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="k-btn-secondary k-btn-sm whitespace-nowrap"
+        >
+          <span>{ui.githubCta}</span>
+          <span aria-hidden="true" class="text-[11px] opacity-75">↗</span>
+        </a>
+        <a href={ui.installGuideHref} class="dl-meta-link text-[12.5px]">
+          <span>{ui.installGuideText}</span>
+          <span aria-hidden="true" class="text-[11px] opacity-70">↗</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Supported Platforms & Site Packs Directory (reuses .k-agent-card system pattern) -->
+  <section class="dl-section" aria-labelledby="dl-platforms-heading">
+    <div class="dl-section-head">
+      <div class="flex items-baseline gap-2.5">
+        <h2 id="dl-platforms-heading" class="dl-section-title">{ui.builtInTitle}</h2>
+        <span class="font-mono text-[12.5px] text-[color:var(--faint)] tabular-nums">
+          {BUILTIN_PLATFORM_COUNT}
+        </span>
+      </div>
+      <span class="dl-section-hint">{ui.builtInHint}</span>
+    </div>
+
+    <ul class="m-0 grid list-none grid-cols-2 gap-2 p-0 sm:grid-cols-3 md:grid-cols-4">
+      {
+        builtInSites.map((site) => (
+          <li>
+            <a
+              href={site.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={site.domain}
+              class="k-agent-card select-none"
+            >
+              <span class="flex min-w-0 items-center gap-2.5">
+                <img
+                  src={site.iconSrc}
+                  alt=""
+                  width="18"
+                  height="18"
+                  decoding="async"
+                  class={`h-[18px] w-[18px] shrink-0 rounded-[4px] object-contain ${
+                    site.iconVariant === 'inverted' ? 'icon-invert-on-dark' : ''
+                  }`}
+                />
+                <span class="truncate text-[13px] font-medium text-[color:var(--ink)]">
+                  {site.label}
+                </span>
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="dl-section-head mt-10">
+      <div class="flex items-baseline gap-2.5">
+        <h2 class="dl-section-title">{ui.packsTitle}</h2>
+        <span class="font-mono text-[12.5px] text-[color:var(--faint)] tabular-nums">
+          {SITE_PACK_COUNT}
+        </span>
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="dl-section-hint">{ui.packsHint}</span>
+        <a href={ui.sitePacksDocsHref} class="dl-meta-link text-[12.5px]">
+          <span>{ui.sitePacksDocsText}</span>
+          <span aria-hidden="true" class="text-[11px] opacity-70">↗</span>
+        </a>
+      </div>
+    </div>
+
+    <ul class="m-0 grid list-none grid-cols-2 gap-2 p-0 sm:grid-cols-3 md:grid-cols-4">
+      {
+        sitePacks.map((pack) => (
+          <li>
+            <a
+              href={pack.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={pack.domain}
+              class="k-agent-card select-none"
+            >
+              <span class="flex min-w-0 items-center gap-2.5">
+                <img
+                  src={pack.iconSrc}
+                  alt=""
+                  width="18"
+                  height="18"
+                  decoding="async"
+                  class={`h-[18px] w-[18px] shrink-0 rounded-[4px] object-contain ${
+                    DARK_INVERT_SITE_PACKS.has(pack.id) ? 'icon-invert-on-dark' : ''
+                  }`}
+                />
+                <span class="truncate text-[13px] font-medium text-[color:var(--ink)]">
+                  {pack.label}
+                </span>
+              </span>
+              {pack.category === 'self-hosted' && (
+                <span class="shrink-0 font-mono text-[12px] text-[color:var(--faint)]">
+                  {ui.selfHostedLabel}
+                </span>
+              )}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <!-- Quick Start in 3 Steps -->
+  <section class="dl-section" aria-labelledby="dl-steps-heading">
+    <div class="dl-steps-panel">
+      <h2 id="dl-steps-heading" class="dl-section-title mb-6">{ui.quickStartTitle}</h2>
+      <ol class="m-0 grid list-none gap-6 p-0 md:grid-cols-3">
+        {
+          ui.steps.map((step) => (
+            <li class="flex flex-col">
+              <span class="dl-step-num" aria-hidden="true">
+                {step.num}
+              </span>
+              <h3 class="mt-3.5 mb-1.5 font-display text-[15px] font-semibold text-[color:var(--title)]">
+                {step.title}
+              </h3>
+              {'desc' in step ? (
+                <p class="m-0 text-[13.5px] leading-[1.68] text-[color:var(--muted)]">
+                  {step.desc}
+                </p>
+              ) : (
+                <p class="m-0 text-[13.5px] leading-[1.68] text-[color:var(--muted)]">
+                  {step.descBefore} <kbd class="dl-kbd">Ctrl</kbd>
+                  <span class="mx-0.5 text-[color:var(--faint)]">/</span>
+                  <kbd class="dl-kbd">⌘</kbd>
+                  <span class="mx-0.5 text-[color:var(--faint)]">+</span>
+                  <kbd class="dl-kbd">K</kbd> {step.descAfter}
+                </p>
+              )}
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+</div>
+
+<script is:inline>
+  (function () {
+    try {
+      var ua = navigator.userAgent || '';
+      var detected = '';
+      if (/Edg\//i.test(ua)) detected = 'edge';
+      else if (/Firefox\//i.test(ua)) detected = 'firefox';
+
+      if (!detected) return;
+      var card = document.querySelector('.dl-card[data-channel="' + detected + '"]');
+      var chromeCard = document.querySelector('.dl-card[data-channel="chrome"]');
+      if (!card || !chromeCard) return;
+
+      var detectedBadge = card.querySelector('[data-badge-role="detected"]');
+      if (detectedBadge) detectedBadge.hidden = false;
+
+      var detectedBtn = card.querySelector('[data-cta-btn]');
+      var chromeBtn = chromeCard.querySelector('[data-cta-btn]');
+      if (detectedBtn && chromeBtn) {
+        chromeBtn.classList.remove('k-btn-primary');
+        chromeBtn.classList.add('k-btn-secondary');
+        detectedBtn.classList.remove('k-btn-secondary');
+        detectedBtn.classList.add('k-btn-primary');
+      }
+    } catch (e) {}
+  })();
+</script>

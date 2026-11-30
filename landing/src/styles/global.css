@@ -1964,6 +1964,225 @@ section[id] {
   color: var(--accent);
 }
 
+/* ─── Download & Install Page ─── */
+.dl-wrap {
+  width: min(1040px, 100% - 32px);
+  margin-inline: auto;
+}
+
+@media (min-width: 640px) {
+  .dl-wrap {
+    width: min(1040px, 100% - 48px);
+  }
+}
+
+.dl-masthead {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding-top: 40px;
+  padding-bottom: 40px;
+}
+
+@media (min-width: 640px) {
+  .dl-masthead {
+    padding-top: 68px;
+    padding-bottom: 52px;
+  }
+}
+
+.dl-meta-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--muted);
+  transition: color 140ms var(--ease);
+}
+
+.dl-meta-link:hover {
+  color: var(--title);
+}
+
+.dl-meta-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.dl-section {
+  margin-bottom: 44px;
+}
+
+@media (min-width: 640px) {
+  .dl-section {
+    margin-bottom: 56px;
+  }
+}
+
+.dl-section:last-child {
+  margin-bottom: 0;
+}
+
+.dl-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 16px;
+  margin-bottom: 16px;
+}
+
+.dl-section-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 16.5px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--title);
+}
+
+.dl-section-hint {
+  font-size: 13px;
+  color: var(--faint);
+}
+
+.dl-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  background: var(--card);
+  padding: 22px;
+  box-shadow: var(--shadow);
+  transition:
+    box-shadow 180ms var(--ease),
+    transform 180ms var(--ease);
+}
+
+.dl-card:hover {
+  box-shadow:
+    0 0 0 0.5px var(--line-strong),
+    0 8px 20px -12px rgba(24, 24, 27, 0.12);
+}
+
+[data-theme='dark'] .dl-card:hover {
+  box-shadow:
+    0 0 0 0.5px var(--line-strong),
+    0 12px 24px -14px rgba(0, 0, 0, 0.55);
+}
+
+.dl-card--secondary {
+  background: var(--card-subtle);
+}
+
+.dl-icon-box {
+  display: inline-flex;
+  height: 42px;
+  width: 42px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: var(--bg-soft);
+  box-shadow: inset 0 0 0 0.5px var(--line);
+}
+
+.dl-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 6px;
+  padding: 2.5px 8px;
+  font-size: 12px;
+  font-weight: 550;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.dl-badge[hidden] {
+  display: none;
+}
+
+.dl-badge--accent {
+  background: var(--accent-tint);
+  color: var(--accent);
+}
+
+.dl-badge--amber {
+  background: rgba(180, 83, 9, 0.1);
+  color: var(--tag-amber);
+}
+
+[data-theme='dark'] .dl-badge--amber {
+  background: rgba(251, 191, 36, 0.14);
+}
+
+.dl-badge--neutral {
+  background: var(--chip);
+  color: var(--muted);
+}
+
+.dl-release-band {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  border-radius: 14px;
+  background: var(--bg-soft);
+  padding: 20px 22px;
+  box-shadow: inset 0 0 0 0.5px var(--line-strong);
+}
+
+@media (min-width: 768px) {
+  .dl-release-band {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 22px 24px;
+  }
+}
+
+.dl-steps-panel {
+  border-radius: 16px;
+  background: var(--bg-soft);
+  padding: 24px 22px;
+  box-shadow: inset 0 0 0 0.5px var(--line);
+}
+
+@media (min-width: 640px) {
+  .dl-steps-panel {
+    padding: 28px 30px;
+  }
+}
+
+.dl-step-num {
+  display: inline-flex;
+  height: 26px;
+  width: 26px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  background: var(--accent-tint);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.dl-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 5px;
+  background: var(--card);
+  padding: 1px 6px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--title);
+  box-shadow: inset 0 0 0 0.5px var(--line-strong);
+}
+
 /* ─── Reduced Motion ─── */
 @media (prefers-reduced-motion: reduce) {
   html {

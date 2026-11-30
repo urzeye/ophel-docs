@@ -147,7 +147,13 @@ const themeToggleLabel = isZh ? '切换浅色或深色主题' : 'Toggle light or
           </span>
         </a>
 
-        <a href={t.installHref} class="k-btn-secondary k-btn-sm ml-0.5 sm:ml-1">
+        <a
+          href={t.installHref}
+          aria-current={isLinkActive(t.installHref) ? 'page' : undefined}
+          class={`k-btn-secondary k-btn-sm ml-0.5 whitespace-nowrap sm:ml-1 ${
+            isLinkActive(t.installHref) ? 'bg-[color:var(--wash)] text-[color:var(--title)]' : ''
+          }`}
+        >
           {t.install}
         </a>
       </div>

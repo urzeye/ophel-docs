@@ -315,7 +315,7 @@ export const SITE_PACK_COUNT = SITE_PACK_DEFINITIONS.length;
 export const TOTAL_SUPPORTED_SITES = BUILTIN_PLATFORM_COUNT + SITE_PACK_COUNT;
 
 // Only true alpha-transparent monochrome black SVGs should invert in dark mode
-export const DARK_INVERT_SITE_PACKS = new Set(['deepseek-harness', 'opencode-share', 'longcat']);
+export const DARK_INVERT_SITE_PACKS = new Set(['deepseek-harness']);
 
 export interface MarqueePlatformItem {
   id: string;
