@@ -658,7 +658,7 @@ export function ThanksOrbitView({ locale, data }: ThanksOrbitViewProps) {
 
       const rel = reachedReleases > 0 ? releases[reachedReleases - 1] : null;
       const tag = rel ? rel.tag : meta.predecessorTag;
-      const date = rel ? rel.date || slots[slot]?.latestDate || meta.endDate : meta.predecessorDate;
+      const date = rel ? rel.date : meta.predecessorDate;
       const replaying = mode === 'play';
 
       const sig = `${reachedPartners}:${reachedChanges}:${reachedReleases}:${epochIdx}:${slot}:${replaying}`;
@@ -1986,8 +1986,7 @@ export function ThanksOrbitView({ locale, data }: ThanksOrbitViewProps) {
                   <>
                     <b>{formatSlotReleases(hoveredSlot)}</b>
                     <span>
-                      {' · '}
-                      {hoveredSlot.latestDate}
+                      {hoveredSlot.latestDate ? ` · ${hoveredSlot.latestDate}` : ''}
                       {hoveredSlot.releases.some((r) => r.tag === meta.firstVersion)
                         ? isZh
                           ? ' · 扩展 + 油猴双形态'
@@ -2012,7 +2011,7 @@ export function ThanksOrbitView({ locale, data }: ThanksOrbitViewProps) {
               aria-valuemin={0}
               aria-valuemax={releases.length}
               aria-valuenow={hud.releases}
-              aria-valuetext={`${hud.tag} ${hud.date}`}
+              aria-valuetext={hud.date ? `${hud.tag} ${hud.date}` : hud.tag}
               onPointerDown={handleScrubDown}
               onPointerMove={handleScrubMove}
               onPointerUp={handleScrubUp}
@@ -2067,7 +2066,9 @@ export function ThanksOrbitView({ locale, data }: ThanksOrbitViewProps) {
                     aria-label={
                       slot.kind === 'predecessor'
                         ? `${meta.predecessorTag} (${meta.predecessorDate})`
-                        : `${formatSlotReleases(slot)} (${slot.latestDate})`
+                        : slot.latestDate
+                          ? `${formatSlotReleases(slot)} (${slot.latestDate})`
+                          : formatSlotReleases(slot)
                     }
                     onClick={() => apiRef.current?.tweenTo(slot.t)}
                   />

@@ -206,7 +206,7 @@ export function getThanksOrbitData(locale: 'en' | 'zh'): ThanksOrbitData {
     return { t: 1, tag: last.tag };
   };
 
-  // 2. Bucket predecessor (slot 0), rebuild bridge (slots 1..11), and all releases (slots 12..71)
+  // 2. Bucket predecessor (slot 0), rebuild bridge (slot 1), and all releases (slots 2..71)
   const slotBuckets: OrbitReleaseItem[][] = Array.from({ length: SLOT_COUNT }, () => []);
   for (const rel of releases) {
     const slotIdx = Math.min(
@@ -220,7 +220,6 @@ export function getThanksOrbitData(locale: 'en' | 'zh'): ThanksOrbitData {
   const maxSlotWeight = Math.max(1, ...rawWeights);
 
   let carryTag = PREDECESSOR_TAG;
-  let carryDate = PREDECESSOR_DATE;
 
   const slots: OrbitSlot[] = slotBuckets.map((list, idx) => {
     if (idx === 0) {
@@ -251,10 +250,18 @@ export function getThanksOrbitData(locale: 'en' | 'zh'): ThanksOrbitData {
     }
 
     const weight = rawWeights[idx];
+    let slotDate = '';
     if (list.length > 0) {
       const last = list[list.length - 1];
       carryTag = last.tag;
-      if (last.date) carryDate = last.date;
+      // Only record a real release date present in this slot — never carry over a stale
+      // earlier date or fabricate an interpolated date for legacy undated releases
+      for (let i = list.length - 1; i >= 0; i -= 1) {
+        if (list[i].date) {
+          slotDate = list[i].date;
+          break;
+        }
+      }
     }
     const barHeightPct =
       weight > 0 ? Math.round((16 + Math.pow(weight / maxSlotWeight, 0.72) * 84) * 10) / 10 : 12;
@@ -266,7 +273,7 @@ export function getThanksOrbitData(locale: 'en' | 'zh'): ThanksOrbitData {
       weight,
       barHeightPct,
       latestTag: carryTag,
-      latestDate: carryDate,
+      latestDate: slotDate,
       isMajor: list.some((r) => r.isMajor),
     };
   });

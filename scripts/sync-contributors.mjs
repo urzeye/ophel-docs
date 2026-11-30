@@ -106,6 +106,12 @@ function queryLocalGitFirstDate(login, name) {
   return candidates[0] ?? null;
 }
 
+function extractLastPageUrl(linkHeader) {
+  if (!linkHeader) return null;
+  const match = linkHeader.match(/<([^>]+)>;\s*rel="last"/);
+  return match?.[1] ?? null;
+}
+
 async function queryRemoteGitHubFirstDate(login) {
   try {
     const headers = {
@@ -115,12 +121,21 @@ async function queryRemoteGitHubFirstDate(login) {
     if (process.env.GITHUB_TOKEN) {
       headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
     }
-    const res = await fetch(
-      `https://api.github.com/repos/urzeye/ophel/commits?author=${encodeURIComponent(login)}&per_page=100`,
-      { headers },
-    );
+    const firstUrl = `https://api.github.com/repos/urzeye/ophel/commits?author=${encodeURIComponent(login)}&per_page=100`;
+    const res = await fetch(firstUrl, { headers });
     if (!res.ok) return null;
-    const commits = await res.json();
+
+    // GitHub returns newest commits first; jump straight to rel="last" when >100 commits exist
+    const lastPageUrl = extractLastPageUrl(res.headers.get("link"));
+    let commits;
+    if (lastPageUrl) {
+      const lastRes = await fetch(lastPageUrl, { headers });
+      if (!lastRes.ok) return null;
+      commits = await lastRes.json();
+    } else {
+      commits = await res.json();
+    }
+
     if (!Array.isArray(commits) || commits.length === 0) return null;
     const oldest = commits[commits.length - 1];
     const iso = oldest?.commit?.author?.date ?? oldest?.commit?.committer?.date;
