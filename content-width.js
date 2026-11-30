@@ -197,20 +197,38 @@
     { en: "https://ophel.app/changelog/", zh: "https://ophel.app/zh/changelog/" },
   ];
 
+  function normalizeHref(href) {
+    return href.replace(/\/+$/, "");
+  }
+
+  function resolveLocalizedHref(href, isZh) {
+    var normalized = normalizeHref(href);
+    for (var i = 0; i < LOCALIZED_SITE_LINKS.length; i += 1) {
+      var pair = LOCALIZED_SITE_LINKS[i];
+      if (
+        normalized === normalizeHref(pair.en) ||
+        normalized === normalizeHref(pair.zh)
+      ) {
+        return isZh ? pair.zh : pair.en;
+      }
+    }
+    return null;
+  }
+
+  function syncAnchorHref(anchor, isZh) {
+    var href = anchor.getAttribute("href");
+    if (!href) return;
+    var target = resolveLocalizedHref(href, isZh);
+    if (target && href !== target) {
+      anchor.setAttribute("href", target);
+    }
+  }
+
   function syncLocalizedSiteLinks() {
     var isZh = getLocale() === "zh";
     var links = document.querySelectorAll("a[href]");
     links.forEach(function (anchor) {
-      var href = anchor.getAttribute("href");
-      if (!href) return;
-      for (var i = 0; i < LOCALIZED_SITE_LINKS.length; i += 1) {
-        var pair = LOCALIZED_SITE_LINKS[i];
-        var target = isZh ? pair.zh : pair.en;
-        if ((href === pair.en || href === pair.zh) && href !== target) {
-          anchor.setAttribute("href", target);
-          break;
-        }
-      }
+      syncAnchorHref(anchor, isZh);
     });
   }
 
@@ -225,6 +243,18 @@
       syncLocalizedSiteLinks();
     });
   }
+
+  document.addEventListener(
+    "click",
+    function (e) {
+      var anchor =
+        e.target && e.target.closest ? e.target.closest("a[href]") : null;
+      if (anchor) {
+        syncAnchorHref(anchor, getLocale() === "zh");
+      }
+    },
+    true
+  );
 
   document.addEventListener("click", function (e) {
     var wrapper = document.getElementById("ophel-width-control");
