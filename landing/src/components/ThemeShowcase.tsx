@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Sparkles } from 'lucide-react';
+import { Moon, Sun } from 'lucide-react';
 import type { SiteTheme } from '../lib/theme';
 import { WorkspaceWindow, type WorkspaceTab } from './WorkspaceWindow';
 
@@ -343,6 +343,8 @@ export function ThemeShowcase({ locale = 'en' }: { locale?: 'en' | 'zh' }) {
   const overlayRef = useRef<HTMLDivElement | null>(null);
   const animRef = useRef<Animation | null>(null);
   const seqRef = useRef(0);
+  const lastLightIdRef = useRef<string>('google-gradient');
+  const lastDarkIdRef = useRef<string>('classic-dark');
 
   const [activeId, setActiveId] = useState<string>('google-gradient');
   const [activeTab, setActiveTab] = useState<WorkspaceTab>('chats');
@@ -368,7 +370,7 @@ export function ThemeShowcase({ locale = 'en' }: { locale?: 'en' | 'zh' }) {
       setActiveId((prev) => {
         const curr = SHOWCASE_PRESETS.find((p) => p.id === prev);
         if (curr && curr.mode === siteTheme) return prev;
-        return siteTheme === 'dark' ? 'classic-dark' : 'google-gradient';
+        return siteTheme === 'dark' ? lastDarkIdRef.current : lastLightIdRef.current;
       });
     };
 
@@ -398,6 +400,12 @@ export function ThemeShowcase({ locale = 'en' }: { locale?: 'en' | 'zh' }) {
     if (targetId === activeId) return;
     const nextPreset = SHOWCASE_PRESETS.find((p) => p.id === targetId);
     if (!nextPreset) return;
+
+    if (nextPreset.mode === 'light') {
+      lastLightIdRef.current = nextPreset.id;
+    } else {
+      lastDarkIdRef.current = nextPreset.id;
+    }
 
     const prefersReduced =
       typeof window !== 'undefined' &&
@@ -503,8 +511,8 @@ export function ThemeShowcase({ locale = 'en' }: { locale?: 'en' | 'zh' }) {
     };
   }, [transition]);
 
-  const handleQuickRadialToggle = (el: HTMLButtonElement) => {
-    const nextId = activePreset.mode === 'dark' ? 'porcelain' : 'dracula';
+  const handleModeToggle = (el: HTMLElement | null) => {
+    const nextId = activePreset.mode === 'dark' ? lastLightIdRef.current : lastDarkIdRef.current;
     triggerPresetChange(nextId, el);
   };
 
@@ -564,15 +572,33 @@ export function ThemeShowcase({ locale = 'en' }: { locale?: 'en' | 'zh' }) {
 
         <button
           type="button"
-          onClick={(e) => handleQuickRadialToggle(e.currentTarget)}
-          className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-[color:var(--card)] px-2.5 text-[12px] font-medium whitespace-nowrap text-[color:var(--title)] [box-shadow:var(--shadow)] transition-colors hover:bg-[color:var(--wash)]"
+          onClick={(e) => handleModeToggle(e.currentTarget)}
+          className="group inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-[color:var(--card)] px-2.5 text-[12px] font-medium whitespace-nowrap text-[color:var(--title)] [box-shadow:var(--shadow)] transition-colors hover:bg-[color:var(--wash)]"
         >
-          <Sparkles className="h-3.5 w-3.5 text-[color:var(--accent)]" aria-hidden="true" />
-          <span>{isZh ? '演示圆形扩散' : 'Radial demo'}</span>
+          {activePreset.mode === 'dark' ? (
+            <Sun
+              className="h-3.5 w-3.5 text-[color:var(--accent)] transition-transform duration-200 group-hover:rotate-12"
+              aria-hidden="true"
+            />
+          ) : (
+            <Moon
+              className="h-3.5 w-3.5 text-[color:var(--accent)] transition-transform duration-200 group-hover:-rotate-12"
+              aria-hidden="true"
+            />
+          )}
+          <span>
+            {activePreset.mode === 'dark'
+              ? isZh
+                ? '切到浅色'
+                : 'Light mode'
+              : isZh
+                ? '切到深色'
+                : 'Dark mode'}
+          </span>
         </button>
       </div>
 
-      {/* Live interactive workbench with true GPU clip-path circular expand/shrink transition */}
+      {/* Live interactive workbench with smooth circular clip-path theme transition */}
       <div
         ref={stageRef}
         data-testid="theme-showcase-stage"
@@ -588,10 +614,7 @@ export function ThemeShowcase({ locale = 'en' }: { locale?: 'en' | 'zh' }) {
             interactive={true}
             compact
             onActiveTabChange={setActiveTab}
-            onHeaderThemeToggle={(originEl) => {
-              const nextId = activePreset.mode === 'dark' ? 'google-gradient' : 'classic-dark';
-              triggerPresetChange(nextId, originEl);
-            }}
+            onHeaderThemeToggle={(originEl) => handleModeToggle(originEl)}
           />
         </div>
 
@@ -628,8 +651,8 @@ export function ThemeShowcase({ locale = 'en' }: { locale?: 'en' | 'zh' }) {
         </span>
         <span className="hidden sm:inline">
           {isZh
-            ? '点击上方任意色块或面板月亮图标，体验真实圆形扩散 / 收缩切换'
-            : 'Click any swatch above or the panel moon icon for real radial expand & shrink'}
+            ? '点击上方配色或面板日夜图标，预览面板与 AI 页面同步换肤'
+            : 'Click any swatch or the panel theme icon to preview live panel & page sync'}
         </span>
       </div>
     </div>

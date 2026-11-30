@@ -42,13 +42,13 @@ const VIDEO_CHAPTERS: Record<Locale, DemoChapter[]> = {
     { id: 'outline', label: '实时目录树', startSec: 0, endSec: 8 },
     { id: 'search', label: '关键词秒筛', startSec: 8, endSec: 14 },
     { id: 'anchor', label: '星标与锚点', startSec: 14, endSec: 21 },
-    { id: 'theme', label: '圆形切主题', startSec: 21, endSec: DURATION_SEC },
+    { id: 'theme', label: '深浅换肤', startSec: 21, endSec: DURATION_SEC },
   ],
   en: [
     { id: 'outline', label: 'Live Outline', startSec: 0, endSec: 8 },
     { id: 'search', label: 'Instant Filter', startSec: 8, endSec: 14 },
     { id: 'anchor', label: 'Stars & Anchors', startSec: 14, endSec: 21 },
-    { id: 'theme', label: 'Radial Theme', startSec: 21, endSec: DURATION_SEC },
+    { id: 'theme', label: 'Theme Switch', startSec: 21, endSec: DURATION_SEC },
   ],
 };
 
@@ -56,10 +56,13 @@ const getCopy = (locale: Locale, searchKey: string, themeKey: string) =>
   locale === 'zh'
     ? {
         detailCards: [
-          { title: '24 套预置主题', desc: '12 套浅色与 12 套深色方案，与宿主 AI 界面自然同步。' },
           {
-            title: '圆形扩散切换',
-            desc: `按 ${themeKey} 从光标位置平滑切换深浅色，夜间阅读不刺眼。`,
+            title: '24 套预置主题',
+            desc: '12 套浅色与 12 套深色方案按站点独立记忆，还支持自定义 CSS 精调细节。',
+          },
+          {
+            title: '深浅一键同步',
+            desc: `按 ${themeKey} 或跟随系统切换深浅色，AI 原生页面自动同步，夜间阅读不刺眼。`,
           },
           {
             title: '全键盘流操作',
@@ -105,11 +108,11 @@ const getCopy = (locale: Locale, searchKey: string, themeKey: string) =>
         detailCards: [
           {
             title: '24 built-in themes',
-            desc: '12 light and 12 dark presets that stay in sync with the host site.',
+            desc: '12 light and 12 dark presets remembered per site, plus live Custom CSS.',
           },
           {
-            title: 'Radial theme switch',
-            desc: `Press ${themeKey} for a smooth circular light-to-dark transition from your cursor.`,
+            title: 'Instant light & dark sync',
+            desc: `Press ${themeKey} or follow system mode — the host AI site switches with Ophel.`,
           },
           {
             title: 'Keyboard-first controls',

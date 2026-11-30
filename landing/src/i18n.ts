@@ -48,7 +48,7 @@ const en = {
   },
   features: {
     title: 'Every detail, considered',
-    desc: '24 light and dark themes, radial transitions, and keyboard-first shortcuts crafted like a native desktop tool.',
+    desc: '24 light and dark themes, automatic host-site sync, and keyboard-first shortcuts crafted like a native desktop tool.',
     items: [
       {
         code: 'PNG · MD · ZIP',
@@ -258,7 +258,7 @@ const zh = {
   },
   features: {
     title: '每个细节，都打磨过',
-    desc: '24 套浅深预置主题、圆形扩散深浅切换与全键盘操作，按原生工具的标准来做。',
+    desc: '24 套浅深预置主题、宿主页面深浅同步与全键盘操作，按原生工具的标准来做。',
     items: [
       {
         code: 'PNG · MD · ZIP',

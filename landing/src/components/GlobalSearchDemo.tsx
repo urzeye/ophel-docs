@@ -142,7 +142,7 @@ const SEARCH_ENTRIES: Record<Locale, SearchEntry[]> = {
     {
       id: 's-1',
       category: 'settings',
-      title: '外观主题 · 24 套浅深预置与圆形扩散切换',
+      title: '外观主题 · 24 套浅深预置与自定义 CSS',
       meta: '设置 → 外观主题',
     },
     {
@@ -257,7 +257,7 @@ const SEARCH_ENTRIES: Record<Locale, SearchEntry[]> = {
     {
       id: 's-1',
       category: 'settings',
-      title: 'Appearance · 24 Built-in Themes & Radial Switch',
+      title: 'Appearance · 24 Built-in Themes & Custom CSS',
       meta: 'Settings → Appearance',
     },
     {
