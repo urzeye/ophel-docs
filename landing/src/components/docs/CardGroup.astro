@@ -1,0 +1,12 @@
+---
+interface Props {
+  cols?: number;
+}
+
+const { cols = 2 } = Astro.props;
+const clampedCols = Math.max(1, Math.min(4, Number(cols) || 2));
+---
+
+<div class={`docs-card-group docs-card-group--cols-${clampedCols}`}>
+  <slot />
+</div>

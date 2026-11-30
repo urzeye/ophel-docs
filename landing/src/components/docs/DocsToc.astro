@@ -1,0 +1,75 @@
+---
+import type { MarkdownHeading } from 'astro';
+import type { DocsLocale } from '../../lib/docs-nav';
+
+interface Props {
+  headings: MarkdownHeading[];
+  locale: DocsLocale;
+  editUrl: string;
+}
+
+const { headings, locale, editUrl } = Astro.props;
+const isZh = locale === 'zh';
+const tocItems = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+---
+
+<aside class="docs-toc" aria-label={isZh ? '本页目录' : 'On this page'}>
+  <div class="docs-toc-inner">
+    {
+      tocItems.length > 0 && (
+        <>
+          <div class="docs-toc-heading">{isZh ? '本页目录' : 'On this page'}</div>
+          <nav class="docs-toc-nav" data-docs-toc>
+            <ul class="docs-toc-list">
+              {tocItems.map((h) => (
+                <li class={`docs-toc-item ${h.depth === 3 ? 'docs-toc-item--nested' : ''}`}>
+                  <a href={`#${h.slug}`} class="docs-toc-link" data-toc-slug={h.slug}>
+                    {h.text}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </>
+      )
+    }
+
+    <div class="docs-toc-footer">
+      <a href={editUrl} target="_blank" rel="noopener noreferrer" class="docs-toc-action">
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M12 20h9"></path>
+          <path
+            d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"
+          ></path>
+        </svg>
+        <span>{isZh ? '在 GitHub 上编辑此页' : 'Edit this page on GitHub'}</span>
+      </a>
+      <button type="button" class="docs-toc-action" data-docs-scroll-top>
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="m18 15-6-6-6 6"></path>
+        </svg>
+        <span>{isZh ? '返回顶部' : 'Back to top'}</span>
+      </button>
+    </div>
+  </div>
+</aside>

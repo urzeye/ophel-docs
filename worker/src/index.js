@@ -1,58 +1,5 @@
-const DOCS_PATH_PREFIX = "/docs";
-const ICON_PATH_PREFIX = "/images/icons/";
-const PANEL_MEDIA_PREFIX = "/images/panel/";
-const MINTLIFY_HOST = "urzeye.mintlify.dev";
-const CUSTOM_HOST = "ophel.app";
 const PAGES_HOST = "ophel-docs.pages.dev";
-
-function isDocsPath(pathname) {
-	return pathname === DOCS_PATH_PREFIX || pathname.startsWith(`${DOCS_PATH_PREFIX}/`);
-}
-
-function redirectRootIconToDocs(requestUrl) {
-	const redirectUrl = new URL(requestUrl);
-	redirectUrl.pathname = `${DOCS_PATH_PREFIX}${redirectUrl.pathname}`;
-	return Response.redirect(redirectUrl.toString(), 308);
-}
-
-function rewriteDocsAssetUrl(src) {
-	if (!src) {
-		return src;
-	}
-
-	if (src.startsWith(ICON_PATH_PREFIX) || src.startsWith(PANEL_MEDIA_PREFIX)) {
-		return `${DOCS_PATH_PREFIX}${src}`;
-	}
-
-	return src;
-}
-
-function rewriteDocsHtml(request, response) {
-	if (request.method !== "GET") {
-		return response;
-	}
-
-	const contentType = response.headers.get("Content-Type") || "";
-	if (!contentType.toLowerCase().includes("text/html")) {
-		return response;
-	}
-
-	const rewriteSrcAttr = {
-		element(element) {
-			const src = element.getAttribute("src");
-			const rewrittenSrc = rewriteDocsAssetUrl(src);
-			if (rewrittenSrc && rewrittenSrc !== src) {
-				element.setAttribute("src", rewrittenSrc);
-			}
-		},
-	};
-
-	return new HTMLRewriter()
-		.on("img", rewriteSrcAttr)
-		.on("video", rewriteSrcAttr)
-		.on("source", rewriteSrcAttr)
-		.transform(response);
-}
+const LEGACY_DOCS_IMAGE_PREFIX = "/docs/images/";
 
 export default {
 	async fetch(request) {
@@ -64,39 +11,14 @@ export default {
 				return fetch(request);
 			}
 
-			// 自定义 MDX 图标与面板媒体不会走 Mintlify CDN，根路径请求导向 /docs 资源。
-			if (
-				url.pathname.startsWith(ICON_PATH_PREFIX) ||
-				url.pathname.startsWith(PANEL_MEDIA_PREFIX)
-			) {
-				return redirectRootIconToDocs(request.url);
+			// 兼容旧 Mintlify /docs/images/* 外链，永久重定向至统一的 /images/*
+			if (url.pathname.startsWith(LEGACY_DOCS_IMAGE_PREFIX)) {
+				const redirectUrl = new URL(request.url);
+				redirectUrl.pathname = url.pathname.slice("/docs".length);
+				return Response.redirect(redirectUrl.toString(), 301);
 			}
 
-			// /docs 路径代理到 Mintlify
-			if (isDocsPath(url.pathname)) {
-				const mintlifyUrl = new URL(request.url);
-				mintlifyUrl.hostname = MINTLIFY_HOST;
-
-				const proxiedRequest = new Request(mintlifyUrl.toString(), {
-					method: request.method,
-					headers: (() => {
-						const headers = new Headers(request.headers);
-						headers.set("Host", MINTLIFY_HOST);
-						headers.set("X-Forwarded-Host", CUSTOM_HOST);
-						headers.set("X-Forwarded-Proto", "https");
-						return headers;
-					})(),
-					body: ["GET", "HEAD"].includes(request.method)
-						? undefined
-						: request.body,
-					redirect: "follow",
-				});
-
-				const response = await fetch(proxiedRequest);
-				return rewriteDocsHtml(request, response);
-			}
-
-			// 其他请求转发到 Cloudflare Pages
+			// 所有页面（含落地页与 /docs/* 文档）均由 Cloudflare Pages 统一提供
 			const pagesUrl = new URL(request.url);
 			pagesUrl.hostname = PAGES_HOST;
 

@@ -16,12 +16,23 @@ const navLinks = [
   { label: t.platforms, href: homeHref + '#platforms', external: false },
   { label: t.changelog, href: t.changelogHref, external: false },
   { label: t.sponsor, href: t.sponsorHref, external: false },
-  { label: t.docs, href: t.docsHref, external: true },
+  { label: t.docs, href: t.docsHref, external: false },
 ];
 
 const isLinkActive = (href: string) => {
   if (!href.startsWith('/') || href.includes('#')) return false;
   const normalized = href.replace(/\/+$/, '') || '/';
+  if (normalized === '/docs') {
+    return (
+      currentPath === '/docs' ||
+      (currentPath.startsWith('/docs/') &&
+        currentPath !== '/docs/zh' &&
+        !currentPath.startsWith('/docs/zh/'))
+    );
+  }
+  if (normalized === '/docs/zh') {
+    return currentPath === '/docs/zh' || currentPath.startsWith('/docs/zh/');
+  }
   return currentPath === normalized;
 };
 

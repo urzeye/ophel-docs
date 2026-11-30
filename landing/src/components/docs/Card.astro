@@ -1,0 +1,43 @@
+---
+import DocIcon from './DocIcon.astro';
+import { isExternalHref, normalizeDocsHref } from '../../lib/docs-links';
+
+interface Props {
+  title: string;
+  icon?: string;
+  href?: string;
+}
+
+const { title, icon, href } = Astro.props;
+const resolvedHref = href ? normalizeDocsHref(href) : undefined;
+const external = isExternalHref(resolvedHref);
+const Tag = resolvedHref ? 'a' : 'div';
+---
+
+<Tag
+  href={resolvedHref}
+  target={external ? '_blank' : undefined}
+  rel={external ? 'noopener noreferrer' : undefined}
+  class={`docs-card ${resolvedHref ? 'docs-card--link' : ''}`}
+>
+  <div class="docs-card-head">
+    {
+      icon && (
+        <span class="docs-card-icon">
+          <DocIcon name={icon} size={18} />
+        </span>
+      )
+    }
+    <span class="docs-card-title">{title}</span>
+    {
+      resolvedHref && (
+        <span class="docs-card-arrow" aria-hidden="true">
+          {external ? '↗' : '→'}
+        </span>
+      )
+    }
+  </div>
+  <div class="docs-card-body">
+    <slot />
+  </div>
+</Tag>

@@ -1,0 +1,11 @@
+---
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<div class="docs-tab-panel" role="tabpanel" data-docs-tab-marker="1" data-tab-title={title}>
+  <slot />
+</div>

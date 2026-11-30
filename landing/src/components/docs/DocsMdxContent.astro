@@ -1,0 +1,36 @@
+---
+import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
+import Note from './Note.astro';
+import Tip from './Tip.astro';
+import Warning from './Warning.astro';
+import Card from './Card.astro';
+import CardGroup from './CardGroup.astro';
+import Steps from './Steps.astro';
+import Step from './Step.astro';
+import Tabs from './Tabs.astro';
+import Tab from './Tab.astro';
+import Accordion from './Accordion.astro';
+import AccordionGroup from './AccordionGroup.astro';
+
+interface Props {
+  Content: AstroComponentFactory;
+}
+
+const { Content } = Astro.props;
+
+const components = {
+  Note,
+  Tip,
+  Warning,
+  Card,
+  CardGroup,
+  Steps,
+  Step,
+  Tabs,
+  Tab,
+  Accordion,
+  AccordionGroup,
+};
+---
+
+<Content components={components} />
