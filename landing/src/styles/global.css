@@ -439,8 +439,8 @@ section[id] {
   border-bottom: 0.5px solid var(--line);
 }
 
-/* ─── Orbital Platform Ring ─── */
-@keyframes k-orbit-spin {
+/* ─── Dual-Orbit Organic Platform Constellation & Odometer Ticker ─── */
+@keyframes k-orbit-cw {
   from {
     transform: rotate(0deg);
   }
@@ -449,7 +449,7 @@ section[id] {
   }
 }
 
-@keyframes k-orbit-counter {
+@keyframes k-orbit-ccw {
   from {
     transform: rotate(0deg);
   }
@@ -458,17 +458,216 @@ section[id] {
   }
 }
 
-.k-orbit-ring {
-  animation: k-orbit-spin 42s linear infinite;
+@keyframes k-hub-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.16);
+    opacity: 0.14;
+  }
 }
 
-.k-orbit-node {
-  animation: k-orbit-counter 42s linear infinite;
+.k-orbit-stage {
+  position: relative;
+  width: 336px;
+  height: 336px;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.k-orbit-wrap:hover .k-orbit-ring,
-.k-orbit-wrap:hover .k-orbit-node {
+@media (max-width: 640px) {
+  .k-orbit-stage {
+    width: 284px;
+    height: 284px;
+    --orbit-scale: 0.84;
+  }
+}
+
+.k-orbit-ring-cw {
+  position: absolute;
+  inset: 0;
+  animation: k-orbit-cw 34s linear infinite;
+  will-change: transform;
+}
+
+.k-orbit-ring-ccw {
+  position: absolute;
+  inset: 0;
+  animation: k-orbit-ccw 56s linear infinite;
+  will-change: transform;
+}
+
+.k-orbit-counter-cw {
+  animation: k-orbit-ccw 34s linear infinite;
+  will-change: transform;
+}
+
+.k-orbit-counter-ccw {
+  animation: k-orbit-cw 56s linear infinite;
+  will-change: transform;
+}
+
+.k-orbit-stage:hover .k-orbit-ring-cw,
+.k-orbit-stage:hover .k-orbit-ring-ccw,
+.k-orbit-stage:hover .k-orbit-counter-cw,
+.k-orbit-stage:hover .k-orbit-counter-ccw {
   animation-play-state: paused;
+}
+
+.k-orbit-bubble {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--b-size, 42px);
+  height: var(--b-size, 42px);
+  margin-left: calc(var(--b-size, 42px) * -0.5);
+  margin-top: calc(var(--b-size, 42px) * -0.5);
+  transform: translate3d(
+      calc(var(--bx, 0px) * var(--orbit-scale, 1)),
+      calc(var(--by, 0px) * var(--orbit-scale, 1)),
+      0
+    )
+    scale(1);
+  opacity: 1;
+  transition:
+    transform 820ms cubic-bezier(0.16, 1, 0.3, 1) var(--b-delay, 0ms),
+    opacity 460ms ease var(--b-delay, 0ms);
+}
+
+.k-orbit-stage[data-motion='armed'] .k-orbit-bubble {
+  transform: translate3d(0, 0, 0) scale(0.35);
+  opacity: 0;
+  transition: none;
+}
+
+.k-orbit-stage[data-motion='active'] .k-orbit-bubble {
+  transform: translate3d(
+      calc(var(--bx, 0px) * var(--orbit-scale, 1)),
+      calc(var(--by, 0px) * var(--orbit-scale, 1)),
+      0
+    )
+    scale(1);
+  opacity: 1;
+}
+
+.k-orbit-face {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  background: var(--card);
+  box-shadow:
+    0 0 0 0.5px var(--line-strong),
+    0 8px 20px -8px rgba(0, 0, 0, 0.14);
+  transition:
+    transform 200ms var(--ease),
+    box-shadow 200ms var(--ease);
+}
+
+.k-orbit-face:hover,
+.k-orbit-face[data-active='true'] {
+  transform: scale(1.16);
+  box-shadow:
+    0 0 0 1.5px var(--accent),
+    0 12px 26px -8px rgba(11, 110, 105, 0.28);
+}
+
+.k-hub-glow {
+  position: absolute;
+  width: 92px;
+  height: 92px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, var(--accent-tint) 0%, transparent 72%);
+  animation: k-hub-pulse 3.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* ─── Mechanical Odometer Number Ticker ─── */
+.k-ticker {
+  display: inline-flex;
+  align-items: baseline;
+  height: 1.06em;
+  overflow: hidden;
+  vertical-align: bottom;
+  font-variant-numeric: tabular-nums;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    black 12%,
+    black 88%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%);
+}
+
+.k-ticker-col {
+  display: inline-block;
+  height: 1.06em;
+  overflow: hidden;
+}
+
+.k-ticker-stack {
+  display: flex;
+  flex-direction: column;
+  transform: translate3d(0, calc(var(--t-steps, 0) * -1.06em), 0);
+  transition: transform var(--t-dur, 1400ms) cubic-bezier(0.16, 1, 0.3, 1) var(--t-delay, 0ms);
+  will-change: transform;
+}
+
+.k-ticker[data-motion='armed'] .k-ticker-stack {
+  transform: translate3d(0, 0, 0);
+  transition: none;
+}
+
+.k-ticker[data-motion='active'] .k-ticker-stack {
+  transform: translate3d(0, calc(var(--t-steps, 0) * -1.06em), 0);
+}
+
+.k-ticker-cell {
+  display: flex;
+  height: 1.06em;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.06;
+}
+
+/* ─── Compact Elevated Agent Directory Cards ─── */
+.k-agent-card {
+  display: flex;
+  height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-radius: 10px;
+  background: var(--card);
+  padding: 0 12px;
+  box-shadow: var(--shadow);
+  transition:
+    transform 170ms var(--ease),
+    box-shadow 170ms var(--ease),
+    background-color 170ms var(--ease);
+}
+
+.k-agent-card:hover {
+  transform: translateY(-1.5px);
+  box-shadow:
+    0 0 0 0.5px var(--line-strong),
+    0 8px 18px -10px rgba(0, 0, 0, 0.18);
+}
+
+.k-agent-card[data-highlight='true'] {
+  background: var(--accent-tint);
+  box-shadow: 0 0 0 1px var(--accent);
 }
 
 /* ─── Dual-Row User Reviews Marquee (Harmonious Light/Dark Surface) ─── */
@@ -701,11 +900,29 @@ section[id] {
     scroll-behavior: auto;
   }
 
-  .k-orbit-ring,
-  .k-orbit-node,
+  .k-orbit-ring-cw,
+  .k-orbit-ring-ccw,
+  .k-orbit-counter-cw,
+  .k-orbit-counter-ccw,
+  .k-hub-glow,
   .reviews-track-left,
   .reviews-track-right {
     animation: none !important;
+  }
+
+  .k-orbit-bubble {
+    transform: translate3d(
+        calc(var(--bx, 0px) * var(--orbit-scale, 1)),
+        calc(var(--by, 0px) * var(--orbit-scale, 1)),
+        0
+      )
+      scale(1) !important;
+    opacity: 1 !important;
+  }
+
+  .k-ticker-stack {
+    transform: translate3d(0, calc(var(--t-steps, 0) * -1.06em), 0) !important;
+    transition: none !important;
   }
 
   *,

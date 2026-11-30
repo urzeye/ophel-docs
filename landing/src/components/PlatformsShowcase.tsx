@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, ChevronDown, ChevronUp } from 'lucide-react';
 import type { SitePackItem, SupportedPlatform } from '../lib/supported-platforms';
 
@@ -10,13 +10,154 @@ interface PlatformsShowcaseProps {
   locale?: 'en' | 'zh';
 }
 
-const ORBIT_ICONS = [
-  { name: 'ChatGPT', icon: '/icons/chatgpt.png', invertOnDark: true },
-  { name: 'Gemini', icon: '/icons/gemini.png' },
-  { name: 'Claude', icon: '/icons/claude.svg' },
-  { name: 'DeepSeek', icon: '/icons/deepseek.svg' },
-  { name: 'Kimi', icon: '/icons/kimi.png' },
-  { name: 'Perplexity', icon: '/icons/site-packs/perplexity.svg' },
+interface OrbitItem {
+  id: string;
+  name: string;
+  zhName?: string;
+  icon: string;
+  angleDeg: number;
+  radius: number;
+  size: number;
+  iconSize: number;
+  invertOnDark?: boolean;
+}
+
+// Inner orbit: 5 flagship platforms rotating clockwise
+const INNER_ORBIT: OrbitItem[] = [
+  {
+    id: 'chatgpt',
+    name: 'ChatGPT',
+    icon: '/icons/chatgpt.png',
+    angleDeg: -78,
+    radius: 82,
+    size: 50,
+    iconSize: 22,
+    invertOnDark: true,
+  },
+  {
+    id: 'claude',
+    name: 'Claude',
+    icon: '/icons/claude.svg',
+    angleDeg: -6,
+    radius: 84,
+    size: 46,
+    iconSize: 21,
+  },
+  {
+    id: 'gemini',
+    name: 'Gemini',
+    icon: '/icons/gemini.png',
+    angleDeg: 66,
+    radius: 82,
+    size: 48,
+    iconSize: 22,
+  },
+  {
+    id: 'deepseek',
+    name: 'DeepSeek',
+    icon: '/icons/deepseek.svg',
+    angleDeg: 138,
+    radius: 84,
+    size: 50,
+    iconSize: 23,
+  },
+  {
+    id: 'kimi',
+    name: 'Kimi',
+    icon: '/icons/kimi.png',
+    angleDeg: 210,
+    radius: 82,
+    size: 44,
+    iconSize: 20,
+  },
+];
+
+// Outer orbit: 9 popular built-in & Site Pack platforms rotating counter-clockwise
+const OUTER_ORBIT: OrbitItem[] = [
+  {
+    id: 'doubao',
+    name: 'Doubao / Dola',
+    zhName: '豆包 / Dola',
+    icon: '/icons/doubao.png',
+    angleDeg: -115,
+    radius: 142,
+    size: 42,
+    iconSize: 20,
+  },
+  {
+    id: 'qianwen',
+    name: 'Qianwen',
+    zhName: '通义千问',
+    icon: '/icons/qianwen.png',
+    angleDeg: -75,
+    radius: 144,
+    size: 38,
+    iconSize: 18,
+  },
+  {
+    id: 'grok',
+    name: 'Grok',
+    icon: '/icons/grok.png',
+    angleDeg: -35,
+    radius: 140,
+    size: 40,
+    iconSize: 18,
+  },
+  {
+    id: 'perplexity',
+    name: 'Perplexity',
+    icon: '/icons/site-packs/perplexity.svg',
+    angleDeg: 5,
+    radius: 144,
+    size: 44,
+    iconSize: 20,
+  },
+  {
+    id: 'notebook',
+    name: 'Gemini Notebook',
+    icon: '/icons/notebook.png',
+    angleDeg: 45,
+    radius: 140,
+    size: 38,
+    iconSize: 18,
+  },
+  {
+    id: 'open-webui',
+    name: 'Open WebUI',
+    icon: '/icons/site-packs/open-webui.png',
+    angleDeg: 85,
+    radius: 144,
+    size: 40,
+    iconSize: 19,
+  },
+  {
+    id: 'yuanbao',
+    name: 'Tencent Yuanbao',
+    zhName: '腾讯元宝',
+    icon: '/icons/yuanbao.png',
+    angleDeg: 125,
+    radius: 142,
+    size: 38,
+    iconSize: 18,
+  },
+  {
+    id: 'aistudio',
+    name: 'AI Studio',
+    icon: '/icons/aistudio.png',
+    angleDeg: 165,
+    radius: 144,
+    size: 40,
+    iconSize: 19,
+  },
+  {
+    id: 'notion-ai',
+    name: 'Notion AI',
+    icon: '/icons/site-packs/notion-ai.png',
+    angleDeg: 205,
+    radius: 140,
+    size: 36,
+    iconSize: 17,
+  },
 ];
 
 const COPY = {
@@ -30,6 +171,8 @@ const COPY = {
     contributeText: '在 GitHub 提交新站点适配包',
     contributeHref: 'https://github.com/urzeye/ophel/tree/main/registry/sites',
     sitePackTag: '适配包',
+    orbitHint: (name: string) => `已支持 ${name}`,
+    orbitAria: 'Ophel 标志周围环绕着 14 个主流 AI 平台图标',
   },
   en: {
     statSuffix: 'AI platforms ready to use',
@@ -42,8 +185,71 @@ const COPY = {
     contributeText: 'Contribute a Site Pack on GitHub',
     contributeHref: 'https://github.com/urzeye/ophel/tree/main/registry/sites',
     sitePackTag: 'Pack',
+    orbitHint: (name: string) => `Works on ${name}`,
+    orbitAria: 'Ophel logo surrounded by 14 orbiting AI platform icons',
   },
 } as const;
+
+// Only true alpha-transparent monochrome black SVGs should invert in dark mode
+const DARK_INVERT_PACKS = new Set(['deepseek-harness', 'opencode-share', 'longcat']);
+
+type MotionPhase = 'ready' | 'armed' | 'active';
+
+function OdometerNumber({ value, motion }: { value: number; motion: MotionPhase }) {
+  const tens = Math.floor(value / 10);
+  const ones = value % 10;
+
+  // Tens column rolls 0 -> tens; ones column spins one full revolution + target digit
+  const tensDigits = Array.from({ length: tens + 1 }, (_, i) => i);
+  const onesDigits = [
+    ...Array.from({ length: 10 }, (_, i) => i),
+    ...Array.from({ length: ones + 1 }, (_, i) => i),
+  ];
+
+  return (
+    <span className="inline-flex items-baseline font-display text-[48px] font-semibold leading-none tracking-[-0.04em] text-[color:var(--title)]">
+      <span className="sr-only">{value}</span>
+      <span className="k-ticker" data-motion={motion} aria-hidden="true">
+        <span className="k-ticker-col">
+          <span
+            className="k-ticker-stack"
+            style={
+              {
+                '--t-steps': tensDigits.length - 1,
+                '--t-dur': '1150ms',
+                '--t-delay': '120ms',
+              } as React.CSSProperties
+            }
+          >
+            {tensDigits.map((d, idx) => (
+              <span key={`t-${idx}`} className="k-ticker-cell">
+                {d}
+              </span>
+            ))}
+          </span>
+        </span>
+        <span className="k-ticker-col">
+          <span
+            className="k-ticker-stack"
+            style={
+              {
+                '--t-steps': onesDigits.length - 1,
+                '--t-dur': '1550ms',
+                '--t-delay': '60ms',
+              } as React.CSSProperties
+            }
+          >
+            {onesDigits.map((d, idx) => (
+              <span key={`o-${idx}`} className="k-ticker-cell">
+                {d}
+              </span>
+            ))}
+          </span>
+        </span>
+      </span>
+    </span>
+  );
+}
 
 export function PlatformsShowcase({
   title,
@@ -52,23 +258,68 @@ export function PlatformsShowcase({
   sitePacks,
   locale = 'en',
 }: PlatformsShowcaseProps) {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const [motion, setMotion] = useState<MotionPhase>('ready');
   const [expanded, setExpanded] = useState(false);
+  const [hoveredOrbit, setHoveredOrbit] = useState<string | null>(null);
+  const [highlightedId, setHighlightedId] = useState<string | null>(null);
+  const highlightTimerRef = useRef<number | null>(null);
+
   const ui = COPY[locale];
 
-  const DARK_INVERT_PACKS = new Set([
-    'deepseek-harness',
-    'opencode-share',
-    'longcat',
-    'open-webui',
-    'manus',
-  ]);
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+
+    if (
+      typeof window === 'undefined' ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      typeof IntersectionObserver === 'undefined'
+    ) {
+      setMotion('active');
+      return;
+    }
+
+    const playEntrance = () => {
+      setMotion('armed');
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => setMotion('active'));
+      });
+    };
+
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight * 0.95 && rect.bottom > 0) {
+      playEntrance();
+      return;
+    }
+
+    setMotion('armed');
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          window.requestAnimationFrame(() => setMotion('active'));
+          io.disconnect();
+        }
+      },
+      { threshold: 0.14 },
+    );
+
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (highlightTimerRef.current) window.clearTimeout(highlightTimerRef.current);
+    };
+  }, []);
 
   const allItems = [
     ...builtIn.map((p) => ({
       id: p.id,
       label: p.label,
       iconSrc: p.iconSrc,
-      invertOnDark: p.iconVariant === 'inverted' || p.id === 'grok' || p.id === 'zai',
+      invertOnDark: p.iconVariant === 'inverted',
       isPack: false,
     })),
     ...sitePacks.map((s) => ({
@@ -83,111 +334,167 @@ export function PlatformsShowcase({
   const totalCount = allItems.length;
   const visibleItems = expanded ? allItems : allItems.slice(0, 18);
 
-  return (
-    <section className="k-sec" id="platforms">
-      <div className="k-wrap">
-        {/* Top split: Orbital icon constellation (left) + crisp headline & stat (right) */}
-        <div className="mx-auto grid max-w-[920px] grid-cols-1 items-center gap-10 md:grid-cols-[260px_minmax(0,1fr)] md:gap-14">
-          {/* Orbital ring */}
-          <div
-            className="k-orbit-wrap relative mx-auto flex h-[220px] w-[220px] items-center justify-center"
-            aria-hidden="true"
+  const handleOrbitSelect = (id: string) => {
+    const idx = allItems.findIndex((item) => item.id === id);
+    if (idx >= 18) setExpanded(true);
+    setHighlightedId(id);
+    if (highlightTimerRef.current) window.clearTimeout(highlightTimerRef.current);
+    highlightTimerRef.current = window.setTimeout(() => setHighlightedId(null), 2000);
+  };
+
+  const renderOrbitNode = (item: OrbitItem, idx: number, ring: 'cw' | 'ccw') => {
+    const rad = (item.angleDeg * Math.PI) / 180;
+    const x = Math.round(item.radius * Math.cos(rad) * 10) / 10;
+    const y = Math.round(item.radius * Math.sin(rad) * 10) / 10;
+    const displayName = locale === 'zh' ? (item.zhName ?? item.name) : item.name;
+    const isActive = hoveredOrbit === displayName || highlightedId === item.id;
+
+    return (
+      <div
+        key={item.id}
+        className="k-orbit-bubble"
+        style={
+          {
+            '--bx': `${x}px`,
+            '--by': `${y}px`,
+            '--b-size': `${item.size}px`,
+            '--b-delay': `${90 + idx * 45}ms`,
+          } as React.CSSProperties
+        }
+      >
+        <div
+          className={
+            ring === 'cw' ? 'k-orbit-counter-cw h-full w-full' : 'k-orbit-counter-ccw h-full w-full'
+          }
+        >
+          <button
+            type="button"
+            data-active={isActive ? 'true' : 'false'}
+            aria-label={displayName}
+            title={displayName}
+            onMouseEnter={() => setHoveredOrbit(displayName)}
+            onMouseLeave={() => setHoveredOrbit(null)}
+            onFocus={() => setHoveredOrbit(displayName)}
+            onBlur={() => setHoveredOrbit(null)}
+            onClick={() => handleOrbitSelect(item.id)}
+            className="k-orbit-face"
           >
-            {/* Outer & inner subtle hairlines */}
-            <div className="absolute inset-3 rounded-full border border-[color:var(--line-strong)] opacity-60" />
-            <div className="absolute inset-[52px] rounded-full border border-dashed border-[color:var(--line-strong)] opacity-50" />
+            <img
+              src={item.icon}
+              alt=""
+              width={item.iconSize}
+              height={item.iconSize}
+              loading="lazy"
+              style={{ width: `${item.iconSize}px`, height: `${item.iconSize}px` }}
+              className={`rounded-[5px] object-contain ${
+                item.invertOnDark ? 'icon-invert-on-dark' : ''
+              }`}
+            />
+          </button>
+        </div>
+      </div>
+    );
+  };
 
-            {/* Rotating orbit nodes */}
-            <div className="k-orbit-ring absolute inset-0">
-              {ORBIT_ICONS.map((item, idx) => {
-                const angleDeg = (idx * 360) / ORBIT_ICONS.length - 90;
-                const rad = (angleDeg * Math.PI) / 180;
-                const r = 92;
-                const x = 110 + r * Math.cos(rad);
-                const y = 110 + r * Math.sin(rad);
-                return (
-                  <div
-                    key={item.name}
-                    className="k-orbit-node absolute flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-[color:var(--card)] [box-shadow:var(--shadow)]"
-                    style={{ left: `${x}px`, top: `${y}px` }}
-                  >
-                    <img
-                      src={item.icon}
-                      alt=""
-                      width="18"
-                      height="18"
-                      loading="lazy"
-                      className={`h-[18px] w-[18px] rounded-[4px] object-contain ${
-                        item.invertOnDark ? 'icon-invert-on-dark' : ''
-                      }`}
-                    />
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Center Ophel badge */}
-            <div className="relative z-10 flex h-14 w-14 items-center justify-center rounded-2xl bg-[color:var(--card)] [box-shadow:var(--shadow-md)]">
-              <img
-                src="/logo.png"
-                alt=""
-                width="32"
-                height="32"
-                className="h-8 w-8 rounded-[8px]"
+  return (
+    <section ref={sectionRef} className="k-sec" id="platforms">
+      <div className="k-wrap">
+        {/* Top split: Dual-orbit 14-platform constellation (left) + headline & odometer count (right) */}
+        <div className="mx-auto grid max-w-[960px] grid-cols-1 items-center gap-10 md:grid-cols-[340px_minmax(0,1fr)] md:gap-14">
+          {/* Dual-orbit constellation */}
+          <div className="flex flex-col items-center">
+            <div
+              className="k-orbit-stage"
+              data-motion={motion}
+              role="region"
+              aria-label={ui.orbitAria}
+            >
+              {/* Soft outer & inner hairline guide rings */}
+              <div
+                className="pointer-events-none absolute inset-[26px] rounded-full border border-[color:var(--line-strong)] opacity-45"
+                aria-hidden="true"
               />
+              <div
+                className="pointer-events-none absolute inset-[84px] rounded-full border border-dashed border-[color:var(--line-strong)] opacity-55"
+                aria-hidden="true"
+              />
+
+              {/* Outer ring: 9 platforms rotating counter-clockwise */}
+              <div className="k-orbit-ring-ccw">
+                {OUTER_ORBIT.map((item, idx) => renderOrbitNode(item, idx + 5, 'ccw'))}
+              </div>
+
+              {/* Inner ring: 5 flagship platforms rotating clockwise */}
+              <div className="k-orbit-ring-cw">
+                {INNER_ORBIT.map((item, idx) => renderOrbitNode(item, idx, 'cw'))}
+              </div>
+
+              {/* Center hub pulse + Ophel emblem */}
+              <div className="k-hub-glow" aria-hidden="true" />
+              <div className="relative z-10 flex h-[60px] w-[60px] items-center justify-center rounded-2xl bg-[color:var(--card)] [box-shadow:var(--shadow-md)]">
+                <img
+                  src="/logo.png"
+                  alt="Ophel"
+                  width="36"
+                  height="36"
+                  className="h-9 w-9 rounded-[9px]"
+                />
+              </div>
             </div>
+
+            {/* Quiet live hover status under constellation (fixed height, zero layout shift) */}
+            <p className="mt-1 h-5 text-center font-mono text-[12px] text-[color:var(--accent)]">
+              {hoveredOrbit ? ui.orbitHint(hoveredOrbit) : ''}
+            </p>
           </div>
 
-          {/* Right copy + clean figure */}
+          {/* Right copy + mechanical odometer ticker */}
           <div className="text-center md:text-left">
             <h2 className="k-h2">{title}</h2>
             <p className="k-lede mt-3.5">{desc}</p>
 
-            <div className="mt-6 flex flex-wrap items-baseline justify-center gap-2.5 md:justify-start">
-              <span className="font-display text-[44px] font-semibold leading-none tracking-[-0.04em] text-[color:var(--title)] tabular-nums">
-                {totalCount}
-              </span>
-              <span className="text-[14.5px] text-[color:var(--muted)]">{ui.statSuffix}</span>
+            <div className="mt-6 flex flex-wrap items-baseline justify-center gap-3 md:justify-start">
+              <OdometerNumber value={totalCount} motion={motion} />
+              <span className="text-[15px] text-[color:var(--muted)]">{ui.statSuffix}</span>
             </div>
-            <p className="mt-2 text-[13px] text-[color:var(--faint)]">{ui.statSub}</p>
+            <p className="mt-2.5 text-[13.5px] text-[color:var(--faint)]">{ui.statSub}</p>
           </div>
         </div>
 
-        {/* Bottom borderless compact 6-column directory */}
-        <div className="mt-12 border-t border-[color:var(--line)] pt-2">
-          <ul className="grid grid-cols-2 divide-y divide-[color:var(--line)] sm:grid-cols-3 lg:grid-cols-6">
-            {visibleItems.map((item) => (
-              <li
-                key={item.id}
-                className="flex min-h-[48px] items-center justify-between gap-2 px-3 py-2.5 transition-colors hover:bg-[color:var(--wash)]"
-              >
-                <span className="flex min-w-0 items-center gap-2.5">
-                  <img
-                    src={item.iconSrc}
-                    alt=""
-                    width="18"
-                    height="18"
-                    loading="lazy"
-                    className={`h-[18px] w-[18px] shrink-0 rounded-[4px] object-contain ${
-                      item.invertOnDark ? 'icon-invert-on-dark' : ''
-                    }`}
-                  />
-                  <span className="truncate text-[13px] font-medium text-[color:var(--ink)]">
-                    {item.label}
-                  </span>
+        {/* Bottom elevated compact 6-column directory cards */}
+        <ul className="mt-12 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+          {visibleItems.map((item) => (
+            <li
+              key={item.id}
+              data-highlight={highlightedId === item.id ? 'true' : 'false'}
+              className="k-agent-card"
+            >
+              <span className="flex min-w-0 items-center gap-2.5">
+                <img
+                  src={item.iconSrc}
+                  alt=""
+                  width="18"
+                  height="18"
+                  loading="lazy"
+                  className={`h-[18px] w-[18px] shrink-0 rounded-[4px] object-contain ${
+                    item.invertOnDark ? 'icon-invert-on-dark' : ''
+                  }`}
+                />
+                <span className="truncate text-[13px] font-medium text-[color:var(--ink)]">
+                  {item.label}
                 </span>
-                {item.isPack && (
-                  <span className="shrink-0 font-mono text-[12px] text-[color:var(--faint)]">
-                    {ui.sitePackTag}
-                  </span>
-                )}
-              </li>
-            ))}
-          </ul>
-        </div>
+              </span>
+              {item.isPack && (
+                <span className="shrink-0 font-mono text-[12px] text-[color:var(--faint)]">
+                  {ui.sitePackTag}
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
 
         {/* Expand toggle + quiet docs/contribute links */}
-        <div className="mt-6 flex flex-col items-center gap-3 text-center">
+        <div className="mt-7 flex flex-col items-center gap-3 text-center">
           <button
             type="button"
             onClick={() => setExpanded((v) => !v)}
