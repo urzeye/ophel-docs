@@ -53,7 +53,7 @@ interface HudState {
 const GITHUB_URL = 'https://github.com/urzeye/ophel';
 const GEMINI_HELPER_URL =
   'https://github.com/urzeye/tampermonkey-scripts/blob/main/gemini-helper/README.md';
-const REPLAY_DURATION_MS = 13500;
+const REPLAY_DURATION_MS = 10800;
 
 const EPOCH_LABELS: Record<'en' | 'zh', Record<OrbitEpoch['key'], string>> = {
   zh: {
@@ -277,6 +277,13 @@ function easeOutCubic(t: number): number {
   return 1 - Math.pow(1 - c, 3);
 }
 
+function easeOutBack(t: number): number {
+  const c = clamp(t, 0, 1);
+  const c1 = 1.28;
+  const c3 = c1 + 1;
+  return 1 + c3 * Math.pow(c - 1, 3) + c1 * Math.pow(c - 1, 2);
+}
+
 function getPartnerBadges(
   partner: OrbitPartner,
   locale: 'en' | 'zh',
@@ -336,6 +343,8 @@ export function ThanksOrbitView({ locale, data }: ThanksOrbitViewProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const tipRef = useRef<HTMLDivElement | null>(null);
   const scrubberRef = useRef<HTMLDivElement | null>(null);
+  const playheadRef = useRef<HTMLSpanElement | null>(null);
+  const railFillRef = useRef<HTMLDivElement | null>(null);
   const scrubbingRef = useRef<boolean>(false);
   const copyTimerRef = useRef<number | null>(null);
   const headingId = useId();
@@ -528,6 +537,7 @@ export function ThanksOrbitView({ locale, data }: ThanksOrbitViewProps) {
     let progress = 1;
     let targetProgress = 1;
     let mode: 'idle' | 'play' | 'tween' = 'idle';
+    let playDelayUntil = 0;
     let tweenStart = 0;
     let tweenFrom = 1;
     let tweenToVal = 1;
@@ -668,6 +678,14 @@ export function ThanksOrbitView({ locale, data }: ThanksOrbitViewProps) {
       }
     };
 
+    // Continuously move playhead & rail fill directly via DOM refs for silky 60fps scrub/replay
+    const updatePlayheadDom = (p: number) => {
+      const clamped = clamp(p, 0, 1);
+      const pct = `${(((clamped * maxSlot + 0.5) / slotCount) * 100).toFixed(3)}%`;
+      if (playheadRef.current) playheadRef.current.style.left = pct;
+      if (railFillRef.current) railFillRef.current.style.width = pct;
+    };
+
     const seekProgress = (p: number, immediate = true) => {
       eventCursor = 0;
       activeWeight.fill(0);
@@ -678,32 +696,36 @@ export function ThanksOrbitView({ locale, data }: ThanksOrbitViewProps) {
       const now = performance.now();
       while (eventCursor < events.length && events[eventCursor].t <= p + 0.0001) {
         const ev = events[eventCursor++];
-        if (activeWeight[ev.partnerIdx] === 0 && immediate) {
-          appearAt[ev.partnerIdx] = now - 900;
+        if (activeWeight[ev.partnerIdx] === 0) {
+          appearAt[ev.partnerIdx] = immediate ? now - 900 : now;
         }
         activeWeight[ev.partnerIdx] += ev.weight;
       }
+      updatePlayheadDom(p);
       syncHud(p);
     };
 
-    const startReplay = () => {
+    const startReplay = (initialHoldMs = 0) => {
       focusedIdx = -1;
       setSelectedId(null);
       if (reducedMotion) {
         progress = 1;
         mode = 'idle';
+        playDelayUntil = 0;
         seekProgress(1, true);
         return;
       }
+      const now = performance.now();
       progress = 0;
       targetProgress = 1;
       mode = 'play';
+      playDelayUntil = initialHoldMs > 0 ? now + initialHoldMs : 0;
       eventCursor = 0;
       appearAt.fill(-1e9);
       activeWeight.fill(0);
       arcFlashes.length = 0;
-      lastPulseAt = performance.now();
-      // Immediately reveal v1.0.0 origin partners so frame 1 is never empty
+      lastPulseAt = now;
+      // Immediately reveal origin partner(s) at t=0 so frame 1 is never empty
       seekProgress(0, false);
     };
 
@@ -712,11 +734,13 @@ export function ThanksOrbitView({ locale, data }: ThanksOrbitViewProps) {
         focusedIdx = -1;
         progress = clamp(ratio, 0, 1);
         mode = 'idle';
+        playDelayUntil = 0;
         seekProgress(progress, true);
         requestRedraw();
       },
       tweenTo(ratio: number) {
         focusedIdx = -1;
+        playDelayUntil = 0;
         const dest = clamp(ratio, 0, 1);
         if (reducedMotion) {
           progress = dest;
@@ -734,11 +758,12 @@ export function ThanksOrbitView({ locale, data }: ThanksOrbitViewProps) {
         requestRedraw();
       },
       togglePlay() {
+        playDelayUntil = 0;
         if (mode === 'play') {
           mode = 'idle';
           syncHud(progress);
         } else if (progress >= 0.995 || reducedMotion) {
-          startReplay();
+          startReplay(0);
         } else {
           focusedIdx = -1;
           targetProgress = 1;
@@ -749,16 +774,20 @@ export function ThanksOrbitView({ locale, data }: ThanksOrbitViewProps) {
         requestRedraw();
       },
       replay() {
-        startReplay();
+        startReplay(0);
         requestRedraw();
       },
       focusPartner(id: string) {
         const idx = partners.findIndex((p) => p.id === id);
         if (idx < 0) return;
+        playDelayUntil = 0;
         if (activeWeight[idx] <= 0) {
           progress = 1;
           mode = 'idle';
           seekProgress(1, true);
+        } else if (mode === 'play') {
+          mode = 'idle';
+          syncHud(progress);
         }
         focusedIdx = idx;
         lastPulseAt = performance.now();
@@ -847,6 +876,7 @@ export function ThanksOrbitView({ locale, data }: ThanksOrbitViewProps) {
 
     const drawAvatarNode = (
       node: OrbitNodeState,
+      now: number,
       dark: boolean,
       flame: string,
       spotlightIdx: number,
@@ -858,6 +888,19 @@ export function ThanksOrbitView({ locale, data }: ThanksOrbitViewProps) {
 
       ctx.save();
       ctx.globalAlpha = finalAlpha;
+
+      // Transient expanding warm ignition halo when a partner first enters orbit during replay
+      const appearAge = now - appearAt[node.idx];
+      if (appearAge >= 0 && appearAge < 680 && !isDimmed) {
+        const haloK = appearAge / 680;
+        ctx.beginPath();
+        ctx.arc(node.sx, node.sy, node.sr + 2 + haloK * 15, 0, Math.PI * 2);
+        ctx.strokeStyle = flame;
+        ctx.globalAlpha = finalAlpha * (1 - haloK) * 0.62;
+        ctx.lineWidth = 1.35 * (1 - haloK * 0.5);
+        ctx.stroke();
+        ctx.globalAlpha = finalAlpha;
+      }
 
       // Subtle warm flame ring for spotlighted or core high-weight front nodes
       if (isSpot || (node.partner.weight >= 8 && node.depth > 0.56 && !isDimmed)) {
@@ -1050,6 +1093,12 @@ export function ThanksOrbitView({ locale, data }: ThanksOrbitViewProps) {
       stage.classList.remove('is-grabbing');
 
       if (clickedPartner) {
+        // Selecting a partner during auto-replay yields control immediately so the user can inspect
+        if (mode === 'play') {
+          mode = 'idle';
+          playDelayUntil = 0;
+          syncHud(progress);
+        }
         setSelectedId(clickedPartner.id);
         focusedIdx = clickedIdx;
         lastPulseAt = performance.now();
@@ -1099,8 +1148,28 @@ export function ThanksOrbitView({ locale, data }: ThanksOrbitViewProps) {
     stage.addEventListener('pointercancel', onPointerUp);
     stage.addEventListener('pointerleave', onPointerLeave);
 
-    // Initialize at completed state cleanly
-    seekProgress(progress, true);
+    // Auto-replay evolution on normal page entry; jump directly to completed state for
+    // #partner-id deep links or prefers-reduced-motion
+    const rawHash = window.location.hash.replace(/^#/, '').trim();
+    let decodedHash = rawHash;
+    try {
+      decodedHash = decodeURIComponent(rawHash);
+    } catch {
+      // keep raw
+    }
+    const hasPartnerDeepLink =
+      Boolean(decodedHash) &&
+      partners.some(
+        (p) =>
+          p.id.toLowerCase() === decodedHash.toLowerCase() ||
+          p.login?.toLowerCase() === decodedHash.toLowerCase(),
+      );
+
+    if (!reducedMotion && !hasPartnerDeepLink) {
+      startReplay(260);
+    } else {
+      seekProgress(progress, true);
+    }
 
     let rafId = 0;
     let isInView = true;
@@ -1113,39 +1182,45 @@ export function ThanksOrbitView({ locale, data }: ThanksOrbitViewProps) {
 
       // Advance continuous timeline animation smoothly at 60fps
       if (mode === 'play') {
-        const prevSlot = clamp(Math.round(progress * maxSlot), 0, maxSlot);
-        progress = Math.min(targetProgress, progress + dt / REPLAY_DURATION_MS);
-        let dirty = clamp(Math.round(progress * maxSlot), 0, maxSlot) !== prevSlot;
+        if (now >= playDelayUntil) {
+          const prevSlot = clamp(Math.round(progress * maxSlot), 0, maxSlot);
+          progress = Math.min(targetProgress, progress + dt / REPLAY_DURATION_MS);
+          updatePlayheadDom(progress);
+          let dirty = clamp(Math.round(progress * maxSlot), 0, maxSlot) !== prevSlot;
 
-        while (eventCursor < events.length && events[eventCursor].t <= progress + 0.0001) {
-          const ev = events[eventCursor++];
-          dirty = true;
-          const wasHidden = activeWeight[ev.partnerIdx] === 0;
-          activeWeight[ev.partnerIdx] += ev.weight;
-          if (wasHidden) {
-            appearAt[ev.partnerIdx] = now;
-            lastPulseAt = now;
-            // Draw warm ignition arc linking to an already-active partner
-            if (eventCursor > 1) {
-              const prevEv = events[Math.max(0, eventCursor - 2)];
-              if (prevEv && prevEv.partnerIdx !== ev.partnerIdx) {
-                arcFlashes.push({ a: ev.partnerIdx, b: prevEv.partnerIdx, at: now });
-                if (arcFlashes.length > 22) arcFlashes.shift();
+          while (eventCursor < events.length && events[eventCursor].t <= progress + 0.0001) {
+            const ev = events[eventCursor++];
+            dirty = true;
+            const wasHidden = activeWeight[ev.partnerIdx] === 0;
+            activeWeight[ev.partnerIdx] += ev.weight;
+            if (wasHidden) {
+              appearAt[ev.partnerIdx] = now;
+              lastPulseAt = now;
+              // Radial ignition beam from center core to the newly arrived partner
+              arcFlashes.push({ a: ev.partnerIdx, b: -1, at: now });
+              // Curved warm arc linking to an already-active peer
+              if (eventCursor > 1) {
+                const prevEv = events[Math.max(0, eventCursor - 2)];
+                if (prevEv && prevEv.partnerIdx !== ev.partnerIdx) {
+                  arcFlashes.push({ a: ev.partnerIdx, b: prevEv.partnerIdx, at: now });
+                }
+              }
+              while (arcFlashes.length > 26) arcFlashes.shift();
+            } else {
+              const neighbor = events[Math.max(0, eventCursor - 3)];
+              if (neighbor && neighbor.partnerIdx !== ev.partnerIdx) {
+                arcFlashes.push({ a: ev.partnerIdx, b: neighbor.partnerIdx, at: now });
+                while (arcFlashes.length > 26) arcFlashes.shift();
               }
             }
-          } else {
-            const neighbor = events[Math.max(0, eventCursor - 3)];
-            if (neighbor && neighbor.partnerIdx !== ev.partnerIdx) {
-              arcFlashes.push({ a: ev.partnerIdx, b: neighbor.partnerIdx, at: now });
-              if (arcFlashes.length > 22) arcFlashes.shift();
-            }
           }
+          if (progress >= targetProgress) {
+            mode = 'idle';
+            lastPulseAt = now;
+            dirty = true;
+          }
+          if (dirty) syncHud(progress);
         }
-        if (progress >= targetProgress) {
-          mode = 'idle';
-          dirty = true;
-        }
-        if (dirty) syncHud(progress);
       } else if (mode === 'tween') {
         const k = clamp((now - tweenStart) / 620, 0, 1);
         progress = lerp(tweenFrom, tweenToVal, easeOutCubic(k));
@@ -1225,7 +1300,8 @@ export function ThanksOrbitView({ locale, data }: ThanksOrbitViewProps) {
           continue;
         }
         const pt = project(n.bx, n.by, n.bz, orbitR, fov);
-        const pop = easeOutCubic((now - appearAt[i]) / 460);
+        const appearAge = now - appearAt[i];
+        const pop = appearAge >= 520 ? 1 : easeOutBack(appearAge / 520);
         const baseR = (10.5 + Math.min(9.5, Math.sqrt(w) * 2.15)) * sizeScale;
         n.sx = pt.x;
         n.sy = pt.y;
@@ -1252,28 +1328,41 @@ export function ThanksOrbitView({ locale, data }: ThanksOrbitViewProps) {
 
       // 2. Back hemisphere nodes
       for (let i = 0; i < backNodes.length; i += 1) {
-        drawAvatarNode(backNodes[i], dark, flame, spotlightIdx);
+        drawAvatarNode(backNodes[i], now, dark, flame, spotlightIdx);
       }
 
-      // 3. Transient curved warm-flame quadratic Bezier arcs during evolution replay
+      // 3. Transient warm-flame ignition rays & curved quadratic Bezier arcs during evolution replay
       for (let i = arcFlashes.length - 1; i >= 0; i -= 1) {
         const fl = arcFlashes[i];
         const age = now - fl.at;
-        if (age > 1500) {
+        const maxAge = fl.b < 0 ? 780 : 1400;
+        if (age > maxAge) {
           arcFlashes.splice(i, 1);
           continue;
         }
         const a = nodes[fl.a];
-        const b = nodes[fl.b];
-        if (a?.visible && b?.visible) {
+        if (!a?.visible) continue;
+        if (fl.b < 0) {
           ctx.beginPath();
-          ctx.moveTo(a.sx, a.sy);
-          ctx.quadraticCurveTo(cx, cy, b.sx, b.sy);
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(a.sx, a.sy);
           ctx.strokeStyle = flame;
-          ctx.globalAlpha = (1 - age / 1500) * 0.36;
-          ctx.lineWidth = 0.95;
+          ctx.globalAlpha = (1 - age / maxAge) * 0.42;
+          ctx.lineWidth = 1.05;
           ctx.stroke();
           ctx.globalAlpha = 1;
+        } else {
+          const b = nodes[fl.b];
+          if (b?.visible) {
+            ctx.beginPath();
+            ctx.moveTo(a.sx, a.sy);
+            ctx.quadraticCurveTo(cx, cy, b.sx, b.sy);
+            ctx.strokeStyle = flame;
+            ctx.globalAlpha = (1 - age / maxAge) * 0.34;
+            ctx.lineWidth = 0.95;
+            ctx.stroke();
+            ctx.globalAlpha = 1;
+          }
         }
       }
 
@@ -1375,7 +1464,7 @@ export function ThanksOrbitView({ locale, data }: ThanksOrbitViewProps) {
 
       // 8. Front hemisphere nodes
       for (let i = 0; i < frontNodes.length; i += 1) {
-        drawAvatarNode(frontNodes[i], dark, flame, spotlightIdx);
+        drawAvatarNode(frontNodes[i], now, dark, flame, spotlightIdx);
       }
 
       ctx.restore();
@@ -1533,7 +1622,7 @@ export function ThanksOrbitView({ locale, data }: ThanksOrbitViewProps) {
 
   const activeSlot = slots[hud.slot] ?? slots[maxSlot];
   const hoveredSlot = hoverSlotIdx === null ? null : slots[hoverSlotIdx];
-  const playheadPct = ((hud.slot + 0.5) / slotCount) * 100;
+  const playheadPct = ((hud.progress * maxSlot + 0.5) / slotCount) * 100;
 
   const formatSlotReleases = (slot: typeof activeSlot) => {
     if (!slot || slot.releases.length === 0) return slot?.latestTag ?? meta.latestVersion;
@@ -1948,6 +2037,7 @@ export function ThanksOrbitView({ locale, data }: ThanksOrbitViewProps) {
               </div>
 
               <span
+                ref={playheadRef}
                 className="th-playhead"
                 style={{ left: `${playheadPct}%` }}
                 aria-hidden="true"
@@ -1956,7 +2046,11 @@ export function ThanksOrbitView({ locale, data }: ThanksOrbitViewProps) {
 
             <div className="th-rail">
               <div className="th-rail-track" aria-hidden="true">
-                <div className="th-rail-fill" style={{ width: `${playheadPct}%` }} />
+                <div
+                  ref={railFillRef}
+                  className="th-rail-fill"
+                  style={{ width: `${playheadPct}%` }}
+                />
               </div>
 
               {releaseSlots.map((slot) => {
