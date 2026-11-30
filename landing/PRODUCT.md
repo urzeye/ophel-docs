@@ -37,7 +37,7 @@ A local-first, zero-account, open-source workbench that sits natively beside AI 
 
 ## Brand Commitments
 
-- **Craft bar & aesthetic pin (user-confirmed)**: Match the restraint, precision, and typographic polish of `kettu.sh` — crisp pure-white / deep-charcoal dual light/dark neutral surfaces (`#ffffff` / `#f8f8f9` and `#0f1012` / `#16171a`), `0.5px` hairline borders, refined medium-weight display typography (`540–560`), generous vertical rhythm, minimal pill clutter, and one restrained teal accent (`#0d7a75` light / `#2dd4bf` dark).
+- **Craft bar & aesthetic pin (user-confirmed)**: Prioritize desktop-instrument restraint, precision, and typographic polish — crisp pure-white / deep-charcoal dual light/dark neutral surfaces (`#ffffff` / `#f8f8f9` and `#0f1012` / `#16171a`), `0.5px` hairline borders, refined medium-weight display typography (`540–560`), generous vertical rhythm, minimal pill clutter, and one restrained teal accent (`#0d7a75` light / `#2dd4bf` dark).
 - **Presentation strategy (user-confirmed)**: Hybrid sharp showcase combining interactive HTML/CSS live UI components (Hero workbench, light/dark theme comparison slider, interactive outline & anchor explorer, `⌘K` search & bento UI miniatures) alongside the real 24-second DeepSeek screen recording (`ophel-demo.webm` / `.mp4`) presented cleanly without heavy dark chrome.
 - **Scope**: First ship the redesigned English (`/`) and Simplified Chinese (`/zh/`) homepages; subpages follow in a later pass while staying intact now.
 

@@ -298,7 +298,7 @@ export function Hero({
   return (
     <section className="pt-7 sm:pt-12">
       <div className="k-wrap">
-        {/* Centered Kettu-grade opening: crisp release pill, refined display title, focused CTA pair */}
+        {/* Centered opening: crisp release pill, refined display title, focused CTA pair */}
         <div className="mx-auto flex max-w-[920px] flex-col items-center text-center">
           {version && (
             <a
@@ -388,7 +388,7 @@ export function Hero({
             </a>
           </div>
 
-          {/* Single Kettu-style quiet channel line: active browser muted, alternatives underlined */}
+          {/* Single quiet channel line: active browser muted, alternatives underlined */}
           <p className="mt-3.5 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[13.5px] font-[450] text-[color:var(--faint)] sm:mt-4">
             {primaryChannel && (
               <>
@@ -459,7 +459,7 @@ export function Hero({
           )}
         </div>
 
-        {/* Quiet Kettu-style slow scrolling platform marquee across all supported sites */}
+        {/* Quiet slow scrolling platform marquee across all supported sites */}
         <div className="mt-12 sm:mt-14" aria-label={ui.stripLabel}>
           <p className="mb-4 text-center text-[13.5px] font-[450] text-[color:var(--faint)]">
             {ui.stripLabel}

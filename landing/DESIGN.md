@@ -1,6 +1,6 @@
 ---
 name: Ophel Atlas Landing
-description: Calm, Kettu-calibrated neutral desktop-instrument marketing surface with dual light/dark themes and a single restrained teal accent.
+description: Calm, neutral desktop-instrument marketing surface with dual light/dark themes and a single restrained teal accent.
 colors:
   accent-teal: '#0b6e69'
   accent-teal-strong: '#085955'
@@ -140,7 +140,7 @@ The palette commits to ultra-clean neutral grays anchored by a single calm teal 
 **Display & Body Font:** Self-hosted `Inter Variable` (`@fontsource-variable/inter`) paired with `ui-sans-serif, system-ui, -apple-system, 'PingFang SC', 'Segoe UI', sans-serif` (zero third-party font network blocking; Windows resolves CJK cleanly to `Microsoft YaHei UI` and macOS to `PingFang SC`).
 **Label/Mono Font:** Self-hosted `JetBrains Mono Variable` (`@fontsource-variable/jetbrains-mono`) with `ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`.
 
-**Character:** Kettu-calibrated neutral grotesque Latin lettering paired with crisp native UI CJK rendering at restrained variable weights (`450–560`). English display type uses tight tracking (`-0.03em` to `-0.035em`), while `:lang(zh)` headlines reset to `letter-spacing: 0` so CJK characters stay balanced and uncramped.
+**Character:** Neutral grotesque Latin lettering paired with crisp native UI CJK rendering at restrained variable weights (`450–560`). English display type uses tight tracking (`-0.03em` to `-0.035em`), while `:lang(zh)` headlines reset to `letter-spacing: 0` so CJK characters stay balanced and uncramped.
 
 ### Hierarchy
 
