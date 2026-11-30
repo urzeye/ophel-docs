@@ -274,6 +274,10 @@ input:focus-visible,
   outline-offset: 2px;
 }
 
+.ophel-panel-surface input:focus-visible {
+  outline: none;
+}
+
 section[id] {
   scroll-margin-top: 5.5rem;
 }
@@ -1081,6 +1085,8 @@ section[id] {
   --syn-comment: #6e7781;
   --syn-ok: #15803d;
   --syn-ok-bg: #f4fbf6;
+  --gh-gs-query-text: #1d4ed8;
+  --gh-gs-reply-text: #7c3aed;
 }
 
 [data-theme='dark'] .ophel-panel-surface:not([data-forced-theme='light']),
@@ -1137,6 +1143,8 @@ section[id] {
   --syn-comment: #8b949e;
   --syn-ok: #4ade80;
   --syn-ok-bg: rgba(22, 163, 74, 0.1);
+  --gh-gs-query-text: #93c5fd;
+  --gh-gs-reply-text: #c4b5fd;
 }
 
 .ophel-panel-surface[data-forced-theme='dark'] .icon-invert-on-dark {

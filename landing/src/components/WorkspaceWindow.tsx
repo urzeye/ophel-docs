@@ -45,12 +45,15 @@ import {
 import { WorkspaceExportModal, type ExportModalMode } from './WorkspaceExportModal';
 import { WorkspaceCodeBlock } from './WorkspaceCodeBlock';
 import { toggleSiteTheme } from '../lib/theme';
+import { getShortcuts, useIsMac } from '../lib/platform';
 
 export type WorkspaceTab = 'outline' | 'chats' | 'prompts';
 
 interface WorkspaceWindowProps {
   locale?: 'en' | 'zh';
   forcedTheme?: 'light' | 'dark' | 'auto';
+  themeOverrides?: React.CSSProperties;
+  onHeaderThemeToggle?: (originEl: HTMLButtonElement) => void;
   interactive?: boolean;
   defaultTab?: WorkspaceTab;
   compact?: boolean;
@@ -1056,10 +1059,14 @@ const CHAINS_DATA: Record<'en' | 'zh', ChainEntry[]> = {
 export function WorkspaceWindow({
   locale = 'en',
   forcedTheme = 'auto',
+  themeOverrides,
+  onHeaderThemeToggle,
   interactive = true,
   defaultTab = 'outline',
   compact = false,
 }: WorkspaceWindowProps) {
+  const isMac = useIsMac();
+  const shortcuts = getShortcuts(isMac);
   const [activeTab, setActiveTab] = useState<WorkspaceTab>(defaultTab);
   const [activeId, setActiveId] = useState<string>('overview');
   const [prevId, setPrevId] = useState<string>('isolation');
@@ -1162,6 +1169,7 @@ export function WorkspaceWindow({
           syncTargetChanged: (name: string) => `后续对话将存入「${name}」`,
           syncUpToDate: (name: string) => `「${name}」已是最新`,
           folderCreatedToast: (name: string) => `已新建文件夹「${name}」`,
+          switchedChatToast: (title: string) => `已切换对话：${title}`,
           batchSelected: (n: number) => `已选 ${n} 个`,
           batchPinTitle: '置顶',
           batchMoveTitle: '移动到当前目标文件夹',
@@ -1253,6 +1261,7 @@ export function WorkspaceWindow({
           syncTargetChanged: (name: string) => `New chats will go to “${name}”`,
           syncUpToDate: (name: string) => `“${name}” is up to date`,
           folderCreatedToast: (name: string) => `Created folder “${name}”`,
+          switchedChatToast: (title: string) => `Switched chat: ${title}`,
           batchSelected: (n: number) => `Selected ${n}`,
           batchPinTitle: 'Pin',
           batchMoveTitle: 'Move to target folder',
@@ -1314,7 +1323,12 @@ export function WorkspaceWindow({
   };
 
   const handlePanelThemeToggle = (originEl: HTMLButtonElement) => {
-    if (!interactive || forcedTheme !== 'auto') return;
+    if (!interactive) return;
+    if (onHeaderThemeToggle) {
+      onHeaderThemeToggle(originEl);
+      return;
+    }
+    if (forcedTheme !== 'auto') return;
     const next = toggleSiteTheme(originEl);
     showToastMessage(next === 'dark' ? labels.themeSyncedDark : labels.themeSyncedLight);
   };
@@ -1441,7 +1455,7 @@ export function WorkspaceWindow({
   };
 
   const handleChatScroll = () => {
-    if (!interactive) return;
+    if (!interactive || activeChatId !== 'c-multi') return;
     if (Date.now() < programmaticScrollLockRef.current) return;
     if (scrollRafRef.current !== null) return;
 
@@ -1680,11 +1694,22 @@ export function WorkspaceWindow({
 
   const handleSelectNode = (id: string) => {
     if (!interactive) return;
+    if (activeChatId !== 'c-multi') {
+      setActiveChatId('c-multi');
+    }
     if (id !== activeId) {
       setPrevId(activeId);
       setActiveId(id);
     }
     scrollChatToSection(id, { pulse: true });
+  };
+
+  const handleOpenChat = (item: ChatItem) => {
+    if (!interactive) return;
+    setActiveChatId(item.id);
+    programmaticScrollLockRef.current = Date.now() + 200;
+    chatScrollRef.current?.scrollTo({ top: 0, behavior: 'auto' });
+    showToastMessage(labels.switchedChatToast(item.title));
   };
 
   const handleAnchorReturn = () => {
@@ -1734,12 +1759,55 @@ export function WorkspaceWindow({
   const isDarkForced = forcedTheme === 'dark';
   const sliderDisabled = onlyStarred;
   const isExpandedAll = maxDepth > 0;
-  const activeSectionTitle =
-    outlineItems.find((n) => n.id === activeId)?.title ?? outlineItems[0]?.title ?? '';
+  const activeChatItem =
+    chatFoldersState.flatMap((f) => f.items).find((i) => i.id === activeChatId) ?? null;
+  const isMainThread = !activeChatItem || activeChatItem.id === 'c-multi';
+  const chatMetaById: Record<string, { slug: string; turnsZh: string; turnsEn: string }> = {
+    'c-rls': {
+      slug: 'pg-rls-pool-benchmark',
+      turnsZh: '6 轮对话 · 3,120 字',
+      turnsEn: '6 turns · 3,120 words',
+    },
+    'c-failover': {
+      slug: 'raft-split-brain-drill',
+      turnsZh: '8 轮对话 · 4,680 字',
+      turnsEn: '8 turns · 4,680 words',
+    },
+    'c-shards': {
+      slug: 'dedicated-shard-dual-write',
+      turnsZh: '9 轮对话 · 5,240 字',
+      turnsEn: '9 turns · 5,240 words',
+    },
+    'c-slo': {
+      slug: 'edge-p99-latency-budget',
+      turnsZh: '5 轮对话 · 2,890 字',
+      turnsEn: '5 turns · 2,890 words',
+    },
+    'c-runbook': {
+      slug: 'lease-fencing-runbook',
+      turnsZh: '7 轮对话 · 3,740 字',
+      turnsEn: '7 turns · 3,740 words',
+    },
+  };
+  const altChatMeta = !isMainThread && activeChatItem ? chatMetaById[activeChatItem.id] : null;
+  const currentAddress = altChatMeta ? `chat.deepseek.com/c/${altChatMeta.slug}` : labels.address;
+  const currentTurns = altChatMeta
+    ? locale === 'zh'
+      ? altChatMeta.turnsZh
+      : altChatMeta.turnsEn
+    : labels.turns;
+  const activeSectionTitle = isMainThread
+    ? (outlineItems.find((n) => n.id === activeId)?.title ?? outlineItems[0]?.title ?? '')
+    : (activeChatItem?.title ?? '');
+  const altDocSection =
+    !isMainThread && activeChatItem
+      ? (DOC_SECTIONS[locale][activeChatItem.docKey] ?? DOC_SECTIONS[locale].logical)
+      : null;
 
   return (
     <div
       data-forced-theme={themeAttr}
+      style={themeOverrides}
       className="ophel-panel-surface relative w-full select-none text-left [background:var(--gh-tray-bg)] [color:var(--gh-text)]"
     >
       {/* Clean native macOS browser title bar sitting on cool-gray tray */}
@@ -1781,11 +1849,11 @@ export function WorkspaceWindow({
 
         <div className="flex max-w-[360px] items-center gap-1.5 truncate rounded-[7px] border px-3 py-[3px] font-mono text-[11.5px] [border-color:var(--gh-border)] [background:var(--gh-bg)] [color:var(--gh-text-secondary)]">
           <span className="h-1.5 w-1.5 shrink-0 rounded-full [background:var(--gh-secondary)]" />
-          <span className="truncate">{labels.address}</span>
+          <span className="truncate">{currentAddress}</span>
         </div>
 
         <div className="hidden items-center gap-1.5 font-mono text-[11.5px] sm:flex [color:var(--gh-text-tertiary)]">
-          <span>{labels.turns}</span>
+          <span>{currentTurns}</span>
         </div>
       </div>
 
@@ -1820,8 +1888,14 @@ export function WorkspaceWindow({
               <SearchIcon size={14} />
             </span>
           </div>
-          <span className="flex h-7 w-7 items-center justify-center rounded-full text-[11px] font-semibold [background:var(--gh-primary-soft)] [color:var(--gh-primary-text)]">
-            U
+          <span className="flex h-7 w-7 overflow-hidden rounded-full ring-1 ring-black/10 dark:ring-white/15">
+            <img
+              src="/icons/user-avatar.webp"
+              alt=""
+              width="28"
+              height="28"
+              className="h-7 w-7 object-cover"
+            />
           </span>
         </div>
 
@@ -1863,169 +1937,235 @@ export function WorkspaceWindow({
             data-testid="chat-scroll-pane"
             className="ophel-chat-scroll min-h-0 flex-1 overflow-y-auto px-6 py-5 sm:px-7"
           >
-            <div className="space-y-7 pb-24">
-              {(
-                [
-                  {
-                    turn: 1 as const,
-                    qId: 'q1',
-                    promptText: labels.promptHeaderTurn1,
-                    sectionIds: ['overview', 'latency', 'isolation', 'logical', 'physical'],
-                  },
-                  {
-                    turn: 2 as const,
-                    qId: 'q2',
-                    promptText: labels.promptHeaderTurn2,
-                    sectionIds: ['failover', 'runbook'],
-                  },
-                  {
-                    turn: 3 as const,
-                    qId: 'q3',
-                    promptText: labels.promptHeaderTurn3,
-                    sectionIds: ['metrics', 'benchmark'],
-                  },
-                ] as const
-              ).map(({ turn, qId, promptText, sectionIds }) => {
-                const isQueryFocused = focusedDocId === qId;
-                return (
-                  <div
-                    key={qId}
-                    className={
-                      turn > 1
-                        ? 'space-y-5 border-t pt-6 [border-color:var(--gh-border)]'
-                        : 'space-y-4'
-                    }
-                  >
-                    {/* User prompt bubble (scroll anchor for level-0 query node) */}
-                    <div
-                      ref={(el) => {
-                        sectionRefs.current[qId] = el;
-                      }}
-                      data-section-id={qId}
-                      className={`flex justify-end rounded-xl py-0.5 transition-colors ${
-                        isQueryFocused ? 'ophel-chat-target-highlight px-2' : ''
-                      }`}
-                    >
-                      <div className="max-w-[84%] rounded-2xl rounded-br-[6px] px-4 py-2.5 text-[13.5px] leading-relaxed [background:var(--gh-chat-bubble-bg)] [color:var(--gh-text)]">
-                        {promptText}
-                      </div>
-                    </div>
+            {!isMainThread && activeChatItem && altDocSection ? (
+              <div data-testid="switched-chat-view" className="space-y-4 pb-8">
+                <div className="flex justify-end">
+                  <div className="max-w-[84%] rounded-2xl rounded-br-[6px] px-4 py-2.5 text-[13.5px] leading-relaxed [background:var(--gh-chat-bubble-bg)] [color:var(--gh-text)]">
+                    {locale === 'zh'
+                      ? `围绕「${activeChatItem.title}」，给出核心落地要点与可执行示例。`
+                      : `Summarize the core design and runnable snippet for “${activeChatItem.title}”.`}
+                  </div>
+                </div>
 
-                    {/* Assistant turn header + authentic DeepSeek-Flash collapsible thought pill on Turn 1 */}
-                    <div className="space-y-2.5">
-                      <div className="flex flex-wrap items-center gap-2 text-[12px] font-medium [color:var(--gh-text-secondary)]">
-                        <img
-                          src="/icons/deepseek.svg"
-                          alt=""
-                          width="15"
-                          height="15"
-                          className="h-[15px] w-[15px]"
+                <div className="flex items-center gap-2 text-[12px] font-medium [color:var(--gh-text-secondary)]">
+                  <img
+                    src="/icons/deepseek.svg"
+                    alt=""
+                    width="15"
+                    height="15"
+                    className="h-[15px] w-[15px]"
+                  />
+                  <span>{labels.assistantLabel}</span>
+                </div>
+
+                <section className="space-y-2.5">
+                  <div className="flex items-center gap-2 text-[15.5px] font-semibold [color:var(--gh-text)]">
+                    <span aria-hidden="true">{altDocSection.emoji}</span>
+                    <span>{altDocSection.heading}</span>
+                  </div>
+
+                  <p className="m-0 text-[13.5px] leading-[1.66] [color:var(--gh-text)]">
+                    {altDocSection.summary}
+                  </p>
+
+                  <ul className="m-0 space-y-1.5 pl-0 text-[13px] leading-relaxed [color:var(--gh-text-secondary)]">
+                    {altDocSection.bullets.map((b) => (
+                      <li key={b} className="flex items-start gap-2">
+                        <span
+                          className="mt-[8px] h-1.5 w-1.5 shrink-0 rounded-full [background:var(--gh-primary)]"
+                          aria-hidden="true"
                         />
-                        <span>{labels.assistantLabel}</span>
-                        {turn === 1 && (
-                          <button
-                            type="button"
-                            tabIndex={interactive ? 0 : -1}
-                            aria-expanded={thinkingOpen}
-                            onClick={() => interactive && setThinkingOpen((v) => !v)}
-                            className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-[2px] text-[11.5px] font-normal transition-colors [border-color:var(--gh-border)] [background:var(--gh-bg-secondary)] [color:var(--gh-text-secondary)] hover:[color:var(--gh-text)] ${
-                              interactive ? 'cursor-pointer' : 'pointer-events-none'
-                            }`}
-                          >
-                            <span>{labels.thoughtLabel}</span>
-                            <ChevronDownIcon
-                              size={11}
-                              style={{
-                                transform: thinkingOpen ? 'rotate(0deg)' : 'rotate(-90deg)',
-                                transition: 'transform 0.16s ease',
-                              }}
-                            />
-                          </button>
+                        <span>{b}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <WorkspaceCodeBlock
+                    code={altDocSection.code}
+                    lang={altDocSection.codeLang}
+                    copied={copiedCodeId === activeChatItem.id}
+                    interactive={interactive}
+                    copyLabel={labels.copyCodeLabel}
+                    copiedLabel={labels.copiedCodeLabel}
+                    onCopy={() =>
+                      handleCopyCode(activeChatItem.id, altDocSection.code, altDocSection.codeLang)
+                    }
+                  />
+                </section>
+
+                <div
+                  aria-hidden="true"
+                  className="flex items-center gap-3 pt-0.5 [color:var(--gh-text-tertiary)]"
+                >
+                  <CopyIcon size={13} />
+                  <SyncIcon size={13} />
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-7 pb-24">
+                {(
+                  [
+                    {
+                      turn: 1 as const,
+                      qId: 'q1',
+                      promptText: labels.promptHeaderTurn1,
+                      sectionIds: ['overview', 'latency', 'isolation', 'logical', 'physical'],
+                    },
+                    {
+                      turn: 2 as const,
+                      qId: 'q2',
+                      promptText: labels.promptHeaderTurn2,
+                      sectionIds: ['failover', 'runbook'],
+                    },
+                    {
+                      turn: 3 as const,
+                      qId: 'q3',
+                      promptText: labels.promptHeaderTurn3,
+                      sectionIds: ['metrics', 'benchmark'],
+                    },
+                  ] as const
+                ).map(({ turn, qId, promptText, sectionIds }) => {
+                  const isQueryFocused = focusedDocId === qId;
+                  return (
+                    <div
+                      key={qId}
+                      className={
+                        turn > 1
+                          ? 'space-y-5 border-t pt-6 [border-color:var(--gh-border)]'
+                          : 'space-y-4'
+                      }
+                    >
+                      {/* User prompt bubble (scroll anchor for level-0 query node) */}
+                      <div
+                        ref={(el) => {
+                          sectionRefs.current[qId] = el;
+                        }}
+                        data-section-id={qId}
+                        className={`flex justify-end rounded-xl py-0.5 transition-colors ${
+                          isQueryFocused ? 'ophel-chat-target-highlight px-2' : ''
+                        }`}
+                      >
+                        <div className="max-w-[84%] rounded-2xl rounded-br-[6px] px-4 py-2.5 text-[13.5px] leading-relaxed [background:var(--gh-chat-bubble-bg)] [color:var(--gh-text)]">
+                          {promptText}
+                        </div>
+                      </div>
+
+                      {/* Assistant turn header + authentic DeepSeek-Flash collapsible thought pill on Turn 1 */}
+                      <div className="space-y-2.5">
+                        <div className="flex flex-wrap items-center gap-2 text-[12px] font-medium [color:var(--gh-text-secondary)]">
+                          <img
+                            src="/icons/deepseek.svg"
+                            alt=""
+                            width="15"
+                            height="15"
+                            className="h-[15px] w-[15px]"
+                          />
+                          <span>{labels.assistantLabel}</span>
+                          {turn === 1 && (
+                            <button
+                              type="button"
+                              tabIndex={interactive ? 0 : -1}
+                              aria-expanded={thinkingOpen}
+                              onClick={() => interactive && setThinkingOpen((v) => !v)}
+                              className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-[2px] text-[11.5px] font-normal transition-colors [border-color:var(--gh-border)] [background:var(--gh-bg-secondary)] [color:var(--gh-text-secondary)] hover:[color:var(--gh-text)] ${
+                                interactive ? 'cursor-pointer' : 'pointer-events-none'
+                              }`}
+                            >
+                              <span>{labels.thoughtLabel}</span>
+                              <ChevronDownIcon
+                                size={11}
+                                style={{
+                                  transform: thinkingOpen ? 'rotate(0deg)' : 'rotate(-90deg)',
+                                  transition: 'transform 0.16s ease',
+                                }}
+                              />
+                            </button>
+                          )}
+                        </div>
+
+                        {turn === 1 && thinkingOpen && (
+                          <div className="rounded-[9px] border px-3.5 py-2.5 text-[12px] leading-[1.6] [border-color:var(--gh-border)] [background:var(--gh-bg-secondary)] [color:var(--gh-text-secondary)]">
+                            {labels.thoughtSummary}
+                          </div>
                         )}
                       </div>
 
-                      {turn === 1 && thinkingOpen && (
-                        <div className="rounded-[9px] border px-3.5 py-2.5 text-[12px] leading-[1.6] [border-color:var(--gh-border)] [background:var(--gh-bg-secondary)] [color:var(--gh-text-secondary)]">
-                          {labels.thoughtSummary}
-                        </div>
-                      )}
-                    </div>
+                      {/* Continuous multi-section Markdown-style AI response */}
+                      <div className="space-y-6">
+                        {sectionIds.map((secId) => {
+                          const sec = DOC_SECTIONS[locale][secId];
+                          const nodeMeta = outlineItems.find((n) => n.id === secId);
+                          if (!sec) return null;
+                          const isSectionFocused = focusedDocId === secId;
+                          const level = nodeMeta?.level ?? 1;
+                          const headingSizeClass =
+                            level === 1
+                              ? 'text-[15.5px] font-semibold'
+                              : level === 2
+                                ? 'text-[14.5px] font-semibold'
+                                : 'text-[13.5px] font-semibold';
 
-                    {/* Continuous multi-section Markdown-style AI response */}
-                    <div className="space-y-6">
-                      {sectionIds.map((secId) => {
-                        const sec = DOC_SECTIONS[locale][secId];
-                        const nodeMeta = outlineItems.find((n) => n.id === secId);
-                        if (!sec) return null;
-                        const isSectionFocused = focusedDocId === secId;
-                        const level = nodeMeta?.level ?? 1;
-                        const headingSizeClass =
-                          level === 1
-                            ? 'text-[15.5px] font-semibold'
-                            : level === 2
-                              ? 'text-[14.5px] font-semibold'
-                              : 'text-[13.5px] font-semibold';
-
-                        return (
-                          <section
-                            key={secId}
-                            ref={(el) => {
-                              sectionRefs.current[secId] = el;
-                            }}
-                            data-section-id={secId}
-                            className={`-mx-2 space-y-2.5 rounded-lg px-2 py-1.5 transition-colors ${
-                              isSectionFocused ? 'ophel-chat-target-highlight' : ''
-                            }`}
-                          >
-                            <div
-                              className={`flex items-center gap-2 ${headingSizeClass} [color:var(--gh-text)]`}
+                          return (
+                            <section
+                              key={secId}
+                              ref={(el) => {
+                                sectionRefs.current[secId] = el;
+                              }}
+                              data-section-id={secId}
+                              className={`-mx-2 space-y-2.5 rounded-lg px-2 py-1.5 transition-colors ${
+                                isSectionFocused ? 'ophel-chat-target-highlight' : ''
+                              }`}
                             >
-                              <span aria-hidden="true">{sec.emoji}</span>
-                              <span>{sec.heading}</span>
-                            </div>
+                              <div
+                                className={`flex items-center gap-2 ${headingSizeClass} [color:var(--gh-text)]`}
+                              >
+                                <span aria-hidden="true">{sec.emoji}</span>
+                                <span>{sec.heading}</span>
+                              </div>
 
-                            <p className="m-0 text-[13.5px] leading-[1.66] [color:var(--gh-text)]">
-                              {sec.summary}
-                            </p>
+                              <p className="m-0 text-[13.5px] leading-[1.66] [color:var(--gh-text)]">
+                                {sec.summary}
+                              </p>
 
-                            <ul className="m-0 space-y-1.5 pl-0 text-[13px] leading-relaxed [color:var(--gh-text-secondary)]">
-                              {sec.bullets.map((b) => (
-                                <li key={b} className="flex items-start gap-2">
-                                  <span
-                                    className="mt-[8px] h-1.5 w-1.5 shrink-0 rounded-full [background:var(--gh-primary)]"
-                                    aria-hidden="true"
-                                  />
-                                  <span>{b}</span>
-                                </li>
-                              ))}
-                            </ul>
+                              <ul className="m-0 space-y-1.5 pl-0 text-[13px] leading-relaxed [color:var(--gh-text-secondary)]">
+                                {sec.bullets.map((b) => (
+                                  <li key={b} className="flex items-start gap-2">
+                                    <span
+                                      className="mt-[8px] h-1.5 w-1.5 shrink-0 rounded-full [background:var(--gh-primary)]"
+                                      aria-hidden="true"
+                                    />
+                                    <span>{b}</span>
+                                  </li>
+                                ))}
+                              </ul>
 
-                            <WorkspaceCodeBlock
-                              code={sec.code}
-                              lang={sec.codeLang}
-                              copied={copiedCodeId === secId}
-                              interactive={interactive}
-                              copyLabel={labels.copyCodeLabel}
-                              copiedLabel={labels.copiedCodeLabel}
-                              onCopy={() => handleCopyCode(secId, sec.code, sec.codeLang)}
-                            />
-                          </section>
-                        );
-                      })}
+                              <WorkspaceCodeBlock
+                                code={sec.code}
+                                lang={sec.codeLang}
+                                copied={copiedCodeId === secId}
+                                interactive={interactive}
+                                copyLabel={labels.copyCodeLabel}
+                                copiedLabel={labels.copiedCodeLabel}
+                                onCopy={() => handleCopyCode(secId, sec.code, sec.codeLang)}
+                              />
+                            </section>
+                          );
+                        })}
+                      </div>
+
+                      {/* Subtle authentic host response footer icons */}
+                      <div
+                        aria-hidden="true"
+                        className="flex items-center gap-3 pt-0.5 [color:var(--gh-text-tertiary)]"
+                      >
+                        <CopyIcon size={13} />
+                        <SyncIcon size={13} />
+                      </div>
                     </div>
-
-                    {/* Subtle authentic host response footer icons */}
-                    <div
-                      aria-hidden="true"
-                      className="flex items-center gap-3 pt-0.5 [color:var(--gh-text-tertiary)]"
-                    >
-                      <CopyIcon size={13} />
-                      <SyncIcon size={13} />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           {/* Authentic Ophel PromptPreviewModal overlay */}
@@ -2154,10 +2294,10 @@ export function WorkspaceWindow({
               )}
               <div className="flex shrink-0 items-center gap-1.5" aria-hidden="true">
                 <span className="rounded border px-1.5 py-[1px] font-mono text-[10.5px] [border-color:var(--gh-border)] [background:var(--gh-bg)] [color:var(--gh-text-secondary)]">
-                  ⌘K
+                  {shortcuts.search}
                 </span>
                 <span className="rounded border px-1.5 py-[1px] font-mono text-[10.5px] [border-color:var(--gh-border)] [background:var(--gh-bg)] [color:var(--gh-text-secondary)]">
-                  ⌥D
+                  {shortcuts.theme}
                 </span>
                 <span className="ml-0.5 inline-flex h-6 w-6 items-center justify-center rounded-full [background:var(--gh-primary)] [color:var(--gh-text-on-primary)]">
                   <ScrollTopIcon size={12} color="currentColor" />
@@ -2190,7 +2330,7 @@ export function WorkspaceWindow({
               >
                 <SnapToEdgeIcon size={16} />
               </span>
-              {interactive && forcedTheme === 'auto' ? (
+              {interactive && (forcedTheme === 'auto' || Boolean(onHeaderThemeToggle)) ? (
                 <button
                   type="button"
                   onClick={(e) => handlePanelThemeToggle(e.currentTarget)}
@@ -2198,12 +2338,20 @@ export function WorkspaceWindow({
                   aria-label={labels.toggleTheme}
                   className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md transition-colors hover:[background:var(--gh-hover)] hover:[color:var(--gh-text)]"
                 >
-                  <span className="ws-auto-sun">
+                  {isDarkForced ? (
                     <ThemeLightIcon size={16} />
-                  </span>
-                  <span className="ws-auto-moon">
+                  ) : isLightForced ? (
                     <ThemeDarkIcon size={16} />
-                  </span>
+                  ) : (
+                    <>
+                      <span className="ws-auto-sun">
+                        <ThemeLightIcon size={16} />
+                      </span>
+                      <span className="ws-auto-moon">
+                        <ThemeDarkIcon size={16} />
+                      </span>
+                    </>
+                  )}
                 </button>
               ) : (
                 <span
@@ -2263,6 +2411,9 @@ export function WorkspaceWindow({
                   tabIndex={interactive ? 0 : -1}
                   onClick={() => {
                     if (!interactive) return;
+                    if (id === 'outline' && activeChatId !== 'c-multi') {
+                      setActiveChatId('c-multi');
+                    }
                     setActiveTab(id);
                     setTagMenuOpen(false);
                     setPlatformMenuOpen(false);
@@ -3025,8 +3176,7 @@ export function WorkspaceWindow({
                                       toggleChatSelection(item.id);
                                       return;
                                     }
-                                    setActiveChatId(item.id);
-                                    handleSelectNode(item.docKey);
+                                    handleOpenChat(item);
                                   }}
                                   className={`flex w-full items-center justify-between gap-2 rounded-[7px] px-2 py-1.5 text-left text-[12.5px] transition-colors ${
                                     interactive ? 'cursor-pointer' : 'pointer-events-none'
