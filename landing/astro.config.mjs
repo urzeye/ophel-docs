@@ -8,6 +8,7 @@ import react from '@astrojs/react';
 // https://astro.build/config
 // 纯静态输出 —— Cloudflare Pages 无需适配器即可部署
 const lastmod = () => new Date().toISOString();
+const isBuildCommand = process.argv.includes('build');
 
 export default defineConfig({
   output: 'static',
@@ -76,6 +77,9 @@ export default defineConfig({
   ],
 
   vite: {
+    // 隔离 build 与 dev 的 Vite 预构建缓存，避免 `astro build` 写入 production 版
+    // `react/jsx-dev-runtime`（exports.jsxDEV = void 0）破坏运行中的 `astro dev`
+    cacheDir: isBuildCommand ? 'node_modules/.vite-build' : 'node_modules/.vite',
     plugins: [tailwindcss()],
   },
 });

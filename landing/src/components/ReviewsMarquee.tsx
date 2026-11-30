@@ -4,13 +4,13 @@ import { CHROME_STORE_URL } from '../i18n';
 import { buildMarqueeRows, type Review } from '../lib/reviews';
 
 const AVATAR_COLORS = [
-  '#0f766e',
-  '#1d4ed8',
+  '#0d7a75',
+  '#2563eb',
   '#b45309',
   '#047857',
-  '#4338ca',
+  '#4f46e5',
   '#be123c',
-  '#0369a1',
+  '#0284c7',
   '#6d28d9',
 ];
 
@@ -47,8 +47,8 @@ function ReviewCard({
           <img
             src={review.avatar}
             alt=""
-            width={40}
-            height={40}
+            width={34}
+            height={34}
             className="reviews-avatar"
             onError={() => setAvatarError(true)}
             loading="lazy"
@@ -57,7 +57,9 @@ function ReviewCard({
         <div className="reviews-meta">
           <span className="reviews-name">{review.name}</span>
           <span className="reviews-stars" aria-label={starLabel}>
-            ★★★★★
+            {[0, 1, 2, 3, 4].map((n) => (
+              <Star key={n} className="h-3 w-3 fill-current" aria-hidden="true" />
+            ))}
           </span>
         </div>
       </figcaption>
@@ -113,10 +115,10 @@ const TRUST_COPY = {
   en: {
     sectionLabel: 'User reviews',
     starLabel: '5 out of 5 stars',
-    cwsLink: 'Read all reviews on Chrome Web Store',
-    githubLink: 'Star on GitHub (GPLv3)',
-    pause: 'Pause scrolling',
-    resume: 'Resume scrolling',
+    cwsLink: 'All reviews on Chrome Web Store',
+    githubLink: 'GitHub (GPLv3)',
+    pause: 'Pause',
+    resume: 'Resume',
   },
   zh: {
     sectionLabel: '用户真实评价',
@@ -170,42 +172,50 @@ export function ReviewsMarquee({ title, subtitle, locale = 'en' }: ReviewsMarque
       id="reviews"
       aria-label={copy.sectionLabel}
     >
-      <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8">
-        <div className="reviews-heading">
-          <h2 className="mb-3 font-display text-3xl font-extrabold tracking-tight text-[#f3efe6] sm:text-4xl">
-            {title}
-          </h2>
-          <p className="mx-auto max-w-[60ch] text-base leading-relaxed text-[#c3d3e3] sm:text-lg">
-            {subtitle}
+      <div className="k-wrap">
+        <div className="k-sec-head">
+          <h2 className="k-h2">{title}</h2>
+          <p className="k-lede">
+            {locale === 'zh' && subtitle.includes('，')
+              ? subtitle.split('，').map((part, idx, arr) => (
+                  <span key={idx} className="inline-block">
+                    {part}
+                    {idx < arr.length - 1 ? '，' : ''}
+                  </span>
+                ))
+              : subtitle}
           </p>
 
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
             <a
               href={`${CHROME_STORE_URL}/reviews`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-[rgba(155,182,204,0.28)] bg-[rgba(255,255,255,0.06)] px-4 py-2 text-xs font-bold text-[#f3efe6] transition-colors hover:border-[#5eead4] hover:bg-[rgba(255,255,255,0.1)]"
+              className="k-btn-secondary k-btn-sm"
             >
-              <Star className="h-3.5 w-3.5 fill-[#f5b841] text-[#f5b841]" aria-hidden="true" />
+              <Star
+                className="h-3.5 w-3.5 fill-[color:var(--amber)] text-[color:var(--amber)]"
+                aria-hidden="true"
+              />
               <span>{copy.cwsLink}</span>
-              <ExternalLink className="h-3.5 w-3.5 text-[#9eb4c8]" aria-hidden="true" />
+              <ExternalLink className="h-3.5 w-3.5 opacity-60" aria-hidden="true" />
             </a>
 
             <a
               href="https://github.com/urzeye/ophel"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-[rgba(155,182,204,0.22)] bg-transparent px-4 py-2 text-xs font-semibold text-[#c3d3e3] transition-colors hover:border-[#5eead4] hover:text-white"
+              className="k-btn-secondary k-btn-sm"
             >
               <span>{copy.githubLink}</span>
-              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              <ExternalLink className="h-3.5 w-3.5 opacity-60" aria-hidden="true" />
             </a>
 
             <button
               type="button"
               onClick={() => setUserPaused((p) => !p)}
               aria-pressed={userPaused}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[rgba(155,182,204,0.22)] bg-transparent px-3.5 py-2 text-xs font-semibold text-[#c3d3e3] transition-colors hover:border-[#5eead4] hover:text-white"
+              className="k-btn-secondary k-btn-sm"
             >
               {userPaused ? (
                 <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
@@ -218,6 +228,7 @@ export function ReviewsMarquee({ title, subtitle, locale = 'en' }: ReviewsMarque
         </div>
       </div>
 
+      {/* Preserves full dual-row marquee and all Chrome Web Store review entries */}
       <div className="reviews-marquee-wrapper">
         <MarqueeRow
           items={row1}

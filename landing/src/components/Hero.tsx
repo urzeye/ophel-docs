@@ -1,17 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import {
-  ArrowRight,
-  Check,
-  CheckCircle2,
-  Copy,
-  Download,
-  FolderKanban,
-  LayoutList,
-  Play,
-  ShieldCheck,
-  Sparkles,
-} from 'lucide-react';
-import { CHROME_STORE_URL, EDGE_STORE_URL, FIREFOX_STORE_URL, GREASYFORK_URL } from '../i18n';
+import { Check, ChevronRight, Copy, Download } from 'lucide-react';
+import { CHROME_STORE_URL, EDGE_STORE_URL, FIREFOX_STORE_URL } from '../i18n';
+import { getAllSupportedSites } from '../lib/supported-platforms';
+import type { SiteTheme } from '../lib/theme';
+import { WorkspaceWindow, type WorkspaceTab } from './WorkspaceWindow';
 
 interface BrowserCta {
   label: string;
@@ -32,7 +24,9 @@ interface HeroProps {
   locale?: 'en' | 'zh';
 }
 
-function detectBrowser(): string {
+type BrowserKey = 'chrome' | 'edge' | 'firefox' | 'safari';
+
+function detectBrowser(): BrowserKey | 'default' {
   const ua = navigator.userAgent;
   if (ua.includes('Firefox/')) return 'firefox';
   if (ua.includes('Edg/')) return 'edge';
@@ -59,95 +53,70 @@ const BROWSER_ICONS: Record<string, string> = {
   safari: '/icons/safari.svg',
 };
 
-const PLATFORM_STRIP: Array<{
+interface InstallChannel {
+  id: BrowserKey | 'userscript';
   label: string;
-  icon: string;
-  inverted?: boolean;
-}> = [
-  { label: 'ChatGPT', icon: '/icons/chatgpt.png', inverted: true },
-  { label: 'Gemini', icon: '/icons/gemini.png' },
-  { label: 'Claude', icon: '/icons/claude.svg' },
-  { label: 'Notebook', icon: '/icons/notebook.png' },
-  { label: 'DeepSeek', icon: '/icons/deepseek.svg' },
-  { label: 'Kimi', icon: '/icons/kimi.png' },
-];
+  href: string;
+  external: boolean;
+}
 
-const text = {
+function getInstallChannels(locale: 'en' | 'zh'): InstallChannel[] {
+  const downloadBase = locale === 'zh' ? '/zh/download/' : '/download/';
+  return [
+    { id: 'chrome', label: 'Chrome', href: CHROME_STORE_URL, external: true },
+    { id: 'edge', label: 'Edge', href: EDGE_STORE_URL, external: true },
+    { id: 'firefox', label: 'Firefox', href: FIREFOX_STORE_URL, external: true },
+    { id: 'safari', label: 'Safari', href: `${downloadBase}#safari`, external: false },
+    {
+      id: 'userscript',
+      label: locale === 'zh' ? '油猴脚本' : 'Userscript',
+      href: `${downloadBase}#userscript`,
+      external: false,
+    },
+  ];
+}
+
+const COPY = {
   en: {
-    live: 'Latest release',
-    openSource: 'Free & Open Source (GPLv3)',
-    localFirst: '100% local · Zero telemetry',
-    ecosystemSummary: 'Built-in AI platforms & extensible Site Packs',
-    watchDemo: 'Watch 24s demo',
-    morePlatforms: 'All supported sites →',
-    browsersLabel: 'Also on:',
-    safariNote: 'Safari (macOS Beta)',
-    mobileHint: 'Desktop browser extension',
+    newBadge: 'New',
+    whatsNew: "See what's new",
+    githubBtn: 'View on GitHub',
     copyDesktopLink: 'Copy link for desktop',
-    copiedLink: 'Link copied!',
-    tabsLabel: 'Ophel side panel views',
-    previewTabs: [
-      {
-        id: 'outline',
-        label: 'Live Outline',
-        caption: 'H1–H6 tree, inline search & return anchors',
-        image: '/images/product/outline-en.webp',
-        alt: 'Ophel Atlas side panel generating a real-time outline beside an AI chat',
-      },
-      {
-        id: 'folders',
-        label: 'Chat Folders',
-        caption: 'Project folders, tags & multi-workspace isolation',
-        image: '/images/product/conversation-en.webp',
-        alt: 'Ophel Atlas chat folder and tag management panel',
-      },
-      {
-        id: 'prompts',
-        label: 'Prompt Library',
-        caption: 'Variable templates, quick quote & prompt queues',
-        image: '/images/product/prompt-en.webp',
-        alt: 'Ophel Atlas structured prompt library and variable template modal',
-      },
-    ],
+    copiedLink: 'Link copied',
+    openSource: 'Free & open source',
+    listSep: ', ',
+    listLastSep: ' & ',
+    stripLabel: 'Supports the AI platforms you already use',
+    changelogHref: '/changelog/',
   },
   zh: {
-    live: '最新发布',
-    openSource: 'GPLv3 开源免费 · 零账号',
-    localFirst: '100% 本地存储 · 零遥测',
-    ecosystemSummary: '内置主流平台与持续扩展的站点适配包',
-    watchDemo: '看 24 秒实机演示',
-    morePlatforms: '全部支持站点 →',
-    browsersLabel: '支持渠道：',
-    safariNote: 'Safari (实验版)',
-    mobileHint: '适用于电脑端浏览器',
+    newBadge: '新',
+    whatsNew: '看看有什么新变化',
+    githubBtn: '在 GitHub 上查看',
     copyDesktopLink: '复制链接到电脑安装',
     copiedLink: '已复制安装链接',
-    tabsLabel: 'Ophel 面板视图切换',
-    previewTabs: [
-      {
-        id: 'outline',
-        label: '实时大纲',
-        caption: '多级标题树、内联检索与锚点回溯',
-        image: '/images/product/outline-zh.webp',
-        alt: 'Ophel Atlas 在 AI 对话旁生成实时大纲的侧边面板',
-      },
-      {
-        id: 'folders',
-        label: '对话文件夹',
-        caption: '按项目归档、多标签过滤与工作区隔离',
-        image: '/images/product/conversation-zh.webp',
-        alt: 'Ophel Atlas 对话文件夹与标签管理面板',
-      },
-      {
-        id: 'prompts',
-        label: 'Prompt 词库',
-        caption: '变量填空模板、划词引用与队列发送',
-        image: '/images/product/prompt-zh.webp',
-        alt: 'Ophel Atlas 结构化 Prompt 词库与模板预览',
-      },
-    ],
+    openSource: '开源免费',
+    listSep: '、',
+    listLastSep: ' 与 ',
+    stripLabel: '支持你已经在用的 AI 平台',
+    changelogHref: '/zh/changelog/',
   },
 } as const;
+
+interface HeroRadialTransition {
+  id: number;
+  baseTheme: SiteTheme;
+  overlayTheme: SiteTheme;
+  direction: 'expand' | 'shrink';
+  x: number;
+  y: number;
+  maxRadius: number;
+}
+
+function getDocumentSiteTheme(): SiteTheme {
+  if (typeof document === 'undefined') return 'light';
+  return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+}
 
 export function Hero({
   titleLine1,
@@ -155,7 +124,6 @@ export function Hero({
   description,
   primaryCta,
   primaryLink,
-  alternateInstallLabel,
   alternateInstallLink,
   browserCtas,
   version,
@@ -164,17 +132,28 @@ export function Hero({
   const [ctaLabel, setCtaLabel] = useState(primaryCta);
   const [ctaHref, setCtaHref] = useState(primaryLink);
   const [ctaExternal, setCtaExternal] = useState(true);
+  const [activeBrowser, setActiveBrowser] = useState<BrowserKey>('chrome');
   const [browserIcon, setBrowserIcon] = useState<string | null>('/icons/chrome.svg');
   const [isMobile, setIsMobile] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [activeTabIndex, setActiveTabIndex] = useState(0);
-  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  // Sandboxed Hero workbench theme: follows global site theme by default (forcedTheme="auto"),
+  // while clicking the panel moon icon toggles ONLY this demo window via a local radial sweep.
+  const [heroThemeOverride, setHeroThemeOverride] = useState<SiteTheme | null>(null);
+  const [heroTab, setHeroTab] = useState<WorkspaceTab>('outline');
+  const [heroTransition, setHeroTransition] = useState<HeroRadialTransition | null>(null);
+  const heroStageRef = useRef<HTMLDivElement | null>(null);
+  const heroBaseRef = useRef<HTMLDivElement | null>(null);
+  const heroOverlayRef = useRef<HTMLDivElement | null>(null);
+  const heroAnimRef = useRef<Animation | null>(null);
+  const heroSeqRef = useRef(0);
 
   useEffect(() => {
-    const mobile = isMobileDevice();
-    setIsMobile(mobile);
+    setIsMobile(isMobileDevice());
     const browser = detectBrowser();
-    setBrowserIcon(BROWSER_ICONS[browser] ?? '/icons/chrome.svg');
+    const resolved: BrowserKey = browser === 'default' ? 'chrome' : browser;
+    setActiveBrowser(resolved);
+    setBrowserIcon(BROWSER_ICONS[resolved] ?? '/icons/chrome.svg');
     const cta = browserCtas?.[browser] ?? browserCtas?.default;
     if (cta) {
       setCtaLabel(cta.label);
@@ -183,47 +162,127 @@ export function Hero({
     }
   }, [browserCtas]);
 
-  const copy = text[locale];
-  const activePreview = copy.previewTabs[activeTabIndex] ?? copy.previewTabs[0];
-  const TAB_ICONS = [LayoutList, FolderKanban, Sparkles];
+  // When the global Navbar toggle changes ophel.app's theme, clear any local Hero override so Hero stays in sync.
+  useEffect(() => {
+    const onGlobalThemeChange = () => {
+      if (heroAnimRef.current) {
+        try {
+          heroAnimRef.current.cancel();
+        } catch {
+          // Ignore
+        }
+        heroAnimRef.current = null;
+      }
+      setHeroTransition(null);
+      setHeroThemeOverride(null);
+    };
+    window.addEventListener('ophel-theme-change', onGlobalThemeChange);
+    return () => window.removeEventListener('ophel-theme-change', onGlobalThemeChange);
+  }, []);
 
-  const safariHref = `${alternateInstallLink}#safari`;
-  const browserTargets = [
-    {
-      id: 'chrome',
-      name: 'Chrome',
-      icon: '/icons/chrome.svg',
-      href: CHROME_STORE_URL,
-      external: true,
-    },
-    { id: 'edge', name: 'Edge', icon: '/icons/edge.svg', href: EDGE_STORE_URL, external: true },
-    {
-      id: 'firefox',
-      name: 'Firefox',
-      icon: '/icons/firefox.svg',
-      href: FIREFOX_STORE_URL,
-      external: true,
-    },
-    {
-      id: 'safari',
-      name: copy.safariNote,
-      icon: '/icons/safari.svg',
-      href: safariHref,
-      external: false,
-    },
-    {
-      id: 'userscript',
-      name: 'Userscript',
-      icon: '/icons/tampermonkey.svg',
-      href: GREASYFORK_URL,
-      external: true,
-    },
-  ];
+  const handleHeroPanelThemeToggle = (originEl: HTMLButtonElement) => {
+    const current: SiteTheme = heroThemeOverride ?? getDocumentSiteTheme();
+    const next: SiteTheme = current === 'dark' ? 'light' : 'dark';
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const titleMarkPhrases =
-    locale === 'zh'
-      ? titleLine2.split('、').map((part, i, arr) => (i < arr.length - 1 ? `${part}、` : part))
-      : [titleLine2];
+    const stage = heroStageRef.current;
+    if (!stage || prefersReduced) {
+      setHeroTransition(null);
+      setHeroThemeOverride(next);
+      return;
+    }
+
+    const rect = stage.getBoundingClientRect();
+    const oRect = originEl.getBoundingClientRect();
+    const cx = Math.max(16, Math.min(rect.width - 16, oRect.left + oRect.width / 2 - rect.left));
+    const cy = Math.max(0, Math.min(rect.height, oRect.top + oRect.height / 2 - rect.top));
+    const maxRadius = Math.hypot(Math.max(cx, rect.width - cx), Math.max(cy, rect.height - cy));
+    const isShrinking = current === 'dark' && next === 'light';
+    const seq = ++heroSeqRef.current;
+
+    if (heroAnimRef.current) {
+      try {
+        heroAnimRef.current.cancel();
+      } catch {
+        // Ignore
+      }
+      heroAnimRef.current = null;
+    }
+
+    setHeroTransition({
+      id: seq,
+      baseTheme: isShrinking ? next : current,
+      overlayTheme: isShrinking ? current : next,
+      direction: isShrinking ? 'shrink' : 'expand',
+      x: cx,
+      y: cy,
+      maxRadius,
+    });
+    setHeroThemeOverride(next);
+  };
+
+  useEffect(() => {
+    if (!heroTransition) return;
+    const el = heroOverlayRef.current;
+    if (!el) return;
+
+    // Mirror scroll positions from live workbench so circular sweep matches user's exact view
+    const baseEl = heroBaseRef.current;
+    if (baseEl) {
+      for (const testId of ['chat-scroll-pane', 'outline-scroll-pane']) {
+        const src = baseEl.querySelector(`[data-testid="${testId}"]`);
+        const dst = el.querySelector(`[data-testid="${testId}"]`);
+        if (src && dst) dst.scrollTop = src.scrollTop;
+      }
+    }
+
+    const collapsed = `circle(0px at ${heroTransition.x}px ${heroTransition.y}px)`;
+    const expanded = `circle(${heroTransition.maxRadius}px at ${heroTransition.x}px ${heroTransition.y}px)`;
+    const keyframes =
+      heroTransition.direction === 'shrink' ? [expanded, collapsed] : [collapsed, expanded];
+
+    const anim = el.animate(
+      { clipPath: keyframes },
+      {
+        duration: 420,
+        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+        fill: 'forwards',
+      },
+    );
+    heroAnimRef.current = anim;
+
+    const currentId = heroTransition.id;
+    anim.finished
+      .catch(() => {})
+      .finally(() => {
+        if (heroSeqRef.current === currentId) {
+          setHeroTransition(null);
+          heroAnimRef.current = null;
+        }
+      });
+
+    return () => {
+      try {
+        anim.cancel();
+      } catch {
+        // Ignore
+      }
+    };
+  }, [heroTransition]);
+
+  const ui = COPY[locale];
+  const allSites = getAllSupportedSites(locale);
+  const marqueeDurationSec = Math.max(48, allSites.length * 3);
+  const allChannels = getInstallChannels(locale);
+  const primaryChannel = isMobile
+    ? null
+    : (allChannels.find((ch) => ch.id === activeBrowser) ?? allChannels[0]);
+  const alternateChannels = primaryChannel
+    ? allChannels.filter((ch) => ch.id !== primaryChannel.id)
+    : allChannels;
 
   const handleCopyDesktopLink = async () => {
     const url = locale === 'zh' ? 'https://ophel.app/zh/download/' : 'https://ophel.app/download/';
@@ -236,238 +295,217 @@ export function Hero({
     }
   };
 
-  const handleTabKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, idx: number) => {
-    const total = copy.previewTabs.length;
-    let nextIdx: number | null = null;
-    if (e.key === 'ArrowRight') nextIdx = (idx + 1) % total;
-    else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + total) % total;
-    else if (e.key === 'Home') nextIdx = 0;
-    else if (e.key === 'End') nextIdx = total - 1;
-
-    if (nextIdx !== null) {
-      e.preventDefault();
-      setActiveTabIndex(nextIdx);
-      tabRefs.current[nextIdx]?.focus();
-    }
-  };
-
   return (
-    <section className="hero-shell relative isolate overflow-hidden px-4 pb-12 pt-5 sm:px-6 sm:pt-12 sm:pb-16 lg:px-8 lg:pb-20">
-      <div className="hero-atmosphere" aria-hidden="true" />
+    <section className="pt-7 sm:pt-12">
+      <div className="k-wrap">
+        {/* Centered opening: crisp release pill, refined display title, focused CTA pair */}
+        <div className="mx-auto flex max-w-[920px] flex-col items-center text-center">
+          {version && (
+            <a
+              href={ui.changelogHref}
+              className="group mb-5 inline-flex items-center gap-2 rounded-full bg-[color:var(--bg-soft)] py-1 pr-3 pl-1.5 text-[13px] font-[450] text-[color:var(--muted)] [box-shadow:inset_0_0_0_0.5px_var(--line)] transition-colors hover:bg-[color:var(--rim)] hover:text-[color:var(--title)] sm:mb-6 sm:text-[13.5px]"
+            >
+              <span className="inline-flex items-center rounded-full bg-[color:var(--accent-tint)] px-2 py-0.5 text-[12px] font-semibold text-[color:var(--accent)]">
+                {ui.newBadge}
+              </span>
+              <span className="inline-flex items-center gap-1.5 tabular-nums">
+                <span className="font-medium text-[color:var(--title)]">v{version}</span>
+                <span aria-hidden="true">·</span>
+                <span>{ui.whatsNew}</span>
+              </span>
+              <ChevronRight
+                className="h-3.5 w-3.5 opacity-60 transition-transform group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
+            </a>
+          )}
 
-      <div className="mx-auto grid w-full max-w-[1200px] items-center gap-7 sm:gap-10 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,0.98fr)] lg:gap-12">
-        {/* Left column: Headline, focused CTAs, concise browser links & trust strip */}
-        <div className="hero-copy">
-          <h1 className="hero-title">
-            <span className="hero-title-lead">{titleLine1}</span>
-            <span className="hero-title-mark">
-              {titleMarkPhrases.map((phrase) => (
-                <span key={phrase} className="inline-block">
-                  {phrase}
-                </span>
-              ))}
-            </span>
+          <h1 className="k-h1">
+            <span>{titleLine1}</span>
+            {locale === 'en' ? ' ' : ''}
+            <span>{titleLine2}</span>
           </h1>
 
-          <p className="mt-3.5 max-w-[58ch] text-[0.95rem] leading-[1.65] text-[color:var(--text-muted)] sm:mt-5 sm:text-[1.1rem] sm:leading-[1.72]">
-            {description}
+          <p className="k-lede mt-4 sm:mt-5">
+            {locale === 'zh' && description.includes('，')
+              ? description.split('，').map((part, idx, arr) => (
+                  <span key={idx} className="inline-block">
+                    {part}
+                    {idx < arr.length - 1 ? '，' : ''}
+                  </span>
+                ))
+              : description}
           </p>
 
-          {/* Primary + secondary action pair */}
-          <div className="mt-5 flex flex-wrap items-center gap-2.5 sm:mt-7 sm:gap-3">
+          {/* Clean 2-button CTA pair */}
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5 sm:mt-7 sm:gap-3">
             {isMobile ? (
-              <>
-                <button
-                  type="button"
-                  onClick={handleCopyDesktopLink}
-                  className="hero-primary-btn group"
-                >
-                  {copied ? (
-                    <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  ) : (
-                    <Copy className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  )}
-                  <span>{copied ? copy.copiedLink : copy.copyDesktopLink}</span>
-                </button>
-                <a className="hero-secondary-btn group" href="#features">
-                  <Play
-                    className="h-4 w-4 shrink-0 fill-current text-[color:var(--accent-strong)]"
-                    aria-hidden="true"
-                  />
-                  <span>{copy.watchDemo}</span>
-                </a>
-              </>
+              <button
+                type="button"
+                id="hero-primary-cta"
+                onClick={handleCopyDesktopLink}
+                className="k-btn-primary"
+              >
+                {copied ? (
+                  <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
+                ) : (
+                  <Copy className="h-4 w-4 shrink-0" aria-hidden="true" />
+                )}
+                <span>{copied ? ui.copiedLink : ui.copyDesktopLink}</span>
+              </button>
             ) : (
-              <>
-                <a
-                  className="hero-primary-btn group"
-                  href={ctaHref}
-                  {...(ctaExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                >
-                  {browserIcon ? (
-                    <img src={browserIcon} alt="" width="20" height="20" className="shrink-0" />
-                  ) : (
-                    <Download className="h-5 w-5 shrink-0" aria-hidden="true" />
-                  )}
-                  <span>{ctaLabel}</span>
-                  <ArrowRight
-                    className="h-4 w-4 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5"
-                    aria-hidden="true"
+              <a
+                id="hero-primary-cta"
+                href={ctaHref}
+                {...(ctaExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                className="k-btn-primary group"
+              >
+                {browserIcon ? (
+                  <img
+                    src={browserIcon}
+                    alt=""
+                    width="17"
+                    height="17"
+                    className="h-[17px] w-[17px] shrink-0"
                   />
-                </a>
+                ) : (
+                  <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
+                )}
+                <span>{ctaLabel}</span>
+              </a>
+            )}
 
-                <a className="hero-secondary-btn group" href="#features">
-                  <Play
-                    className="h-4 w-4 shrink-0 fill-current text-[color:var(--accent-strong)]"
-                    aria-hidden="true"
-                  />
-                  <span>{copy.watchDemo}</span>
-                </a>
+            <a
+              href="https://github.com/urzeye/ophel"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="k-btn-secondary"
+            >
+              <svg
+                className="h-4 w-4 shrink-0"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path
+                  fillRule="evenodd"
+                  clipRule="evenodd"
+                  d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"
+                />
+              </svg>
+              <span>{ui.githubBtn}</span>
+            </a>
+          </div>
+
+          {/* Single quiet channel line: active browser muted, alternatives underlined */}
+          <p className="mt-3.5 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[13.5px] font-[450] text-[color:var(--faint)] sm:mt-4">
+            {primaryChannel && (
+              <>
+                <span>{primaryChannel.label}</span>
+                <span aria-hidden="true">·</span>
               </>
             )}
-          </div>
-
-          {/* Grounded open-source & local-first trust strip */}
-          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-semibold text-[color:var(--ink-muted)] sm:mt-5 sm:gap-x-5">
-            <span className="inline-flex items-center gap-1.5 font-mono">
-              <CheckCircle2
-                className="h-3.5 w-3.5 shrink-0 text-[color:var(--ok)]"
-                aria-hidden="true"
-              />
-              <span>{version ? `v${version}` : copy.live}</span>
+            <span>
+              {alternateChannels.map((ch, idx) => (
+                <React.Fragment key={ch.id}>
+                  {idx > 0 && (
+                    <span>
+                      {idx === alternateChannels.length - 1 ? ui.listLastSep : ui.listSep}
+                    </span>
+                  )}
+                  <a
+                    href={ch.href}
+                    {...(ch.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                    className="underline decoration-[color:var(--faint)]/50 underline-offset-[3px] transition-colors hover:text-[color:var(--title)] hover:decoration-current"
+                  >
+                    {ch.label}
+                  </a>
+                </React.Fragment>
+              ))}
             </span>
-            <span className="inline-flex items-center gap-1.5">
-              <ShieldCheck
-                className="h-3.5 w-3.5 shrink-0 text-[color:var(--ok)]"
-                aria-hidden="true"
-              />
-              <span>{copy.openSource}</span>
-            </span>
-            <span className="hidden sm:inline-flex items-center gap-1.5">
-              <span>{copy.localFirst}</span>
-            </span>
-          </div>
-
-          {/* Browser channels row (hidden on narrow mobile to keep product preview above the fold) */}
-          <div className="mt-5 hidden flex-wrap items-center gap-2 border-t border-[color:var(--line)] pt-4 sm:flex">
-            <span className="text-xs font-semibold text-[color:var(--text-muted)]">
-              {copy.browsersLabel}
-            </span>
-            {browserTargets.map((target) => (
-              <a
-                key={target.id}
-                href={target.href}
-                {...(target.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                className="browser-pill"
-              >
-                <img src={target.icon} alt="" width="15" height="15" className="shrink-0" />
-                <span>{target.name}</span>
-              </a>
-            ))}
-            <a href={alternateInstallLink} className="browser-pill-more">
-              <span>{alternateInstallLabel}</span>
-              <ArrowRight className="h-3 w-3" aria-hidden="true" />
-            </a>
-          </div>
+            <span aria-hidden="true">·</span>
+            <span>{ui.openSource}</span>
+          </p>
         </div>
 
-        {/* Right column: Clean single-frame 3-tab product stage (no faux macOS dots or nested cards) */}
-        <div className="hero-product">
-          <div className="product-window">
-            <div className="product-window-bar">
-              <div
-                className="flex w-full items-center justify-between gap-1 rounded-full border border-[color:var(--line)] bg-[color:var(--background)] p-1 sm:w-auto sm:justify-start"
-                role="tablist"
-                aria-label={copy.tabsLabel}
-              >
-                {copy.previewTabs.map((tab, idx) => {
-                  const Icon = TAB_ICONS[idx] ?? LayoutList;
-                  const isActive = idx === activeTabIndex;
-                  return (
-                    <button
-                      key={tab.id}
-                      id={`hero-tab-${tab.id}`}
-                      ref={(el) => {
-                        tabRefs.current[idx] = el;
-                      }}
-                      type="button"
-                      role="tab"
-                      aria-selected={isActive}
-                      aria-controls="hero-preview-panel"
-                      tabIndex={isActive ? 0 : -1}
-                      onClick={() => setActiveTabIndex(idx)}
-                      onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                      className={`inline-flex min-h-[34px] flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full px-2 py-1.5 text-xs font-bold transition-colors sm:flex-none sm:gap-1.5 sm:px-3 ${
-                        isActive
-                          ? 'bg-[color:var(--ink-strong)] text-white shadow-sm'
-                          : 'text-[color:var(--ink-muted)] hover:text-[color:var(--ink-strong)]'
-                      }`}
-                    >
-                      <Icon
-                        className="hidden h-3.5 w-3.5 shrink-0 sm:inline-block"
-                        aria-hidden="true"
-                      />
-                      <span>{tab.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div
-              id="hero-preview-panel"
-              role="tabpanel"
-              aria-labelledby={`hero-tab-${activePreview.id}`}
-              className="product-stage"
-            >
-              <img
-                src={activePreview.image}
-                alt={activePreview.alt}
-                width="1280"
-                height="800"
-                className="product-shot"
-                decoding="async"
-                fetchPriority="high"
-              />
-
-              <p className="product-caption">
-                <strong className="font-mono text-xs font-bold text-[color:var(--accent-strong)]">
-                  {activePreview.label}
-                </strong>
-                <span aria-hidden="true" className="text-[color:var(--line-strong)]">
-                  ·
-                </span>
-                <span className="text-xs font-medium text-[color:var(--ink-muted)]">
-                  {activePreview.caption}
-                </span>
-              </p>
-            </div>
+        {/* Full-width 1200px interactive live workspace stage (sandboxed local radial theme switch) */}
+        <div
+          ref={heroStageRef}
+          data-testid="hero-workspace-stage"
+          className="k-stage-frame relative mt-9 sm:mt-12"
+        >
+          <div ref={heroBaseRef} className="relative z-0 isolate">
+            <WorkspaceWindow
+              locale={locale}
+              forcedTheme={
+                heroTransition ? heroTransition.baseTheme : (heroThemeOverride ?? 'auto')
+              }
+              interactive={true}
+              onActiveTabChange={setHeroTab}
+              onHeaderThemeToggle={handleHeroPanelThemeToggle}
+            />
           </div>
 
-          {/* Supported platform badges (non-outbound so visitors stay on the landing page) */}
-          <div className="platform-strip" aria-label={copy.ecosystemSummary}>
-            {PLATFORM_STRIP.map((platform) => (
-              <span className="platform-strip-item" key={platform.label}>
-                <span
-                  className={`inline-flex h-4 w-4 shrink-0 items-center justify-center ${
-                    platform.inverted ? 'rounded-full bg-[color:var(--ink-strong)] p-0.5' : ''
-                  }`}
-                  aria-hidden="true"
+          {heroTransition && (
+            <div
+              ref={heroOverlayRef}
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 z-10 isolate"
+              style={{
+                clipPath:
+                  heroTransition.direction === 'shrink'
+                    ? `circle(${heroTransition.maxRadius}px at ${heroTransition.x}px ${heroTransition.y}px)`
+                    : `circle(0px at ${heroTransition.x}px ${heroTransition.y}px)`,
+              }}
+            >
+              <WorkspaceWindow
+                locale={locale}
+                forcedTheme={heroTransition.overlayTheme}
+                defaultTab={heroTab}
+                interactive={false}
+              />
+            </div>
+          )}
+        </div>
+
+        {/* Quiet slow scrolling platform marquee across all supported sites */}
+        <div className="mt-12 sm:mt-14" aria-label={ui.stripLabel}>
+          <p className="mb-4 text-center text-[13.5px] font-[450] text-[color:var(--faint)]">
+            {ui.stripLabel}
+          </p>
+          <div className="k-platform-marquee">
+            <div
+              className="k-platform-marquee-track"
+              style={{ animationDuration: `${marqueeDurationSec}s` }}
+            >
+              {[0, 1].map((copyIdx) => (
+                <div
+                  key={copyIdx}
+                  className="k-platform-marquee-group"
+                  aria-hidden={copyIdx === 1 || undefined}
                 >
-                  <img
-                    src={platform.icon}
-                    alt=""
-                    width="15"
-                    height="15"
-                    className={platform.inverted ? '[filter:brightness(0)_invert(1)]' : ''}
-                  />
-                </span>
-                <span>{platform.label}</span>
-              </span>
-            ))}
-            <a className="platform-strip-more" href="#platforms">
-              {copy.morePlatforms}
-            </a>
+                  {allSites.map((platform) => (
+                    <a
+                      key={`${copyIdx}-${platform.id}`}
+                      href="#platforms"
+                      tabIndex={copyIdx === 1 ? -1 : undefined}
+                      className="inline-flex shrink-0 items-center gap-2 text-[14px] font-[450] text-[color:var(--muted)] transition-colors hover:text-[color:var(--title)]"
+                    >
+                      <img
+                        src={platform.iconSrc}
+                        alt=""
+                        width="18"
+                        height="18"
+                        className={`h-[18px] w-[18px] shrink-0 rounded-[4px] object-contain ${
+                          platform.invertOnDark ? 'icon-invert-on-dark' : ''
+                        }`}
+                      />
+                      <span className="whitespace-nowrap">{platform.label}</span>
+                    </a>
+                  ))}
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </div>

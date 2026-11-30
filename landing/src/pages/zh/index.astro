@@ -6,6 +6,7 @@ import Navbar from '../../components/Navbar.astro';
 import { Hero } from '../../components/Hero';
 import { Features } from '../../components/Features';
 import Platforms from '../../components/Platforms.astro';
+import { BentoGrid } from '../../components/BentoGrid';
 import { ReviewsMarquee } from '../../components/ReviewsMarquee';
 import { FinalCta } from '../../components/FinalCta';
 import Footer from '../../components/Footer.astro';
@@ -51,6 +52,7 @@ const browserCtas = {
       items={t.features.items}
       locale="zh"
     />
+    <BentoGrid locale="zh" />
     <Platforms t={t.platforms} locale="zh" />
     <ReviewsMarquee
       client:visible
