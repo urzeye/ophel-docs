@@ -1,0 +1,211 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-30T03:59:00+08:00",
+  "title": "Design System: Ophel Atlas Landing",
+  "extensions": {
+    "colorMeta": {
+      "accent-teal": {
+        "role": "primary",
+        "displayName": "Deep Instrument Teal",
+        "canonical": "#0b6e69",
+        "tonalRamp": [
+          "#042f2d",
+          "#064643",
+          "#085955",
+          "#0b6e69",
+          "#12918b",
+          "#2dd4bf",
+          "#99f6e4",
+          "#e6faf7"
+        ]
+      },
+      "canvas-light": {
+        "role": "neutral",
+        "displayName": "Pure White Canvas",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#18181b",
+          "#27272a",
+          "#52525b",
+          "#61616b",
+          "#a1a1aa",
+          "#e4e4e7",
+          "#f7f7f8",
+          "#ffffff"
+        ]
+      },
+      "canvas-dark": {
+        "role": "neutral",
+        "displayName": "Deep Charcoal Canvas",
+        "canonical": "#0e0f11",
+        "tonalRamp": [
+          "#090a0b",
+          "#0e0f11",
+          "#141619",
+          "#15171a",
+          "#1d2024",
+          "#52525b",
+          "#a1a1aa",
+          "#f4f4f5"
+        ]
+      },
+      "amber-star": {
+        "role": "accent",
+        "displayName": "Warm Review Amber",
+        "canonical": "#b45309",
+        "tonalRamp": [
+          "#451a03",
+          "#78350f",
+          "#92400e",
+          "#b45309",
+          "#d97706",
+          "#f59e0b",
+          "#fcd34d",
+          "#fef3c7"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Centered Hero thesis headline only."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section headings with medium weight and tight tracking."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Bento cards, feature pillars, and panel headers."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Section leads and UI descriptions."
+      },
+      "label": {
+        "displayName": "Label / Mono",
+        "purpose": "Version badges, keyboard shortcuts, and code snippets (12px floor)."
+      }
+    },
+    "shadows": [
+      {
+        "name": "hairline-card",
+        "value": "0 0 0 0.5px rgba(24, 24, 27, 0.08), 0 1px 2px 0 rgba(24, 24, 27, 0.04)",
+        "purpose": "Default optical hairline border for cards, buttons, and split panels."
+      },
+      {
+        "name": "stage-lg",
+        "value": "0 0 0 0.5px rgba(24, 24, 27, 0.1), 0 30px 64px -28px rgba(24, 24, 27, 0.2), 0 10px 24px -12px rgba(24, 24, 27, 0.08)",
+        "purpose": "Diffuse elevation beneath full-width interactive Hero and Theme Comparison stages."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-instrument",
+        "value": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "purpose": "Primary easing for button hover, header hairline reveal, and radial View Transitions."
+      },
+      {
+        "name": "radial-theme-sweep",
+        "value": "420ms cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "purpose": "Circular clip-path reveal from theme toggle click coordinates."
+      }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Crisp 9px-radius solid carbon CTA for browser install.",
+      "html": "<button class=\"ds-btn-primary\">Install on Chrome</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; height: 42px; padding: 0 18px; border: none; border-radius: 9px; background: var(--solid, #18181b); color: var(--on-solid, #ffffff); font-size: 14px; font-weight: 500; cursor: pointer; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.14), 0 2px 6px -1px rgba(0,0,0,0.18); transition: background 150ms cubic-bezier(0.2,0.8,0.2,1), transform 150ms cubic-bezier(0.2,0.8,0.2,1); } .ds-btn-primary:hover { background: var(--solid-hover, #2c2c31); transform: translateY(-0.5px); } .ds-btn-primary:focus-visible { outline: 2px solid var(--accent, #0b6e69); outline-offset: 2px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Hairline-bordered neutral action button for GitHub and utility actions.",
+      "html": "<button class=\"ds-btn-secondary\">View on GitHub</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; height: 42px; padding: 0 18px; border: none; border-radius: 9px; background: var(--card, #ffffff); color: var(--title, #18181b); font-size: 14px; font-weight: 500; cursor: pointer; box-shadow: var(--shadow, 0 0 0 0.5px rgba(24,24,27,0.08), 0 1px 2px rgba(24,24,27,0.04)); transition: background 150ms cubic-bezier(0.2,0.8,0.2,1); } .ds-btn-secondary:hover { background: var(--bg-soft, #f7f7f8); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--accent, #0b6e69); outline-offset: 2px; }"
+    },
+    {
+      "name": "Integrated Split Panel Card",
+      "kind": "card",
+      "refersTo": "panel-card",
+      "description": "Single-level Bento card with a flat tonal top preview band and crisp 0.5px divider.",
+      "html": "<article class=\"ds-panel-card\"><div class=\"ds-panel-visual\">PNG · MD · ZIP</div><div class=\"ds-panel-body\"><h4>Shareable long images</h4><p>Export clean cards or Markdown in one click.</p></div></article>",
+      "css": ".ds-panel-card { overflow: hidden; border-radius: 16px; background: var(--card, #ffffff); box-shadow: var(--shadow, 0 0 0 0.5px rgba(24,24,27,0.08), 0 1px 2px rgba(24,24,27,0.04)); max-width: 320px; } .ds-panel-visual { padding: 18px 20px; background: var(--bg-soft, #f7f7f8); border-bottom: 0.5px solid var(--line, rgba(24,24,27,0.07)); font-family: var(--font-mono, monospace); font-size: 12px; color: var(--accent, #0b6e69); } .ds-panel-body { padding: 18px 20px; } .ds-panel-body h4 { margin: 0; font-size: 15px; font-weight: 600; color: var(--title, #18181b); } .ds-panel-body p { margin: 6px 0 0; font-size: 13.5px; color: var(--muted, #52525b); }"
+    },
+    {
+      "name": "Review Marquee Card",
+      "kind": "card",
+      "refersTo": "review-card",
+      "description": "Neutral hairline testimonial card used inside the dual-row Chrome Web Store marquee.",
+      "html": "<figure class=\"ds-review-card\"><figcaption class=\"ds-review-head\"><strong>Derek Carr</strong><span>★★★★★</span></figcaption><blockquote>An amazing local-first tool across all my AI chats.</blockquote></figure>",
+      "css": ".ds-review-card { margin: 0; width: 320px; padding: 18px 20px; border-radius: 14px; background: var(--card, #ffffff); box-shadow: var(--shadow, 0 0 0 0.5px rgba(24,24,27,0.08), 0 1px 2px rgba(24,24,27,0.04)); transition: box-shadow 180ms cubic-bezier(0.2,0.8,0.2,1); } .ds-review-card:hover { box-shadow: 0 0 0 0.5px var(--line-strong, rgba(24,24,27,0.13)), 0 8px 20px -10px rgba(0,0,0,0.14); } .ds-review-head { display: flex; justify-content: space-between; font-size: 13.5px; color: var(--title, #18181b); } .ds-review-head span { color: var(--amber, #b45309); font-size: 12px; } .ds-review-card blockquote { margin: 10px 0 0; font-size: 13.5px; line-height: 1.6; color: var(--muted, #52525b); }"
+    },
+    {
+      "name": "Seamless Sticky Navigation",
+      "kind": "nav",
+      "refersTo": "nav-header",
+      "description": "64px translucent bar that gains a 0.5px bottom hairline only after scrolling.",
+      "html": "<header class=\"ds-nav\"><span class=\"ds-nav-brand\">Ophel</span><nav class=\"ds-nav-links\"><a href=\"#\">Live Demo</a><a href=\"#\">Sites</a><a href=\"#\">Docs</a></nav></header>",
+      "css": ".ds-nav { display: flex; align-items: center; justify-content: space-between; height: 64px; padding: 0 20px; background: var(--bg, #ffffff); box-shadow: 0 0.5px 0 var(--line-strong, rgba(24,24,27,0.13)); } .ds-nav-brand { font-weight: 600; font-size: 15.5px; color: var(--title, #18181b); } .ds-nav-links { display: flex; gap: 6px; } .ds-nav-links a { padding: 6px 10px; border-radius: 7px; font-size: 13.5px; color: var(--muted, #52525b); text-decoration: none; transition: background 150ms, color 150ms; } .ds-nav-links a:hover { background: var(--wash, rgba(24,24,27,0.035)); color: var(--title, #18181b); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Precision Reading Instrument",
+    "overview": "Ophel Atlas's landing surface treats the browser extension like a finely tuned desktop reading instrument rather than a loud SaaS campaign. Over 95% of every viewport stays calm pure white in light mode or deep charcoal in dark mode so that crisp interactive UI demonstrations carry the visual authority.",
+    "keyCharacteristics": [
+      "Pure white (#ffffff) and deep charcoal (#0e0f11) dual themes toggled seamlessly with a View Transitions radial sweep matching the extension's own theme switch.",
+      "Single restrained deep teal accent reserved strictly for active navigation markers, focus rings, and interactive highlights.",
+      "Integrated single-level split panels with soft top visual bands rather than nested cards inside cards.",
+      "High-sharpness live interactive HTML/CSS product demonstrations paired with clean lazy-loaded video playback."
+    ],
+    "rules": [
+      {
+        "name": "The One-Accent Restraint Rule",
+        "body": "Teal appears only on interactive focus, active selection, and small functional indicators—never as full-bleed backgrounds, headline gradients, or decorative ambient blobs.",
+        "section": "colors"
+      },
+      {
+        "name": "The AA Neutral Floor Rule",
+        "body": "Secondary and faint metadata text never drop below #61616b on light surfaces or #8e8e98 on dark surfaces, keeping all functional copy at ≥4.5:1 contrast.",
+        "section": "colors"
+      },
+      {
+        "name": "The 560 Weight Ceiling Rule",
+        "body": "Display and section headings stay within 540–560 weight so CJK glyphs remain crisp and airy rather than heavy blocks.",
+        "section": "typography"
+      },
+      {
+        "name": "The 12px Functional Floor Rule",
+        "body": "No functional label, code header, or metadata tag renders below 12px.",
+        "section": "typography"
+      },
+      {
+        "name": "The Zero Nested-Card Rule",
+        "body": "Preview bands inside Bento cards, split explorers, and closing CTAs separate from copy with a flat soft-surface band and a 0.5px divider—never a bordered, shadowed card nested inside another card.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep ≥95% of each viewport neutral (#ffffff / #f7f7f8 or #0e0f11 / #15171a) and reserve teal for active interactive affordances.",
+      "Do separate preview graphics from card copy with flat tonal bands and 0.5px dividers (.k-panel-card).",
+      "Do maintain full light/dark theme parity and keep all functional text ≥12px with ≥4.5:1 contrast.",
+      "Do preserve all real Chrome Web Store reviews in ReviewsMarquee and the hidden .footer-tooltivity-link anchor in Footer.astro."
+    ],
+    "donts": [
+      "Don't add eyebrow kickers above headings, gradient text, colored radial background halos, or rows of pill-shaped browser/platform capsules.",
+      "Don't nest shadowed cards inside rounded containers.",
+      "Don't reintroduce heavy dark-blue/black full-width bands that break the continuous light-mode canvas.",
+      "Don't use Unicode emoji in place of Lucide/SVG UI icons."
+    ]
+  }
+}

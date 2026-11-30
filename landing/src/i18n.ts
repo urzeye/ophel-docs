@@ -41,14 +41,14 @@ const en = {
     langSwitchAriaLabel: 'Switch to Chinese',
   },
   hero: {
-    titleLine1: 'Turn AI Chats into',
-    titleGradient: 'Readable, Navigable, Lasting Documents',
-    desc: 'Stop endless scrolling through long AI threads. Ophel adds a live outline, project folders, reusable prompts, and clean exports across major AI platforms and extensible Site Packs.',
+    titleLine1: 'Long AI chats,',
+    titleGradient: 'finally readable.',
+    desc: 'Live outlines, chat folders, reusable prompts, and clean exports — quietly built right beside every AI conversation.',
     ctaPrimary: 'Install on Chrome',
   },
   features: {
-    title: 'See How Ophel Tames a Long AI Thread',
-    desc: 'Watch a real 24-second recording of Ophel turning a sprawling multi-turn discussion into a collapsible outline with instant filtering, bookmarks, and radial theme switching.',
+    title: 'Every detail, considered',
+    desc: '24 light and dark themes, radial transitions, and keyboard-first shortcuts crafted like a native desktop tool.',
     items: [
       {
         code: 'PNG · MD · ZIP',
@@ -83,37 +83,37 @@ const en = {
     ],
   },
   platforms: {
-    title: 'Built-in Platforms & Extensible Site Packs',
-    desc: 'Works out of the box on major AI platforms (including multi-domain hosts like Doubao/Dola and Kimi), plus a growing library of one-click community Site Packs and custom self-hosted URLs.',
+    title: 'Works where you already chat',
+    desc: 'Built-in support for major AI platforms, one-click community Site Packs, and custom URLs for self-hosted tools.',
   },
   reviews: {
-    title: 'Trusted in Daily AI Workflows',
-    subtitle: 'Real 5-star reviews from researchers, engineers, and everyday AI users',
+    title: 'Shaped with daily AI users',
+    subtitle: 'Real 5-star reviews from the Chrome Web Store, unedited.',
   },
   finalCta: {
-    title: 'Private by Default. Free Forever.',
-    desc: 'Install Ophel in seconds — no sign-up, no subscription, and no remote servers reading your chats.',
+    title: 'Install once. Never lose a thread again.',
+    desc: 'Free, open-source under GPLv3, and 100% local in your browser — no sign-up, no servers reading your chats.',
     pillars: [
       {
-        title: '100% local storage & zero telemetry',
+        title: '100% local by default',
         detail:
-          'Your folders, bookmarks, and prompts stay on your device unless you configure your own WebDAV server.',
+          'Folders, bookmarks, and prompts stay in your browser. Zero telemetry, with optional WebDAV backups to your own server.',
       },
       {
-        title: 'Permissions requested only on demand',
+        title: 'Permissions on demand',
         detail:
-          'Notifications, cookies, and extra Site Pack domains are never requested until you explicitly enable them.',
+          'Notifications, cookies, and extra Site Pack hosts are requested only when you switch on that feature.',
       },
       {
-        title: 'GPLv3 open-source & transparent',
+        title: 'Open source under GPLv3',
         detail:
-          'Inspect every line of code on GitHub, choose extension or userscript, and export all data anytime.',
+          'Inspect every line on GitHub, choose the browser extension or userscript, and export your data anytime.',
       },
     ],
     primaryFallback: 'Install on Chrome',
     secondaryCta: 'All install channels',
     secondaryHref: '/download/',
-    privacyCta: 'Read privacy & permissions policy',
+    privacyCta: 'Privacy & permissions',
     privacyHref: '/privacy/',
   },
   footer: {
@@ -251,14 +251,14 @@ const zh = {
     langSwitchAriaLabel: 'Switch to English',
   },
   hero: {
-    titleLine1: '把 AI 对话变成',
-    titleGradient: '可阅读、可导航、可沉淀的文档',
-    desc: '告别在百屏长聊里反复翻找。Ophel 为主流 AI 平台与持续扩展的站点适配包提供实时目录大纲、项目文件夹、可复用提示词与高清导出。',
+    titleLine1: '长 AI 对话，',
+    titleGradient: '一眼看清',
+    desc: '实时多级大纲、项目文件夹、可复用提示词与高清导出，无感融入你的 AI 平台。',
     ctaPrimary: '安装 Chrome 扩展',
   },
   features: {
-    title: '看 Ophel 如何把超长 AI 对话理出秩序',
-    desc: '这段 24 秒真实录屏展示了 Ophel 如何在长对话旁即时生成多级目录、秒级过滤重点、用星标与锚点来回跳转，并一键切换深浅主题。',
+    title: '每个细节，都打磨过',
+    desc: '24 套浅深预置主题、圆形扩散深浅切换与全键盘操作，按原生工具的标准来做。',
     items: [
       {
         code: 'PNG · MD · ZIP',
@@ -293,35 +293,35 @@ const zh = {
     ],
   },
   platforms: {
-    title: '内置主流平台与可扩展站点适配包',
-    desc: '开箱支持主流 AI 平台（含豆包/Dola、Kimi 多域名），并可在「适配中心」一键启用持续扩充的社区适配包与自定义自部署地址。',
+    title: '用你顺手的 AI 平台',
+    desc: '内置主流平台开箱即用，适配中心一键扩展社区站点包，还支持绑定私有自部署地址。',
   },
   reviews: {
-    title: '高频 AI 用户的真实口碑',
-    subtitle: '来自 Chrome 网上应用店的真实五星评价，保留完整原文',
+    title: '由真实高频用户口碑打磨',
+    subtitle: '来自 Chrome 网上应用店的真实五星评价，保留完整原文。',
   },
   finalCta: {
-    title: '默认本地隐私，永久开源免费',
-    desc: '几秒即可安装上手——无需注册账号、没有订阅付费墙，也没有任何服务器会读取你的对话内容。',
+    title: '装上就行，长对话从此不再迷路',
+    desc: 'GPLv3 开源免费、零账号、100% 保存在本地浏览器，没有任何服务器会读取你的对话。',
     pillars: [
       {
-        title: '100% 本地存储，零后台遥测',
+        title: '100% 留在你本地',
         detail:
-          '文件夹、书签与提示词默认全部留在你的浏览器里，仅在主动配置 WebDAV 时直连你的自有服务器。',
+          '文件夹、书签与提示词全部存于本地浏览器，零后台遥测，可选直连自己的 WebDAV 定时备份。',
       },
       {
-        title: '权限按需申请，随时可撤回',
-        detail: '完成通知、Cookie 导入及额外站点适配包权限，仅在你开启对应功能时才会弹窗请求授权。',
+        title: '权限按需申请',
+        detail: '完成提醒、Cookie 导入与额外站点适配包权限，仅在你开启对应功能时才会请求。',
       },
       {
-        title: 'GPLv3 完整开源，支持扩展与油猴',
-        detail: '全部源码公开透明可审计，自由选择官方浏览器扩展或油猴脚本，数据随时一键备份迁移。',
+        title: 'GPLv3 开源免费',
+        detail: '全部源码公开透明，零订阅付费墙，自由选择官方浏览器扩展或油猴脚本。',
       },
     ],
     primaryFallback: '安装 Chrome 扩展',
     secondaryCta: '查看全部安装渠道',
     secondaryHref: '/zh/download/',
-    privacyCta: '查看完整隐私与权限说明',
+    privacyCta: '隐私与权限说明',
     privacyHref: '/zh/privacy/',
   },
   footer: {
