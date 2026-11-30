@@ -43,7 +43,7 @@ const en = {
   hero: {
     titleLine1: 'Long AI chats,',
     titleGradient: 'finally readable.',
-    desc: 'Live outlines, chat folders, reusable prompts, and clean exports — quietly built right beside every AI conversation.',
+    desc: 'Real-time outlines, chat folders, and reusable prompts — right beside every AI chat.',
     ctaPrimary: 'Install on Chrome',
   },
   features: {
@@ -253,7 +253,7 @@ const zh = {
   hero: {
     titleLine1: '长 AI 对话，',
     titleGradient: '一眼看清',
-    desc: '实时多级大纲、项目文件夹、可复用提示词与高清导出，无感融入你的 AI 平台。',
+    desc: '大纲、文件夹与提示词，直接长在你的 AI 对话窗旁边。',
     ctaPrimary: '安装 Chrome 扩展',
   },
   features: {

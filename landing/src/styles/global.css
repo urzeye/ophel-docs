@@ -326,10 +326,10 @@ section[id] {
   margin: 0;
   color: var(--title);
   font-family: var(--font-display);
-  font-size: clamp(36px, 5.4vw, 74px);
-  font-weight: 560;
-  line-height: 1.05;
-  letter-spacing: -0.035em;
+  font-size: clamp(36px, 4.8vw, 64px);
+  font-weight: 580;
+  line-height: 1.08;
+  letter-spacing: -0.032em;
   text-wrap: balance;
 }
 
@@ -359,28 +359,31 @@ section[id] {
 :lang(zh) .k-h2,
 :lang(zh) .k-h2--cta,
 :lang(zh) .k-h3 {
-  letter-spacing: 0;
+  letter-spacing: -0.015em;
 }
 
 :lang(zh) .k-h1 {
-  line-height: 1.08;
+  font-size: clamp(36px, 4.3vw, 58px);
+  font-weight: 650;
+  line-height: 1.14;
 }
 
 :lang(zh) .k-lede {
-  max-width: 42em;
+  max-width: 38em;
 }
 
 .k-lede {
   margin: 0;
-  color: var(--muted);
-  font-size: clamp(16px, 1.35vw, 18.5px);
+  color: var(--faint);
+  font-size: clamp(15.5px, 1.2vw, 17px);
   font-weight: 400;
-  line-height: 1.62;
-  max-width: 56ch;
-  text-wrap: pretty;
+  line-height: 1.65;
+  max-width: 68ch;
+  text-wrap: balance;
 }
 
 [data-theme='dark'] .k-lede {
+  color: var(--muted);
   letter-spacing: 0.005em;
   line-height: 1.66;
 }
@@ -419,13 +422,13 @@ section[id] {
 .k-btn-primary,
 .k-btn-secondary {
   display: inline-flex;
-  height: 44px;
+  height: 41px;
   align-items: center;
   justify-content: center;
   gap: 8px;
   border-radius: 9px;
-  padding: 0 20px;
-  font-size: 14.5px;
+  padding: 0 18px;
+  font-size: 14px;
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
@@ -490,8 +493,18 @@ section[id] {
 .k-stage-frame {
   border-radius: 16px;
   background: var(--card);
-  box-shadow: var(--shadow-lg);
+  box-shadow:
+    0 0 0 1px rgba(24, 24, 27, 0.075),
+    0 24px 60px -22px rgba(24, 24, 27, 0.14),
+    0 4px 14px -4px rgba(24, 24, 27, 0.05);
   overflow: hidden;
+}
+
+[data-theme='dark'] .k-stage-frame {
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.09),
+    0 28px 68px -22px rgba(0, 0, 0, 0.72),
+    0 6px 18px -6px rgba(0, 0, 0, 0.45);
 }
 
 /* ─── Integrated Split Panel (zero nested-card depth) ─── */
@@ -1056,8 +1069,18 @@ section[id] {
   --gh-folder-1: #fdf2f8;
   --gh-folder-2: #eff6ff;
   --gh-folder-3: #ecfdf5;
-  --gh-code-bg: #f6f8fa;
-  --gh-chat-bubble-bg: #f3f4f6;
+  --gh-code-bg: #fafbfc;
+  --gh-code-header: #f4f5f7;
+  --gh-tray-bg: #f4f5f7;
+  --gh-chat-bubble-bg: #f2f4f7;
+  --syn-kw: #8250df;
+  --syn-key: #0550ae;
+  --syn-str: #116329;
+  --syn-num: #c2410c;
+  --syn-fn: #6639ba;
+  --syn-comment: #6e7781;
+  --syn-ok: #15803d;
+  --syn-ok-bg: #f4fbf6;
 }
 
 [data-theme='dark'] .ophel-panel-surface:not([data-forced-theme='light']),
@@ -1102,8 +1125,18 @@ section[id] {
   --gh-folder-1: rgba(244, 114, 182, 0.16);
   --gh-folder-2: rgba(96, 165, 250, 0.16);
   --gh-folder-3: rgba(52, 211, 153, 0.16);
-  --gh-code-bg: #16181c;
-  --gh-chat-bubble-bg: #26272b;
+  --gh-code-bg: #16181d;
+  --gh-code-header: #1c1f26;
+  --gh-tray-bg: #121316;
+  --gh-chat-bubble-bg: #26282e;
+  --syn-kw: #d2a8ff;
+  --syn-key: #79c0ff;
+  --syn-str: #7ee787;
+  --syn-num: #ffa657;
+  --syn-fn: #d2a8ff;
+  --syn-comment: #8b949e;
+  --syn-ok: #4ade80;
+  --syn-ok-bg: rgba(22, 163, 74, 0.1);
 }
 
 .ophel-panel-surface[data-forced-theme='dark'] .icon-invert-on-dark {

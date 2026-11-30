@@ -43,6 +43,7 @@ import {
   VariableIcon,
 } from './OphelPanelIcons';
 import { WorkspaceExportModal, type ExportModalMode } from './WorkspaceExportModal';
+import { WorkspaceCodeBlock } from './WorkspaceCodeBlock';
 import { toggleSiteTheme } from '../lib/theme';
 
 export type WorkspaceTab = 'outline' | 'chats' | 'prompts';
@@ -1064,6 +1065,7 @@ export function WorkspaceWindow({
   const [prevId, setPrevId] = useState<string>('isolation');
   const [focusedDocId, setFocusedDocId] = useState<string | null>(null);
   const [copiedCodeId, setCopiedCodeId] = useState<string | null>(null);
+  const [thinkingOpen, setThinkingOpen] = useState<boolean>(false);
 
   const chatScrollRef = useRef<HTMLDivElement | null>(null);
   const outlineScrollRef = useRef<HTMLDivElement | null>(null);
@@ -1128,7 +1130,12 @@ export function WorkspaceWindow({
             '从 0 到 1 设计全球多活、多租户实时知识引擎架构，要求 RPO = 0 且支持大客户独立分片。',
           promptHeaderTurn2: '补充跨可用区脑裂防护方案与月度灰度演练检查清单。',
           promptHeaderTurn3: '最后给出生产级可观测性告警阈值与 10 万 QPS 压测基线。',
-          assistantLabel: 'DeepSeek',
+          assistantLabel: 'DeepSeek-Flash',
+          deepThinkTag: '深度思考',
+          thoughtLabel: '已深度思考（用时 12 秒）',
+          thoughtSummary:
+            '先锁定单可用区 RPO = 0 与租户安全边界，再对比共享 RLS 与大客户独立分片的延迟与迁移代价，最后给出脑裂租约防护与 10 万 QPS 演练基线。',
+          composerPlaceholder: '给 DeepSeek 发消息，或滚动对话体验大纲同步…',
           turns: '14 轮长对话 · 8,420 字',
           tabs: { outline: '大纲', chats: '对话', prompts: '提示词' },
           outlineSearch: '搜索大纲...',
@@ -1214,7 +1221,12 @@ export function WorkspaceWindow({
             'Add cross-AZ split-brain fencing mechanics and a monthly canary game-day checklist.',
           promptHeaderTurn3:
             'Finally, define production observability alert thresholds and a 100k QPS load baseline.',
-          assistantLabel: 'DeepSeek',
+          assistantLabel: 'DeepSeek-Flash',
+          deepThinkTag: 'DeepThink',
+          thoughtLabel: 'Thought for 12s',
+          thoughtSummary:
+            'Lock down the single-AZ RPO = 0 boundary first, weigh shared PostgreSQL RLS against dedicated enterprise shards, then detail split-brain fencing and the 100k QPS soak baseline.',
+          composerPlaceholder: 'Message DeepSeek, or scroll to watch live outline sync…',
           turns: '14 turns · 8,420 words',
           tabs: { outline: 'Outline', chats: 'Chats', prompts: 'Prompts' },
           outlineSearch: 'Search outline...',
@@ -1722,43 +1734,134 @@ export function WorkspaceWindow({
   const isDarkForced = forcedTheme === 'dark';
   const sliderDisabled = onlyStarred;
   const isExpandedAll = maxDepth > 0;
+  const activeSectionTitle =
+    outlineItems.find((n) => n.id === activeId)?.title ?? outlineItems[0]?.title ?? '';
 
   return (
     <div
       data-forced-theme={themeAttr}
-      className="ophel-panel-surface relative w-full select-none text-left [background:var(--gh-bg)] [color:var(--gh-text)]"
+      className="ophel-panel-surface relative w-full select-none text-left [background:var(--gh-tray-bg)] [color:var(--gh-text)]"
     >
-      {/* Clean native browser title bar */}
-      <div className="flex h-10 items-center justify-between border-b px-3.5 [border-color:var(--gh-border)] [background:var(--gh-bg-secondary)]">
-        <div className="flex items-center gap-[7px]" aria-hidden="true">
-          <span className="h-[11px] w-[11px] rounded-full bg-[#ff5f56] ring-[0.5px] ring-black/10" />
-          <span className="h-[11px] w-[11px] rounded-full bg-[#ffbd2e] ring-[0.5px] ring-black/10" />
-          <span className="h-[11px] w-[11px] rounded-full bg-[#27c93f] ring-[0.5px] ring-black/10" />
+      {/* Clean native macOS browser title bar sitting on cool-gray tray */}
+      <div className="flex h-10 items-center justify-between gap-2.5 px-3.5 [background:var(--gh-tray-bg)]">
+        <div className="flex items-center gap-3" aria-hidden="true">
+          <div className="flex items-center gap-[7px]">
+            <span className="h-[11px] w-[11px] rounded-full bg-[#ff5f56] ring-[0.5px] ring-black/10" />
+            <span className="h-[11px] w-[11px] rounded-full bg-[#ffbd2e] ring-[0.5px] ring-black/10" />
+            <span className="h-[11px] w-[11px] rounded-full bg-[#27c93f] ring-[0.5px] ring-black/10" />
+          </div>
+          <div className="hidden items-center gap-1.5 sm:flex [color:var(--gh-text-tertiary)]">
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M15 18l-6-6 6-6" />
+            </svg>
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="opacity-45"
+            >
+              <path d="M9 18l6-6-6-6" />
+            </svg>
+          </div>
         </div>
 
-        <div className="flex max-w-[340px] items-center gap-1.5 truncate px-2 font-mono text-[12px] [color:var(--gh-text-secondary)]">
-          <span className="h-1.5 w-1.5 shrink-0 rounded-full [background:var(--gh-primary)]" />
+        <div className="flex max-w-[360px] items-center gap-1.5 truncate rounded-[7px] border px-3 py-[3px] font-mono text-[11.5px] [border-color:var(--gh-border)] [background:var(--gh-bg)] [color:var(--gh-text-secondary)]">
+          <span className="h-1.5 w-1.5 shrink-0 rounded-full [background:var(--gh-secondary)]" />
           <span className="truncate">{labels.address}</span>
         </div>
 
-        <div className="hidden items-center gap-1.5 font-mono text-[12px] sm:flex [color:var(--gh-text-tertiary)]">
+        <div className="hidden items-center gap-1.5 font-mono text-[11.5px] sm:flex [color:var(--gh-text-tertiary)]">
           <span>{labels.turns}</span>
         </div>
       </div>
 
-      {/* Main split workbench: scrollable multi-turn AI chat (left) + 1:1 Authentic Ophel panel (right) */}
+      {/* Main 3-zone layered workbench: Host rail + Pure-white AI Chat Card + Pure-white Ophel Panel Card */}
       <div
-        className={`grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_354px] ${
+        className={`flex flex-col lg:flex-row lg:gap-1.5 lg:px-1.5 lg:pb-1.5 ${
           compact ? 'lg:h-[540px]' : 'lg:h-[640px]'
         }`}
       >
-        {/* Left: Real Scrollable Multi-Turn AI Chat Reading Canvas synced with Outline */}
-        <div className="relative hidden min-h-0 flex-col overflow-hidden lg:flex">
+        {/* Zone 1: Narrow Collapsed Host AI Platform Sidebar Rail (authentic DeepSeek context) */}
+        <div
+          aria-hidden="true"
+          className="hidden w-[42px] shrink-0 flex-col items-center justify-between py-2.5 lg:flex [color:var(--gh-text-secondary)]"
+        >
+          <div className="flex flex-col items-center gap-2">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg [background:var(--gh-bg)] [box-shadow:inset_0_0_0_0.5px_var(--gh-border)]">
+              <img
+                src="/icons/deepseek.svg"
+                alt=""
+                width="18"
+                height="18"
+                className="h-[18px] w-[18px]"
+              />
+            </span>
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg opacity-75">
+              <PlusIcon size={15} />
+            </span>
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg opacity-65">
+              <ConversationIcon size={15} />
+            </span>
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg opacity-65">
+              <SearchIcon size={14} />
+            </span>
+          </div>
+          <span className="flex h-7 w-7 items-center justify-center rounded-full text-[11px] font-semibold [background:var(--gh-primary-soft)] [color:var(--gh-primary-text)]">
+            U
+          </span>
+        </div>
+
+        {/* Zone 2: Pure-White Rounded AI Chat Reading Canvas synced with Outline */}
+        <div className="relative hidden min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-[10px] border lg:flex [border-color:var(--gh-border)] [background:var(--gh-bg)]">
+          {/* Authentic slim host model header bar */}
+          <div className="flex h-[38px] shrink-0 items-center justify-between gap-3 border-b px-5 [border-color:var(--gh-border)] [background:var(--gh-bg)]">
+            <div className="flex items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold [color:var(--gh-text)]">
+                <img
+                  src="/icons/deepseek.svg"
+                  alt=""
+                  width="15"
+                  height="15"
+                  className="h-[15px] w-[15px]"
+                />
+                <span>{labels.assistantLabel}</span>
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-full px-2 py-[2px] text-[11px] font-medium [background:var(--gh-primary-soft)] [color:var(--gh-primary-text)]">
+                <span
+                  className="h-1.5 w-1.5 rounded-full [background:var(--gh-primary)]"
+                  aria-hidden="true"
+                />
+                <span>{labels.deepThinkTag}</span>
+              </span>
+            </div>
+            <div className="flex min-w-0 items-center gap-1.5 text-[11.5px] [color:var(--gh-text-tertiary)]">
+              <span
+                className="h-1.5 w-1.5 shrink-0 rounded-full [background:var(--gh-outline-sync-border)]"
+                aria-hidden="true"
+              />
+              <span className="max-w-[230px] truncate">{activeSectionTitle}</span>
+            </div>
+          </div>
+
           <div
             ref={chatScrollRef}
             onScroll={handleChatScroll}
             data-testid="chat-scroll-pane"
-            className="ophel-chat-scroll min-h-0 flex-1 overflow-y-auto px-6 py-6 sm:px-7"
+            className="ophel-chat-scroll min-h-0 flex-1 overflow-y-auto px-6 py-5 sm:px-7"
           >
             <div className="space-y-7 pb-24">
               {(
@@ -1790,7 +1893,7 @@ export function WorkspaceWindow({
                     className={
                       turn > 1
                         ? 'space-y-5 border-t pt-6 [border-color:var(--gh-border)]'
-                        : 'space-y-5'
+                        : 'space-y-4'
                     }
                   >
                     {/* User prompt bubble (scroll anchor for level-0 query node) */}
@@ -1803,18 +1906,49 @@ export function WorkspaceWindow({
                         isQueryFocused ? 'ophel-chat-target-highlight px-2' : ''
                       }`}
                     >
-                      <div className="max-w-[86%] rounded-2xl px-4 py-2.5 text-[13.5px] leading-relaxed [background:var(--gh-chat-bubble-bg)] [color:var(--gh-text)]">
+                      <div className="max-w-[84%] rounded-2xl rounded-br-[6px] px-4 py-2.5 text-[13.5px] leading-relaxed [background:var(--gh-chat-bubble-bg)] [color:var(--gh-text)]">
                         {promptText}
                       </div>
                     </div>
 
-                    {/* Assistant turn header */}
-                    <div className="flex items-center gap-2 text-[12px] font-medium [color:var(--gh-text-secondary)]">
-                      <SparkleIcon size={14} />
-                      <span>{labels.assistantLabel}</span>
-                      <span className="rounded px-1.5 py-0.5 font-mono text-[10.5px] [background:var(--gh-bg-tertiary)] [color:var(--gh-text-tertiary)]">
-                        #{turn}
-                      </span>
+                    {/* Assistant turn header + authentic DeepSeek-Flash collapsible thought pill on Turn 1 */}
+                    <div className="space-y-2.5">
+                      <div className="flex flex-wrap items-center gap-2 text-[12px] font-medium [color:var(--gh-text-secondary)]">
+                        <img
+                          src="/icons/deepseek.svg"
+                          alt=""
+                          width="15"
+                          height="15"
+                          className="h-[15px] w-[15px]"
+                        />
+                        <span>{labels.assistantLabel}</span>
+                        {turn === 1 && (
+                          <button
+                            type="button"
+                            tabIndex={interactive ? 0 : -1}
+                            aria-expanded={thinkingOpen}
+                            onClick={() => interactive && setThinkingOpen((v) => !v)}
+                            className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-[2px] text-[11.5px] font-normal transition-colors [border-color:var(--gh-border)] [background:var(--gh-bg-secondary)] [color:var(--gh-text-secondary)] hover:[color:var(--gh-text)] ${
+                              interactive ? 'cursor-pointer' : 'pointer-events-none'
+                            }`}
+                          >
+                            <span>{labels.thoughtLabel}</span>
+                            <ChevronDownIcon
+                              size={11}
+                              style={{
+                                transform: thinkingOpen ? 'rotate(0deg)' : 'rotate(-90deg)',
+                                transition: 'transform 0.16s ease',
+                              }}
+                            />
+                          </button>
+                        )}
+                      </div>
+
+                      {turn === 1 && thinkingOpen && (
+                        <div className="rounded-[9px] border px-3.5 py-2.5 text-[12px] leading-[1.6] [border-color:var(--gh-border)] [background:var(--gh-bg-secondary)] [color:var(--gh-text-secondary)]">
+                          {labels.thoughtSummary}
+                        </div>
+                      )}
                     </div>
 
                     {/* Continuous multi-section Markdown-style AI response */}
@@ -1839,7 +1973,7 @@ export function WorkspaceWindow({
                               sectionRefs.current[secId] = el;
                             }}
                             data-section-id={secId}
-                            className={`space-y-2.5 rounded-lg px-2 py-1.5 -mx-2 transition-colors ${
+                            className={`-mx-2 space-y-2.5 rounded-lg px-2 py-1.5 transition-colors ${
                               isSectionFocused ? 'ophel-chat-target-highlight' : ''
                             }`}
                           >
@@ -1866,47 +2000,27 @@ export function WorkspaceWindow({
                               ))}
                             </ul>
 
-                            <div className="overflow-hidden rounded-[10px] border [border-color:var(--gh-border)] [background:var(--gh-code-bg)]">
-                              <div className="flex items-center justify-between border-b px-3 py-1 font-mono text-[11.5px] [border-color:var(--gh-border)] [color:var(--gh-text-secondary)]">
-                                <span>{sec.codeLang}</span>
-                                {interactive ? (
-                                  <button
-                                    type="button"
-                                    onClick={() => handleCopyCode(secId, sec.code, sec.codeLang)}
-                                    title={
-                                      copiedCodeId === secId
-                                        ? labels.copiedCodeLabel
-                                        : labels.copyCodeLabel
-                                    }
-                                    aria-label={
-                                      copiedCodeId === secId
-                                        ? labels.copiedCodeLabel
-                                        : labels.copyCodeLabel
-                                    }
-                                    className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md transition-colors [color:var(--gh-text-secondary)] hover:[background:var(--gh-hover)] hover:[color:var(--gh-text)]"
-                                  >
-                                    {copiedCodeId === secId ? (
-                                      <CheckIcon size={13} color="var(--gh-secondary)" />
-                                    ) : (
-                                      <CopyIcon size={13} />
-                                    )}
-                                  </button>
-                                ) : (
-                                  <span
-                                    aria-hidden="true"
-                                    className="inline-flex h-6 w-6 items-center justify-center [color:var(--gh-text-secondary)]"
-                                  >
-                                    <CopyIcon size={13} />
-                                  </span>
-                                )}
-                              </div>
-                              <pre className="m-0 overflow-x-auto px-3.5 py-2.5 font-mono text-[12px] leading-[1.56] [color:var(--gh-text)]">
-                                <code>{sec.code}</code>
-                              </pre>
-                            </div>
+                            <WorkspaceCodeBlock
+                              code={sec.code}
+                              lang={sec.codeLang}
+                              copied={copiedCodeId === secId}
+                              interactive={interactive}
+                              copyLabel={labels.copyCodeLabel}
+                              copiedLabel={labels.copiedCodeLabel}
+                              onCopy={() => handleCopyCode(secId, sec.code, sec.codeLang)}
+                            />
                           </section>
                         );
                       })}
+                    </div>
+
+                    {/* Subtle authentic host response footer icons */}
+                    <div
+                      aria-hidden="true"
+                      className="flex items-center gap-3 pt-0.5 [color:var(--gh-text-tertiary)]"
+                    >
+                      <CopyIcon size={13} />
+                      <SyncIcon size={13} />
                     </div>
                   </div>
                 );
@@ -2023,24 +2137,40 @@ export function WorkspaceWindow({
             </div>
           )}
 
-          {/* Fixed bottom dynamic tab-synced footer hint / action toast */}
-          <div className="flex shrink-0 items-center justify-between gap-3 border-t px-6 py-3 text-[12.5px] sm:px-7 [border-color:var(--gh-border)] [background:var(--gh-bg)] [color:var(--gh-text-tertiary)]">
-            {toastMsg ? (
-              <span className="inline-flex min-w-0 items-center gap-1.5 font-medium [color:var(--gh-primary-text)]">
-                <CheckIcon size={14} color="var(--gh-secondary)" />
-                <span className="truncate">{toastMsg}</span>
-              </span>
-            ) : (
-              <span className="truncate">{labels.footerHints[activeTab]}</span>
-            )}
-            <span className="shrink-0 font-mono text-[12px]">⌘K · ⌥D</span>
+          {/* Grounded authentic bottom AI composer bar with live toast feedback & shortcut keycaps */}
+          <div className="shrink-0 border-t px-4 py-2.5 [border-color:var(--gh-border)] [background:var(--gh-bg)]">
+            <div className="flex items-center justify-between gap-3 rounded-[11px] border px-3.5 py-2 text-[12.5px] [border-color:var(--gh-border)] [background:var(--gh-bg-secondary)] [color:var(--gh-text-tertiary)]">
+              {toastMsg ? (
+                <span className="inline-flex min-w-0 items-center gap-1.5 font-medium [color:var(--gh-primary-text)]">
+                  <CheckIcon size={14} color="var(--gh-secondary)" />
+                  <span className="truncate">{toastMsg}</span>
+                </span>
+              ) : (
+                <span className="truncate">
+                  {activeTab === 'outline'
+                    ? labels.composerPlaceholder
+                    : labels.footerHints[activeTab]}
+                </span>
+              )}
+              <div className="flex shrink-0 items-center gap-1.5" aria-hidden="true">
+                <span className="rounded border px-1.5 py-[1px] font-mono text-[10.5px] [border-color:var(--gh-border)] [background:var(--gh-bg)] [color:var(--gh-text-secondary)]">
+                  ⌘K
+                </span>
+                <span className="rounded border px-1.5 py-[1px] font-mono text-[10.5px] [border-color:var(--gh-border)] [background:var(--gh-bg)] [color:var(--gh-text-secondary)]">
+                  ⌥D
+                </span>
+                <span className="ml-0.5 inline-flex h-6 w-6 items-center justify-center rounded-full [background:var(--gh-primary)] [color:var(--gh-text-on-primary)]">
+                  <ScrollTopIcon size={12} color="currentColor" />
+                </span>
+              </div>
+            </div>
           </div>
         </div>
 
-        {/* Right: 1:1 Authentic Ophel MainPanel (google-gradient light / classic-dark dark) */}
+        {/* Zone 3: 1:1 Authentic Ophel MainPanel Card (google-gradient light / classic-dark dark) */}
         <aside
           aria-label={locale === 'zh' ? 'Ophel 侧边工作台预览' : 'Ophel side panel preview'}
-          className="flex min-h-0 flex-col border-t lg:border-l lg:border-t-0 [border-color:var(--gh-border)] [background:var(--gh-bg)]"
+          className="flex min-h-0 flex-col overflow-hidden border-t lg:w-[354px] lg:shrink-0 lg:rounded-[10px] lg:border [border-color:var(--gh-border)] [background:var(--gh-bg)]"
         >
           {/* 1. Authentic Ophel Header: pastel blue-mint wash + real SparkleIcon aurora gradient + 4 controls */}
           <div
