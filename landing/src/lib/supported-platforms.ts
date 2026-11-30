@@ -314,6 +314,16 @@ export const BUILTIN_PLATFORM_COUNT = PLATFORM_DEFINITIONS.length;
 export const SITE_PACK_COUNT = SITE_PACK_DEFINITIONS.length;
 export const TOTAL_SUPPORTED_SITES = BUILTIN_PLATFORM_COUNT + SITE_PACK_COUNT;
 
+// Only true alpha-transparent monochrome black SVGs should invert in dark mode
+export const DARK_INVERT_SITE_PACKS = new Set(['deepseek-harness', 'opencode-share', 'longcat']);
+
+export interface MarqueePlatformItem {
+  id: string;
+  label: string;
+  iconSrc: string;
+  invertOnDark: boolean;
+}
+
 export function getSupportedPlatforms(locale: SupportedPlatformLocale = 'en'): SupportedPlatform[] {
   return PLATFORM_DEFINITIONS.map((platform) => ({
     ...platform,
@@ -327,4 +337,23 @@ export function getSitePacks(locale: SupportedPlatformLocale = 'en'): SitePackIt
     ...pack,
     label: locale === 'zh' ? (pack.zhName ?? pack.name) : pack.name,
   }));
+}
+
+export function getAllSupportedSites(
+  locale: SupportedPlatformLocale = 'en',
+): MarqueePlatformItem[] {
+  return [
+    ...getSupportedPlatforms(locale).map((platform) => ({
+      id: platform.id,
+      label: platform.label,
+      iconSrc: platform.iconSrc,
+      invertOnDark: platform.iconVariant === 'inverted',
+    })),
+    ...getSitePacks(locale).map((pack) => ({
+      id: pack.id,
+      label: pack.label,
+      iconSrc: pack.iconSrc,
+      invertOnDark: DARK_INVERT_SITE_PACKS.has(pack.id),
+    })),
+  ];
 }

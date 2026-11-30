@@ -451,6 +451,58 @@ section[id] {
   border-bottom: 0.5px solid var(--line);
 }
 
+/* ─── Hero Slow Continuous Platform Marquee (Kettu-style) ─── */
+@keyframes k-platform-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.k-platform-marquee {
+  position: relative;
+  overflow: hidden;
+  padding-block: 4px;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black 10%,
+    black 90%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%);
+}
+
+.k-platform-marquee-track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  animation: k-platform-scroll 102s linear infinite;
+  will-change: transform;
+}
+
+.k-platform-marquee:hover .k-platform-marquee-track,
+.k-platform-marquee:focus-within .k-platform-marquee-track {
+  animation-play-state: paused;
+}
+
+.k-platform-marquee-group {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 36px;
+  padding-right: 36px;
+}
+
+@media (max-width: 640px) {
+  .k-platform-marquee-group {
+    gap: 26px;
+    padding-right: 26px;
+  }
+}
+
 /* ─── Dual-Orbit Organic Platform Constellation & Odometer Ticker ─── */
 @keyframes k-orbit-cw {
   from {
@@ -912,6 +964,7 @@ section[id] {
     scroll-behavior: auto;
   }
 
+  .k-platform-marquee-track,
   .k-orbit-ring-cw,
   .k-orbit-ring-ccw,
   .k-orbit-counter-cw,
@@ -920,6 +973,12 @@ section[id] {
   .reviews-track-left,
   .reviews-track-right {
     animation: none !important;
+  }
+
+  .k-platform-marquee {
+    overflow-x: auto;
+    -webkit-mask-image: none;
+    mask-image: none;
   }
 
   .k-orbit-bubble {

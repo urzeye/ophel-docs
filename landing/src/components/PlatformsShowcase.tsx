@@ -1,6 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, ChevronDown, ChevronUp } from 'lucide-react';
-import type { SitePackItem, SupportedPlatform } from '../lib/supported-platforms';
+import {
+  DARK_INVERT_SITE_PACKS,
+  type SitePackItem,
+  type SupportedPlatform,
+} from '../lib/supported-platforms';
 
 interface PlatformsShowcaseProps {
   title: string;
@@ -189,9 +193,6 @@ const COPY = {
   },
 } as const;
 
-// Only true alpha-transparent monochrome black SVGs should invert in dark mode
-const DARK_INVERT_PACKS = new Set(['deepseek-harness', 'opencode-share', 'longcat']);
-
 type MotionPhase = 'ready' | 'armed' | 'active';
 
 function OdometerNumber({ value, motion }: { value: number; motion: MotionPhase }) {
@@ -325,7 +326,7 @@ export function PlatformsShowcase({
       id: s.id,
       label: s.label,
       iconSrc: s.iconSrc,
-      invertOnDark: DARK_INVERT_PACKS.has(s.id),
+      invertOnDark: DARK_INVERT_SITE_PACKS.has(s.id),
       isPack: true,
     })),
   ];
