@@ -739,7 +739,7 @@ export function SponsorView({ locale, featured, regular, totalCount }: SponsorVi
           </h2>
           <span className="sp-sec-hint tabular-nums">
             {isZh
-              ? `共 ${totalCount} 位同行者 · 最新在前`
+              ? `共 ${totalCount} 位支持者 · 最新在前`
               : `${totalCount} supporters · newest first`}
           </span>
         </div>
