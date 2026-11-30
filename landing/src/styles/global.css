@@ -628,6 +628,7 @@ section[id] {
 .k-orbit-ring-cw {
   position: absolute;
   inset: 0;
+  pointer-events: none;
   animation: k-orbit-cw 34s linear infinite;
   will-change: transform;
 }
@@ -635,25 +636,21 @@ section[id] {
 .k-orbit-ring-ccw {
   position: absolute;
   inset: 0;
+  pointer-events: none;
   animation: k-orbit-ccw 56s linear infinite;
   will-change: transform;
 }
 
 .k-orbit-counter-cw {
+  pointer-events: none;
   animation: k-orbit-ccw 34s linear infinite;
   will-change: transform;
 }
 
 .k-orbit-counter-ccw {
+  pointer-events: none;
   animation: k-orbit-cw 56s linear infinite;
   will-change: transform;
-}
-
-.k-orbit-stage:hover .k-orbit-ring-cw,
-.k-orbit-stage:hover .k-orbit-ring-ccw,
-.k-orbit-stage:hover .k-orbit-counter-cw,
-.k-orbit-stage:hover .k-orbit-counter-ccw {
-  animation-play-state: paused;
 }
 
 .k-orbit-bubble {
@@ -664,6 +661,7 @@ section[id] {
   height: var(--b-size, 42px);
   margin-left: calc(var(--b-size, 42px) * -0.5);
   margin-top: calc(var(--b-size, 42px) * -0.5);
+  pointer-events: none;
   transform: translate3d(
       calc(var(--bx, 0px) * var(--orbit-scale, 1)),
       calc(var(--by, 0px) * var(--orbit-scale, 1)),
@@ -702,6 +700,7 @@ section[id] {
   border: none;
   padding: 0;
   cursor: pointer;
+  pointer-events: auto;
   background: var(--card);
   box-shadow:
     0 0 0 0.5px var(--line-strong),
@@ -712,6 +711,7 @@ section[id] {
 }
 
 .k-orbit-face:hover,
+.k-orbit-face:focus-visible,
 .k-orbit-face[data-active='true'] {
   transform: scale(1.16);
   box-shadow:
@@ -721,8 +721,8 @@ section[id] {
 
 .k-hub-glow {
   position: absolute;
-  width: 92px;
-  height: 92px;
+  width: 112px;
+  height: 112px;
   border-radius: 9999px;
   background: radial-gradient(circle, var(--accent-tint) 0%, transparent 72%);
   animation: k-hub-pulse 3.8s ease-in-out infinite;
@@ -788,6 +788,11 @@ section[id] {
   border-radius: 10px;
   background: var(--card);
   padding: 0 12px;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
   box-shadow: var(--shadow);
   transition:
     transform 170ms var(--ease),

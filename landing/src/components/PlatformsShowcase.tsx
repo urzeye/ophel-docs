@@ -171,10 +171,10 @@ const COPY = {
     collapse: '收起平台列表',
     docsText: '查看适配中心与自定义域名说明',
     docsHref: 'https://ophel.app/docs/zh/enhancements/site-extensions',
-    contributeText: '在 GitHub 提交新站点适配包',
-    contributeHref: 'https://github.com/urzeye/ophel/tree/main/registry/sites',
+    requestPrefix: '没有你在用的 AI 平台？',
+    requestText: '到 GitHub 上告诉我们',
+    requestHref: 'https://github.com/urzeye/ophel/issues/new?template=feature_request_zh.yml',
     sitePackTag: '适配包',
-    orbitHint: (name: string) => `已支持 ${name}`,
     orbitAria: 'Ophel 标志周围环绕着 14 个主流 AI 平台图标',
   },
   en: {
@@ -185,10 +185,10 @@ const COPY = {
     collapse: 'Show fewer platforms',
     docsText: 'Site Packs & custom domain guide',
     docsHref: 'https://ophel.app/docs/enhancements/site-extensions',
-    contributeText: 'Contribute a Site Pack on GitHub',
-    contributeHref: 'https://github.com/urzeye/ophel/tree/main/registry/sites',
+    requestPrefix: "Don't see your AI platform?",
+    requestText: 'Request it on GitHub',
+    requestHref: 'https://github.com/urzeye/ophel/issues/new?template=feature_request_en.yml',
     sitePackTag: 'Pack',
-    orbitHint: (name: string) => `Works on ${name}`,
     orbitAria: 'Ophel logo surrounded by 14 orbiting AI platform icons',
   },
 } as const;
@@ -279,8 +279,8 @@ export function PlatformsShowcase({
 }: PlatformsShowcaseProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const [motion, setMotion] = useState<MotionPhase>('ready');
+  const [inView, setInView] = useState(false);
   const [expanded, setExpanded] = useState(false);
-  const [hoveredOrbit, setHoveredOrbit] = useState<string | null>(null);
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
   const highlightTimerRef = useRef<number | null>(null);
 
@@ -296,27 +296,22 @@ export function PlatformsShowcase({
       typeof IntersectionObserver === 'undefined'
     ) {
       setMotion('active');
-      return;
-    }
-
-    const playEntrance = () => {
-      setMotion('armed');
-      window.requestAnimationFrame(() => {
-        window.requestAnimationFrame(() => setMotion('active'));
-      });
-    };
-
-    const rect = el.getBoundingClientRect();
-    if (rect.top < window.innerHeight * 0.95 && rect.bottom > 0) {
-      playEntrance();
+      setInView(true);
       return;
     }
 
     setMotion('armed');
+
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight * 0.92 && rect.bottom > 40) {
+      setInView(true);
+      return;
+    }
+
     const io = new IntersectionObserver(
       (entries) => {
         if (entries[0]?.isIntersecting) {
-          window.requestAnimationFrame(() => setMotion('active'));
+          setInView(true);
           io.disconnect();
         }
       },
@@ -328,6 +323,27 @@ export function PlatformsShowcase({
   }, []);
 
   useEffect(() => {
+    if (motion !== 'armed' || !inView) return;
+    const el = sectionRef.current;
+    if (!el) return;
+
+    // Force style/layout commit on the armed frame so CSS always animates center -> orbit & 00+ -> 30+
+    void el.getBoundingClientRect();
+
+    let raf2 = 0;
+    const raf1 = window.requestAnimationFrame(() => {
+      raf2 = window.requestAnimationFrame(() => {
+        setMotion('active');
+      });
+    });
+
+    return () => {
+      window.cancelAnimationFrame(raf1);
+      if (raf2) window.cancelAnimationFrame(raf2);
+    };
+  }, [motion, inView]);
+
+  useEffect(() => {
     return () => {
       if (highlightTimerRef.current) window.clearTimeout(highlightTimerRef.current);
     };
@@ -337,6 +353,7 @@ export function PlatformsShowcase({
     ...builtIn.map((p) => ({
       id: p.id,
       label: p.label,
+      href: p.href,
       iconSrc: p.iconSrc,
       invertOnDark: p.iconVariant === 'inverted',
       isPack: false,
@@ -344,6 +361,7 @@ export function PlatformsShowcase({
     ...sitePacks.map((s) => ({
       id: s.id,
       label: s.label,
+      href: s.href,
       iconSrc: s.iconSrc,
       invertOnDark: DARK_INVERT_SITE_PACKS.has(s.id),
       isPack: true,
@@ -366,7 +384,7 @@ export function PlatformsShowcase({
     const x = Math.round(item.radius * Math.cos(rad) * 10) / 10;
     const y = Math.round(item.radius * Math.sin(rad) * 10) / 10;
     const displayName = locale === 'zh' ? (item.zhName ?? item.name) : item.name;
-    const isActive = hoveredOrbit === displayName || highlightedId === item.id;
+    const isActive = highlightedId === item.id;
 
     return (
       <div
@@ -391,10 +409,6 @@ export function PlatformsShowcase({
             data-active={isActive ? 'true' : 'false'}
             aria-label={displayName}
             title={displayName}
-            onMouseEnter={() => setHoveredOrbit(displayName)}
-            onMouseLeave={() => setHoveredOrbit(null)}
-            onFocus={() => setHoveredOrbit(displayName)}
-            onBlur={() => setHoveredOrbit(null)}
             onClick={() => handleOrbitSelect(item.id)}
             className="k-orbit-face"
           >
@@ -448,23 +462,16 @@ export function PlatformsShowcase({
                 {INNER_ORBIT.map((item, idx) => renderOrbitNode(item, idx, 'cw'))}
               </div>
 
-              {/* Center hub pulse + Ophel emblem */}
+              {/* Center hub pulse + borderless enlarged Ophel emblem */}
               <div className="k-hub-glow" aria-hidden="true" />
-              <div className="relative z-10 flex h-[60px] w-[60px] items-center justify-center rounded-2xl bg-[color:var(--card)] [box-shadow:var(--shadow-md)]">
-                <img
-                  src="/logo.png"
-                  alt="Ophel"
-                  width="36"
-                  height="36"
-                  className="h-9 w-9 rounded-[9px]"
-                />
-              </div>
+              <img
+                src="/logo.png"
+                alt="Ophel"
+                width="64"
+                height="64"
+                className="pointer-events-none relative z-10 h-16 w-16 rounded-full drop-shadow-[0_10px_22px_rgba(124,58,237,0.24)]"
+              />
             </div>
-
-            {/* Quiet live hover status under constellation (fixed height, zero layout shift) */}
-            <p className="mt-1 h-5 text-center font-mono text-[12px] text-[color:var(--accent)]">
-              {hoveredOrbit ? ui.orbitHint(hoveredOrbit) : ''}
-            </p>
           </div>
 
           {/* Right copy + mechanical odometer ticker */}
@@ -483,31 +490,36 @@ export function PlatformsShowcase({
         {/* Bottom elevated compact 6-column directory cards */}
         <ul className="mt-12 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
           {visibleItems.map((item) => (
-            <li
-              key={item.id}
-              data-highlight={highlightedId === item.id ? 'true' : 'false'}
-              className="k-agent-card"
-            >
-              <span className="flex min-w-0 items-center gap-2.5">
-                <img
-                  src={item.iconSrc}
-                  alt=""
-                  width="18"
-                  height="18"
-                  loading="lazy"
-                  className={`h-[18px] w-[18px] shrink-0 rounded-[4px] object-contain ${
-                    item.invertOnDark ? 'icon-invert-on-dark' : ''
-                  }`}
-                />
-                <span className="truncate text-[13px] font-medium text-[color:var(--ink)]">
-                  {item.label}
+            <li key={item.id}>
+              <a
+                href={item.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={item.label}
+                data-highlight={highlightedId === item.id ? 'true' : 'false'}
+                className="k-agent-card select-none"
+              >
+                <span className="flex min-w-0 items-center gap-2.5">
+                  <img
+                    src={item.iconSrc}
+                    alt=""
+                    width="18"
+                    height="18"
+                    loading="lazy"
+                    className={`h-[18px] w-[18px] shrink-0 rounded-[4px] object-contain ${
+                      item.invertOnDark ? 'icon-invert-on-dark' : ''
+                    }`}
+                  />
+                  <span className="truncate text-[13px] font-medium text-[color:var(--ink)]">
+                    {item.label}
+                  </span>
                 </span>
-              </span>
-              {item.isPack && (
-                <span className="shrink-0 font-mono text-[12px] text-[color:var(--faint)]">
-                  {ui.sitePackTag}
-                </span>
-              )}
+                {item.isPack && (
+                  <span className="shrink-0 font-mono text-[12px] text-[color:var(--faint)]">
+                    {ui.sitePackTag}
+                  </span>
+                )}
+              </a>
             </li>
           ))}
         </ul>
@@ -528,7 +540,7 @@ export function PlatformsShowcase({
             )}
           </button>
 
-          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[12.5px] text-[color:var(--faint)]">
+          <div className="flex flex-wrap items-center justify-center gap-x-3.5 gap-y-1.5 text-[13px] text-[color:var(--faint)]">
             <a
               href={ui.docsHref}
               className="inline-flex items-center gap-1 transition-colors hover:text-[color:var(--title)]"
@@ -537,15 +549,17 @@ export function PlatformsShowcase({
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
             </a>
             <span aria-hidden="true">·</span>
-            <a
-              href={ui.contributeHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 transition-colors hover:text-[color:var(--title)]"
-            >
-              <span>{ui.contributeText}</span>
-              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </a>
+            <span className="inline-flex items-center gap-1.5">
+              <span>{ui.requestPrefix}</span>
+              <a
+                href={ui.requestHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[color:var(--muted)] underline decoration-[color:var(--line-strong)] underline-offset-[4px] transition-colors hover:text-[color:var(--title)] hover:decoration-current"
+              >
+                {ui.requestText}
+              </a>
+            </span>
           </div>
         </div>
       </div>

@@ -195,7 +195,7 @@ const SITE_PACK_DEFINITIONS: SitePackDefinition[] = [
   {
     id: 'notion-ai',
     name: 'Notion AI',
-    href: 'https://www.notion.so/product/ai',
+    href: 'https://app.notion.com/ai',
     domain: 'app.notion.com',
     iconSrc: '/icons/site-packs/notion-ai.png',
     category: 'assistant',
@@ -255,7 +255,7 @@ const SITE_PACK_DEFINITIONS: SitePackDefinition[] = [
     id: 'opencode-share',
     name: 'OpenCode Share',
     zhName: 'OpenCode 分享页',
-    href: 'https://opncd.ai',
+    href: 'https://opencode.ai',
     domain: 'opncd.ai',
     iconSrc: '/icons/site-packs/opencode-share.svg',
     category: 'search-agent',
