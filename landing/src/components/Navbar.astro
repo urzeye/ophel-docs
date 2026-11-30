@@ -13,11 +13,11 @@ const initialStarLabel = (await getGitHubStarLabel()) ?? '';
 const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 
 const navLinks = [
-  { label: t.platforms, href: homeHref + '#platforms' },
-  { label: t.reviews, href: t.reviewsHref },
-  { label: t.changelog, href: t.changelogHref },
-  { label: t.docs, href: t.docsHref },
-  { label: t.sponsor, href: t.sponsorHref },
+  { label: t.platforms, href: homeHref + '#platforms', external: false },
+  { label: t.reviews, href: t.reviewsHref, external: false },
+  { label: t.changelog, href: t.changelogHref, external: false },
+  { label: t.sponsor, href: t.sponsorHref, external: false },
+  { label: t.docs, href: t.docsHref, external: true },
 ];
 
 const isLinkActive = (href: string) => {
@@ -55,13 +55,28 @@ const themeToggleLabel = isZh ? '切换浅色或深色主题' : 'Toggle light or
                 <a
                   href={link.href}
                   aria-current={active ? 'page' : undefined}
-                  class={`inline-flex h-9 items-center whitespace-nowrap rounded-[7px] px-3 text-[14.5px] transition-colors lg:text-[15px] ${
+                  class={`group inline-flex h-9 items-center gap-1 whitespace-nowrap rounded-[7px] px-3 text-[14.5px] transition-colors lg:text-[15px] ${
                     active
                       ? 'bg-[color:var(--wash)] font-medium text-[color:var(--title)]'
                       : 'font-[450] text-[color:var(--muted)] hover:bg-[color:var(--wash)] hover:text-[color:var(--title)]'
                   }`}
                 >
-                  {link.label}
+                  <span>{link.label}</span>
+                  {link.external && (
+                    <svg
+                      class="h-[12px] w-[12px] shrink-0 opacity-55 transition-opacity group-hover:opacity-90"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M7 7h10v10" />
+                      <path d="M7 17 17 7" />
+                    </svg>
+                  )}
                 </a>
               );
             })
@@ -172,13 +187,28 @@ const themeToggleLabel = isZh ? '切换浅色或深色主题' : 'Toggle light or
             <a
               href={link.href}
               aria-current={active ? 'page' : undefined}
-              class={`inline-flex min-h-[38px] shrink-0 items-center rounded-[7px] px-2.5 text-[13.5px] transition-colors ${
+              class={`group inline-flex min-h-[38px] shrink-0 items-center gap-1 rounded-[7px] px-2.5 text-[13.5px] transition-colors ${
                 active
                   ? 'bg-[color:var(--wash)] font-medium text-[color:var(--title)]'
                   : 'font-[450] text-[color:var(--muted)] hover:bg-[color:var(--wash)] hover:text-[color:var(--title)]'
               }`}
             >
-              {link.label}
+              <span>{link.label}</span>
+              {link.external && (
+                <svg
+                  class="h-[11.5px] w-[11.5px] shrink-0 opacity-55 transition-opacity group-hover:opacity-90"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M7 7h10v10" />
+                  <path d="M7 17 17 7" />
+                </svg>
+              )}
             </a>
           );
         })

@@ -55,6 +55,15 @@ export default defineConfig({
             lastmod: lastmod(),
           };
         }
+        // sponsor 页面随支持者更新
+        if (item.url.includes('/sponsor')) {
+          return {
+            ...item,
+            changefreq: ChangeFreqEnum.MONTHLY,
+            priority: 0.7,
+            lastmod: lastmod(),
+          };
+        }
         // 隐私政策极少变更
         if (item.url.includes('/privacy')) {
           return {

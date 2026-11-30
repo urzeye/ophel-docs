@@ -52,7 +52,7 @@
       },
       {
         "label": " ",
-        "href": "https://ko-fi.com/urzeye",
+        "href": "https://ophel.app/sponsor/",
         "icon": "mug-hot"
       }
     ],
@@ -189,8 +189,8 @@
             "href": "https://discord.gg/rmPzb6Cx9u"
           },
           {
-            "label": "Ko-fi",
-            "href": "https://ko-fi.com/urzeye"
+            "label": "Sponsor",
+            "href": "https://ophel.app/sponsor/"
           },
           {
             "label": "Linux.do",
@@ -211,7 +211,7 @@
           },
           {
             "label": "Changelog",
-            "href": "https://github.com/urzeye/ophel/blob/main/CHANGELOG.md"
+            "href": "https://ophel.app/changelog/"
           }
         ]
       }

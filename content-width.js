@@ -191,6 +191,29 @@
     updateControlState();
   }
 
+  var LOCALIZED_SITE_LINKS = [
+    { en: "https://ophel.app", zh: "https://ophel.app/zh/" },
+    { en: "https://ophel.app/sponsor/", zh: "https://ophel.app/zh/sponsor/" },
+    { en: "https://ophel.app/changelog/", zh: "https://ophel.app/zh/changelog/" },
+  ];
+
+  function syncLocalizedSiteLinks() {
+    var isZh = getLocale() === "zh";
+    var links = document.querySelectorAll("a[href]");
+    links.forEach(function (anchor) {
+      var href = anchor.getAttribute("href");
+      if (!href) return;
+      for (var i = 0; i < LOCALIZED_SITE_LINKS.length; i += 1) {
+        var pair = LOCALIZED_SITE_LINKS[i];
+        var target = isZh ? pair.zh : pair.en;
+        if ((href === pair.en || href === pair.zh) && href !== target) {
+          anchor.setAttribute("href", target);
+          break;
+        }
+      }
+    });
+  }
+
   var scheduled = false;
   function scheduleSync() {
     if (scheduled) return;
@@ -199,6 +222,7 @@
       scheduled = false;
       syncSinglePageSidebar();
       mountControl();
+      syncLocalizedSiteLinks();
     });
   }
 

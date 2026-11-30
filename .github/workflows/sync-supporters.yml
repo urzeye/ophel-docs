@@ -1,0 +1,41 @@
+name: Sync Supporters
+
+on:
+  schedule:
+    # 每天北京时间 04:00 (UTC 20:00)
+    - cron: "0 20 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout ophel-docs
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run sync script
+        run: node scripts/sync-supporters.mjs
+
+      - name: Commit if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add landing/src/data/supporters.json landing/public/media/sponsor/wechat-pay.jpg landing/public/media/sponsor/alipay.png
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "chore(landing): sync supporters from ophel"
+            git push
+          fi

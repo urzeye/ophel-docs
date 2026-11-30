@@ -30,6 +30,7 @@ const GITHUB_URL = 'https://github.com/urzeye/ophel';
 const ISSUES_URL = 'https://github.com/urzeye/ophel/issues/new/choose';
 const DISCORD_URL = 'https://discord.gg/rmPzb6Cx9u';
 const SITE_URL = 'https://ophel.app';
+const INITIAL_VISIBLE_SUPPORTERS = 10;
 
 /** Official Afdian mark from Ophel extension source */
 function AfdianIcon({ size = 20 }: { size?: number }) {
@@ -150,6 +151,7 @@ export function SponsorView({ locale, featured, regular, totalCount }: SponsorVi
   const [activeQr, setActiveQr] = useState<QrChannel>('wechat');
   const [zoomedQr, setZoomedQr] = useState<QrChannel | null>(null);
   const [copiedSite, setCopiedSite] = useState(false);
+  const [showAllSupporters, setShowAllSupporters] = useState(false);
   const [openFaq, setOpenFaq] = useState<number>(0);
   const copyTimerRef = useRef<number | null>(null);
   const tabBaseId = useId();
@@ -590,6 +592,12 @@ export function SponsorView({ locale, featured, regular, totalCount }: SponsorVi
     );
   };
 
+  const regularLimit = Math.max(0, INITIAL_VISIBLE_SUPPORTERS - featured.length);
+  const hasMoreSupporters = regular.length > regularLimit;
+  const visibleRegular = showAllSupporters ? regular : regular.slice(0, regularLimit);
+  const hiddenCount = regular.length - regularLimit;
+  const supportersListId = `${tabBaseId}-supporters-list`;
+
   return (
     <div className="sp-wrap">
       {/* 1. Centered Editorial Masthead */}
@@ -745,8 +753,38 @@ export function SponsorView({ locale, featured, regular, totalCount }: SponsorVi
         </div>
 
         <div className="sp-wall">
-          {featured.map((person) => renderSupporterRow(person, true))}
-          {regular.map((person) => renderSupporterRow(person, false))}
+          <div id={supportersListId}>
+            {featured.map((person) => renderSupporterRow(person, true))}
+            {visibleRegular.map((person) => renderSupporterRow(person, false))}
+          </div>
+
+          {hasMoreSupporters ? (
+            <button
+              type="button"
+              className="sp-wall-toggle"
+              aria-expanded={showAllSupporters}
+              aria-controls={supportersListId}
+              onClick={() => setShowAllSupporters((prev) => !prev)}
+            >
+              <span>
+                {showAllSupporters
+                  ? isZh
+                    ? '收起支持者列表'
+                    : 'Show fewer supporters'
+                  : isZh
+                    ? `展开其余 ${hiddenCount} 位支持者`
+                    : hiddenCount === 1
+                      ? 'Show 1 more supporter'
+                      : `Show ${hiddenCount} more supporters`}
+              </span>
+              <ChevronDown
+                size={15}
+                strokeWidth={1.9}
+                className={`sp-wall-toggle-chevron${showAllSupporters ? ' is-open' : ''}`}
+                aria-hidden="true"
+              />
+            </button>
+          ) : null}
 
           <div className="sp-wall-foot">
             <span>
@@ -758,7 +796,7 @@ export function SponsorView({ locale, featured, regular, totalCount }: SponsorVi
               href={
                 isZh
                   ? 'https://github.com/urzeye/ophel/blob/main/README_zh-CN.md#-%E5%8F%82%E4%B8%8E%E5%85%B1%E5%BB%BA'
-                  : 'https://github.com/urzeye/ophel#readme'
+                  : 'https://github.com/urzeye/ophel/blob/main/README.md#-get-involved'
               }
               target="_blank"
               rel="noopener noreferrer"
