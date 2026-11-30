@@ -20,8 +20,10 @@ Ophel Atlas is a browser extension and userscript that adds a real-time outline,
 ├── snippets/                  # Shared MDX components (icon, shortcut, docs-video, theme-preset-grid)
 ├── images/                    # Screenshots, icons (synced with ophel), and panel media
 ├── scripts/
+│   ├── sync.mjs               # Runs all sync scripts in order (`pnpm sync` / `pnpm sync:local`)
 │   ├── sync-changelog.mjs     # Generates changelog.mdx and zh/changelog.mdx from the ophel repo
-│   └── sync-supporters.mjs    # Syncs supporters.json and sponsor QR assets from the ophel repo
+│   ├── sync-supporters.mjs    # Syncs supporters.json and sponsor QR assets from the ophel repo
+│   └── sync-contributors.mjs  # Syncs .all-contributorsrc and first-contribution dates from the ophel repo
 ├── landing/                   # Astro landing site for ophel.app
 └── worker/                    # Cloudflare Worker router for /docs and landing traffic
 ```
@@ -58,7 +60,7 @@ mint a11y
 
 ## Landing site (Astro)
 
-The `landing/` directory contains the Astro site serving the non-docs pages on `ophel.app` (including `/`, `/zh/`, `/download/`, `/zh/download/`, `/changelog/`, `/zh/changelog/`, `/sponsor/`, `/zh/sponsor/`, and `/uninstall/`).
+The `landing/` directory contains the Astro site serving the non-docs pages on `ophel.app` (including `/`, `/zh/`, `/download/`, `/zh/download/`, `/changelog/`, `/zh/changelog/`, `/sponsor/`, `/zh/sponsor/`, `/thanks/`, `/zh/thanks/`, and `/uninstall/`).
 
 ```bash
 pnpm --dir landing install
@@ -73,42 +75,20 @@ pnpm --dir landing format:check
 pnpm --dir landing build
 ```
 
-## Changelog sync
+## Syncing data from `ophel`
 
-`changelog.mdx` and `zh/changelog.mdx` are generated from the main `ophel` repository:
-
-- `../ophel/CHANGELOG.md`
-- `../ophel/CHANGELOG.zh-CN.md`
-
-Sync from a local `../ophel` checkout:
+Run all data sync scripts in order (changelog, supporters & sponsor QR assets, and contributors):
 
 ```bash
-node scripts/sync-changelog.mjs --local
+pnpm sync            # fetch all from GitHub
+pnpm sync:local      # read all from a local ../ophel checkout
 ```
 
-Sync from GitHub (also runs via `.github/workflows/sync-changelog.yml`):
+You can also run individual scripts:
 
-```bash
-node scripts/sync-changelog.mjs
-```
-
-Do not manually edit `changelog.mdx` or `zh/changelog.mdx`. Update the source changelog in `ophel` and rerun the sync script.
-
-## Supporters sync
-
-`landing/src/data/supporters.json` and the sponsor QR code images in `landing/public/media/sponsor/` are synced from the main `ophel` repository (`docs/data/supporters.json`, `assets/support/wechat-pay.jpg`, `assets/support/alipay.png`).
-
-Sync from a local `../ophel` checkout:
-
-```bash
-node scripts/sync-supporters.mjs --local
-```
-
-Sync from GitHub (also runs daily and on manual dispatch via `.github/workflows/sync-supporters.yml`):
-
-```bash
-node scripts/sync-supporters.mjs
-```
+- `pnpm sync:changelog` / `node scripts/sync-changelog.mjs --local` — generates `changelog.mdx` and `zh/changelog.mdx` from `../ophel/CHANGELOG*.md` (also runs weekly via `.github/workflows/sync-changelog.yml`). Do not manually edit generated changelog MDX files.
+- `pnpm sync:supporters` / `node scripts/sync-supporters.mjs --local` — syncs `landing/src/data/supporters.json` and `landing/public/media/sponsor/` (also runs daily via `.github/workflows/sync-supporters.yml`).
+- `pnpm sync:contributors` / `node scripts/sync-contributors.mjs --local` — syncs `landing/src/data/contributors.json` from `.all-contributorsrc` (also runs daily via `.github/workflows/sync-supporters.yml`).
 
 ## Cloudflare Worker
 

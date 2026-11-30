@@ -10,6 +10,7 @@ drafts/
 privacy-notes.md
 
 # Non-Mintlify apps in this repository
+package.json
 landing/
 worker/
 scripts/

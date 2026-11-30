@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Navbar from '../../components/Navbar.astro';
+import Footer from '../../components/Footer.astro';
+import { ThanksOrbitView } from '../../components/ThanksOrbitView';
+import { getThanksOrbitData } from '../../lib/thanks-orbit';
+import { translations } from '../../i18n';
+
+const t = translations.en;
+const orbitData = getThanksOrbitData('en');
+---
+
+<BaseLayout
+  title="Credits · Ophel"
+  description="Credits celebrating the contributors and sponsors who have shaped Ophel Atlas from v1.0.0 to the latest release."
+  lang="en"
+  zhPath="/zh/thanks/"
+>
+  <Navbar t={t.nav} langSwitchHref="/zh/thanks/" />
+  <main id="main-content" class="bg-[color:var(--bg)]">
+    <ThanksOrbitView client:load locale="en" data={orbitData} />
+  </main>
+  <Footer t={t.footer} />
+</BaseLayout>

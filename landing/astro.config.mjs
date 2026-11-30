@@ -64,6 +64,15 @@ export default defineConfig({
             lastmod: lastmod(),
           };
         }
+        // thanks 鸣谢页
+        if (item.url.includes('/thanks')) {
+          return {
+            ...item,
+            changefreq: ChangeFreqEnum.MONTHLY,
+            priority: 0.7,
+            lastmod: lastmod(),
+          };
+        }
         // 隐私政策极少变更
         if (item.url.includes('/privacy')) {
           return {

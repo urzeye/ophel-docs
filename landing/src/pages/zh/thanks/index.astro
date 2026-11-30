@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Navbar from '../../../components/Navbar.astro';
+import Footer from '../../../components/Footer.astro';
+import { ThanksOrbitView } from '../../../components/ThanksOrbitView';
+import { getThanksOrbitData } from '../../../lib/thanks-orbit';
+import { translations } from '../../../i18n';
+
+const t = translations.zh;
+const orbitData = getThanksOrbitData('zh');
+---
+
+<BaseLayout
+  title="鸣谢 · Ophel"
+  description="特别鸣谢陪伴 Ophel Atlas 从 v1.0.0 走到今天的每一位代码贡献者与赞助支持者。"
+  lang="zh-CN"
+  enPath="/thanks/"
+>
+  <Navbar t={t.nav} homeHref="/zh/" langSwitchHref="/thanks/" />
+  <main id="main-content" class="bg-[color:var(--bg)]">
+    <ThanksOrbitView client:load locale="zh" data={orbitData} />
+  </main>
+  <Footer t={t.footer} homeHref="/zh/" />
+</BaseLayout>

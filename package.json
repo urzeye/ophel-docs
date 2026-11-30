@@ -1,0 +1,11 @@
+{
+  "name": "ophel-docs",
+  "private": true,
+  "scripts": {
+    "sync": "node scripts/sync.mjs",
+    "sync:local": "node scripts/sync.mjs --local",
+    "sync:changelog": "node scripts/sync-changelog.mjs",
+    "sync:supporters": "node scripts/sync-supporters.mjs",
+    "sync:contributors": "node scripts/sync-contributors.mjs"
+  }
+}
