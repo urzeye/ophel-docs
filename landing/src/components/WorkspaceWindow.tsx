@@ -1867,6 +1867,9 @@ export function WorkspaceWindow({
 
   // Outline tab state (faithful to Ophel OutlineTab)
   const [maxDepth, setMaxDepth] = useState<number>(3);
+  const [nodeCollapseOverrides, setNodeCollapseOverrides] = useState<
+    Record<string, 'expanded' | 'collapsed'>
+  >({});
   const [showQueries, setShowQueries] = useState<boolean>(true);
   const [onlyStarred, setOnlyStarred] = useState<boolean>(false);
   const [outlineQuery, setOutlineQuery] = useState<string>('');
@@ -2129,19 +2132,73 @@ export function WorkspaceWindow({
     showToastMessage(next === 'dark' ? labels.themeSyncedDark : labels.themeSyncedLight);
   };
 
-  // Derived Outline list
+  // Derived Outline tree & per-node fold/expand state (matching real Ophel OutlineTab)
   const outlineItems = OUTLINE_DATA[locale];
+  const outlineById: Record<string, OutlineNode> = {};
+  const parentById: Record<string, string | null> = {};
+  const childrenById: Record<string, OutlineNode[]> = {};
+  const headingStack: OutlineNode[] = [];
+  for (const node of outlineItems) {
+    outlineById[node.id] = node;
+    childrenById[node.id] = [];
+    while (headingStack.length > 0 && headingStack[headingStack.length - 1].level >= node.level) {
+      headingStack.pop();
+    }
+    const parent = headingStack[headingStack.length - 1] ?? null;
+    parentById[node.id] = parent ? parent.id : null;
+    if (parent) {
+      childrenById[parent.id].push(node);
+    }
+    headingStack.push(node);
+  }
+
+  const isNodeExpanded = (id: string): boolean => {
+    const kids = childrenById[id] ?? [];
+    if (kids.length === 0) return false;
+    const override = nodeCollapseOverrides[id];
+    if (override === 'expanded') return true;
+    if (override === 'collapsed') return false;
+    return kids.some((child) => child.level <= maxDepth);
+  };
+
+  const toggleOutlineNode = (id: string) => {
+    if (!interactive) return;
+    const currentlyExpanded = isNodeExpanded(id);
+    setNodeCollapseOverrides((prev) => ({
+      ...prev,
+      [id]: currentlyExpanded ? 'collapsed' : 'expanded',
+    }));
+  };
+
+  const trimmedOutlineQuery = outlineQuery.trim().toLowerCase();
+  const isFlatOutlineFilter = onlyStarred || trimmedOutlineQuery.length > 0;
+
+  const isNodeVisibleInTree = (node: OutlineNode): boolean => {
+    if (node.level === 0 && !showQueries) return false;
+    const parentId = parentById[node.id];
+    if (!parentId) return true;
+    const parentNode = outlineById[parentId];
+    if (parentNode && parentNode.level === 0 && !showQueries) {
+      return node.level <= maxDepth;
+    }
+    let ancId: string | null = parentId;
+    while (ancId) {
+      const ancNode = outlineById[ancId];
+      if (ancNode && ancNode.level === 0 && !showQueries) break;
+      if (!isNodeExpanded(ancId)) return false;
+      ancId = parentById[ancId];
+    }
+    return node.level <= maxDepth || nodeCollapseOverrides[parentId] === 'expanded';
+  };
+
   const visibleOutline = outlineItems.filter((item) => {
     if (item.level === 0 && !showQueries) return false;
-    if (!onlyStarred && item.level > maxDepth) return false;
     if (onlyStarred && !starredIds[item.id]) return false;
-    if (
-      outlineQuery.trim() &&
-      !item.title.toLowerCase().includes(outlineQuery.trim().toLowerCase())
-    ) {
+    if (trimmedOutlineQuery && !item.title.toLowerCase().includes(trimmedOutlineQuery)) {
       return false;
     }
-    return true;
+    if (isFlatOutlineFilter) return true;
+    return isNodeVisibleInTree(item);
   });
 
   // Derived Chats list
@@ -3319,6 +3376,7 @@ export function WorkspaceWindow({
                     disabled={sliderDisabled}
                     onClick={() => {
                       if (!interactive || sliderDisabled) return;
+                      setNodeCollapseOverrides({});
                       setMaxDepth((d) => (d > 0 ? 0 : 6));
                       setShowQueries(true);
                     }}
@@ -3421,6 +3479,7 @@ export function WorkspaceWindow({
                           onClick={() => {
                             if (!interactive || sliderDisabled) return;
                             if (lvl === 0) setShowQueries(true);
+                            setNodeCollapseOverrides({});
                             setMaxDepth(lvl);
                           }}
                           className={`relative z-10 flex h-4 w-4 items-center justify-center rounded-full transition-transform ${
@@ -3524,59 +3583,90 @@ export function WorkspaceWindow({
                             />
                           )}
 
-                          <button
-                            type="button"
-                            tabIndex={interactive ? 0 : -1}
-                            onClick={() => handleSelectNode(node.id)}
-                            style={{ paddingLeft: `${indentPx}px` }}
-                            className={`flex min-w-0 flex-1 items-center gap-1 py-[6px] text-left text-[13px] leading-[1.35] [color:var(--gh-text)] ${
-                              interactive ? 'cursor-pointer' : 'pointer-events-none'
-                            }`}
-                          >
-                            <span
-                              className={`inline-flex h-5 w-5 shrink-0 items-center justify-center ${
-                                node.hasChildren
-                                  ? isQuestion
-                                    ? '[color:var(--gh-primary-text)]'
-                                    : '[color:var(--gh-text-secondary)]'
-                                  : 'opacity-0'
-                              }`}
-                              aria-hidden="true"
-                            >
-                              <ChevronDownIcon
-                                size={13}
-                                style={{
-                                  transform:
-                                    maxDepth <= node.level ? 'rotate(-90deg)' : 'rotate(0deg)',
-                                }}
-                              />
-                            </span>
+                          {(() => {
+                            const hasChildNodes =
+                              !isFlatOutlineFilter && (childrenById[node.id]?.length ?? 0) > 0;
+                            const nodeExpanded = hasChildNodes && isNodeExpanded(node.id);
+                            const toggleLabel = nodeExpanded
+                              ? locale === 'zh'
+                                ? '折叠子项'
+                                : 'Collapse section'
+                              : locale === 'zh'
+                                ? '展开子项'
+                                : 'Expand section';
 
-                            {isQuestion ? (
-                              <>
-                                <UserQueryBadge turn={node.turn} />
-                                <span className="truncate font-semibold">{node.title}</span>
-                              </>
-                            ) : (
-                              <span className="flex min-w-0 items-center gap-1.5">
-                                {node.emoji && (
-                                  <span
-                                    className="shrink-0 text-[13.5px] leading-none"
-                                    aria-hidden="true"
+                            return (
+                              <div
+                                style={{ paddingLeft: `${indentPx}px` }}
+                                className="flex min-w-0 flex-1 items-center gap-0.5"
+                              >
+                                {hasChildNodes ? (
+                                  <button
+                                    type="button"
+                                    tabIndex={interactive ? 0 : -1}
+                                    aria-label={toggleLabel}
+                                    aria-expanded={nodeExpanded}
+                                    title={toggleLabel}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      toggleOutlineNode(node.id);
+                                    }}
+                                    className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded transition-colors hover:[background:var(--gh-hover)] ${
+                                      interactive ? 'cursor-pointer' : 'pointer-events-none'
+                                    } ${
+                                      isQuestion
+                                        ? '[color:var(--gh-primary-text)]'
+                                        : '[color:var(--gh-text-secondary)]'
+                                    }`}
                                   >
-                                    {node.emoji}
-                                  </span>
+                                    <ChevronDownIcon
+                                      size={13}
+                                      style={{
+                                        transform: nodeExpanded ? 'rotate(0deg)' : 'rotate(-90deg)',
+                                        transition: 'transform 0.16s ease',
+                                      }}
+                                    />
+                                  </button>
+                                ) : (
+                                  <span className="h-5 w-5 shrink-0" aria-hidden="true" />
                                 )}
-                                <span
-                                  className={`truncate ${
-                                    node.level === 1 ? 'font-medium' : 'font-normal'
+
+                                <button
+                                  type="button"
+                                  tabIndex={interactive ? 0 : -1}
+                                  onClick={() => handleSelectNode(node.id)}
+                                  className={`flex min-w-0 flex-1 items-center gap-1 py-[6px] text-left text-[13px] leading-[1.35] [color:var(--gh-text)] ${
+                                    interactive ? 'cursor-pointer' : 'pointer-events-none'
                                   }`}
                                 >
-                                  {node.title}
-                                </span>
-                              </span>
-                            )}
-                          </button>
+                                  {isQuestion ? (
+                                    <>
+                                      <UserQueryBadge turn={node.turn} />
+                                      <span className="truncate font-semibold">{node.title}</span>
+                                    </>
+                                  ) : (
+                                    <span className="flex min-w-0 items-center gap-1.5">
+                                      {node.emoji && (
+                                        <span
+                                          className="shrink-0 text-[13.5px] leading-none"
+                                          aria-hidden="true"
+                                        >
+                                          {node.emoji}
+                                        </span>
+                                      )}
+                                      <span
+                                        className={`truncate ${
+                                          node.level === 1 ? 'font-medium' : 'font-normal'
+                                        }`}
+                                      >
+                                        {node.title}
+                                      </span>
+                                    </span>
+                                  )}
+                                </button>
+                              </div>
+                            );
+                          })()}
 
                           {/* Hover Copy + Always-visible Bookmark Star (exact real Ophel OutlineTab) */}
                           <div className="flex shrink-0 items-center gap-0.5">
