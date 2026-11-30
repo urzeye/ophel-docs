@@ -32,21 +32,27 @@ const themeToggleLabel = isZh ? '切换浅色或深色主题' : 'Toggle light or
 <header class="k-head" id="site-header">
   <div class="k-wrap">
     <div class="k-head-in">
-      <div class="flex items-center gap-7 lg:gap-8">
+      <div class="flex items-center gap-7">
         <a
           href={homeHref}
-          class="group inline-flex min-h-[38px] items-center gap-2.5 transition-opacity hover:opacity-80"
+          class="group inline-flex min-h-[38px] items-center gap-2 transition-opacity hover:opacity-80"
           aria-label={t.homeLabel}
         >
-          <img src="/logo.png" alt="Ophel" width="24" height="24" class="h-6 w-6 rounded-[6px]" />
+          <img
+            src="/logo.png"
+            alt="Ophel"
+            width="30"
+            height="30"
+            class="h-[30px] w-[30px] rounded-[7px]"
+          />
           <span
-            class="font-display text-[16px] font-semibold tracking-[-0.02em] text-[color:var(--title)]"
+            class="font-display text-[18.5px] font-semibold tracking-[-0.015em] text-[color:var(--title)]"
           >
             Ophel
           </span>
         </a>
 
-        <nav class="hidden items-center gap-1 lg:flex" aria-label={t.ariaLabel}>
+        <nav class="hidden items-center gap-0.5 lg:flex" aria-label={t.ariaLabel}>
           {
             navLinks.map((link) => {
               const active = isLinkActive(link.href);
@@ -54,7 +60,7 @@ const themeToggleLabel = isZh ? '切换浅色或深色主题' : 'Toggle light or
                 <a
                   href={link.href}
                   aria-current={active ? 'page' : undefined}
-                  class={`group inline-flex h-9 items-center gap-1 whitespace-nowrap rounded-[7px] px-3 text-[14.5px] transition-colors lg:text-[15px] ${
+                  class={`group inline-flex h-9 items-center gap-1 whitespace-nowrap rounded-[8px] px-[11px] text-[15.5px] transition-colors ${
                     active
                       ? 'bg-[color:var(--wash)] font-medium text-[color:var(--title)]'
                       : 'font-[450] text-[color:var(--muted)] hover:bg-[color:var(--wash)] hover:text-[color:var(--title)]'
@@ -63,7 +69,7 @@ const themeToggleLabel = isZh ? '切换浅色或深色主题' : 'Toggle light or
                   <span>{link.label}</span>
                   {link.external && (
                     <svg
-                      class="h-[12px] w-[12px] shrink-0 opacity-55 transition-opacity group-hover:opacity-90"
+                      class="h-[13px] w-[13px] shrink-0 opacity-55 transition-opacity group-hover:opacity-90"
                       viewBox="0 0 24 24"
                       fill="none"
                       stroke="currentColor"
@@ -86,7 +92,7 @@ const themeToggleLabel = isZh ? '切换浅色或深色主题' : 'Toggle light or
       <div class="flex items-center gap-1 sm:gap-2">
         <a
           href={langSwitchHref}
-          class="inline-flex h-9 items-center whitespace-nowrap rounded-[7px] px-2 text-[14px] font-[450] text-[color:var(--muted)] transition-colors hover:bg-[color:var(--wash)] hover:text-[color:var(--title)] sm:px-2.5"
+          class="inline-flex h-9 items-center whitespace-nowrap rounded-[8px] px-2 text-[14.5px] font-[450] text-[color:var(--muted)] transition-colors hover:bg-[color:var(--wash)] hover:text-[color:var(--title)] sm:px-2.5"
           aria-label={t.langSwitchAriaLabel}
         >
           {t.langSwitch}
@@ -95,13 +101,13 @@ const themeToggleLabel = isZh ? '切换浅色或深色主题' : 'Toggle light or
         <button
           type="button"
           id="ophel-theme-toggle"
-          class="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-[7px] text-[color:var(--muted)] transition-colors hover:bg-[color:var(--wash)] hover:text-[color:var(--title)]"
+          class="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-[8px] text-[color:var(--muted)] transition-colors hover:bg-[color:var(--wash)] hover:text-[color:var(--title)]"
           aria-label={themeToggleLabel}
           title={themeToggleLabel}
         >
           <!-- Sun icon shown in dark mode -->
           <svg
-            class="theme-icon-sun hidden h-[16px] w-[16px]"
+            class="theme-icon-sun hidden h-[17px] w-[17px]"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -122,7 +128,7 @@ const themeToggleLabel = isZh ? '切换浅色或深色主题' : 'Toggle light or
           </svg>
           <!-- Moon icon shown in light mode -->
           <svg
-            class="theme-icon-moon h-[15px] w-[15px]"
+            class="theme-icon-moon h-[16px] w-[16px]"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -139,11 +145,11 @@ const themeToggleLabel = isZh ? '切换浅色或深色主题' : 'Toggle light or
           href={t.githubHref}
           target="_blank"
           rel="noopener noreferrer"
-          class="inline-flex h-9 items-center justify-center gap-1.5 rounded-[7px] px-2 text-[color:var(--muted)] transition-colors hover:bg-[color:var(--wash)] hover:text-[color:var(--title)] sm:px-2.5"
+          class="inline-flex h-9 items-center justify-center gap-1.5 rounded-[8px] px-2 text-[color:var(--muted)] transition-colors hover:bg-[color:var(--wash)] hover:text-[color:var(--title)] sm:px-2.5"
           aria-label={t.githubAriaLabel}
         >
           <svg
-            class="h-[16px] w-[16px] shrink-0"
+            class="h-[18px] w-[18px] shrink-0"
             viewBox="0 0 24 24"
             fill="currentColor"
             aria-hidden="true"
@@ -156,7 +162,7 @@ const themeToggleLabel = isZh ? '切换浅色或深色主题' : 'Toggle light or
           </svg>
           <span
             id="ophel-github-stars"
-            class={`hidden text-[13.5px] font-medium tabular-nums sm:inline ${initialStarLabel ? '' : 'sm:hidden'}`}
+            class={`hidden text-[15px] font-medium tabular-nums sm:inline ${initialStarLabel ? '' : 'sm:hidden'}`}
           >
             {initialStarLabel}
           </span>
@@ -186,7 +192,7 @@ const themeToggleLabel = isZh ? '切换浅色或深色主题' : 'Toggle light or
             <a
               href={link.href}
               aria-current={active ? 'page' : undefined}
-              class={`group inline-flex min-h-[38px] shrink-0 items-center gap-1 rounded-[7px] px-2.5 text-[13.5px] transition-colors ${
+              class={`group inline-flex min-h-[38px] shrink-0 items-center gap-1 rounded-[8px] px-2.5 text-[14px] transition-colors ${
                 active
                   ? 'bg-[color:var(--wash)] font-medium text-[color:var(--title)]'
                   : 'font-[450] text-[color:var(--muted)] hover:bg-[color:var(--wash)] hover:text-[color:var(--title)]'
