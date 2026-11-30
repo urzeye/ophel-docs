@@ -170,7 +170,12 @@ const editUrl = `https://github.com/urzeye/ophel-docs/edit/main/landing/src/cont
         </button>
       </div>
       <nav class="docs-drawer-body" aria-label={isZh ? '文档侧边栏' : 'Docs sidebar'}>
-        <DocsSidebarTree items={navGroups} currentHref={currentHref} />
+        <DocsSidebarTree
+          items={navGroups}
+          currentHref={currentHref}
+          locale={locale}
+          idPrefix="drawer"
+        />
       </nav>
     </div>
   </div>
@@ -179,7 +184,12 @@ const editUrl = `https://github.com/urzeye/ophel-docs/edit/main/landing/src/cont
   <div class="docs-shell">
     <aside class="docs-sidebar" aria-label={isZh ? '文档侧边栏' : 'Docs sidebar'}>
       <nav class="docs-sidebar-inner">
-        <DocsSidebarTree items={navGroups} currentHref={currentHref} />
+        <DocsSidebarTree
+          items={navGroups}
+          currentHref={currentHref}
+          locale={locale}
+          idPrefix="sidebar"
+        />
       </nav>
     </aside>
 
@@ -381,6 +391,22 @@ const editUrl = `https://github.com/urzeye/ophel-docs/edit/main/landing/src/cont
     });
   });
 
+  // 1b. Collapsible sidebar groups with separate clickable root links
+  document.querySelectorAll<HTMLButtonElement>('[data-docs-nav-toggle]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const nextOpen = btn.getAttribute('aria-expanded') !== 'true';
+      btn.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+      const group = btn.closest<HTMLElement>('[data-docs-nav-group]');
+      group?.setAttribute('data-open', nextOpen ? 'true' : 'false');
+      const controlsId = btn.getAttribute('aria-controls');
+      const panel = controlsId ? document.getElementById(controlsId) : null;
+      if (panel) {
+        if (nextOpen) panel.removeAttribute('hidden');
+        else panel.setAttribute('hidden', '');
+      }
+    });
+  });
+
   // 2. Tabs switching (click + keyboard ArrowLeft/ArrowRight/Home/End)
   document.querySelectorAll<HTMLElement>('[data-docs-tabs]').forEach((container) => {
     const buttons = Array.from(
@@ -552,21 +578,23 @@ const editUrl = `https://github.com/urzeye/ophel-docs/edit/main/landing/src/cont
       wrapper.appendChild(table);
     });
 
-    // Code block language pill + copy button
+    // Code block header bar (language label + copy button) so controls never overlap long lines
     prose.querySelectorAll<HTMLPreElement>('pre.astro-code').forEach((pre) => {
       if (pre.parentElement?.classList.contains('docs-code-wrap')) return;
       const wrapper = document.createElement('div');
       wrapper.className = 'docs-code-wrap';
       pre.parentNode?.insertBefore(wrapper, pre);
-      wrapper.appendChild(pre);
+
+      const header = document.createElement('div');
+      header.className = 'docs-code-header';
 
       const lang = pre.getAttribute('data-language');
+      const badge = document.createElement('span');
+      badge.className = 'docs-code-lang';
       if (lang && lang !== 'plaintext' && lang !== 'text') {
-        const badge = document.createElement('span');
-        badge.className = 'docs-code-lang';
         badge.textContent = lang;
-        wrapper.appendChild(badge);
       }
+      header.appendChild(badge);
 
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -595,10 +623,12 @@ const editUrl = `https://github.com/urzeye/ophel-docs/edit/main/landing/src/cont
         } catch {}
       });
 
-      wrapper.appendChild(btn);
+      header.appendChild(btn);
+      wrapper.appendChild(header);
+      wrapper.appendChild(pre);
     });
 
-    // Click-to-zoom lightbox on standalone content screenshots (skip small inline icons)
+    // Click-to-zoom lightbox on standalone content screenshots (skip small inline/UI icons)
     const lightbox = document.getElementById('docs-lightbox');
     const lightboxImg = document.getElementById('docs-lightbox-img') as HTMLImageElement | null;
     const setLightboxOpen = (open: boolean, src = '', alt = '') => {
@@ -612,11 +642,20 @@ const editUrl = `https://github.com/urzeye/ophel-docs/edit/main/landing/src/cont
       document.body.style.overflow = open ? 'hidden' : '';
     };
 
+    const parseExplicitPxWidth = (img: HTMLImageElement): number | null => {
+      const raw = img.getAttribute('width');
+      if (!raw) return null;
+      const match = /^\s*(\d+(?:\.\d+)?)\s*(?:px)?\s*$/i.exec(raw);
+      return match ? Number.parseFloat(match[1]) : null;
+    };
+
     prose.querySelectorAll<HTMLImageElement>('img').forEach((img) => {
+      const explicitWidth = parseExplicitPxWidth(img);
       if (
         img.classList.contains('docs-inline-icon') ||
+        img.classList.contains('docs-ui-icon') ||
         img.closest('.docs-card-icon') ||
-        img.width <= 32
+        (explicitWidth !== null && explicitWidth <= 32)
       ) {
         return;
       }

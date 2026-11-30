@@ -1,14 +1,28 @@
 ---
 import DocIcon from './DocIcon.astro';
-import { groupContainsHref, type ResolvedNavGroup, type ResolvedNavItem } from '../../lib/docs-nav';
+import {
+  groupContainsHref,
+  type DocsLocale,
+  type ResolvedNavGroup,
+  type ResolvedNavItem,
+} from '../../lib/docs-nav';
 
 interface Props {
   items: ResolvedNavItem[];
   currentHref: string;
+  locale?: DocsLocale;
+  idPrefix?: string;
   depth?: number;
 }
 
-const { items, currentHref, depth = 0 } = Astro.props;
+const {
+  items,
+  currentHref,
+  locale = currentHref.startsWith('/docs/zh/') ? 'zh' : 'en',
+  idPrefix = 'sidebar',
+  depth = 0,
+} = Astro.props;
+const isZh = locale === 'zh';
 ---
 
 <ul class={`docs-nav-list ${depth > 0 ? 'docs-nav-list--nested' : ''}`}>
@@ -51,29 +65,49 @@ const { items, currentHref, depth = 0 } = Astro.props;
               )}
               <span>{group.label}</span>
             </div>
-            <Astro.self items={group.items} currentHref={currentHref} depth={depth + 1} />
+            <Astro.self
+              items={group.items}
+              currentHref={currentHref}
+              locale={locale}
+              idPrefix={idPrefix}
+              depth={depth + 1}
+            />
           </li>
         );
       }
 
       // Nested group with a clickable root page (e.g. Chat Management -> features/conversations)
+      // Uses sibling <a> + <button aria-expanded> instead of nesting <a> inside <summary>.
       if (group.root) {
+        const subListId = `${idPrefix}-group-${group.root.id.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
+        const toggleLabel = isZh ? `展开或收起 ${group.label}` : `Toggle ${group.label}`;
         return (
-          <li class="docs-nav-sub">
-            <details class="docs-nav-details" open={isOpen || undefined}>
-              <summary class={`docs-nav-sub-row ${isRootActive ? 'docs-nav-link--active' : ''}`}>
-                <a
-                  href={group.root.href}
-                  aria-current={isRootActive ? 'page' : undefined}
-                  class="docs-nav-sub-root-link"
-                >
-                  {group.icon && (
-                    <span class="docs-nav-icon">
-                      <DocIcon name={group.icon} size={15} />
-                    </span>
-                  )}
-                  <span class="docs-nav-text">{group.label}</span>
-                </a>
+          <li
+            class="docs-nav-sub docs-nav-sub--collapsible"
+            data-docs-nav-group
+            data-open={isOpen ? 'true' : 'false'}
+          >
+            <div class={`docs-nav-sub-row ${isRootActive ? 'docs-nav-link--active' : ''}`}>
+              <a
+                href={group.root.href}
+                aria-current={isRootActive ? 'page' : undefined}
+                class="docs-nav-sub-root-link"
+              >
+                {group.icon && (
+                  <span class="docs-nav-icon">
+                    <DocIcon name={group.icon} size={15} />
+                  </span>
+                )}
+                <span class="docs-nav-text">{group.label}</span>
+              </a>
+              <button
+                type="button"
+                class="docs-nav-toggle"
+                data-docs-nav-toggle
+                aria-expanded={isOpen ? 'true' : 'false'}
+                aria-controls={subListId}
+                aria-label={toggleLabel}
+              >
                 <span class="docs-nav-chevron" aria-hidden="true">
                   <svg
                     width="14"
@@ -88,9 +122,17 @@ const { items, currentHref, depth = 0 } = Astro.props;
                     <path d="m9 18 6-6-6-6" />
                   </svg>
                 </span>
-              </summary>
-              <Astro.self items={group.items} currentHref={currentHref} depth={depth + 1} />
-            </details>
+              </button>
+            </div>
+            <div id={subListId} class="docs-nav-sub-panel" hidden={!isOpen}>
+              <Astro.self
+                items={group.items}
+                currentHref={currentHref}
+                locale={locale}
+                idPrefix={idPrefix}
+                depth={depth + 1}
+              />
+            </div>
           </li>
         );
       }
@@ -125,7 +167,13 @@ const { items, currentHref, depth = 0 } = Astro.props;
                 </svg>
               </span>
             </summary>
-            <Astro.self items={group.items} currentHref={currentHref} depth={depth + 1} />
+            <Astro.self
+              items={group.items}
+              currentHref={currentHref}
+              locale={locale}
+              idPrefix={idPrefix}
+              depth={depth + 1}
+            />
           </details>
         </li>
       );

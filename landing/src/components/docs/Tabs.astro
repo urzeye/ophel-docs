@@ -1,4 +1,6 @@
 ---
+import { createHash } from 'node:crypto';
+
 function decodeHtmlAttr(raw: string): string {
   return raw
     .replace(/&quot;/g, '"')
@@ -12,7 +14,18 @@ function decodeHtmlAttr(raw: string): string {
 
 const rendered = await Astro.slots.render('default');
 const titles: string[] = [];
-const groupId = `docs-tabs-${Math.random().toString(36).slice(2, 9)}`;
+
+const TABS_COUNTER_KEY = Symbol.for('ophel.docs.tabsCounter');
+const locals = Astro.locals as Record<PropertyKey, unknown>;
+let seen = locals[TABS_COUNTER_KEY] as Map<string, number> | undefined;
+if (!seen) {
+  seen = new Map<string, number>();
+  locals[TABS_COUNTER_KEY] = seen;
+}
+const baseHash = createHash('sha256').update(rendered).digest('hex').slice(0, 8);
+const occurrence = (seen.get(baseHash) ?? 0) + 1;
+seen.set(baseHash, occurrence);
+const groupId = occurrence === 1 ? `docs-tabs-${baseHash}` : `docs-tabs-${baseHash}-${occurrence}`;
 
 let panelIdx = 0;
 const processedHtml = rendered.replace(
