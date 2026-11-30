@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowRight, Check, Copy, Download } from 'lucide-react';
+import { Check, ChevronRight, Copy, Download } from 'lucide-react';
+import { CHROME_STORE_URL, EDGE_STORE_URL, FIREFOX_STORE_URL } from '../i18n';
 import { getAllSupportedSites } from '../lib/supported-platforms';
 import { WorkspaceWindow } from './WorkspaceWindow';
 
@@ -22,7 +23,9 @@ interface HeroProps {
   locale?: 'en' | 'zh';
 }
 
-function detectBrowser(): string {
+type BrowserKey = 'chrome' | 'edge' | 'firefox' | 'safari';
+
+function detectBrowser(): BrowserKey | 'default' {
   const ua = navigator.userAgent;
   if (ua.includes('Firefox/')) return 'firefox';
   if (ua.includes('Edg/')) return 'edge';
@@ -49,22 +52,51 @@ const BROWSER_ICONS: Record<string, string> = {
   safari: '/icons/safari.svg',
 };
 
+interface InstallChannel {
+  id: BrowserKey | 'userscript';
+  label: string;
+  href: string;
+  external: boolean;
+}
+
+function getInstallChannels(locale: 'en' | 'zh'): InstallChannel[] {
+  const downloadBase = locale === 'zh' ? '/zh/download/' : '/download/';
+  return [
+    { id: 'chrome', label: 'Chrome', href: CHROME_STORE_URL, external: true },
+    { id: 'edge', label: 'Edge', href: EDGE_STORE_URL, external: true },
+    { id: 'firefox', label: 'Firefox', href: FIREFOX_STORE_URL, external: true },
+    { id: 'safari', label: 'Safari', href: `${downloadBase}#safari`, external: false },
+    {
+      id: 'userscript',
+      label: locale === 'zh' ? '油猴脚本' : 'Userscript',
+      href: `${downloadBase}#userscript`,
+      external: false,
+    },
+  ];
+}
+
 const COPY = {
   en: {
+    newBadge: 'New',
+    whatsNew: "See what's new",
     githubBtn: 'View on GitHub',
     copyDesktopLink: 'Copy link for desktop',
     copiedLink: 'Link copied',
-    channelsMeta: 'Chrome · Edge · Firefox · Safari · Userscript',
-    openSource: 'GPLv3 · Local-first · Zero account',
+    openSource: 'Free & open source',
+    listSep: ', ',
+    listLastSep: ' & ',
     stripLabel: 'Supports the AI platforms you already use',
     changelogHref: '/changelog/',
   },
   zh: {
+    newBadge: '新',
+    whatsNew: '看看有什么新变化',
     githubBtn: '在 GitHub 上查看',
     copyDesktopLink: '复制链接到电脑安装',
     copiedLink: '已复制安装链接',
-    channelsMeta: 'Chrome · Edge · Firefox · Safari · 油猴脚本',
-    openSource: 'GPLv3 开源 · 本地存储 · 零账号',
+    openSource: '开源免费',
+    listSep: '、',
+    listLastSep: ' 与 ',
     stripLabel: '支持你已经在用的 AI 平台',
     changelogHref: '/zh/changelog/',
   },
@@ -84,6 +116,7 @@ export function Hero({
   const [ctaLabel, setCtaLabel] = useState(primaryCta);
   const [ctaHref, setCtaHref] = useState(primaryLink);
   const [ctaExternal, setCtaExternal] = useState(true);
+  const [activeBrowser, setActiveBrowser] = useState<BrowserKey>('chrome');
   const [browserIcon, setBrowserIcon] = useState<string | null>('/icons/chrome.svg');
   const [isMobile, setIsMobile] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -91,7 +124,9 @@ export function Hero({
   useEffect(() => {
     setIsMobile(isMobileDevice());
     const browser = detectBrowser();
-    setBrowserIcon(BROWSER_ICONS[browser] ?? '/icons/chrome.svg');
+    const resolved: BrowserKey = browser === 'default' ? 'chrome' : browser;
+    setActiveBrowser(resolved);
+    setBrowserIcon(BROWSER_ICONS[resolved] ?? '/icons/chrome.svg');
     const cta = browserCtas?.[browser] ?? browserCtas?.default;
     if (cta) {
       setCtaLabel(cta.label);
@@ -103,6 +138,13 @@ export function Hero({
   const ui = COPY[locale];
   const allSites = getAllSupportedSites(locale);
   const marqueeDurationSec = Math.max(48, allSites.length * 3);
+  const allChannels = getInstallChannels(locale);
+  const primaryChannel = isMobile
+    ? null
+    : (allChannels.find((ch) => ch.id === activeBrowser) ?? allChannels[0]);
+  const alternateChannels = primaryChannel
+    ? allChannels.filter((ch) => ch.id !== primaryChannel.id)
+    : allChannels;
 
   const handleCopyDesktopLink = async () => {
     const url = locale === 'zh' ? 'https://ophel.app/zh/download/' : 'https://ophel.app/download/';
@@ -116,10 +158,30 @@ export function Hero({
   };
 
   return (
-    <section className="pt-2.5 sm:pt-12">
+    <section className="pt-4 sm:pt-10">
       <div className="k-wrap">
-        {/* Centered Kettu-grade opening: zero eyebrow kicker, tight crisp hierarchy */}
+        {/* Centered Kettu-grade opening: crisp release pill, display title, clean CTA pair */}
         <div className="mx-auto flex max-w-[920px] flex-col items-center text-center">
+          {version && (
+            <a
+              href={ui.changelogHref}
+              className="group mb-4 inline-flex items-center gap-2 rounded-full bg-[color:var(--bg-soft)] py-1 pr-2.5 pl-1.5 text-[12.5px] text-[color:var(--muted)] [box-shadow:inset_0_0_0_0.5px_var(--line)] transition-colors hover:bg-[color:var(--rim)] hover:text-[color:var(--title)] sm:mb-5"
+            >
+              <span className="inline-flex items-center rounded-full bg-[color:var(--card)] px-2 py-0.5 text-[11.5px] font-medium text-[color:var(--title)] [box-shadow:var(--shadow)]">
+                {ui.newBadge}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="font-mono text-[12px]">v{version}</span>
+                <span aria-hidden="true">·</span>
+                <span>{ui.whatsNew}</span>
+              </span>
+              <ChevronRight
+                className="h-3.5 w-3.5 opacity-60 transition-transform group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
+            </a>
+          )}
+
           <h1 className="k-h1">
             <span>{titleLine1}</span>
             {locale === 'en' ? ' ' : ''}
@@ -188,30 +250,34 @@ export function Hero({
             </a>
           </div>
 
-          {/* Single quiet metadata line — zero capsule sea */}
-          <p className="mt-2.5 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-[12.5px] text-[color:var(--faint)] sm:mt-3.5">
-            {version && (
+          {/* Single Kettu-style quiet channel line: active browser muted, alternatives underlined */}
+          <p className="mt-3 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[12.5px] text-[color:var(--faint)] sm:mt-4">
+            {primaryChannel && (
               <>
-                <a
-                  href={ui.changelogHref}
-                  className="font-mono transition-colors hover:text-[color:var(--title)]"
-                >
-                  v{version}
-                </a>
+                <span>{primaryChannel.label}</span>
                 <span aria-hidden="true">·</span>
               </>
             )}
-            <a
-              href={alternateInstallLink}
-              className="inline-flex items-center gap-1 transition-colors hover:text-[color:var(--title)]"
-            >
-              <span>{ui.channelsMeta}</span>
-              <ArrowRight className="h-3 w-3" aria-hidden="true" />
-            </a>
-            <span className="hidden sm:inline" aria-hidden="true">
-              ·
+            <span>
+              {alternateChannels.map((ch, idx) => (
+                <React.Fragment key={ch.id}>
+                  {idx > 0 && (
+                    <span>
+                      {idx === alternateChannels.length - 1 ? ui.listLastSep : ui.listSep}
+                    </span>
+                  )}
+                  <a
+                    href={ch.href}
+                    {...(ch.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                    className="underline decoration-[color:var(--faint)]/45 underline-offset-[3px] transition-colors hover:text-[color:var(--title)] hover:decoration-current"
+                  >
+                    {ch.label}
+                  </a>
+                </React.Fragment>
+              ))}
             </span>
-            <span className="hidden sm:inline">{ui.openSource}</span>
+            <span aria-hidden="true">·</span>
+            <span>{ui.openSource}</span>
           </p>
         </div>
 
