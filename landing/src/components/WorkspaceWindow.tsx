@@ -67,7 +67,7 @@ interface OutlineNode {
   emoji?: string;
   starred?: boolean;
   hasChildren?: boolean;
-  turn: 1 | 2 | 3;
+  turn: number;
 }
 
 interface DocSection {
@@ -77,7 +77,7 @@ interface DocSection {
   bullets: string[];
   code: string;
   codeLang: string;
-  turn: 1 | 2 | 3;
+  turn: number;
 }
 
 interface ChatTagDef {
@@ -185,7 +185,15 @@ const OUTLINE_DATA: Record<'en' | 'zh', OutlineNode[]> = {
       hasChildren: true,
       title: '行级策略与租户上下文注入',
     },
-    { id: 'physical', level: 3, turn: 1, emoji: '🚀', title: '大客户独立集群与路由表' },
+    {
+      id: 'physical',
+      level: 3,
+      turn: 1,
+      emoji: '🚀',
+      hasChildren: true,
+      title: '大客户独立集群与路由表',
+    },
+    { id: 'kms', level: 4, turn: 1, emoji: '🔑', title: '区域 KMS 密钥轮换与合规驻留' },
     {
       id: 'q2',
       level: 0,
@@ -202,7 +210,15 @@ const OUTLINE_DATA: Record<'en' | 'zh', OutlineNode[]> = {
       starred: true,
       title: '跨可用区容灾与自动降级',
     },
-    { id: 'runbook', level: 2, turn: 2, emoji: '📋', title: '脑裂防护与租约切换手册' },
+    {
+      id: 'runbook',
+      level: 2,
+      turn: 2,
+      emoji: '📋',
+      hasChildren: true,
+      title: '脑裂防护与租约切换手册',
+    },
+    { id: 'canary', level: 3, turn: 2, emoji: '🚦', title: '月度故障注入与演练清单' },
     {
       id: 'q3',
       level: 0,
@@ -219,7 +235,107 @@ const OUTLINE_DATA: Record<'en' | 'zh', OutlineNode[]> = {
       starred: true,
       title: '核心可观测性与黄金指标',
     },
+    { id: 'tracing', level: 2, turn: 3, emoji: '🔎', title: '租户级 Trace 采样与慢查询脱敏' },
     { id: 'benchmark', level: 2, turn: 3, emoji: '🧪', title: '10 万 QPS 压测与回归基线' },
+    {
+      id: 'q4',
+      level: 0,
+      turn: 4,
+      hasChildren: true,
+      title: '混合检索管道怎么兼顾向量语义召回与租户 ACL 实时生效？',
+    },
+    {
+      id: 'rag-pipeline',
+      level: 1,
+      turn: 4,
+      emoji: '🧠',
+      hasChildren: true,
+      starred: true,
+      title: '混合检索与权限前置过滤',
+    },
+    {
+      id: 'vector-index',
+      level: 2,
+      turn: 4,
+      emoji: '🗂️',
+      hasChildren: true,
+      title: '分区 HNSW 索引与热冷分层',
+    },
+    {
+      id: 'acl-filter',
+      level: 3,
+      turn: 4,
+      emoji: '🔒',
+      hasChildren: true,
+      title: '毫秒级权限位图与撤权传播',
+    },
+    { id: 'rerank-cache', level: 4, turn: 4, emoji: '⚖️', title: '重排结果缓存与语义去重' },
+    {
+      id: 'q5',
+      level: 0,
+      turn: 5,
+      hasChildren: true,
+      title: '增量索引与 CDC 同步链路如何避免写放大和乱序覆盖？',
+    },
+    {
+      id: 'cdc-stream',
+      level: 1,
+      turn: 5,
+      emoji: '🔄',
+      hasChildren: true,
+      starred: true,
+      title: 'CDC 增量同步与乱序幂等',
+    },
+    {
+      id: 'outbox',
+      level: 2,
+      turn: 5,
+      emoji: '📦',
+      hasChildren: true,
+      title: 'Transactional Outbox 与微批合并',
+    },
+    {
+      id: 'backfill',
+      level: 3,
+      turn: 5,
+      emoji: '🧱',
+      hasChildren: true,
+      title: '索引重建与双写灰度切流',
+    },
+    { id: 'dlq-replay', level: 4, turn: 5, emoji: '🧯', title: '死信队列分级重试与积压反压' },
+    {
+      id: 'q6',
+      level: 0,
+      turn: 6,
+      hasChildren: true,
+      title: '百万级文档规模下，如何系统压降存储与推理成本？',
+    },
+    {
+      id: 'finops',
+      level: 1,
+      turn: 6,
+      emoji: '💰',
+      hasChildren: true,
+      starred: true,
+      title: '成本拆解与多级降本策略',
+    },
+    {
+      id: 'quantization',
+      level: 2,
+      turn: 6,
+      emoji: '🗜️',
+      hasChildren: true,
+      title: '向量二值量化与分层对象存储',
+    },
+    {
+      id: 'prompt-cache',
+      level: 3,
+      turn: 6,
+      emoji: '♻️',
+      hasChildren: true,
+      title: '前缀缓存命中率优化与配额限流',
+    },
+    { id: 'cost-guard', level: 4, turn: 6, emoji: '📉', title: '租户级预算熔断与异常用量告警' },
   ],
   en: [
     {
@@ -262,7 +378,15 @@ const OUTLINE_DATA: Record<'en' | 'zh', OutlineNode[]> = {
       hasChildren: true,
       title: 'Row-Level Policies & Context',
     },
-    { id: 'physical', level: 3, turn: 1, emoji: '🚀', title: 'Dedicated Shards & Routing' },
+    {
+      id: 'physical',
+      level: 3,
+      turn: 1,
+      emoji: '🚀',
+      hasChildren: true,
+      title: 'Dedicated Shards & Routing',
+    },
+    { id: 'kms', level: 4, turn: 1, emoji: '🔑', title: 'Regional KMS Rotation & Residency' },
     {
       id: 'q2',
       level: 0,
@@ -279,7 +403,15 @@ const OUTLINE_DATA: Record<'en' | 'zh', OutlineNode[]> = {
       starred: true,
       title: 'Cross-AZ Failover & Recovery',
     },
-    { id: 'runbook', level: 2, turn: 2, emoji: '📋', title: 'Split-Brain Mitigation Runbook' },
+    {
+      id: 'runbook',
+      level: 2,
+      turn: 2,
+      emoji: '📋',
+      hasChildren: true,
+      title: 'Split-Brain Mitigation Runbook',
+    },
+    { id: 'canary', level: 3, turn: 2, emoji: '🚦', title: 'Monthly Chaos Drill Checklist' },
     {
       id: 'q3',
       level: 0,
@@ -296,7 +428,113 @@ const OUTLINE_DATA: Record<'en' | 'zh', OutlineNode[]> = {
       starred: true,
       title: 'Observability & Golden Signals',
     },
+    { id: 'tracing', level: 2, turn: 3, emoji: '🔎', title: 'Tenant Trace Sampling & Redaction' },
     { id: 'benchmark', level: 2, turn: 3, emoji: '🧪', title: '100k QPS Load Test Baseline' },
+    {
+      id: 'q4',
+      level: 0,
+      turn: 4,
+      hasChildren: true,
+      title: 'How should hybrid retrieval enforce real-time tenant ACLs?',
+    },
+    {
+      id: 'rag-pipeline',
+      level: 1,
+      turn: 4,
+      emoji: '🧠',
+      hasChildren: true,
+      starred: true,
+      title: 'Hybrid Retrieval & Pre-Filter ACLs',
+    },
+    {
+      id: 'vector-index',
+      level: 2,
+      turn: 4,
+      emoji: '🗂️',
+      hasChildren: true,
+      title: 'Partitioned HNSW & Hot-Cold Tiers',
+    },
+    {
+      id: 'acl-filter',
+      level: 3,
+      turn: 4,
+      emoji: '🔒',
+      hasChildren: true,
+      title: 'Millisecond ACL Bitmaps & Revocation',
+    },
+    { id: 'rerank-cache', level: 4, turn: 4, emoji: '⚖️', title: 'Rerank Cache & Semantic Dedup' },
+    {
+      id: 'q5',
+      level: 0,
+      turn: 5,
+      hasChildren: true,
+      title: 'How do we prevent write amplification and CDC overwrites?',
+    },
+    {
+      id: 'cdc-stream',
+      level: 1,
+      turn: 5,
+      emoji: '🔄',
+      hasChildren: true,
+      starred: true,
+      title: 'CDC Pipeline & Idempotent Ordering',
+    },
+    {
+      id: 'outbox',
+      level: 2,
+      turn: 5,
+      emoji: '📦',
+      hasChildren: true,
+      title: 'Transactional Outbox & Micro-Batching',
+    },
+    {
+      id: 'backfill',
+      level: 3,
+      turn: 5,
+      emoji: '🧱',
+      hasChildren: true,
+      title: 'Shadow Reindex & Dual-Write Cutover',
+    },
+    { id: 'dlq-replay', level: 4, turn: 5, emoji: '🧯', title: 'Tiered DLQ Replay & Backpressure' },
+    {
+      id: 'q6',
+      level: 0,
+      turn: 6,
+      hasChildren: true,
+      title: 'How do we curb storage and inference spend at 10M+ docs?',
+    },
+    {
+      id: 'finops',
+      level: 1,
+      turn: 6,
+      emoji: '💰',
+      hasChildren: true,
+      starred: true,
+      title: 'Unit Economics & FinOps Guardrails',
+    },
+    {
+      id: 'quantization',
+      level: 2,
+      turn: 6,
+      emoji: '🗜️',
+      hasChildren: true,
+      title: 'Binary Vector Quantization & Tiered S3',
+    },
+    {
+      id: 'prompt-cache',
+      level: 3,
+      turn: 6,
+      emoji: '♻️',
+      hasChildren: true,
+      title: 'Prefix Caching & Per-Tenant Quotas',
+    },
+    {
+      id: 'cost-guard',
+      level: 4,
+      turn: 6,
+      emoji: '📉',
+      title: 'Budget Circuit Breakers & Spend Alerts',
+    },
   ],
 };
 
@@ -391,6 +629,22 @@ const DOC_SECTIONS: Record<'en' | 'zh', Record<string, DocSection>> = {
       codeLang: 'json',
       code: `{ "tenant": "acme-eu", "tier": "dedicated", "cluster": "pg-eu-04" }`,
     },
+    kms: {
+      turn: 1,
+      emoji: '🔑',
+      heading: '区域 KMS 密钥轮换与合规驻留',
+      summary:
+        '按租户签发信封加密数据密钥（DEK），由本地区域 KMS 主密钥托管，确保欧盟与亚太数据不出境。',
+      bullets: [
+        '每 90 天自动轮换 DEK 并保留历史密钥版本号，支持在线无感解密旧快照',
+        '支持企业客户接入 BYOK（自带密钥），随时一键吊销立即阻断数据读取',
+      ],
+      codeLang: 'yaml',
+      code: `kms_envelope:
+  region_pin: eu-central-1
+  rotation_days: 90
+  byok_revocation_sla: < 30s`,
+    },
     q2: {
       turn: 2,
       emoji: '💬',
@@ -427,6 +681,22 @@ const DOC_SECTIONS: Record<'en' | 'zh', Record<string, DocSection>> = {
   throw new ReadOnlyReplicaError('Lease expired, fencing writes');
 }`,
     },
+    canary: {
+      turn: 2,
+      emoji: '🚦',
+      heading: '月度故障注入与演练清单',
+      summary:
+        '通过自动化 Chaos 任务定期演练单可用区黑洞、DNS 劫持与慢磁盘注入，用真实指标验证容灾预案不腐化。',
+      bullets: [
+        '演练前自动校验备份新鲜度与从库复制延迟 < 20ms，否则中止注入',
+        '演练后自动输出 RTO、丢失事务数与 P99 抖动报告并归档审计',
+      ],
+      codeLang: 'yaml',
+      code: `chaos_drill:
+  schedule: "0 3 1 * *"
+  fault: az_network_blackhole
+  abort_if_error_rate_gt: 0.005`,
+    },
     q3: {
       turn: 3,
       emoji: '💬',
@@ -456,6 +726,23 @@ const DOC_SECTIONS: Record<'en' | 'zh', Record<string, DocSection>> = {
   rls_context_missing: { critical: 1, page: true }
   pool_wait_p99_ms: { warn: 20, critical: 60 }`,
     },
+    tracing: {
+      turn: 3,
+      emoji: '🔎',
+      heading: '租户级 Trace 采样与慢查询脱敏',
+      summary:
+        '采用尾部采样（Tail-Based Sampling）策略：正常请求 1% 抽样，所有错误或耗时超过 200ms 的链路 100% 留存。',
+      bullets: [
+        'Trace Span 强制注入 tenant_tier 与 shard_id，秒级定位噪声邻居',
+        'SQL 绑定参数在 Collector 边车自动哈希脱敏，杜绝 PII 落入日志',
+      ],
+      codeLang: 'ts',
+      code: `span.setAttributes({
+  'tenant.tier': ctx.tier,
+  'db.shard': router.shardOf(ctx.tenantId),
+  'sampling.keep': latencyMs > 200 || Boolean(err),
+});`,
+    },
     benchmark: {
       turn: 3,
       emoji: '🧪',
@@ -469,6 +756,230 @@ const DOC_SECTIONS: Record<'en' | 'zh', Record<string, DocSection>> = {
       codeLang: 'txt',
       code: `wrk2 -t16 -c400 -d60m -R100000 https://edge.ophel.internal/query
   Latency p99: 94.2ms | Errors: 0 | Failover RTO: 14.8s`,
+    },
+    q4: {
+      turn: 4,
+      emoji: '💬',
+      heading: 'Q4 · 混合检索与租户 ACL 实时生效',
+      summary:
+        '结合 BM25 词法召回与分区 HNSW 向量检索，在索引扫描前强制注入权限位图，杜绝越权片段进入重排与生成上下文。',
+      bullets: [
+        '采用 RRF 融合词法与语义双路候选集，兼顾专有名词精确匹配与意图泛化',
+        '权限判定下沉到检索层前置过滤，避免后置过滤造成 Top-K 召回空洞',
+      ],
+      codeLang: 'ts',
+      code: `const candidates = await hybridSearch(query, {
+  tenantId: ctx.tenantId,
+  aclBitmap: await aclStore.getBitmap(ctx.userId),
+  topK: 40,
+});`,
+    },
+    'rag-pipeline': {
+      turn: 4,
+      emoji: '🧠',
+      heading: '混合检索与权限前置过滤',
+      summary:
+        '单次查询并行触发 BM25 倒排索引与稠密向量检索，通过 Reciprocal Rank Fusion（RRF）融合排序，延迟控制在 45ms 以内。',
+      bullets: [
+        '针对代码标识符、错误码等精确词条动态提升词法权重，防止语义漂移',
+        '所有召回候选在离开存储节点前完成 tenant_id 与 ACL 双重断言',
+      ],
+      codeLang: 'ts',
+      code: `export function rrfScore(bm25Rank: number, vecRank: number, k = 60) {
+  return 1 / (k + bm25Rank) + 1 / (k + vecRank);
+}`,
+    },
+    'vector-index': {
+      turn: 4,
+      emoji: '🗂️',
+      heading: '分区 HNSW 索引与热冷分层',
+      summary:
+        '按租户规模自动选择「共享分桶索引」或「独立 HNSW 分区」，活跃 30 天内分片常驻内存，冷分片按需 mmap 加载。',
+      bullets: [
+        '超千万向量大租户独享图索引，避免高频更新拖慢共享段合并（Compaction）',
+        '冷数据段下沉 NVMe + 对象存储缓存，单节点内存占用压降 68%',
+      ],
+      codeLang: 'yaml',
+      code: `hnsw_tiering:
+  hot_window_days: 30
+  ef_search: 96
+  dedicated_threshold_vectors: 2_000_000`,
+    },
+    'acl-filter': {
+      turn: 4,
+      emoji: '🔒',
+      heading: '毫秒级权限位图与撤权传播',
+      summary:
+        '将文档所属空间与角色组压缩为 Roaring Bitmap，权限变更通过事件总线在 500ms 内广播至全球边缘检索节点。',
+      bullets: [
+        '离职员工或回收文档链接在毫秒级失效，无需重建底层向量索引',
+        '每个查询响应附带 acl_epoch 版本号，可供安全审计链路回溯验证',
+      ],
+      codeLang: 'sql',
+      code: `SELECT doc_id, score FROM vec_chunks
+WHERE tenant_id = $1 AND acl_group_id = ANY($2::int[])
+ORDER BY embedding <=> $3 LIMIT 32;`,
+    },
+    'rerank-cache': {
+      turn: 4,
+      emoji: '⚖️',
+      heading: '重排结果缓存与语义去重',
+      summary:
+        '对高频相似问句建立租户隔离的语义缓存，并对同一文档重叠切片执行 MMR 去重，避免上下文窗口浪费。',
+      bullets: [
+        '缓存键严格绑定 (tenant_id, acl_epoch, query_vec_hash)，绝不跨权限复用',
+        '同一文档最多保留 2 个高分切片，为跨文档多视角证据留出 Token 预算',
+      ],
+      codeLang: 'ts',
+      code: `const cacheKey = \`rerank:\${ctx.tenantId}:\${aclEpoch}:\${queryHash}\`;
+const hit = await redis.getBuffer(cacheKey);`,
+    },
+    q5: {
+      turn: 5,
+      emoji: '💬',
+      heading: 'Q5 · CDC 增量同步与乱序幂等设计',
+      summary:
+        '以数据库 WAL 与 Transactional Outbox 作为唯一事实源，配合单调版本号与微批去重消除写放大与乱序覆盖。',
+      bullets: [
+        '文档连续编辑在 3 秒滑动窗口内折叠为单次向量化任务，减少 70% 无效 Embedding',
+        '写入向量库时校验 doc_version > stored_version，彻底免疫消息乱序',
+      ],
+      codeLang: 'txt',
+      code: `[CDC] coalesced=74% · out_of_order_dropped=12 · lag_p99=1.4s`,
+    },
+    'cdc-stream': {
+      turn: 5,
+      emoji: '🔄',
+      heading: 'CDC 增量同步与乱序幂等',
+      summary:
+        '消费 PostgreSQL 逻辑复制槽将变更写入 Kafka，按 (tenant_id, doc_id) 分区保序，并携带逻辑时钟版本实现幂等覆盖。',
+      bullets: [
+        '仅当切片内容 SHA-256 发生变化时才触发重新向量化，未改段落直接复用旧向量',
+        '软删除事件立即写入墓碑标记，检索层即时隐藏，后台异步清理图索引',
+      ],
+      codeLang: 'ts',
+      code: `if (incoming.version <= current.version) {
+  return { status: 'ignored_stale_event' };
+}`,
+    },
+    outbox: {
+      turn: 5,
+      emoji: '📦',
+      heading: 'Transactional Outbox 与微批合并',
+      summary:
+        '业务写入与 Outbox 事件在同一本地事务提交，Relay 进程按文档维度做短窗聚合后再批量投递，兼顾原子性与高吞吐。',
+      bullets: [
+        '彻底规避「库已写成功但 MQ 发送失败」的双写不一致隐患',
+        'Embedding Worker 按 64 条切片打包批推理，GPU 利用率提升至 82%',
+      ],
+      codeLang: 'sql',
+      code: `INSERT INTO cdc_outbox (tenant_id, doc_id, doc_version, op)
+VALUES ($1, $2, $3, 'UPSERT')
+ON CONFLICT (tenant_id, doc_id) DO UPDATE SET doc_version = EXCLUDED.doc_version;`,
+    },
+    backfill: {
+      turn: 5,
+      emoji: '🧱',
+      heading: '索引重建与双写灰度切流',
+      summary:
+        '升级 Embedding 模型或分片扩容时，创建影子集合并开启双写，离线回填追平后按租户灰度切换读别名。',
+      bullets: [
+        '回填任务限速在集群 IOPS 预算 20% 以内，避免干扰线上实时检索延迟',
+        '对比新旧索引 Top-10 召回重叠率达标后再下线旧集合，随时可秒级回切',
+      ],
+      codeLang: 'bash',
+      code: `ophel-ctl index cutover --alias prod_v2 --shadow prod_v3 --canary-tenants 5%`,
+    },
+    'dlq-replay': {
+      turn: 5,
+      emoji: '🧯',
+      heading: '死信队列分级重试与积压反压',
+      summary:
+        '将瞬时超时（429/503）与格式坏数据分流至不同重试队列，同时根据消费者积压动态限流大客户批量导入。',
+      bullets: [
+        '大租户批量灌库自动降级至低优先级队列，确保常规实时保存秒级可见',
+        '坏文档自动隔离进 DLQ 并回传可读错误原因，不阻塞同分区其他租户',
+      ],
+      codeLang: 'yaml',
+      code: `dlq_policy:
+  transient_backoff_s: [5, 30, 120, 600]
+  bulk_import_concurrency: 4
+  isolate_poison_pill: true`,
+    },
+    q6: {
+      turn: 6,
+      emoji: '💬',
+      heading: 'Q6 · 百万级文档规模 FinOps 降本方案',
+      summary:
+        '通过二值量化压缩内存、冷热分层对象存储、Prompt 前缀缓存与租户预算熔断，将百万文档单租户综合成本压降 62%。',
+      bullets: [
+        '向量检索采用「二值粗排 + FP16 精排」两阶段架构，内存直降 8 倍',
+        '系统提示词与共享知识前缀固定排序，最大化推理侧 Prefix Cache 命中',
+      ],
+      codeLang: 'txt',
+      code: `[FinOps] memory -78% · inference_cost -54% · recall@10 delta -0.4%`,
+    },
+    finops: {
+      turn: 6,
+      emoji: '💰',
+      heading: '成本拆解与多级降本策略',
+      summary:
+        '在千万级切片规模下，成本大头集中在向量内存（48%）、重排/推理 Token（37%）与跨区流量（15%），需按维度逐项治理。',
+      bullets: [
+        '区域内读副本优先本地消化，跨区同步仅传压缩 WAL 与增量位图',
+        '按查询复杂度自动路由轻量模型与深度思考模型，简单事实问答不走长推理',
+      ],
+      codeLang: 'yaml',
+      code: `cost_breakdown_target:
+  vector_ram_share: 22%
+  inference_token_share: 31%
+  cross_az_egress_budget_pct: < 8%`,
+    },
+    quantization: {
+      turn: 6,
+      emoji: '🗜️',
+      heading: '向量二值量化与分层对象存储',
+      summary:
+        '常驻内存仅保存 1-bit 二值量化向量用于百级候选粗排，再从本地 NVMe 仅回读 Top-100 原始 FP16 向量精确打分。',
+      bullets: [
+        '1536 维向量单条内存从 6KB 降至 192B，召回率仅损失 0.4%',
+        '超过 90 天未访问的归档知识库自动转存低频对象存储，按需秒级唤醒',
+      ],
+      codeLang: 'ts',
+      code: `const coarse = hnswBinary.search(qBin, { topK: 120 });
+const refined = await rescoreFP16(coarse, qVec, { topK: 20 });`,
+    },
+    'prompt-cache': {
+      turn: 6,
+      emoji: '♻️',
+      heading: '前缀缓存命中率优化与配额限流',
+      summary:
+        '将稳定的系统指令、工具定义与企业术语表固定置于上下文最前端，使多轮追问的 Prompt Cache 命中率稳定在 85% 以上。',
+      bullets: [
+        '动态时间戳与检索切片严格放到消息尾部，避免破坏前缀 KV 缓存复用',
+        '按租户套餐配置 Token 桶与并发上限，超额自动排队而非硬报错',
+      ],
+      codeLang: 'ts',
+      code: `const messages = [
+  { role: 'system', content: stableSystemPrompt, cacheControl: 'ephemeral' },
+  { role: 'user', content: \`[Context]\\n\${retrievedChunks}\\n\\n\${question}\` },
+];`,
+    },
+    'cost-guard': {
+      turn: 6,
+      emoji: '📉',
+      heading: '租户级预算熔断与异常用量告警',
+      summary:
+        '实时汇总每个租户的检索 QPS、Embedding 与推理 Token 消耗，触发 80% 预警、100% 自动降级轻量模型，防止账单失控。',
+      bullets: [
+        '异常循环脚本触发单分钟用量尖刺时自动限速并推送 Webhook 通知管理员',
+        '账单计量事件与调用链路绑定，支持大客户自助导出按项目分摊明细',
+      ],
+      codeLang: 'yaml',
+      code: `budget_guard:
+  soft_alert_pct: 80
+  hard_limit_action: downgrade_to_flash_lite
+  anomaly_spike_multiplier: 5.0`,
     },
   },
   en: {
@@ -567,6 +1078,22 @@ const DOC_SECTIONS: Record<'en' | 'zh', Record<string, DocSection>> = {
       codeLang: 'json',
       code: `{ "tenant": "acme-eu", "tier": "dedicated", "cluster": "pg-eu-04" }`,
     },
+    kms: {
+      turn: 1,
+      emoji: '🔑',
+      heading: 'Regional KMS Rotation & Residency',
+      summary:
+        'Issues per-tenant envelope DEKs pinned to regional KMS keys so EU and APAC payloads never cross sovereignty boundaries.',
+      bullets: [
+        'Automated 90-day key rotation retains version headers for seamless snapshot reads',
+        'Enterprise BYOK revocation blocks decryption across all regions in under 30 seconds',
+      ],
+      codeLang: 'yaml',
+      code: `kms_envelope:
+  region_pin: eu-central-1
+  rotation_days: 90
+  byok_revocation_sla: < 30s`,
+    },
     q2: {
       turn: 2,
       emoji: '💬',
@@ -608,6 +1135,22 @@ const DOC_SECTIONS: Record<'en' | 'zh', Record<string, DocSection>> = {
   throw new ReadOnlyReplicaError('Lease expired, fencing writes');
 }`,
     },
+    canary: {
+      turn: 2,
+      emoji: '🚦',
+      heading: 'Monthly Chaos Drill Checklist',
+      summary:
+        'Scheduled fault injection exercises AZ blackholes, DNS stalls, and disk latency so failover runbooks stay continuously verified.',
+      bullets: [
+        'Pre-flight gates verify fresh snapshots and replica lag < 20ms before injection',
+        'Post-drill scorecards log RTO, committed write delta, and p99 jitter for audits',
+      ],
+      codeLang: 'yaml',
+      code: `chaos_drill:
+  schedule: "0 3 1 * *"
+  fault: az_network_blackhole
+  abort_if_error_rate_gt: 0.005`,
+    },
     q3: {
       turn: 3,
       emoji: '💬',
@@ -637,6 +1180,23 @@ const DOC_SECTIONS: Record<'en' | 'zh', Record<string, DocSection>> = {
   rls_context_missing: { critical: 1, page: true }
   pool_wait_p99_ms: { warn: 20, critical: 60 }`,
     },
+    tracing: {
+      turn: 3,
+      emoji: '🔎',
+      heading: 'Tenant Trace Sampling & Redaction',
+      summary:
+        'Tail-based sampling retains 1% of healthy calls while keeping 100% of error spans or requests slower than 200ms.',
+      bullets: [
+        'Every span stamps tenant.tier and db.shard to isolate noisy neighbors fast',
+        'Collector sidecars hash SQL bind values before export so PII never hits logs',
+      ],
+      codeLang: 'ts',
+      code: `span.setAttributes({
+  'tenant.tier': ctx.tier,
+  'db.shard': router.shardOf(ctx.tenantId),
+  'sampling.keep': latencyMs > 200 || Boolean(err),
+});`,
+    },
     benchmark: {
       turn: 3,
       emoji: '🧪',
@@ -650,6 +1210,230 @@ const DOC_SECTIONS: Record<'en' | 'zh', Record<string, DocSection>> = {
       codeLang: 'txt',
       code: `wrk2 -t16 -c400 -d60m -R100000 https://edge.ophel.internal/query
   Latency p99: 94.2ms | Errors: 0 | Failover RTO: 14.8s`,
+    },
+    q4: {
+      turn: 4,
+      emoji: '💬',
+      heading: 'Q4 · Hybrid Retrieval & Real-Time ACLs',
+      summary:
+        'Combines BM25 lexical recall with partitioned HNSW vector search while applying pre-filter ACL bitmaps before reranking.',
+      bullets: [
+        'Reciprocal Rank Fusion balances exact symbol lookup with semantic recall',
+        'Pre-filter permission checks prevent post-filter Top-K starvation and leaks',
+      ],
+      codeLang: 'ts',
+      code: `const candidates = await hybridSearch(query, {
+  tenantId: ctx.tenantId,
+  aclBitmap: await aclStore.getBitmap(ctx.userId),
+  topK: 40,
+});`,
+    },
+    'rag-pipeline': {
+      turn: 4,
+      emoji: '🧠',
+      heading: 'Hybrid Retrieval & Pre-Filter ACLs',
+      summary:
+        'Fires parallel BM25 and dense vector probes merged via RRF, completing candidate retrieval inside a 45ms latency envelope.',
+      bullets: [
+        'Dynamically boosts lexical scoring for stack traces, SKUs, and error codes',
+        'Storage nodes enforce tenant_id and ACL assertions prior to returning chunks',
+      ],
+      codeLang: 'ts',
+      code: `export function rrfScore(bm25Rank: number, vecRank: number, k = 60) {
+  return 1 / (k + bm25Rank) + 1 / (k + vecRank);
+}`,
+    },
+    'vector-index': {
+      turn: 4,
+      emoji: '🗂️',
+      heading: 'Partitioned HNSW & Hot-Cold Tiers',
+      summary:
+        'Places smaller tenants in bucketed shared graphs while dedicating isolated HNSW partitions to workspaces above 2M chunks.',
+      bullets: [
+        'Isolates heavy writers so frequent graph compactions never stall other tenants',
+        'Cold 30+ day segments spill to NVMe mmap tiers, cutting RAM usage by 68%',
+      ],
+      codeLang: 'yaml',
+      code: `hnsw_tiering:
+  hot_window_days: 30
+  ef_search: 96
+  dedicated_threshold_vectors: 2_000_000`,
+    },
+    'acl-filter': {
+      turn: 4,
+      emoji: '🔒',
+      heading: 'Millisecond ACL Bitmaps & Revocation',
+      summary:
+        'Encodes workspace and group memberships as Roaring Bitmaps propagated globally within 500ms whenever permissions change.',
+      bullets: [
+        'Revoked users lose access immediately without rebuilding vector indexes',
+        'Responses carry an acl_epoch stamp for deterministic security audits',
+      ],
+      codeLang: 'sql',
+      code: `SELECT doc_id, score FROM vec_chunks
+WHERE tenant_id = $1 AND acl_group_id = ANY($2::int[])
+ORDER BY embedding <=> $3 LIMIT 32;`,
+    },
+    'rerank-cache': {
+      turn: 4,
+      emoji: '⚖️',
+      heading: 'Rerank Cache & Semantic Dedup',
+      summary:
+        'Caches reranked answers per (tenant, acl_epoch, query_hash) and applies MMR dedup so overlapping chunks never crowd the prompt.',
+      bullets: [
+        'ACL epoch scoping guarantees cached snippets never cross permission boundaries',
+        'Caps chunks per source document at two to preserve multi-source diversity',
+      ],
+      codeLang: 'ts',
+      code: `const cacheKey = \`rerank:\${ctx.tenantId}:\${aclEpoch}:\${queryHash}\`;
+const hit = await redis.getBuffer(cacheKey);`,
+    },
+    q5: {
+      turn: 5,
+      emoji: '💬',
+      heading: 'Q5 · CDC Sync & Out-of-Order Idempotency',
+      summary:
+        'Treats Postgres WAL + Transactional Outbox as the single source of truth, coalescing rapid edits and guarding writes with monotonic versions.',
+      bullets: [
+        '3-second sliding-window coalescing drops 70% of redundant embedding work',
+        'Monotonic doc_version checks reject stale retries and out-of-order deliveries',
+      ],
+      codeLang: 'txt',
+      code: `[CDC] coalesced=74% · out_of_order_dropped=12 · lag_p99=1.4s`,
+    },
+    'cdc-stream': {
+      turn: 5,
+      emoji: '🔄',
+      heading: 'CDC Pipeline & Idempotent Ordering',
+      summary:
+        'Streams logical replication slots into Kafka partitioned by (tenant_id, doc_id), applying versioned upserts idempotently.',
+      bullets: [
+        'SHA-256 chunk diffing only re-embeds mutated paragraphs instead of full docs',
+        'Soft deletes write instant tombstones while background workers compact graphs',
+      ],
+      codeLang: 'ts',
+      code: `if (incoming.version <= current.version) {
+  return { status: 'ignored_stale_event' };
+}`,
+    },
+    outbox: {
+      turn: 5,
+      emoji: '📦',
+      heading: 'Transactional Outbox & Micro-Batching',
+      summary:
+        'Commits domain writes and outbox records atomically in one transaction; relays coalesce per-doc updates into 64-chunk GPU batches.',
+      bullets: [
+        'Eliminates dual-write drift when the database commits but the broker fails',
+        'Micro-batched inference lifts embedding GPU utilization to 82%',
+      ],
+      codeLang: 'sql',
+      code: `INSERT INTO cdc_outbox (tenant_id, doc_id, doc_version, op)
+VALUES ($1, $2, $3, 'UPSERT')
+ON CONFLICT (tenant_id, doc_id) DO UPDATE SET doc_version = EXCLUDED.doc_version;`,
+    },
+    backfill: {
+      turn: 5,
+      emoji: '🧱',
+      heading: 'Shadow Reindex & Dual-Write Cutover',
+      summary:
+        'Model upgrades spin up a shadow collection with live dual-writes, rate-limited backfill, and per-tenant canary alias cutover.',
+      bullets: [
+        'Backfill caps disk IOPS at 20% so live search latency stays untouched',
+        'Verifies Top-10 recall parity before retiring the legacy index',
+      ],
+      codeLang: 'bash',
+      code: `ophel-ctl index cutover --alias prod_v2 --shadow prod_v3 --canary-tenants 5%`,
+    },
+    'dlq-replay': {
+      turn: 5,
+      emoji: '🧯',
+      heading: 'Tiered DLQ Replay & Backpressure',
+      summary:
+        'Separates transient 429/503 retries from malformed poison documents and throttles bulk imports when queue depth rises.',
+      bullets: [
+        'Large tenant imports route to low-priority lanes so live edits index in seconds',
+        'Malformed files quarantine cleanly with actionable user-facing diagnostics',
+      ],
+      codeLang: 'yaml',
+      code: `dlq_policy:
+  transient_backoff_s: [5, 30, 120, 600]
+  bulk_import_concurrency: 4
+  isolate_poison_pill: true`,
+    },
+    q6: {
+      turn: 6,
+      emoji: '💬',
+      heading: 'Q6 · FinOps & Cost Reduction at 10M+ Docs',
+      summary:
+        'Combines binary quantization, tiered object storage, prefix caching, and tenant budget circuit breakers to cut unit spend by 62%.',
+      bullets: [
+        'Two-stage binary coarse search + FP16 rescore cuts vector RAM by 8x',
+        'Stable system prefixes keep inference KV cache hit rates above 85%',
+      ],
+      codeLang: 'txt',
+      code: `[FinOps] memory -78% · inference_cost -54% · recall@10 delta -0.4%`,
+    },
+    finops: {
+      turn: 6,
+      emoji: '💰',
+      heading: 'Unit Economics & FinOps Guardrails',
+      summary:
+        'At 10M+ chunks, spend concentrates in vector RAM (48%), inference tokens (37%), and cross-AZ egress (15%)—each gets explicit guardrails.',
+      bullets: [
+        'Local-zone read routing keeps cross-AZ transfer limited to compressed WAL',
+        'Complexity routing reserves deep reasoning for multi-hop synthesis queries',
+      ],
+      codeLang: 'yaml',
+      code: `cost_breakdown_target:
+  vector_ram_share: 22%
+  inference_token_share: 31%
+  cross_az_egress_budget_pct: < 8%`,
+    },
+    quantization: {
+      turn: 6,
+      emoji: '🗜️',
+      heading: 'Binary Vector Quantization & Tiered S3',
+      summary:
+        'Keeps 1-bit binary vectors resident in RAM for fast Top-120 candidate recall, then fetches only Top-120 FP16 vectors from NVMe.',
+      bullets: [
+        'Shrinks 1536-dim vectors from 6KB to 192B with only 0.4% recall@10 trade-off',
+        'Archives 90-day dormant workspaces to object storage with sub-second rehydration',
+      ],
+      codeLang: 'ts',
+      code: `const coarse = hnswBinary.search(qBin, { topK: 120 });
+const refined = await rescoreFP16(coarse, qVec, { topK: 20 });`,
+    },
+    'prompt-cache': {
+      turn: 6,
+      emoji: '♻️',
+      heading: 'Prefix Caching & Per-Tenant Quotas',
+      summary:
+        'Pins static system rules, tool schemas, and workspace glossaries at the prompt head to maximize cross-turn prefix cache hits.',
+      bullets: [
+        'Dynamic timestamps and retrieved snippets stay strictly at the tail',
+        'Token-bucket quotas smooth bursts with graceful queueing instead of hard 429s',
+      ],
+      codeLang: 'ts',
+      code: `const messages = [
+  { role: 'system', content: stableSystemPrompt, cacheControl: 'ephemeral' },
+  { role: 'user', content: \`[Context]\\n\${retrievedChunks}\\n\\n\${question}\` },
+];`,
+    },
+    'cost-guard': {
+      turn: 6,
+      emoji: '📉',
+      heading: 'Budget Circuit Breakers & Spend Alerts',
+      summary:
+        'Meters per-tenant search, embedding, and generation spend in real time—alerting at 80% and stepping down to lighter models at 100%.',
+      bullets: [
+        'Runaway client loops triggering 5x spikes throttle automatically with webhook alerts',
+        'Usage ledgers tie directly to trace IDs for transparent enterprise chargebacks',
+      ],
+      codeLang: 'yaml',
+      code: `budget_guard:
+  soft_alert_pct: 80
+  hard_limit_action: downgrade_to_flash_lite
+  anomaly_spike_multiplier: 5.0`,
     },
   },
 };
@@ -1093,6 +1877,9 @@ export function WorkspaceWindow({
     isolation: true,
     failover: true,
     metrics: true,
+    'rag-pipeline': true,
+    'cdc-stream': true,
+    finops: true,
   });
 
   // Chats tab state (faithful to Ophel ConversationsTab)
@@ -1136,14 +1923,17 @@ export function WorkspaceWindow({
           promptHeaderTurn1:
             '从 0 到 1 设计全球多活、多租户实时知识引擎架构，要求 RPO = 0 且支持大客户独立分片。',
           promptHeaderTurn2: '补充跨可用区脑裂防护方案与月度灰度演练检查清单。',
-          promptHeaderTurn3: '最后给出生产级可观测性告警阈值与 10 万 QPS 压测基线。',
+          promptHeaderTurn3: '给出生产级可观测性告警阈值、Trace 采样策略与 10 万 QPS 压测基线。',
+          promptHeaderTurn4: '混合检索管道怎么同时兼顾向量语义召回与租户 ACL 实时生效？',
+          promptHeaderTurn5: '增量索引与 CDC 同步链路如何避免写放大和乱序覆盖？',
+          promptHeaderTurn6: '最后算一笔账：百万级文档规模下如何系统压降存储与推理成本？',
           assistantLabel: 'DeepSeek-Flash',
           deepThinkTag: '深度思考',
           thoughtLabel: '已深度思考（用时 12 秒）',
           thoughtSummary:
-            '先锁定单可用区 RPO = 0 与租户安全边界，再对比共享 RLS 与大客户独立分片的延迟与迁移代价，最后给出脑裂租约防护与 10 万 QPS 演练基线。',
+            '先锁定单可用区 RPO = 0 与租户安全边界，再对比共享 RLS 与大客户独立分片的延迟与迁移代价，随后展开脑裂防护、混合检索 ACL、CDC 幂等与 FinOps 降本基线。',
           composerPlaceholder: '给 DeepSeek 发消息，或滚动对话体验大纲同步…',
-          turns: '14 轮长对话 · 8,420 字',
+          turns: '6 轮长对话 · 11,640 字',
           tabs: { outline: '大纲', chats: '对话', prompts: '提示词' },
           outlineSearch: '搜索大纲...',
           toggleQueries: '显示/隐藏用户问题',
@@ -1228,14 +2018,20 @@ export function WorkspaceWindow({
           promptHeaderTurn2:
             'Add cross-AZ split-brain fencing mechanics and a monthly canary game-day checklist.',
           promptHeaderTurn3:
-            'Finally, define production observability alert thresholds and a 100k QPS load baseline.',
+            'Define production observability alert thresholds, trace sampling, and a 100k QPS load baseline.',
+          promptHeaderTurn4:
+            'How should the hybrid retrieval pipeline combine vector recall with real-time tenant ACL enforcement?',
+          promptHeaderTurn5:
+            'How do we avoid write amplification and out-of-order overwrites in the incremental CDC indexing pipeline?',
+          promptHeaderTurn6:
+            'Finally, break down unit economics and how to curb storage and inference spend at 10M+ documents.',
           assistantLabel: 'DeepSeek-Flash',
           deepThinkTag: 'DeepThink',
           thoughtLabel: 'Thought for 12s',
           thoughtSummary:
-            'Lock down the single-AZ RPO = 0 boundary first, weigh shared PostgreSQL RLS against dedicated enterprise shards, then detail split-brain fencing and the 100k QPS soak baseline.',
+            'Lock down the single-AZ RPO = 0 boundary first, weigh shared PostgreSQL RLS against dedicated shards, then map out split-brain fencing, pre-filter ACL retrieval, idempotent CDC, and FinOps guardrails.',
           composerPlaceholder: 'Message DeepSeek, or scroll to watch live outline sync…',
-          turns: '14 turns · 8,420 words',
+          turns: '6 turns · 11,640 words',
           tabs: { outline: 'Outline', chats: 'Chats', prompts: 'Prompts' },
           outlineSearch: 'Search outline...',
           toggleQueries: 'Show/hide user questions',
@@ -2009,19 +2805,44 @@ export function WorkspaceWindow({
                       turn: 1 as const,
                       qId: 'q1',
                       promptText: labels.promptHeaderTurn1,
-                      sectionIds: ['overview', 'latency', 'isolation', 'logical', 'physical'],
+                      sectionIds: [
+                        'overview',
+                        'latency',
+                        'isolation',
+                        'logical',
+                        'physical',
+                        'kms',
+                      ],
                     },
                     {
                       turn: 2 as const,
                       qId: 'q2',
                       promptText: labels.promptHeaderTurn2,
-                      sectionIds: ['failover', 'runbook'],
+                      sectionIds: ['failover', 'runbook', 'canary'],
                     },
                     {
                       turn: 3 as const,
                       qId: 'q3',
                       promptText: labels.promptHeaderTurn3,
-                      sectionIds: ['metrics', 'benchmark'],
+                      sectionIds: ['metrics', 'tracing', 'benchmark'],
+                    },
+                    {
+                      turn: 4 as const,
+                      qId: 'q4',
+                      promptText: labels.promptHeaderTurn4,
+                      sectionIds: ['rag-pipeline', 'vector-index', 'acl-filter', 'rerank-cache'],
+                    },
+                    {
+                      turn: 5 as const,
+                      qId: 'q5',
+                      promptText: labels.promptHeaderTurn5,
+                      sectionIds: ['cdc-stream', 'outbox', 'backfill', 'dlq-replay'],
+                    },
+                    {
+                      turn: 6 as const,
+                      qId: 'q6',
+                      promptText: labels.promptHeaderTurn6,
+                      sectionIds: ['finops', 'quantization', 'prompt-cache', 'cost-guard'],
                     },
                   ] as const
                 ).map(({ turn, qId, promptText, sectionIds }) => {
@@ -2642,7 +3463,7 @@ export function WorkspaceWindow({
               <div
                 ref={outlineScrollRef}
                 data-testid="outline-scroll-pane"
-                className="min-h-0 flex-1 overflow-y-auto px-2 py-2 no-scrollbar"
+                className="ophel-chat-scroll min-h-0 flex-1 overflow-y-auto px-2 py-2"
               >
                 <ul className="space-y-1">
                   {visibleOutline.length === 0 ? (
@@ -2662,8 +3483,10 @@ export function WorkspaceWindow({
                         : node.level === 1
                           ? 14
                           : node.level === 2
-                            ? 28
-                            : 42;
+                            ? 24
+                            : node.level === 3
+                              ? 34
+                              : 44;
 
                       const rowBg = isCurrent
                         ? 'var(--gh-outline-sync-bg)'
@@ -2723,7 +3546,8 @@ export function WorkspaceWindow({
                               <ChevronDownIcon
                                 size={13}
                                 style={{
-                                  transform: node.level >= 2 ? 'rotate(-90deg)' : 'rotate(0deg)',
+                                  transform:
+                                    maxDepth <= node.level ? 'rotate(-90deg)' : 'rotate(0deg)',
                                 }}
                               />
                             </span>

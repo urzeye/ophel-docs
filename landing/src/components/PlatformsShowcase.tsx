@@ -166,9 +166,9 @@ const OUTER_ORBIT: OrbitItem[] = [
 const COPY = {
   zh: {
     statSuffix: '个 AI 平台开箱与一键适配',
-    statSub: '含 16 个内置主流平台、18 个社区站点适配包，以及自定义自部署域名。',
-    expandAll: (n: number) => `展开全部 ${n} 个平台`,
-    collapse: '收起部分平台',
+    statSub: '涵盖内置原生适配、持续扩充的社区站点适配包，以及 Open WebUI 等自部署站点。',
+    expandAll: '展开更多代表平台',
+    collapse: '收起平台列表',
     docsText: '查看适配中心与自定义域名说明',
     docsHref: 'https://ophel.app/docs/zh/enhancements/site-extensions',
     contributeText: '在 GitHub 提交新站点适配包',
@@ -180,8 +180,8 @@ const COPY = {
   en: {
     statSuffix: 'AI platforms ready to use',
     statSub:
-      '16 built-in platforms, 18 one-click community Site Packs, plus custom self-hosted URLs.',
-    expandAll: (n: number) => `Show all ${n} platforms`,
+      'Built-in native adapters, growing community Site Packs, plus self-hosted Open WebUI & LibreChat.',
+    expandAll: 'Show more supported platforms',
     collapse: 'Show fewer platforms',
     docsText: 'Site Packs & custom domain guide',
     docsHref: 'https://ophel.app/docs/enhancements/site-extensions',
@@ -195,7 +195,15 @@ const COPY = {
 
 type MotionPhase = 'ready' | 'armed' | 'active';
 
-function OdometerNumber({ value, motion }: { value: number; motion: MotionPhase }) {
+function OdometerNumber({
+  value,
+  suffix = '',
+  motion,
+}: {
+  value: number;
+  suffix?: string;
+  motion: MotionPhase;
+}) {
   const tens = Math.floor(value / 10);
   const ones = value % 10;
 
@@ -208,7 +216,10 @@ function OdometerNumber({ value, motion }: { value: number; motion: MotionPhase 
 
   return (
     <span className="inline-flex items-baseline font-display text-[48px] font-semibold leading-none tracking-[-0.04em] text-[color:var(--title)]">
-      <span className="sr-only">{value}</span>
+      <span className="sr-only">
+        {value}
+        {suffix}
+      </span>
       <span className="k-ticker" data-motion={motion} aria-hidden="true">
         <span className="k-ticker-col">
           <span
@@ -247,6 +258,14 @@ function OdometerNumber({ value, motion }: { value: number; motion: MotionPhase 
           </span>
         </span>
       </span>
+      {suffix && (
+        <span
+          aria-hidden="true"
+          className="ml-[2px] -translate-y-[8px] font-display text-[32px] font-semibold leading-none text-[color:var(--title)]"
+        >
+          {suffix}
+        </span>
+      )}
     </span>
   );
 }
@@ -331,7 +350,7 @@ export function PlatformsShowcase({
     })),
   ];
 
-  const totalCount = allItems.length;
+  const milestoneCount = Math.floor(allItems.length / 10) * 10;
   const visibleItems = expanded ? allItems : allItems.slice(0, 18);
 
   const handleOrbitSelect = (id: string) => {
@@ -454,7 +473,7 @@ export function PlatformsShowcase({
             <p className="k-lede mt-3.5">{desc}</p>
 
             <div className="mt-6 flex flex-wrap items-baseline justify-center gap-3 md:justify-start">
-              <OdometerNumber value={totalCount} motion={motion} />
+              <OdometerNumber value={milestoneCount} suffix="+" motion={motion} />
               <span className="text-[15px] text-[color:var(--muted)]">{ui.statSuffix}</span>
             </div>
             <p className="mt-2.5 text-[13.5px] text-[color:var(--faint)]">{ui.statSub}</p>
@@ -501,7 +520,7 @@ export function PlatformsShowcase({
             aria-expanded={expanded}
             className="k-btn-secondary k-btn-sm"
           >
-            <span>{expanded ? ui.collapse : ui.expandAll(totalCount)}</span>
+            <span>{expanded ? ui.collapse : ui.expandAll}</span>
             {expanded ? (
               <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
             ) : (
