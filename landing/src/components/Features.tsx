@@ -587,14 +587,14 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
             className="k-stage-frame relative cursor-ew-resize touch-none"
           >
             {/* Base layer: Light theme */}
-            <div aria-hidden="true">
+            <div aria-hidden="true" className="relative z-0 isolate">
               <WorkspaceWindow locale={locale} forcedTheme="light" interactive={false} compact />
             </div>
 
             {/* Overlay layer: Dark theme clipped from splitPct to 100% */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0"
+              className="pointer-events-none absolute inset-0 z-10 isolate"
               style={{ clipPath: `inset(0 0 0 ${splitPct}%)` }}
             >
               <WorkspaceWindow locale={locale} forcedTheme="dark" interactive={false} compact />

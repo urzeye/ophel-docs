@@ -1,25 +1,48 @@
 import React, { useState } from 'react';
 import {
-  Anchor,
-  ArrowDown,
-  ArrowUp,
-  BookOpen,
-  Check,
-  ChevronDown,
-  ChevronRight,
-  Folder,
-  ListTree,
-  MessageSquare,
-  MessageSquareText,
-  Moon,
-  Pin,
-  Search,
-  Settings,
-  SlidersHorizontal,
-  Sparkles,
-  Star,
-  Sun,
-} from 'lucide-react';
+  AddToQueueIcon,
+  AnchorIcon,
+  BatchIcon,
+  CheckIcon,
+  ChevronDownIcon,
+  ClearIcon,
+  CollapseAllIcon,
+  ConversationIcon,
+  CopyIcon,
+  DeleteIcon,
+  EditIcon,
+  ExpandAllIcon,
+  ExportIcon,
+  EyeIcon,
+  FolderMoveIcon,
+  FolderPlusIcon,
+  GlobeIcon,
+  ImportIcon,
+  LevelZeroQueryIcon,
+  LocateIcon,
+  MinimizeIcon,
+  MoreHorizontalIcon,
+  OutlineIcon,
+  PinIcon,
+  PlusIcon,
+  PromptIcon,
+  PromptQueueIcon,
+  ScrollBottomIcon,
+  ScrollTopIcon,
+  SearchIcon,
+  SettingsIcon,
+  SnapToEdgeIcon,
+  SparkleIcon,
+  StarIcon,
+  SyncIcon,
+  TagIcon,
+  ThemeDarkIcon,
+  ThemeLightIcon,
+  TimeIcon,
+  UserQueryIcon,
+  VariableIcon,
+} from './OphelPanelIcons';
+import { WorkspaceExportModal, type ExportModalMode } from './WorkspaceExportModal';
 
 export type WorkspaceTab = 'outline' | 'chats' | 'prompts';
 
@@ -36,8 +59,90 @@ interface OutlineNode {
   /** 0 = User question, 1–6 = Markdown H1–H6 */
   level: 0 | 1 | 2 | 3 | 4 | 5 | 6;
   title: string;
+  emoji?: string;
   starred?: boolean;
+  hasChildren?: boolean;
   turn: 1 | 2;
+}
+
+interface DocSection {
+  heading: string;
+  emoji: string;
+  summary: string;
+  bullets: string[];
+  code: string;
+  codeLang: string;
+  turn: 1 | 2;
+}
+
+interface ChatTagDef {
+  id: string;
+  label: string;
+  bg: string;
+  text: string;
+}
+
+interface ChatItem {
+  id: string;
+  title: string;
+  pinned?: boolean;
+  tags: string[];
+  docKey: string;
+}
+
+interface ChatFolder {
+  id: string;
+  name: string;
+  emoji: string;
+  tint: string;
+  isInbox?: boolean;
+  items: ChatItem[];
+}
+
+interface PromptEntry {
+  id: string;
+  title: string;
+  category: string;
+  platforms: string[];
+  varCount: number;
+  pinned?: boolean;
+  recent?: boolean;
+  summary: string;
+  previewLines: Array<
+    | { type: 'paragraph'; parts: Array<{ text: string; isVar?: boolean }> }
+    | { type: 'heading'; text: string }
+    | { type: 'list'; items: Array<Array<{ text: string; isVar?: boolean }>> }
+  >;
+}
+
+interface ChainEntry {
+  id: string;
+  title: string;
+  emoji: string;
+  steps: string[];
+  varCount: number;
+}
+
+/** Exact Ophel OutlineTab user query badge: 💬 emoji + circular turn index pill */
+function UserQueryBadge({ turn }: { turn: number }) {
+  return (
+    <span className="relative mr-1 inline-flex h-[22px] w-[22px] shrink-0 items-center justify-center">
+      <span className="text-[14px] leading-none" aria-hidden="true">
+        💬
+      </span>
+      <span
+        className="absolute -right-[4px] -bottom-[2px] z-10 flex h-[13px] min-w-[13px] items-center justify-center rounded-full px-[3px] text-[9.5px] font-bold leading-none tabular-nums"
+        style={{
+          color: 'var(--gh-badge-text)',
+          background: 'var(--gh-badge-bg)',
+          border: '1px solid var(--gh-badge-border)',
+          boxShadow: '0 0 0 1.5px var(--gh-badge-shadow)',
+        }}
+      >
+        {turn}
+      </span>
+    </span>
+  );
 }
 
 const OUTLINE_DATA: Record<'en' | 'zh', OutlineNode[]> = {
@@ -46,62 +151,121 @@ const OUTLINE_DATA: Record<'en' | 'zh', OutlineNode[]> = {
       id: 'q1',
       level: 0,
       turn: 1,
+      hasChildren: true,
       title: '从 0 到 1 设计全球多活多租户知识引擎，要求 RPO = 0',
     },
-    { id: 'overview', level: 1, turn: 1, title: '1. 核心架构目标与约束' },
-    { id: 'latency', level: 2, turn: 1, title: '1.1 全球低延迟与多活 SLO', starred: true },
-    { id: 'isolation', level: 1, turn: 1, title: '2. 多租户数据隔离方案', starred: true },
-    { id: 'logical', level: 2, turn: 1, title: '2.1 行级策略与租户上下文注入' },
-    { id: 'physical', level: 3, turn: 1, title: '2.1.1 大客户独立集群与路由表' },
+    {
+      id: 'overview',
+      level: 1,
+      turn: 1,
+      emoji: '🎯',
+      hasChildren: true,
+      title: '核心架构目标与约束',
+    },
+    { id: 'latency', level: 2, turn: 1, emoji: '⚡', starred: true, title: '全球低延迟与多活 SLO' },
+    {
+      id: 'isolation',
+      level: 1,
+      turn: 1,
+      emoji: '🔐',
+      hasChildren: true,
+      starred: true,
+      title: '多租户数据隔离方案',
+    },
+    {
+      id: 'logical',
+      level: 2,
+      turn: 1,
+      emoji: '🛡️',
+      hasChildren: true,
+      title: '行级策略与租户上下文注入',
+    },
+    { id: 'physical', level: 3, turn: 1, emoji: '🚀', title: '大客户独立集群与路由表' },
     {
       id: 'q2',
       level: 0,
       turn: 2,
+      hasChildren: true,
       title: '补充跨可用区脑裂防护与灰度演练检查清单',
     },
-    { id: 'failover', level: 1, turn: 2, title: '3. 跨可用区容灾与自动降级', starred: true },
-    { id: 'runbook', level: 2, turn: 2, title: '3.1 脑裂防护与租约切换手册' },
+    {
+      id: 'failover',
+      level: 1,
+      turn: 2,
+      emoji: '🧭',
+      hasChildren: true,
+      starred: true,
+      title: '跨可用区容灾与自动降级',
+    },
+    { id: 'runbook', level: 2, turn: 2, emoji: '📋', title: '脑裂防护与租约切换手册' },
   ],
   en: [
     {
       id: 'q1',
       level: 0,
       turn: 1,
+      hasChildren: true,
       title: 'Design a multi-region, multi-tenant engine (RPO = 0)',
     },
-    { id: 'overview', level: 1, turn: 1, title: '1. Architecture Goals & SLOs' },
-    { id: 'latency', level: 2, turn: 1, title: '1.1 Multi-Region Latency Budget', starred: true },
-    { id: 'isolation', level: 1, turn: 1, title: '2. Multi-Tenant Isolation Model', starred: true },
-    { id: 'logical', level: 2, turn: 1, title: '2.1 Row-Level Policies & Context' },
-    { id: 'physical', level: 3, turn: 1, title: '2.1.1 Dedicated Shards & Routing' },
+    {
+      id: 'overview',
+      level: 1,
+      turn: 1,
+      emoji: '🎯',
+      hasChildren: true,
+      title: 'Architecture Goals & SLOs',
+    },
+    {
+      id: 'latency',
+      level: 2,
+      turn: 1,
+      emoji: '⚡',
+      starred: true,
+      title: 'Multi-Region Latency Budget',
+    },
+    {
+      id: 'isolation',
+      level: 1,
+      turn: 1,
+      emoji: '🔐',
+      hasChildren: true,
+      starred: true,
+      title: 'Multi-Tenant Isolation Model',
+    },
+    {
+      id: 'logical',
+      level: 2,
+      turn: 1,
+      emoji: '🛡️',
+      hasChildren: true,
+      title: 'Row-Level Policies & Context',
+    },
+    { id: 'physical', level: 3, turn: 1, emoji: '🚀', title: 'Dedicated Shards & Routing' },
     {
       id: 'q2',
       level: 0,
       turn: 2,
+      hasChildren: true,
       title: 'Add cross-AZ split-brain fencing & canary checklist',
     },
-    { id: 'failover', level: 1, turn: 2, title: '3. Cross-AZ Failover & Recovery', starred: true },
-    { id: 'runbook', level: 2, turn: 2, title: '3.1 Split-Brain Mitigation Runbook' },
+    {
+      id: 'failover',
+      level: 1,
+      turn: 2,
+      emoji: '🧭',
+      hasChildren: true,
+      starred: true,
+      title: 'Cross-AZ Failover & Recovery',
+    },
+    { id: 'runbook', level: 2, turn: 2, emoji: '📋', title: 'Split-Brain Mitigation Runbook' },
   ],
 };
 
-const DOC_SECTIONS: Record<
-  'en' | 'zh',
-  Record<
-    string,
-    {
-      heading: string;
-      summary: string;
-      bullets: string[];
-      code: string;
-      codeLang: string;
-      turn: 1 | 2;
-    }
-  >
-> = {
+const DOC_SECTIONS: Record<'en' | 'zh', Record<string, DocSection>> = {
   zh: {
     q1: {
       turn: 1,
+      emoji: '💬',
       heading: 'Q1 · 全球多活与多租户架构蓝图',
       summary:
         '以下从架构目标、多租户隔离模型与分片路由策略三部分拆解，确保单可用区故障时 RPO = 0 且支持大客户无感迁移。',
@@ -118,7 +282,8 @@ const DOC_SECTIONS: Record<
     },
     overview: {
       turn: 1,
-      heading: '1. 核心架构目标与约束',
+      emoji: '🎯',
+      heading: '核心架构目标与约束',
       summary:
         '面向全球多区域部署的实时知识引擎，要求在单可用区故障时保证 RPO = 0、RTO < 30s，同时维持清晰的租户安全边界。',
       bullets: [
@@ -134,7 +299,8 @@ const DOC_SECTIONS: Record<
     },
     latency: {
       turn: 1,
-      heading: '1.1 全球低延迟与多活 SLO',
+      emoji: '⚡',
+      heading: '全球低延迟与多活 SLO',
       summary: '边缘节点就近终结 TLS 并缓存只读元数据，将 99 分位首包延迟稳定压在 120ms 以内。',
       bullets: [
         '写请求路由至租户主分片，读副本按延迟权重自动就近分发',
@@ -149,7 +315,8 @@ const DOC_SECTIONS: Record<
     },
     isolation: {
       turn: 1,
-      heading: '2. 多租户数据隔离方案',
+      emoji: '🔐',
+      heading: '多租户数据隔离方案',
       summary:
         '采用「逻辑共享 + 关键客户物理隔离」的混合模型，在成本效率与合规审计之间取得工程平衡。',
       bullets: [
@@ -163,7 +330,8 @@ const DOC_SECTIONS: Record<
     },
     logical: {
       turn: 1,
-      heading: '2.1 行级策略与租户上下文注入',
+      emoji: '🛡️',
+      heading: '行级策略与租户上下文注入',
       summary: '网关在鉴权完成后签发短期上下文令牌，连接池借出连接时自动注入会话级租户参数。',
       bullets: [
         '事务结束自动 RESET 会话状态，杜绝连接复用串号',
@@ -177,7 +345,8 @@ const DOC_SECTIONS: Record<
     },
     physical: {
       turn: 1,
-      heading: '2.1.1 大客户独立集群与路由表',
+      emoji: '🚀',
+      heading: '大客户独立集群与路由表',
       summary: '通过轻量租户目录服务动态下发数据源映射，迁移过程对业务代码完全透明。',
       bullets: ['支持双写校验后再切流，迁移窗口零停机', '独立 KMS 密钥托管，满足区域数据驻留要求'],
       codeLang: 'json',
@@ -185,6 +354,7 @@ const DOC_SECTIONS: Record<
     },
     q2: {
       turn: 2,
+      emoji: '💬',
       heading: 'Q2 · 跨可用区脑裂防护与演练',
       summary:
         '在多活架构之上补充 Raft 多数派租约防护机制与月度故障注入演练清单，确保切换过程不丢事务。',
@@ -197,7 +367,8 @@ const DOC_SECTIONS: Record<
     },
     failover: {
       turn: 2,
-      heading: '3. 跨可用区容灾与自动降级',
+      emoji: '🧭',
+      heading: '跨可用区容灾与自动降级',
       summary: '基于 Raft 共识与租约心跳自动识别分区故障，30 秒内完成主节点安全切换并避免脑裂。',
       bullets: [
         '预热只读备用节点，故障切换时跳过冷缓存重建阶段',
@@ -208,7 +379,8 @@ const DOC_SECTIONS: Record<
     },
     runbook: {
       turn: 2,
-      heading: '3.1 脑裂防护与租约切换手册',
+      emoji: '📋',
+      heading: '脑裂防护与租约切换手册',
       summary: '旧主失去多数派心跳后立即自降为只读并拒绝写入，直到重新同步日志追平。',
       bullets: ['客户端内置幂等键与指数退避重试', '状态面板实时标注当前主节点与同步延迟'],
       codeLang: 'ts',
@@ -220,6 +392,7 @@ const DOC_SECTIONS: Record<
   en: {
     q1: {
       turn: 1,
+      emoji: '💬',
       heading: 'Q1 · Global Multi-Tenant Blueprint',
       summary:
         'Structured across latency budgets, hybrid tenant isolation, and shard routing so single-AZ outages keep RPO = 0 with zero-downtime enterprise promotion.',
@@ -236,7 +409,8 @@ const DOC_SECTIONS: Record<
     },
     overview: {
       turn: 1,
-      heading: '1. Architecture Goals & SLOs',
+      emoji: '🎯',
+      heading: 'Architecture Goals & SLOs',
       summary:
         'A multi-region knowledge engine targeting RPO = 0 and RTO < 30s during single-AZ outages while enforcing strict tenant isolation.',
       bullets: [
@@ -252,7 +426,8 @@ const DOC_SECTIONS: Record<
     },
     latency: {
       turn: 1,
-      heading: '1.1 Multi-Region Latency Budget',
+      emoji: '⚡',
+      heading: 'Multi-Region Latency Budget',
       summary:
         'Edge PoPs terminate TLS and cache read-only metadata to keep p99 time-to-first-byte under 120ms.',
       bullets: [
@@ -268,7 +443,8 @@ const DOC_SECTIONS: Record<
     },
     isolation: {
       turn: 1,
-      heading: '2. Multi-Tenant Isolation Model',
+      emoji: '🔐',
+      heading: 'Multi-Tenant Isolation Model',
       summary:
         'A hybrid logical-plus-dedicated topology balances infrastructure efficiency with strict enterprise compliance.',
       bullets: [
@@ -282,7 +458,8 @@ const DOC_SECTIONS: Record<
     },
     logical: {
       turn: 1,
-      heading: '2.1 Row-Level Policies & Context',
+      emoji: '🛡️',
+      heading: 'Row-Level Policies & Context',
       summary:
         'The gateway stamps a short-lived tenant claim injected into each pooled database transaction automatically.',
       bullets: [
@@ -297,7 +474,8 @@ const DOC_SECTIONS: Record<
     },
     physical: {
       turn: 1,
-      heading: '2.1.1 Dedicated Shards & Routing',
+      emoji: '🚀',
+      heading: 'Dedicated Shards & Routing',
       summary:
         'A lightweight directory maps high-volume workspaces to dedicated clusters without application code changes.',
       bullets: [
@@ -309,6 +487,7 @@ const DOC_SECTIONS: Record<
     },
     q2: {
       turn: 2,
+      emoji: '💬',
       heading: 'Q2 · Split-Brain Fencing & Canary Drill',
       summary:
         'Adds Raft quorum lease fencing and monthly fault-injection checks to guarantee zero committed write loss during zone failovers.',
@@ -321,7 +500,8 @@ const DOC_SECTIONS: Record<
     },
     failover: {
       turn: 2,
-      heading: '3. Cross-AZ Failover & Recovery',
+      emoji: '🧭',
+      heading: 'Cross-AZ Failover & Recovery',
       summary:
         'Raft consensus and lease fencing detect zone partitions automatically and promote a warm standby in under 30 seconds.',
       bullets: [
@@ -333,7 +513,8 @@ const DOC_SECTIONS: Record<
     },
     runbook: {
       turn: 2,
-      heading: '3.1 Split-Brain Mitigation Runbook',
+      emoji: '📋',
+      heading: 'Split-Brain Mitigation Runbook',
       summary:
         'An isolated primary fences writes the moment its quorum lease expires and rejoins as a follower once connectivity returns.',
       bullets: [
@@ -348,126 +529,404 @@ const DOC_SECTIONS: Record<
   },
 };
 
-const CHATS_DATA = {
+/** Authentic Ophel ConversationsTab solid tag colors (matching TAG_COLORS + getReadableTextColor) */
+const CHAT_TAGS: ChatTagDef[] = [
+  { id: 'urgent', label: 'urgent', bg: '#FF6B6B', text: '#ffffff' },
+  { id: 'review', label: 'review', bg: '#FFD700', text: '#1f2937' },
+  { id: 'idea', label: 'idea', bg: '#3CB371', text: '#ffffff' },
+  { id: 'draft', label: 'draft', bg: '#708090', text: '#ffffff' },
+  { id: 'bug', label: 'bug', bg: '#DC143C', text: '#ffffff' },
+  { id: 'done', label: 'done', bg: '#9ACD32', text: '#1f2937' },
+];
+
+const CHAT_FOLDERS: Record<'en' | 'zh', ChatFolder[]> = {
   zh: [
     {
-      folder: '系统架构设计',
-      count: 4,
+      id: 'inbox',
+      name: '收件箱',
+      emoji: '📥',
+      tint: 'var(--gh-folder-default)',
+      isInbox: true,
       items: [
         {
-          title: '全球多活与租户隔离设计',
-          tag: '架构',
-          color: 'var(--tag-teal)',
+          id: 'c-multi',
+          title: '全球多活与多租户隔离架构设计',
           pinned: true,
-          time: '刚刚',
+          tags: ['review', 'urgent'],
+          docKey: 'isolation',
         },
         {
-          title: 'PostgreSQL RLS 性能基准分析',
-          tag: '数据库',
-          color: 'var(--tag-blue)',
-          time: '2 小时前',
+          id: 'c-rls',
+          title: 'PostgreSQL RLS 连接池压测分析',
+          pinned: true,
+          tags: ['done'],
+          docKey: 'logical',
+        },
+        {
+          id: 'c-failover',
+          title: '跨可用区 Raft 脑裂防护演练',
+          pinned: false,
+          tags: ['idea'],
+          docKey: 'failover',
         },
       ],
     },
     {
-      folder: '产品与发布',
-      count: 3,
+      id: 'work',
+      name: '系统架构',
+      emoji: '💼',
+      tint: 'var(--gh-folder-1)',
       items: [
         {
-          title: 'v1.3.6 更新日志中英文润色',
-          tag: '文档',
-          color: 'var(--tag-amber)',
-          time: '昨天',
+          id: 'c-shards',
+          title: '大客户独立分片与双写切流方案',
+          pinned: true,
+          tags: ['review', 'urgent'],
+          docKey: 'physical',
         },
+      ],
+    },
+    {
+      id: 'research',
+      name: '技术调研',
+      emoji: '🔍',
+      tint: 'var(--gh-folder-2)',
+      items: [
         {
-          title: '竞品交互细节拆解笔记',
-          tag: '调研',
-          color: 'var(--tag-violet)',
-          time: '3 天前',
+          id: 'c-slo',
+          title: '边缘节点 P99 首包延迟优化',
+          pinned: true,
+          tags: ['draft'],
+          docKey: 'latency',
+        },
+      ],
+    },
+    {
+      id: 'side',
+      name: '扩展实践',
+      emoji: '✨',
+      tint: 'var(--gh-folder-3)',
+      items: [
+        {
+          id: 'c-runbook',
+          title: '租约过期只读降级与幂等重试',
+          pinned: false,
+          tags: ['review'],
+          docKey: 'runbook',
         },
       ],
     },
   ],
   en: [
     {
-      folder: 'Architecture',
-      count: 4,
+      id: 'inbox',
+      name: 'Inbox',
+      emoji: '📥',
+      tint: 'var(--gh-folder-default)',
+      isInbox: true,
       items: [
         {
-          title: 'Multi-region failover & tenant isolation',
-          tag: 'Specs',
-          color: 'var(--tag-teal)',
+          id: 'c-multi',
+          title: 'Multi-region & tenant isolation model',
           pinned: true,
-          time: 'Now',
+          tags: ['review', 'urgent'],
+          docKey: 'isolation',
         },
         {
-          title: 'PostgreSQL RLS index benchmarks',
-          tag: 'DB',
-          color: 'var(--tag-blue)',
-          time: '2h ago',
+          id: 'c-rls',
+          title: 'PostgreSQL RLS pool context benchmarks',
+          pinned: true,
+          tags: ['done'],
+          docKey: 'logical',
+        },
+        {
+          id: 'c-failover',
+          title: 'Cross-AZ Raft split-brain failover drill',
+          pinned: false,
+          tags: ['idea'],
+          docKey: 'failover',
         },
       ],
     },
     {
-      folder: 'Product & Release',
-      count: 3,
+      id: 'work',
+      name: 'Work',
+      emoji: '💼',
+      tint: 'var(--gh-folder-1)',
       items: [
         {
-          title: 'v1.3.6 release notes polish',
-          tag: 'Docs',
-          color: 'var(--tag-amber)',
-          time: 'Yesterday',
+          id: 'c-shards',
+          title: 'Dedicated shard promotion & dual-write',
+          pinned: true,
+          tags: ['review', 'urgent'],
+          docKey: 'physical',
         },
+      ],
+    },
+    {
+      id: 'research',
+      name: 'Research',
+      emoji: '🔍',
+      tint: 'var(--gh-folder-2)',
+      items: [
         {
-          title: 'Landing page craft teardown',
-          tag: 'Design',
-          color: 'var(--tag-violet)',
-          time: '3d ago',
+          id: 'c-slo',
+          title: 'Edge PoP P99 latency budget review',
+          pinned: true,
+          tags: ['draft'],
+          docKey: 'latency',
+        },
+      ],
+    },
+    {
+      id: 'side',
+      name: 'Side Projects',
+      emoji: '✨',
+      tint: 'var(--gh-folder-3)',
+      items: [
+        {
+          id: 'c-runbook',
+          title: 'Lease-expiry fencing & retry runbook',
+          pinned: false,
+          tags: ['review'],
+          docKey: 'runbook',
         },
       ],
     },
   ],
 };
 
-const PROMPTS_DATA = {
+const PROMPT_PLATFORMS = [
+  { id: 'deepseek', name: 'DeepSeek', icon: '/icons/deepseek.svg' },
+  { id: 'chatgpt', name: 'ChatGPT', icon: '/icons/chatgpt.png', invertOnDark: true },
+  { id: 'gemini', name: 'Gemini', icon: '/icons/gemini.png' },
+  { id: 'claude', name: 'Claude', icon: '/icons/claude.svg' },
+  { id: 'aistudio', name: 'AI Studio', icon: '/icons/aistudio.png' },
+  { id: 'grok', name: 'Grok', icon: '/icons/grok.png' },
+];
+
+const PROMPTS_DATA: Record<'en' | 'zh', PromptEntry[]> = {
   zh: [
     {
-      title: '架构评审清单',
-      category: '研发',
-      body: '请作为资深系统架构师，围绕 {{system_name}} 的 {{failure_mode}} 给出可验证的容灾方案与回滚步骤。',
-      vars: ['{{system_name}}', '{{failure_mode}}'],
+      id: 'p-arch',
+      title: '多租户架构评审',
+      category: '架构',
+      platforms: ['deepseek', 'claude', 'chatgpt'],
+      varCount: 3,
+      pinned: true,
+      recent: true,
+      summary: '你是资深架构师，围绕 {{system_name}} 的 {{isolation_mode}} 方案评估容灾边界与风险…',
+      previewLines: [
+        {
+          type: 'paragraph',
+          parts: [
+            { text: '你是资深分布式架构师。请审阅 ' },
+            { text: '{{system_name}}', isVar: true },
+            { text: ' 的 ' },
+            { text: '{{isolation_mode}}', isVar: true },
+            { text: ' 多租户隔离方案。' },
+          ],
+        },
+        { type: 'heading', text: '评审要求：' },
+        {
+          type: 'list',
+          items: [
+            [{ text: '校验 PostgreSQL RLS 上下文注入与连接池 RESET 边界。' }],
+            [
+              { text: '验证单可用区故障时是否满足 RPO = 0 且 RTO < ' },
+              { text: '{{rto_target}}', isVar: true },
+              { text: '。' },
+            ],
+            [{ text: '输出可执行的灰度演练检查清单与回滚命令。' }],
+          ],
+        },
+      ],
     },
     {
-      title: '长文结构化提炼',
-      category: '写作',
-      body: '将上方超过 {{word_count}} 字的讨论整理为可执行摘要，保留关键决策与待确认风险。',
-      vars: ['{{word_count}}'],
+      id: 'p-code',
+      title: '代码优化',
+      category: '编程',
+      platforms: ['deepseek', 'chatgpt', 'claude', 'aistudio', 'gemini', 'grok'],
+      varCount: 3,
+      recent: true,
+      summary:
+        '你是 {{language}} 专家。请审阅以下代码，并应用 Clean Code 原则进行重构。**原始代码…',
+      previewLines: [
+        {
+          type: 'paragraph',
+          parts: [
+            { text: '你是 ' },
+            { text: '{{language}}', isVar: true },
+            { text: ' 专家。请审阅以下代码，并应用 Clean Code 原则进行重构。' },
+          ],
+        },
+        { type: 'heading', text: '原始代码：' },
+        { type: 'paragraph', parts: [{ text: '{{code}}', isVar: true }] },
+        { type: 'heading', text: '要求：' },
+        {
+          type: 'list',
+          items: [
+            [{ text: '消除冗余逻辑，改进命名以符合社区规范。' }],
+            [
+              { text: '如果可能，使用 ' },
+              { text: '{{version}}', isVar: true },
+              { text: ' 的现代语法特性并附简短优化点总结。' },
+            ],
+          ],
+        },
+      ],
     },
     {
-      title: '中英双语技术润色',
-      category: '文档',
-      body: '按 {{tone}} 语气重写以下说明，避免翻译腔，保持 UI 术语与产品一致。',
-      vars: ['{{tone}}'],
+      id: 'p-sql',
+      title: 'RLS 隔离策略生成',
+      category: '编程',
+      platforms: ['deepseek', 'claude'],
+      varCount: 2,
+      summary: '为数据表 {{table_name}} 生成带 {{tenant_key}} 前缀索引的 PostgreSQL RLS 策略…',
+      previewLines: [
+        {
+          type: 'paragraph',
+          parts: [
+            { text: '为数据表 ' },
+            { text: '{{table_name}}', isVar: true },
+            { text: ' 生成基于 ' },
+            { text: '{{tenant_key}}', isVar: true },
+            { text: ' 的 PostgreSQL 行级安全策略与复合索引脚本。' },
+          ],
+        },
+      ],
     },
   ],
   en: [
     {
-      title: 'Architecture Review',
-      category: 'Engineering',
-      body: 'Act as a staff engineer. Review {{system_name}} for {{failure_mode}} and output a verifiable failover runbook.',
-      vars: ['{{system_name}}', '{{failure_mode}}'],
+      id: 'p-arch',
+      title: 'Multi-Tenant Review',
+      category: 'Architecture',
+      platforms: ['deepseek', 'claude', 'chatgpt'],
+      varCount: 3,
+      pinned: true,
+      recent: true,
+      summary:
+        'Act as a principal architect. Audit {{system_name}} under {{isolation_mode}} for failover gaps…',
+      previewLines: [
+        {
+          type: 'paragraph',
+          parts: [
+            { text: 'Act as a principal distributed systems architect. Review ' },
+            { text: '{{system_name}}', isVar: true },
+            { text: ' using the ' },
+            { text: '{{isolation_mode}}', isVar: true },
+            { text: ' isolation model.' },
+          ],
+        },
+        { type: 'heading', text: 'Requirements:' },
+        {
+          type: 'list',
+          items: [
+            [{ text: 'Verify PostgreSQL RLS claim injection and pool RESET safety.' }],
+            [
+              { text: 'Confirm single-AZ outage keeps RPO = 0 and RTO under ' },
+              { text: '{{rto_target}}', isVar: true },
+              { text: '.' },
+            ],
+            [{ text: 'Output a canary game-day checklist and rollback commands.' }],
+          ],
+        },
+      ],
     },
     {
-      title: 'Thread Distillation',
-      category: 'Writing',
-      body: 'Summarize this {{word_count}}-word thread into crisp decisions, open questions, and next steps.',
-      vars: ['{{word_count}}'],
+      id: 'p-code',
+      title: 'Code Refactor',
+      category: 'Coding',
+      platforms: ['deepseek', 'chatgpt', 'claude', 'aistudio', 'gemini', 'grok'],
+      varCount: 3,
+      recent: true,
+      summary:
+        'You are a {{language}} expert. Review the snippet below and apply Clean Code principles…',
+      previewLines: [
+        {
+          type: 'paragraph',
+          parts: [
+            { text: 'You are a ' },
+            { text: '{{language}}', isVar: true },
+            { text: ' expert. Review this code and refactor using Clean Code principles.' },
+          ],
+        },
+        { type: 'heading', text: 'Source code:' },
+        { type: 'paragraph', parts: [{ text: '{{code}}', isVar: true }] },
+        { type: 'heading', text: 'Requirements:' },
+        {
+          type: 'list',
+          items: [
+            [{ text: 'Remove redundant logic and tighten error boundaries.' }],
+            [
+              { text: 'Prefer modern ' },
+              { text: '{{version}}', isVar: true },
+              { text: ' idioms with a brief summary.' },
+            ],
+          ],
+        },
+      ],
     },
     {
-      title: 'Release Copy Polish',
-      category: 'Docs',
-      body: 'Rewrite these notes in a {{tone}} voice using plain language and exact UI labels.',
-      vars: ['{{tone}}'],
+      id: 'p-sql',
+      title: 'RLS Policy Generator',
+      category: 'Coding',
+      platforms: ['deepseek', 'claude'],
+      varCount: 2,
+      summary:
+        'Generate PostgreSQL RLS policies and composite indexes for {{table_name}} keyed by {{tenant_key}}…',
+      previewLines: [
+        {
+          type: 'paragraph',
+          parts: [
+            { text: 'Generate PostgreSQL RLS policies and composite indexes for ' },
+            { text: '{{table_name}}', isVar: true },
+            { text: ' scoped by ' },
+            { text: '{{tenant_key}}', isVar: true },
+            { text: '.' },
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+const CHAINS_DATA: Record<'en' | 'zh', ChainEntry[]> = {
+  zh: [
+    {
+      id: 'ch-1',
+      title: '多租户架构完整评审链',
+      emoji: '🧩',
+      steps: ['1. 边界与 SLO 约束拆解', '2. PostgreSQL RLS 策略审查', '3. 跨可用区演练清单'],
+      varCount: 3,
+    },
+    {
+      id: 'ch-2',
+      title: '长对话复盘与文档沉淀',
+      emoji: '📝',
+      steps: ['1. 提炼核心技术决策', '2. 生成中英文发布说明'],
+      varCount: 2,
+    },
+  ],
+  en: [
+    {
+      id: 'ch-1',
+      title: 'Full Multi-Tenant Audit Chain',
+      emoji: '🧩',
+      steps: [
+        '1. SLO & boundary review',
+        '2. PostgreSQL RLS audit',
+        '3. Cross-AZ game-day runbook',
+      ],
+      varCount: 3,
+    },
+    {
+      id: 'ch-2',
+      title: 'Thread Distill & Release Notes',
+      emoji: '📝',
+      steps: ['1. Extract key architecture decisions', '2. Draft concise release summary'],
+      varCount: 2,
     },
   ],
 };
@@ -482,29 +941,54 @@ export function WorkspaceWindow({
   const [activeTab, setActiveTab] = useState<WorkspaceTab>(defaultTab);
   const [activeId, setActiveId] = useState<string>('isolation');
   const [prevId, setPrevId] = useState<string>('q1');
-  const [maxDepth, setMaxDepth] = useState<number>(6);
+
+  // Outline tab state (faithful to Ophel OutlineTab)
+  const [maxDepth, setMaxDepth] = useState<number>(3);
   const [showQueries, setShowQueries] = useState<boolean>(true);
   const [onlyStarred, setOnlyStarred] = useState<boolean>(false);
-  const [query, setQuery] = useState<string>('');
+  const [outlineQuery, setOutlineQuery] = useState<string>('');
+  const [copiedOutlineId, setCopiedOutlineId] = useState<string | null>(null);
+  const [locatedOutlineId, setLocatedOutlineId] = useState<string | null>(null);
   const [starredIds, setStarredIds] = useState<Record<string, boolean>>({
     latency: true,
     isolation: true,
     failover: true,
   });
-  const [copiedPrompt, setCopiedPrompt] = useState<string | null>(null);
 
-  const outlineItems = OUTLINE_DATA[locale];
-  const visibleOutline = outlineItems.filter((item) => {
-    if (item.level === 0 && !showQueries) return false;
-    if (item.level > maxDepth) return false;
-    if (onlyStarred && !starredIds[item.id]) return false;
-    if (query.trim() && !item.title.toLowerCase().includes(query.trim().toLowerCase())) {
-      return false;
-    }
-    return true;
+  // Chats tab state (faithful to Ophel ConversationsTab)
+  const [chatFoldersState, setChatFoldersState] = useState<ChatFolder[]>(
+    () => CHAT_FOLDERS[locale],
+  );
+  const [chatQuery, setChatQuery] = useState<string>('');
+  const [chatFilterPinned, setChatFilterPinned] = useState<boolean>(false);
+  const [chatFilterTag, setChatFilterTag] = useState<string | null>(null);
+  const [tagMenuOpen, setTagMenuOpen] = useState<boolean>(false);
+  const [targetMenuOpen, setTargetMenuOpen] = useState<boolean>(false);
+  const [syncTargetFolderId, setSyncTargetFolderId] = useState<string>('inbox');
+  const [syncSpinning, setSyncSpinning] = useState<boolean>(false);
+  const [expandedFolderId, setExpandedFolderId] = useState<string | null>('inbox');
+  const [activeChatId, setActiveChatId] = useState<string>('c-multi');
+  const [locatedChatId, setLocatedChatId] = useState<string | null>(null);
+  const [batchMode, setBatchMode] = useState<boolean>(false);
+  const [selectedChatIds, setSelectedChatIds] = useState<Record<string, boolean>>({});
+  const [newFolderOpen, setNewFolderOpen] = useState<boolean>(false);
+  const [newFolderEmoji, setNewFolderEmoji] = useState<string>('📁');
+  const [newFolderName, setNewFolderName] = useState<string>('');
+
+  // Prompts tab state (faithful to Ophel PromptsTab)
+  const [promptView, setPromptView] = useState<'single' | 'chain'>('single');
+  const [promptQuery, setPromptQuery] = useState<string>('');
+  const [promptCategory, setPromptCategory] = useState<string>('all');
+  const [promptPlatform, setPromptPlatform] = useState<string>('deepseek');
+  const [platformMenuOpen, setPlatformMenuOpen] = useState<boolean>(false);
+  const [pinnedPrompts, setPinnedPrompts] = useState<Record<string, boolean>>({
+    'p-arch': true,
   });
+  const [selectedPromptId, setSelectedPromptId] = useState<string | null>('p-arch');
+  const [previewPromptId, setPreviewPromptId] = useState<string | null>(null);
+  const [exportModalMode, setExportModalMode] = useState<ExportModalMode | null>(null);
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
 
-  const activeDoc = DOC_SECTIONS[locale][activeId] ?? DOC_SECTIONS[locale].isolation;
   const labels =
     locale === 'zh'
       ? {
@@ -514,22 +998,75 @@ export function WorkspaceWindow({
           promptHeaderTurn2: '补充跨可用区脑裂防护方案与月度灰度演练检查清单。',
           turns: '14 轮长对话 · 8,420 字',
           tabs: { outline: '大纲', chats: '对话', prompts: '提示词' },
-          searchPlaceholder: '筛选提问或目录…',
-          depthLabel: '深度',
-          promptsOnly: '仅用户提问',
-          toggleQueries: '显示/隐藏用户提问',
+          outlineSearch: '搜索大纲...',
+          toggleQueries: '显示/隐藏用户问题',
+          starredOnly: '收藏',
+          expandAll: '展开/折叠全部',
+          locateCurrent: '定位当前位置',
+          exportChat: '导出对话',
           depthZeroTitle: '0 级：仅看用户提问',
           depthLevelTitle: (d: number) => `展开至 H${d} 标题`,
+          emptyOutline: '没有匹配的提问或标题',
+          chatSearch: '搜索对话...',
+          inboxLabel: '收件箱',
+          newFolderTitle: '新建文件夹',
+          folderIconLabel: '图标',
+          customIconLabel: '自定义图标',
+          folderNameLabel: '名称',
+          folderNamePlaceholder: '输入文件夹名称',
+          cancel: '取消',
+          confirm: '确定',
+          batchModeTitle: '批量操作',
+          syncTitle: '同步对话',
+          saveNewChatsTo: '新对话存入',
+          syncTargetChanged: (name: string) => `后续对话将存入「${name}」`,
+          syncUpToDate: (name: string) => `「${name}」已是最新`,
+          folderCreatedToast: (name: string) => `已新建文件夹「${name}」`,
+          batchSelected: (n: number) => `已选 ${n} 个`,
+          batchPinTitle: '置顶',
+          batchMoveTitle: '移动到当前目标文件夹',
+          batchTagTitle: '批量加标签',
+          batchDeleteTitle: '删除',
+          batchMovedToast: (n: number, name: string) => `已移动 ${n} 个对话到「${name}」`,
+          batchPinnedToast: (n: number) => `已更新 ${n} 个对话置顶状态`,
+          batchTaggedToast: (n: number) => `已为 ${n} 个对话标记 review`,
+          batchDeletedToast: (n: number) => `已删除 ${n} 个对话`,
+          pinnedLabel: '已置顶',
+          filterPinnedTitle: '筛选置顶',
+          filterTagTitle: '按标签筛选',
+          manageTags: '管理标签',
+          resultsCount: (n: number) => `${n} 个结果`,
+          promptSingle: '单条',
+          promptChain: '链式',
+          promptSearch: '搜索提示词...',
+          chainSearch: '搜索链式提示词...',
+          allCategory: '全部',
+          recentCategory: '最近使用',
+          categories: ['架构', '编程'],
+          platformFilterTitle: '平台筛选',
+          currentPlatformPrefix: '当前平台',
+          allPlatforms: '所有平台',
+          addPrompt: '添加提示词',
+          addChain: '添加链式提示词',
+          previewAction: '预览',
+          copyAction: '复制',
+          pinAction: '置顶',
+          unpinAction: '取消置顶',
+          insertAction: '填入输入框',
+          insertedToast: (title: string) => `已填入输入框：${title}`,
+          copiedToast: (title: string) => `已复制：${title}`,
+          chainQueuedToast: (title: string) => `已加入提示词队列：${title}`,
+          stepsCount: (n: number) => `${n} 个步骤`,
+          varsCount: (n: number) => `${n} 个变量`,
           top: '顶部',
           bottom: '底部',
-          anchorTitle: '返回跳转前的位置',
-          workspace: '工作区：默认',
-          localTag: '本地存储',
+          anchorTitle: '返回锚点',
           cleanCopy: 'Ophel · 纯净复制',
-          queueBtn: '加入队列',
-          queued: '已加入',
-          emptyOutline: '没有匹配的提问或标题',
-          starredOnly: '只看星标',
+          footerHints: {
+            outline: '点击右侧大纲或 0–6 级滑块定位，点蓝色导出图标体验长图导出',
+            chats: '点击右侧文件夹、标签筛选或会话条目，快速切换历史上下文',
+            prompts: '悬停卡片可预览变量高亮、复制或置顶，或切换「链式」体验队列',
+          },
         }
       : {
           address: 'chat.deepseek.com/c/multi-region-architecture',
@@ -539,35 +1076,339 @@ export function WorkspaceWindow({
             'Add cross-AZ split-brain fencing mechanics and a monthly canary game-day checklist.',
           turns: '14 turns · 8,420 words',
           tabs: { outline: 'Outline', chats: 'Chats', prompts: 'Prompts' },
-          searchPlaceholder: 'Filter prompts & headings…',
-          depthLabel: 'Depth',
-          promptsOnly: 'Prompts only',
-          toggleQueries: 'Show/hide user prompts',
-          depthZeroTitle: 'Level 0: User prompts only',
+          outlineSearch: 'Search outline...',
+          toggleQueries: 'Show/hide user questions',
+          starredOnly: 'Favorites',
+          expandAll: 'Expand / Collapse all',
+          locateCurrent: 'Locate current position',
+          exportChat: 'Export chat',
+          depthZeroTitle: 'Level 0: User questions only',
           depthLevelTitle: (d: number) => `Expand through H${d} headings`,
+          emptyOutline: 'No matching questions or headings',
+          chatSearch: 'Search chats...',
+          inboxLabel: 'Inbox',
+          newFolderTitle: 'New Folder',
+          folderIconLabel: 'Icon',
+          customIconLabel: 'Custom Icon',
+          folderNameLabel: 'Name',
+          folderNamePlaceholder: 'Enter folder name',
+          cancel: 'Cancel',
+          confirm: 'Confirm',
+          batchModeTitle: 'Batch Mode',
+          syncTitle: 'Sync chats',
+          saveNewChatsTo: 'Save new chats to',
+          syncTargetChanged: (name: string) => `New chats will go to “${name}”`,
+          syncUpToDate: (name: string) => `“${name}” is up to date`,
+          folderCreatedToast: (name: string) => `Created folder “${name}”`,
+          batchSelected: (n: number) => `Selected ${n}`,
+          batchPinTitle: 'Pin',
+          batchMoveTitle: 'Move to target folder',
+          batchTagTitle: 'Toggle tag',
+          batchDeleteTitle: 'Delete',
+          batchMovedToast: (n: number, name: string) => `Moved ${n} chat(s) to “${name}”`,
+          batchPinnedToast: (n: number) => `Updated pin state for ${n} chat(s)`,
+          batchTaggedToast: (n: number) => `Tagged ${n} chat(s) with review`,
+          batchDeletedToast: (n: number) => `Deleted ${n} chat(s)`,
+          pinnedLabel: 'Pinned',
+          filterPinnedTitle: 'Filter Pinned',
+          filterTagTitle: 'Filter by Tags',
+          manageTags: 'Manage Tags',
+          resultsCount: (n: number) => `${n} result${n === 1 ? '' : 's'}`,
+          promptSingle: 'Single',
+          promptChain: 'Chain',
+          promptSearch: 'Search prompts...',
+          chainSearch: 'Search chains...',
+          allCategory: 'All',
+          recentCategory: 'Recently used',
+          categories: ['Architecture', 'Coding'],
+          platformFilterTitle: 'Filter by platform',
+          currentPlatformPrefix: 'Current platform',
+          allPlatforms: 'All platforms',
+          addPrompt: 'Add New Prompt',
+          addChain: 'Add Chain',
+          previewAction: 'Preview',
+          copyAction: 'Copy',
+          pinAction: 'Pin',
+          unpinAction: 'Unpin',
+          insertAction: 'Insert into chat',
+          insertedToast: (title: string) => `Inserted into chat: ${title}`,
+          copiedToast: (title: string) => `Copied: ${title}`,
+          chainQueuedToast: (title: string) => `Queued chain: ${title}`,
+          stepsCount: (n: number) => `${n} steps`,
+          varsCount: (n: number) => `${n} vars`,
           top: 'Top',
           bottom: 'Bottom',
-          anchorTitle: 'Jump back to previous spot',
-          workspace: 'Workspace: Default',
-          localTag: 'Local',
+          anchorTitle: 'Return to Anchor',
           cleanCopy: 'Ophel · Clean copy',
-          queueBtn: 'Queue',
-          queued: 'Queued',
-          emptyOutline: 'No matching prompts or headings',
-          starredOnly: 'Starred only',
+          footerHints: {
+            outline:
+              'Click any outline item to jump, or click the blue Export icon to try HD export',
+            chats: 'Filter by tags or click any folder and chat on the right to switch context',
+            prompts: 'Hover any card to preview {{variables}}, pin or copy, or try Chain mode',
+          },
         };
 
+  const showToastMessage = (msg: string) => {
+    setToastMsg(msg);
+    window.setTimeout(() => {
+      setToastMsg((curr) => (curr === msg ? null : curr));
+    }, 2400);
+  };
+
+  // Derived Outline list
+  const outlineItems = OUTLINE_DATA[locale];
+  const visibleOutline = outlineItems.filter((item) => {
+    if (item.level === 0 && !showQueries) return false;
+    if (!onlyStarred && item.level > maxDepth) return false;
+    if (onlyStarred && !starredIds[item.id]) return false;
+    if (
+      outlineQuery.trim() &&
+      !item.title.toLowerCase().includes(outlineQuery.trim().toLowerCase())
+    ) {
+      return false;
+    }
+    return true;
+  });
+
+  // Derived Chats list
+  const chatTagMap = Object.fromEntries(CHAT_TAGS.map((t) => [t.id, t]));
+  const folders = chatFoldersState.map((folder) => {
+    const filteredItems = folder.items.filter((item) => {
+      if (chatFilterPinned && !item.pinned) return false;
+      if (chatFilterTag && !item.tags.includes(chatFilterTag)) return false;
+      if (chatQuery.trim() && !item.title.toLowerCase().includes(chatQuery.trim().toLowerCase())) {
+        return false;
+      }
+      return true;
+    });
+    return { ...folder, items: filteredItems };
+  });
+  const totalFilteredChats = folders.reduce((sum, f) => sum + f.items.length, 0);
+  const hasChatFilter = chatFilterPinned || chatFilterTag !== null || chatQuery.trim().length > 0;
+  const syncTargetFolder =
+    chatFoldersState.find((f) => f.id === syncTargetFolderId) ?? chatFoldersState[0];
+  const selectedIdsList = Object.keys(selectedChatIds).filter((id) => selectedChatIds[id]);
+  const selectedCount = selectedIdsList.length;
+
+  const PRESET_FOLDER_EMOJIS = [
+    '📁',
+    '📂',
+    '📥',
+    '💼',
+    '📊',
+    '📈',
+    '📋',
+    '📅',
+    '📌',
+    '📎',
+    '📝',
+    '✒️',
+    '🔍',
+    '💡',
+    '💻',
+    '⌨️',
+    '🔧',
+    '⚙️',
+    '🤖',
+    '🧠',
+    '⚡',
+    '🔥',
+    '✨',
+    '🎯',
+  ];
+
+  const handleLocateOutline = () => {
+    if (!interactive) return;
+    const target = visibleOutline.some((n) => n.id === activeId)
+      ? activeId
+      : (visibleOutline[0]?.id ?? 'isolation');
+    setActiveId(target);
+    setLocatedOutlineId(null);
+    window.setTimeout(() => {
+      setLocatedOutlineId(target);
+      window.setTimeout(() => {
+        setLocatedOutlineId((curr) => (curr === target ? null : curr));
+      }, 1300);
+    }, 10);
+  };
+
+  const handleLocateChat = () => {
+    if (!interactive) return;
+    const owner =
+      chatFoldersState.find((f) => f.items.some((i) => i.id === activeChatId)) ??
+      chatFoldersState.find((f) => f.items.length > 0);
+    if (!owner) return;
+    const targetId = owner.items.some((i) => i.id === activeChatId)
+      ? activeChatId
+      : owner.items[0]?.id;
+    if (!targetId) return;
+    setExpandedFolderId(owner.id);
+    setActiveChatId(targetId);
+    setLocatedChatId(null);
+    window.setTimeout(() => {
+      setLocatedChatId(targetId);
+      window.setTimeout(() => {
+        setLocatedChatId((curr) => (curr === targetId ? null : curr));
+      }, 1300);
+    }, 10);
+  };
+
+  const handleSyncChats = () => {
+    if (!interactive || syncSpinning) return;
+    setSyncSpinning(true);
+    window.setTimeout(() => {
+      setSyncSpinning(false);
+      showToastMessage(labels.syncUpToDate(syncTargetFolder?.name ?? labels.inboxLabel));
+    }, 650);
+  };
+
+  const handleCreateFolder = () => {
+    const trimmed = newFolderName.trim();
+    if (!trimmed) return;
+    const tints = [
+      'var(--gh-folder-1)',
+      'var(--gh-folder-2)',
+      'var(--gh-folder-3)',
+      'var(--gh-folder-default)',
+    ];
+    const id = `custom-${Date.now()}`;
+    const nextFolder: ChatFolder = {
+      id,
+      name: trimmed,
+      emoji: newFolderEmoji || '📁',
+      tint: tints[chatFoldersState.length % tints.length],
+      items: [],
+    };
+    setChatFoldersState((prev) => [...prev, nextFolder]);
+    setExpandedFolderId(id);
+    setNewFolderName('');
+    setNewFolderEmoji('📁');
+    setNewFolderOpen(false);
+    showToastMessage(labels.folderCreatedToast(trimmed));
+  };
+
+  const toggleChatSelection = (id: string) => {
+    setSelectedChatIds((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
+  const toggleFolderSelection = (folder: ChatFolder) => {
+    const ids = folder.items.map((i) => i.id);
+    if (ids.length === 0) return;
+    const allChecked = ids.every((id) => selectedChatIds[id]);
+    setSelectedChatIds((prev) => {
+      const next = { ...prev };
+      for (const id of ids) next[id] = !allChecked;
+      return next;
+    });
+  };
+
+  const handleBatchPin = () => {
+    if (selectedCount === 0) return;
+    const idSet = new Set(selectedIdsList);
+    setChatFoldersState((prev) =>
+      prev.map((f) => ({
+        ...f,
+        items: f.items.map((item) =>
+          idSet.has(item.id) ? { ...item, pinned: !item.pinned } : item,
+        ),
+      })),
+    );
+    showToastMessage(labels.batchPinnedToast(selectedCount));
+  };
+
+  const handleBatchMove = () => {
+    if (selectedCount === 0 || !syncTargetFolder) return;
+    const idSet = new Set(selectedIdsList);
+    const moving: ChatItem[] = [];
+    setChatFoldersState((prev) => {
+      const stripped = prev.map((f) => {
+        const keep: ChatItem[] = [];
+        for (const item of f.items) {
+          if (idSet.has(item.id) && f.id !== syncTargetFolder.id) {
+            moving.push(item);
+          } else {
+            keep.push(item);
+          }
+        }
+        return { ...f, items: keep };
+      });
+      return stripped.map((f) =>
+        f.id === syncTargetFolder.id ? { ...f, items: [...moving, ...f.items] } : f,
+      );
+    });
+    setExpandedFolderId(syncTargetFolder.id);
+    setSelectedChatIds({});
+    showToastMessage(labels.batchMovedToast(selectedCount, syncTargetFolder.name));
+  };
+
+  const handleBatchTag = () => {
+    if (selectedCount === 0) return;
+    const idSet = new Set(selectedIdsList);
+    setChatFoldersState((prev) =>
+      prev.map((f) => ({
+        ...f,
+        items: f.items.map((item) => {
+          if (!idSet.has(item.id)) return item;
+          const hasReview = item.tags.includes('review');
+          return {
+            ...item,
+            tags: hasReview ? item.tags.filter((t) => t !== 'review') : ['review', ...item.tags],
+          };
+        }),
+      })),
+    );
+    showToastMessage(labels.batchTaggedToast(selectedCount));
+  };
+
+  const handleBatchDelete = () => {
+    if (selectedCount === 0) return;
+    const idSet = new Set(selectedIdsList);
+    setChatFoldersState((prev) =>
+      prev.map((f) => ({
+        ...f,
+        items: f.items.filter((item) => !idSet.has(item.id)),
+      })),
+    );
+    setSelectedChatIds({});
+    showToastMessage(labels.batchDeletedToast(selectedCount));
+  };
+
+  // Derived Prompts list
+  const prompts = [...PROMPTS_DATA[locale]]
+    .filter((p) => {
+      if (promptCategory === '__recent__' && !p.recent) return false;
+      if (
+        promptCategory !== 'all' &&
+        promptCategory !== '__recent__' &&
+        p.category !== promptCategory
+      ) {
+        return false;
+      }
+      if (promptPlatform !== 'all' && !p.platforms.includes(promptPlatform)) return false;
+      if (
+        promptQuery.trim() &&
+        !p.title.toLowerCase().includes(promptQuery.trim().toLowerCase()) &&
+        !p.summary.toLowerCase().includes(promptQuery.trim().toLowerCase())
+      ) {
+        return false;
+      }
+      return true;
+    })
+    .sort((a, b) => Number(Boolean(pinnedPrompts[b.id])) - Number(Boolean(pinnedPrompts[a.id])));
+
+  const chains = CHAINS_DATA[locale].filter((ch) => {
+    if (!promptQuery.trim()) return true;
+    const q = promptQuery.trim().toLowerCase();
+    return ch.title.toLowerCase().includes(q) || ch.steps.some((s) => s.toLowerCase().includes(q));
+  });
+  const previewPrompt = previewPromptId
+    ? (PROMPTS_DATA[locale].find((p) => p.id === previewPromptId) ?? null)
+    : null;
+  const activePlatformObj = PROMPT_PLATFORMS.find((p) => p.id === promptPlatform) ?? null;
+
+  const activeDoc = DOC_SECTIONS[locale][activeId] ?? DOC_SECTIONS[locale].isolation;
   const activePromptHeader =
     activeDoc.turn === 2 ? labels.promptHeaderTurn2 : labels.promptHeaderTurn1;
-  const headingRange = maxDepth === 1 ? 'H1' : `H1–H${maxDepth}`;
-  const depthSummary =
-    maxDepth === 0
-      ? labels.promptsOnly
-      : showQueries
-        ? locale === 'zh'
-          ? `提问 + ${headingRange}`
-          : `Q + ${headingRange}`
-        : `${labels.depthLabel} ${headingRange}`;
 
   const handleSelectNode = (id: string) => {
     if (!interactive || id === activeId) return;
@@ -588,112 +1429,83 @@ export function WorkspaceWindow({
     setStarredIds((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
-  const themeAttr = forcedTheme === 'auto' ? undefined : forcedTheme;
+  const handleCopyOutlineRow = (e: React.MouseEvent, node: OutlineNode) => {
+    e.stopPropagation();
+    if (!interactive) return;
+    setCopiedOutlineId(node.id);
+    showToastMessage(labels.copiedToast(node.title));
+    window.setTimeout(() => {
+      setCopiedOutlineId((curr) => (curr === node.id ? null : curr));
+    }, 1500);
+  };
 
+  const handleInsertPrompt = (title: string, isChain = false) => {
+    if (!interactive) return;
+    setPreviewPromptId(null);
+    showToastMessage(isChain ? labels.chainQueuedToast(title) : labels.insertedToast(title));
+  };
+
+  const themeAttr = forcedTheme === 'auto' ? undefined : forcedTheme;
   const isLightForced = forcedTheme === 'light';
   const isDarkForced = forcedTheme === 'dark';
-
-  const surfaceVars: React.CSSProperties | undefined = isLightForced
-    ? ({
-        '--w-bg': '#ffffff',
-        '--w-soft': '#f7f7f8',
-        '--w-panel': '#fcfcfd',
-        '--w-title': '#18181b',
-        '--w-ink': '#27272a',
-        '--w-muted': '#52525b',
-        '--w-faint': '#61616b',
-        '--w-line': 'rgba(24,24,27,0.08)',
-        '--w-wash': 'rgba(24,24,27,0.04)',
-        '--w-code': '#f4f4f6',
-        '--w-accent': '#0b6e69',
-        '--w-accent-tint': 'rgba(11,110,105,0.09)',
-      } as React.CSSProperties)
-    : isDarkForced
-      ? ({
-          '--w-bg': '#121316',
-          '--w-soft': '#181a1e',
-          '--w-panel': '#15171b',
-          '--w-title': '#f4f4f5',
-          '--w-ink': '#e4e4e7',
-          '--w-muted': '#a1a1aa',
-          '--w-faint': '#8e8e98',
-          '--w-line': 'rgba(255,255,255,0.09)',
-          '--w-wash': 'rgba(255,255,255,0.05)',
-          '--w-code': '#1b1d22',
-          '--w-accent': '#2dd4bf',
-          '--w-accent-tint': 'rgba(45,212,191,0.12)',
-        } as React.CSSProperties)
-      : ({
-          '--w-bg': 'var(--card)',
-          '--w-soft': 'var(--bg-soft)',
-          '--w-panel': 'var(--card-subtle)',
-          '--w-title': 'var(--title)',
-          '--w-ink': 'var(--ink)',
-          '--w-muted': 'var(--muted)',
-          '--w-faint': 'var(--faint)',
-          '--w-line': 'var(--line-strong)',
-          '--w-wash': 'var(--wash)',
-          '--w-code': 'var(--bg-soft)',
-          '--w-accent': 'var(--accent)',
-          '--w-accent-tint': 'var(--accent-tint)',
-        } as React.CSSProperties);
+  const sliderDisabled = onlyStarred;
+  const isExpandedAll = maxDepth > 0;
 
   return (
     <div
       data-forced-theme={themeAttr}
-      style={surfaceVars}
-      className="w-full select-none text-left [background:var(--w-bg)] [color:var(--w-ink)]"
+      className="ophel-panel-surface relative w-full select-none text-left [background:var(--gh-bg)] [color:var(--gh-text)]"
     >
       {/* Clean native browser title bar */}
-      <div className="flex h-10 items-center justify-between border-b px-3.5 [border-color:var(--w-line)] [background:var(--w-soft)]">
+      <div className="flex h-10 items-center justify-between border-b px-3.5 [border-color:var(--gh-border)] [background:var(--gh-bg-secondary)]">
         <div className="flex items-center gap-1.5" aria-hidden="true">
           <span className="h-2.5 w-2.5 rounded-full bg-current opacity-15" />
           <span className="h-2.5 w-2.5 rounded-full bg-current opacity-15" />
           <span className="h-2.5 w-2.5 rounded-full bg-current opacity-15" />
         </div>
 
-        <div className="flex max-w-[340px] items-center gap-1.5 truncate px-2 font-mono text-[12px] [color:var(--w-muted)]">
-          <span className="h-1.5 w-1.5 shrink-0 rounded-full [background:var(--w-accent)]" />
+        <div className="flex max-w-[340px] items-center gap-1.5 truncate px-2 font-mono text-[12px] [color:var(--gh-text-secondary)]">
+          <span className="h-1.5 w-1.5 shrink-0 rounded-full [background:var(--gh-primary)]" />
           <span className="truncate">{labels.address}</span>
         </div>
 
-        <div className="hidden items-center gap-1.5 font-mono text-[12px] sm:flex [color:var(--w-faint)]">
+        <div className="hidden items-center gap-1.5 font-mono text-[12px] sm:flex [color:var(--gh-text-tertiary)]">
           <span>{labels.turns}</span>
         </div>
       </div>
 
-      {/* Main split workbench: AI chat document (left) + Ophel panel (right) */}
+      {/* Main split workbench: AI chat document (left) + 1:1 Authentic Ophel panel (right) */}
       <div
-        className={`grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_328px] ${
-          compact ? 'lg:min-h-[410px]' : 'lg:min-h-[430px]'
+        className={`grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_354px] ${
+          compact ? 'lg:h-[472px]' : 'lg:h-[494px]'
         }`}
       >
-        {/* Left: Clean AI Chat Reading Canvas (condensed on narrow mobile so Ophel panel stays above fold) */}
-        <div className="hidden flex-col justify-between p-5 sm:p-6 lg:flex lg:p-7">
+        {/* Left: Clean AI Chat Reading Canvas */}
+        <div className="relative hidden flex-col justify-between overflow-hidden p-5 sm:p-6 lg:flex lg:p-7">
           <div className="space-y-4">
-            {/* User prompt row (flat soft tint, no nested shadow box) */}
+            {/* User prompt bubble */}
             <div className="flex justify-end">
-              <div className="max-w-[85%] rounded-xl px-3.5 py-2 text-[13px] leading-relaxed [background:var(--w-soft)] [color:var(--w-title)]">
+              <div className="max-w-[85%] rounded-2xl px-4 py-2.5 text-[13.5px] leading-relaxed [background:var(--gh-chat-bubble-bg)] [color:var(--gh-text)]">
                 {activePromptHeader}
               </div>
             </div>
 
-            {/* Active AI response section synced with outline click */}
+            {/* Active AI response section synced with outline / chat click */}
             <div className="space-y-3">
-              <div className="flex items-center gap-2 text-[13px] font-medium [color:var(--w-accent)]">
-                <BookOpen className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <div className="flex items-center gap-2 text-[14.5px] font-semibold [color:var(--gh-text)]">
+                <span aria-hidden="true">{activeDoc.emoji}</span>
                 <span>{activeDoc.heading}</span>
               </div>
 
-              <p className="text-[13.5px] leading-[1.65] [color:var(--w-ink)]">
+              <p className="text-[14px] leading-[1.68] [color:var(--gh-text)]">
                 {activeDoc.summary}
               </p>
 
-              <ul className="space-y-1.5 pl-0 text-[13px] leading-relaxed [color:var(--w-muted)]">
+              <ul className="space-y-1.5 pl-0 text-[13.5px] leading-relaxed [color:var(--gh-text-secondary)]">
                 {activeDoc.bullets.map((b) => (
                   <li key={b} className="flex items-start gap-2">
                     <span
-                      className="mt-[8px] h-1 w-1 shrink-0 rounded-full [background:var(--w-accent)]"
+                      className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full [background:var(--gh-primary)]"
                       aria-hidden="true"
                     />
                     <span>{b}</span>
@@ -702,77 +1514,199 @@ export function WorkspaceWindow({
               </ul>
 
               {/* Crisp code snippet */}
-              <div className="overflow-hidden rounded-[9px] border [border-color:var(--w-line)] [background:var(--w-code)]">
-                <div className="flex items-center justify-between border-b px-3 py-1.5 font-mono text-[12px] [border-color:var(--w-line)] [color:var(--w-faint)]">
+              <div className="overflow-hidden rounded-[10px] border [border-color:var(--gh-border)] [background:var(--gh-code-bg)]">
+                <div className="flex items-center justify-between border-b px-3 py-1.5 font-mono text-[12px] [border-color:var(--gh-border)] [color:var(--gh-text-secondary)]">
                   <span>{activeDoc.codeLang}</span>
                   <span>{labels.cleanCopy}</span>
                 </div>
-                <pre className="m-0 overflow-x-auto px-3.5 py-2.5 font-mono text-[12px] leading-[1.58] [color:var(--w-title)]">
+                <pre className="m-0 overflow-x-auto px-3.5 py-2.5 font-mono text-[12px] leading-[1.58] [color:var(--gh-text)]">
                   <code>{activeDoc.code}</code>
                 </pre>
               </div>
             </div>
           </div>
 
-          {/* Subtle faded next section hint */}
-          <div className="mt-4 flex items-center justify-between border-t pt-3 text-[12px] [border-color:var(--w-line)] [color:var(--w-faint)]">
-            <span className="truncate">
-              {locale === 'zh'
-                ? '点击右侧任意目录章节，左侧正文实时联动定位'
-                : 'Click any heading in Ophel on the right to jump instantly'}
-            </span>
+          {/* Authentic Ophel PromptPreviewModal overlay */}
+          {interactive && previewPrompt && (
+            <div
+              onClick={() => setPreviewPromptId(null)}
+              className="absolute inset-0 z-20 flex items-center justify-center bg-black/35 p-5"
+            >
+              <div
+                role="dialog"
+                aria-label={previewPrompt.title}
+                onClick={(e) => e.stopPropagation()}
+                className="w-full max-w-[540px] overflow-hidden rounded-[14px] border [border-color:var(--gh-border)] [background:var(--gh-bg)] shadow-[0_20px_50px_rgba(0,0,0,0.22)]"
+              >
+                <div
+                  className="flex items-start justify-between gap-3 border-b px-5 py-4 [border-color:var(--gh-border)]"
+                  style={{
+                    background:
+                      'linear-gradient(180deg, color-mix(in srgb, var(--gh-primary) 5%, var(--gh-bg)) 0%, var(--gh-bg) 100%)',
+                  }}
+                >
+                  <div className="min-w-0 space-y-2">
+                    <div className="flex items-center gap-2.5">
+                      <span className="truncate text-[16px] font-semibold [color:var(--gh-text)]">
+                        {previewPrompt.title}
+                      </span>
+                      <span className="inline-flex items-center rounded-full px-2 py-0.5 text-[12px] font-medium [background:var(--gh-bg-tertiary)] [color:var(--gh-text-secondary)]">
+                        {previewPrompt.category}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-1.5 [color:var(--gh-text-secondary)]">
+                      <GlobeIcon size={15} />
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setPreviewPromptId(null)}
+                    aria-label="Close preview"
+                    className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-colors [background:var(--gh-hover)] [color:var(--gh-text-secondary)] hover:[color:var(--gh-text)]"
+                  >
+                    <ClearIcon size={16} />
+                  </button>
+                </div>
+
+                <div className="space-y-2.5 px-5 py-4 text-[13px] leading-[1.68] [color:var(--gh-text)]">
+                  {previewPrompt.previewLines.map((line, i) => {
+                    if (line.type === 'heading') {
+                      return (
+                        <div key={i} className="pt-0.5 font-semibold [color:var(--gh-text)]">
+                          {line.text}
+                        </div>
+                      );
+                    }
+                    if (line.type === 'paragraph') {
+                      return (
+                        <p key={i} className="m-0">
+                          {line.parts.map((part, j) =>
+                            part.isVar ? (
+                              <span
+                                key={j}
+                                className="mx-0.5 inline-block rounded-[5px] px-1.5 py-0.5 font-mono text-[12px] font-medium [background:var(--gh-var-bg)] [color:var(--gh-var-text)]"
+                              >
+                                {part.text}
+                              </span>
+                            ) : (
+                              <React.Fragment key={j}>{part.text}</React.Fragment>
+                            ),
+                          )}
+                        </p>
+                      );
+                    }
+                    return (
+                      <ol
+                        key={i}
+                        className="m-0 list-decimal space-y-1 pl-5 [color:var(--gh-text)]"
+                      >
+                        {line.items.map((itemParts, k) => (
+                          <li key={k}>
+                            {itemParts.map((part, j) =>
+                              part.isVar ? (
+                                <span
+                                  key={j}
+                                  className="mx-0.5 inline-block rounded-[5px] px-1.5 py-0.5 font-mono text-[12px] font-medium [background:var(--gh-var-bg)] [color:var(--gh-var-text)]"
+                                >
+                                  {part.text}
+                                </span>
+                              ) : (
+                                <React.Fragment key={j}>{part.text}</React.Fragment>
+                              ),
+                            )}
+                          </li>
+                        ))}
+                      </ol>
+                    );
+                  })}
+                </div>
+
+                <div className="flex items-center justify-end gap-2 border-t px-5 py-2.5 [border-color:var(--gh-border)] [background:var(--gh-bg-secondary)]">
+                  <button
+                    type="button"
+                    onClick={() => handleInsertPrompt(previewPrompt.title)}
+                    className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-3.5 text-[12.5px] font-medium transition-opacity hover:opacity-90 [background:var(--gh-primary)] [color:var(--gh-text-on-primary)]"
+                  >
+                    <AddToQueueIcon size={14} color="#ffffff" accentColor="#fde047" />
+                    <span>{labels.insertAction}</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Dynamic tab-synced footer hint / action toast */}
+          <div className="mt-4 flex items-center justify-between gap-3 border-t pt-3 text-[12.5px] [border-color:var(--gh-border)] [color:var(--gh-text-tertiary)]">
+            {toastMsg ? (
+              <span className="inline-flex min-w-0 items-center gap-1.5 font-medium [color:var(--gh-primary-text)]">
+                <CheckIcon size={14} color="var(--gh-secondary)" />
+                <span className="truncate">{toastMsg}</span>
+              </span>
+            ) : (
+              <span className="truncate">{labels.footerHints[activeTab]}</span>
+            )}
             <span className="shrink-0 font-mono text-[12px]">⌘K · ⌥D</span>
           </div>
         </div>
 
-        {/* Right: Crisp Ophel Side Panel */}
+        {/* Right: 1:1 Authentic Ophel MainPanel (google-gradient light / classic-dark dark) */}
         <aside
           aria-label={locale === 'zh' ? 'Ophel 侧边工作台预览' : 'Ophel side panel preview'}
-          className="flex flex-col border-t lg:border-l lg:border-t-0 [border-color:var(--w-line)] [background:var(--w-panel)]"
+          className="flex min-h-0 flex-col border-t lg:border-l lg:border-t-0 [border-color:var(--gh-border)] [background:var(--gh-bg)]"
         >
-          {/* Panel header */}
-          <div className="flex h-11 items-center justify-between border-b px-3.5 [border-color:var(--w-line)]">
-            <div className="flex items-center gap-2">
-              <img
-                src="/logo.png"
-                alt=""
-                width="18"
-                height="18"
-                className="h-[18px] w-[18px] rounded-[4px]"
-              />
-              <span className="text-[13px] font-semibold tracking-[-0.01em] [color:var(--w-title)]">
+          {/* 1. Authentic Ophel Header: pastel blue-mint wash + real SparkleIcon aurora gradient + 4 controls */}
+          <div
+            className="flex h-[44px] shrink-0 items-center justify-between border-b px-3.5 [border-color:var(--gh-border)]"
+            style={{ background: 'var(--gh-header-bg)' }}
+          >
+            <div className="flex items-center gap-[7px]">
+              <SparkleIcon size={18} />
+              <span className="text-[15px] font-semibold tracking-[-0.015em] [color:var(--gh-text)]">
                 Ophel
               </span>
             </div>
-            <div className="flex items-center gap-1 [color:var(--w-faint)]" aria-hidden="true">
-              <span className="inline-flex h-6 w-6 items-center justify-center rounded-md [background:var(--w-wash)]">
+            <div
+              className="flex items-center gap-0.5 [color:var(--gh-text-secondary)]"
+              aria-hidden="true"
+            >
+              <span className="inline-flex h-7 w-7 items-center justify-center rounded-md">
+                <SnapToEdgeIcon size={16} />
+              </span>
+              <span className="inline-flex h-7 w-7 items-center justify-center rounded-md">
                 {isDarkForced ? (
-                  <Sun className="h-3.5 w-3.5" />
+                  <ThemeLightIcon size={16} />
                 ) : isLightForced ? (
-                  <Moon className="h-3.5 w-3.5" />
+                  <ThemeDarkIcon size={16} />
                 ) : (
                   <>
-                    <Sun className="ws-auto-sun h-3.5 w-3.5" />
-                    <Moon className="ws-auto-moon h-3.5 w-3.5" />
+                    <span className="ws-auto-sun">
+                      <ThemeLightIcon size={16} />
+                    </span>
+                    <span className="ws-auto-moon">
+                      <ThemeDarkIcon size={16} />
+                    </span>
                   </>
                 )}
               </span>
-              <span className="inline-flex h-6 w-6 items-center justify-center rounded-md">
-                <Settings className="h-3.5 w-3.5" />
+              <span className="inline-flex h-7 w-7 items-center justify-center rounded-md">
+                <SettingsIcon size={16} />
+              </span>
+              <span className="inline-flex h-7 w-7 items-center justify-center rounded-md">
+                <MinimizeIcon size={16} />
               </span>
             </div>
           </div>
 
-          {/* 3 Panel Tabs */}
+          {/* 2. Authentic 3 Panel Tabs: Outline | Chats | Prompts */}
           <div
-            className="grid grid-cols-3 border-b px-2 pt-1 [border-color:var(--w-line)]"
+            className="grid shrink-0 grid-cols-3 gap-1 border-b px-1.5 pt-1 [border-color:var(--gh-border)] [background:var(--gh-tab-rail-bg)]"
             role={interactive ? 'tablist' : undefined}
           >
             {(
               [
-                { id: 'outline', label: labels.tabs.outline, Icon: ListTree },
-                { id: 'chats', label: labels.tabs.chats, Icon: MessageSquare },
-                { id: 'prompts', label: labels.tabs.prompts, Icon: Sparkles },
+                { id: 'outline', label: labels.tabs.outline, Icon: OutlineIcon },
+                { id: 'chats', label: labels.tabs.chats, Icon: ConversationIcon },
+                { id: 'prompts', label: labels.tabs.prompts, Icon: PromptIcon },
               ] as const
             ).map(({ id, label, Icon }) => {
               const selected = activeTab === id;
@@ -783,16 +1717,26 @@ export function WorkspaceWindow({
                   role={interactive ? 'tab' : undefined}
                   aria-selected={interactive ? selected : undefined}
                   tabIndex={interactive ? 0 : -1}
-                  onClick={() => interactive && setActiveTab(id)}
-                  className={`relative inline-flex h-9 items-center justify-center gap-1.5 text-[12px] font-medium transition-colors ${
+                  onClick={() => {
+                    if (!interactive) return;
+                    setActiveTab(id);
+                    setTagMenuOpen(false);
+                    setPlatformMenuOpen(false);
+                    setPreviewPromptId(null);
+                  }}
+                  className={`relative inline-flex h-[36px] items-center justify-center gap-1.5 rounded-t-[10px] text-[13px] transition-colors ${
                     interactive ? 'cursor-pointer' : 'pointer-events-none'
-                  } ${selected ? '[color:var(--w-title)]' : '[color:var(--w-muted)] hover:[color:var(--w-title)]'}`}
+                  } ${
+                    selected
+                      ? 'font-semibold [background:var(--gh-bg)] [color:var(--gh-primary-text)]'
+                      : 'font-medium [color:var(--gh-text-secondary)] hover:[background:var(--gh-hover)] hover:[color:var(--gh-text)]'
+                  }`}
                 >
-                  <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <Icon size={15} />
                   <span>{label}</span>
                   {selected && (
                     <span
-                      className="absolute inset-x-3 bottom-0 h-[1.5px] rounded-full [background:var(--w-accent)]"
+                      className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] [background:var(--gh-primary)]"
                       aria-hidden="true"
                     />
                   )}
@@ -801,362 +1745,1450 @@ export function WorkspaceWindow({
             })}
           </div>
 
-          {/* Tab Body */}
+          {/* ── TAB 1: AUTHENTIC OUTLINE TAB ── */}
           {activeTab === 'outline' && (
-            <div className="flex flex-1 flex-col justify-between">
-              <div className="p-3">
-                {/* Inline search + user questions toggle + star toggle */}
-                <div className="flex items-center gap-1.5">
-                  <div className="flex min-w-0 flex-1 items-center gap-1.5 rounded-[7px] px-2.5 py-1.5 text-[12px] [background:var(--w-soft)] [box-shadow:inset_0_0_0_0.5px_var(--w-line)]">
-                    <Search
-                      className="h-3.5 w-3.5 shrink-0 [color:var(--w-faint)]"
-                      aria-hidden="true"
-                    />
-                    {interactive ? (
-                      <input
-                        type="text"
-                        value={query}
-                        onChange={(e) => setQuery(e.target.value)}
-                        placeholder={labels.searchPlaceholder}
-                        aria-label={labels.searchPlaceholder}
-                        className="w-full bg-transparent text-[12px] outline-none [color:var(--w-title)] placeholder:[color:var(--w-faint)]"
-                      />
-                    ) : (
-                      <span className="truncate [color:var(--w-faint)]">
-                        {labels.searchPlaceholder}
-                      </span>
-                    )}
-                  </div>
-
+            <div className="flex min-h-0 flex-1 flex-col">
+              {/* Fixed Toolbar Stack: Row 1 (Ophel SVGs + Search) & Row 2 (7-dot blue slider + H badge) */}
+              <div className="shrink-0 space-y-2 border-b px-2.5 py-2 [border-color:var(--gh-border)] [background:var(--gh-bg)]">
+                {/* Row 1: Action Icons + Inline Search */}
+                <div className="flex items-center gap-1">
                   <button
                     type="button"
                     tabIndex={interactive ? 0 : -1}
+                    title={labels.toggleQueries}
+                    aria-label={labels.toggleQueries}
+                    aria-pressed={showQueries}
                     onClick={() => {
                       if (!interactive) return;
                       setShowQueries((prev) => {
                         const next = !prev;
-                        if (!next && maxDepth === 0) setMaxDepth(6);
+                        if (!next && maxDepth === 0) setMaxDepth(3);
                         return next;
                       });
                     }}
-                    aria-label={labels.toggleQueries}
-                    aria-pressed={showQueries}
-                    title={labels.toggleQueries}
-                    className={`inline-flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-[7px] transition-colors ${
+                    className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors ${
                       interactive ? 'cursor-pointer' : 'pointer-events-none'
                     } ${
                       showQueries
-                        ? '[background:var(--w-accent-tint)] [color:var(--w-accent)]'
-                        : '[background:var(--w-soft)] [color:var(--w-muted)] hover:[color:var(--w-title)]'
+                        ? '[background:var(--gh-primary-soft)] [color:var(--gh-primary-text)]'
+                        : '[color:var(--gh-text-secondary)] hover:[background:var(--gh-hover)] hover:[color:var(--gh-text)]'
                     }`}
                   >
-                    <MessageSquareText className="h-3.5 w-3.5" aria-hidden="true" />
+                    <UserQueryIcon size={14} />
                   </button>
 
                   <button
                     type="button"
                     tabIndex={interactive ? 0 : -1}
-                    onClick={() => interactive && setOnlyStarred((v) => !v)}
+                    title={labels.starredOnly}
                     aria-label={labels.starredOnly}
                     aria-pressed={onlyStarred}
-                    title={labels.starredOnly}
-                    className={`inline-flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-[7px] transition-colors ${
+                    onClick={() => interactive && setOnlyStarred((v) => !v)}
+                    className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors ${
                       interactive ? 'cursor-pointer' : 'pointer-events-none'
                     } ${
                       onlyStarred
-                        ? '[background:var(--w-accent-tint)] [color:var(--w-accent)]'
-                        : '[background:var(--w-soft)] [color:var(--w-muted)] hover:[color:var(--w-title)]'
+                        ? '[background:var(--gh-primary-soft)] [color:var(--gh-primary-text)]'
+                        : '[color:var(--gh-text-secondary)] hover:[background:var(--gh-hover)] hover:[color:var(--gh-text)]'
                     }`}
                   >
-                    <Star
-                      className={`h-3.5 w-3.5 ${onlyStarred ? 'fill-current' : ''}`}
-                      aria-hidden="true"
-                    />
+                    <StarIcon size={14} filled={onlyStarred} />
                   </button>
+
+                  <button
+                    type="button"
+                    tabIndex={interactive ? 0 : -1}
+                    title={labels.expandAll}
+                    aria-label={labels.expandAll}
+                    disabled={sliderDisabled}
+                    onClick={() => {
+                      if (!interactive || sliderDisabled) return;
+                      setMaxDepth((d) => (d > 0 ? 0 : 6));
+                      setShowQueries(true);
+                    }}
+                    className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors [color:var(--gh-text-secondary)] hover:[background:var(--gh-hover)] hover:[color:var(--gh-text)] disabled:opacity-40 ${
+                      interactive ? 'cursor-pointer' : 'pointer-events-none'
+                    }`}
+                  >
+                    {isExpandedAll ? <CollapseAllIcon size={15} /> : <ExpandAllIcon size={15} />}
+                  </button>
+
+                  <button
+                    type="button"
+                    tabIndex={interactive ? 0 : -1}
+                    title={labels.locateCurrent}
+                    aria-label={labels.locateCurrent}
+                    onClick={handleLocateOutline}
+                    className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors [color:var(--gh-text-secondary)] hover:[background:var(--gh-hover)] hover:[color:var(--gh-text)] ${
+                      interactive ? 'cursor-pointer' : 'pointer-events-none'
+                    }`}
+                  >
+                    <LocateIcon size={15} />
+                  </button>
+
+                  <span className="mx-0.5 h-4 w-px shrink-0 opacity-75 [background:var(--gh-border)]" />
+
+                  <button
+                    type="button"
+                    tabIndex={interactive ? 0 : -1}
+                    title={labels.exportChat}
+                    aria-label={labels.exportChat}
+                    onClick={() => interactive && setExportModalMode('dialog')}
+                    className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors [color:var(--gh-primary-text)] hover:[background:var(--gh-primary-soft)] ${
+                      interactive ? 'cursor-pointer' : 'pointer-events-none'
+                    }`}
+                  >
+                    <ExportIcon size={15} />
+                  </button>
+
+                  <div className="ml-0.5 flex h-[30px] min-w-0 flex-1 items-center gap-1.5 rounded-lg px-2.5 text-[12.5px] [background:var(--gh-bg-tertiary)]">
+                    <SearchIcon size={14} color="var(--gh-text-tertiary)" />
+                    {interactive ? (
+                      <input
+                        type="text"
+                        value={outlineQuery}
+                        onChange={(e) => setOutlineQuery(e.target.value)}
+                        placeholder={labels.outlineSearch}
+                        aria-label={labels.outlineSearch}
+                        className="w-full min-w-0 bg-transparent text-[12.5px] outline-none [color:var(--gh-text)] placeholder:[color:var(--gh-text-tertiary)]"
+                      />
+                    ) : (
+                      <span className="truncate [color:var(--gh-text-tertiary)]">
+                        {labels.outlineSearch}
+                      </span>
+                    )}
+                    {interactive && outlineQuery && (
+                      <button
+                        type="button"
+                        onClick={() => setOutlineQuery('')}
+                        aria-label="Clear search"
+                        className="cursor-pointer [color:var(--gh-text-tertiary)] hover:[color:var(--gh-text)]"
+                      >
+                        <ClearIcon size={12} />
+                      </button>
+                    )}
+                  </div>
                 </div>
 
-                {/* Full 0–6 depth control (User Questions + H1–H6) */}
-                <div className="mt-2.5 flex items-center justify-between gap-1.5 px-0.5 text-[12px] [color:var(--w-faint)]">
-                  <span className="inline-flex min-w-0 items-center gap-1 truncate">
-                    <SlidersHorizontal className="h-3 w-3 shrink-0" aria-hidden="true" />
-                    <span className="truncate">{depthSummary}</span>
-                  </span>
-                  <div className="flex shrink-0 items-center gap-0.5">
-                    {[0, 1, 2, 3, 4, 5, 6].map((d) => {
-                      const isSelected = !onlyStarred && maxDepth === d;
-                      const isIncluded = !onlyStarred && d < maxDepth;
+                {/* Row 2: Authentic Ophel 7-Dot Connected Level Slider (0–6) + H Badge */}
+                <div className="flex items-center gap-2 px-1">
+                  <div
+                    role={interactive ? 'group' : undefined}
+                    aria-label={locale === 'zh' ? '0–6 级大纲深度滑块' : '0–6 outline level slider'}
+                    className={`relative flex flex-1 items-center justify-between py-1 ${
+                      sliderDisabled ? 'opacity-45' : ''
+                    }`}
+                  >
+                    <div
+                      className="pointer-events-none absolute right-[6px] left-[6px] h-[4px] rounded-full [background:var(--gh-border)]"
+                      aria-hidden="true"
+                    />
+                    <div
+                      className="pointer-events-none absolute left-[6px] h-[4px] rounded-full transition-[width] duration-150 [background:var(--gh-primary)]"
+                      style={{ width: `calc((${maxDepth} / 6) * (100% - 12px))` }}
+                      aria-hidden="true"
+                    />
+                    {[0, 1, 2, 3, 4, 5, 6].map((lvl) => {
+                      const active = !sliderDisabled && lvl <= maxDepth;
+                      const exact = !sliderDisabled && lvl === maxDepth;
                       return (
                         <button
-                          key={d}
+                          key={lvl}
                           type="button"
-                          tabIndex={interactive ? 0 : -1}
-                          title={d === 0 ? labels.depthZeroTitle : labels.depthLevelTitle(d)}
+                          tabIndex={interactive && !sliderDisabled ? 0 : -1}
+                          disabled={sliderDisabled}
+                          title={lvl === 0 ? labels.depthZeroTitle : labels.depthLevelTitle(lvl)}
+                          aria-label={
+                            lvl === 0 ? labels.depthZeroTitle : labels.depthLevelTitle(lvl)
+                          }
+                          aria-pressed={exact}
                           onClick={() => {
-                            if (!interactive) return;
-                            setOnlyStarred(false);
-                            if (d === 0) setShowQueries(true);
-                            setMaxDepth(d);
+                            if (!interactive || sliderDisabled) return;
+                            if (lvl === 0) setShowQueries(true);
+                            setMaxDepth(lvl);
                           }}
-                          className={`inline-flex h-5 w-[19px] items-center justify-center rounded text-[12px] font-mono transition-colors ${
-                            interactive ? 'cursor-pointer' : 'pointer-events-none'
-                          } ${
-                            isSelected
-                              ? '[background:var(--w-accent-tint)] [color:var(--w-accent)] font-semibold'
-                              : isIncluded
-                                ? '[color:var(--w-muted)] hover:[background:var(--w-wash)]'
-                                : '[color:var(--w-faint)] opacity-60 hover:[background:var(--w-wash)] hover:opacity-100'
+                          className={`relative z-10 flex h-4 w-4 items-center justify-center rounded-full transition-transform ${
+                            interactive && !sliderDisabled
+                              ? 'cursor-pointer hover:scale-110'
+                              : 'pointer-events-none'
                           }`}
                         >
-                          {d === 0 ? 'Q' : d}
+                          <span
+                            className="block h-[13px] w-[13px] rounded-full transition-all"
+                            style={
+                              active
+                                ? {
+                                    backgroundColor: 'var(--gh-primary)',
+                                    border: '2px solid var(--gh-bg)',
+                                    boxShadow: '0 0 0 1px var(--gh-primary)',
+                                  }
+                                : {
+                                    backgroundColor: 'var(--gh-slider-dot-bg)',
+                                  }
+                            }
+                          />
                         </button>
                       );
                     })}
                   </div>
-                </div>
 
-                {/* User questions + multi-level heading tree list */}
-                <ul className="mt-2.5 space-y-0.5">
+                  {/* Level Badge: Real LevelZeroQueryIcon SVG at 0, or H1–H6 */}
+                  <span
+                    className={`inline-flex h-[20px] min-w-[28px] shrink-0 items-center justify-center rounded-[5px] border px-1.5 text-[11px] font-semibold leading-none tabular-nums [border-color:var(--gh-primary-border)] [background:var(--gh-primary-soft)] [color:var(--gh-primary-text)] ${
+                      sliderDisabled ? 'opacity-45' : ''
+                    }`}
+                  >
+                    {maxDepth === 0 ? <LevelZeroQueryIcon size={12} /> : `H${maxDepth}`}
+                  </span>
+                </div>
+              </div>
+
+              {/* Scrollable Outline Tree */}
+              <div className="min-h-0 flex-1 overflow-y-auto px-2 py-2 no-scrollbar">
+                <ul className="space-y-1">
                   {visibleOutline.length === 0 ? (
-                    <li className="py-8 text-center text-[12px] [color:var(--w-faint)]">
+                    <li className="py-10 text-center text-[12.5px] [color:var(--gh-text-tertiary)]">
                       {labels.emptyOutline}
                     </li>
                   ) : (
                     visibleOutline.map((node, index) => {
                       const isCurrent = node.id === activeId;
+                      const isLocated = node.id === locatedOutlineId;
                       const isStarred = !!starredIds[node.id];
                       const isQuestion = node.level === 0;
-                      const indentClass = isQuestion
-                        ? 'pl-2'
+                      const isCopied = copiedOutlineId === node.id;
+
+                      const indentPx = isQuestion
+                        ? 8
                         : node.level === 1
-                          ? 'pl-3'
+                          ? 14
                           : node.level === 2
-                            ? 'pl-6'
-                            : 'pl-9';
+                            ? 28
+                            : 42;
+
+                      const rowBg = isCurrent
+                        ? 'var(--gh-outline-sync-bg)'
+                        : isQuestion
+                          ? 'var(--gh-user-query-bg)'
+                          : 'transparent';
+
+                      const barColor = isCurrent
+                        ? 'var(--gh-outline-sync-border)'
+                        : isQuestion
+                          ? 'var(--gh-primary)'
+                          : null;
+
                       return (
                         <li
                           key={node.id}
-                          className={`group flex items-center justify-between gap-1 rounded-[7px] pr-1.5 transition-colors ${
-                            isQuestion && index > 0 ? 'mt-1.5' : ''
-                          } ${
-                            isCurrent
-                              ? '[background:var(--w-accent-tint)] [color:var(--w-accent)] font-medium'
-                              : isQuestion
-                                ? '[background:var(--w-soft)] [color:var(--w-title)] hover:[background:var(--w-wash)]'
-                                : '[color:var(--w-ink)] hover:[background:var(--w-wash)]'
-                          }`}
+                          style={{ background: rowBg }}
+                          className={`group relative flex items-center justify-between gap-1 rounded-[8px] pr-1.5 transition-colors ${
+                            isQuestion && index > 0 ? 'mt-2.5' : ''
+                          } ${isLocated ? 'ophel-locate-highlight' : ''} ${!isCurrent && !isQuestion ? 'hover:[background:var(--gh-hover)]' : ''}`}
                         >
-                          <button
-                            type="button"
-                            tabIndex={interactive ? 0 : -1}
-                            onClick={() => handleSelectNode(node.id)}
-                            className={`flex min-w-0 flex-1 items-center gap-1.5 py-1.5 text-left text-[12.5px] ${indentClass} ${
-                              interactive ? 'cursor-pointer' : 'pointer-events-none'
-                            }`}
-                          >
-                            {isQuestion ? (
-                              <>
-                                <span
-                                  className="h-3.5 w-[2px] shrink-0 rounded-full [background:var(--w-accent)]"
-                                  aria-hidden="true"
-                                />
-                                <MessageSquareText
-                                  className="h-3 w-3 shrink-0 [color:var(--w-accent)]"
-                                  aria-hidden="true"
-                                />
-                                <span className="shrink-0 font-mono text-[12px] font-semibold [color:var(--w-accent)]">
-                                  Q{node.turn}
-                                </span>
-                                <span className="truncate font-medium">{node.title}</span>
-                              </>
-                            ) : (
-                              <>
-                                {node.level === 1 ? (
-                                  <ChevronDown
-                                    className="h-3 w-3 shrink-0 opacity-50"
-                                    aria-hidden="true"
-                                  />
-                                ) : (
-                                  <ChevronRight
-                                    className="h-3 w-3 shrink-0 opacity-35"
-                                    aria-hidden="true"
-                                  />
-                                )}
-                                <span className="truncate">{node.title}</span>
-                              </>
-                            )}
-                          </button>
+                          {barColor && (
+                            <span
+                              className="pointer-events-none absolute top-1/2 left-0 w-[3px] -translate-y-1/2 rounded-r-[3px]"
+                              style={{
+                                height: isCurrent ? '22px' : '16px',
+                                backgroundColor: barColor,
+                              }}
+                              aria-hidden="true"
+                            />
+                          )}
 
                           <button
                             type="button"
                             tabIndex={interactive ? 0 : -1}
-                            onClick={(e) => toggleStar(e, node.id)}
-                            aria-label={isStarred ? 'Unstar' : 'Star'}
-                            className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded transition-opacity ${
+                            onClick={() => handleSelectNode(node.id)}
+                            style={{ paddingLeft: `${indentPx}px` }}
+                            className={`flex min-w-0 flex-1 items-center gap-1 py-[6px] text-left text-[13px] leading-[1.35] [color:var(--gh-text)] ${
                               interactive ? 'cursor-pointer' : 'pointer-events-none'
-                            } ${
-                              isStarred
-                                ? 'text-amber-500 opacity-100'
-                                : 'opacity-0 group-hover:opacity-60 focus-visible:opacity-100 hover:!opacity-100 [color:var(--w-faint)]'
                             }`}
                           >
-                            <Star
-                              className={`h-3 w-3 ${isStarred ? 'fill-current' : ''}`}
+                            <span
+                              className={`inline-flex h-5 w-5 shrink-0 items-center justify-center ${
+                                node.hasChildren
+                                  ? isQuestion
+                                    ? '[color:var(--gh-primary-text)]'
+                                    : '[color:var(--gh-text-secondary)]'
+                                  : 'opacity-0'
+                              }`}
                               aria-hidden="true"
-                            />
+                            >
+                              <ChevronDownIcon
+                                size={13}
+                                style={{
+                                  transform: node.level >= 2 ? 'rotate(-90deg)' : 'rotate(0deg)',
+                                }}
+                              />
+                            </span>
+
+                            {isQuestion ? (
+                              <>
+                                <UserQueryBadge turn={node.turn} />
+                                <span className="truncate font-semibold">{node.title}</span>
+                              </>
+                            ) : (
+                              <span className="flex min-w-0 items-center gap-1.5">
+                                {node.emoji && (
+                                  <span
+                                    className="shrink-0 text-[13.5px] leading-none"
+                                    aria-hidden="true"
+                                  >
+                                    {node.emoji}
+                                  </span>
+                                )}
+                                <span
+                                  className={`truncate ${
+                                    node.level === 1 ? 'font-medium' : 'font-normal'
+                                  }`}
+                                >
+                                  {node.title}
+                                </span>
+                              </span>
+                            )}
                           </button>
+
+                          {/* Hover Copy + Always-visible Bookmark Star (exact real Ophel OutlineTab) */}
+                          <div className="flex shrink-0 items-center gap-0.5">
+                            {interactive && (
+                              <button
+                                type="button"
+                                tabIndex={-1}
+                                title={labels.copyAction}
+                                aria-label={labels.copyAction}
+                                onClick={(e) => handleCopyOutlineRow(e, node)}
+                                className="inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded opacity-0 transition-opacity group-hover:opacity-100 [color:var(--gh-text-secondary)] hover:[background:var(--gh-hover)]"
+                              >
+                                {isCopied ? (
+                                  <CheckIcon size={12} color="#10b981" />
+                                ) : (
+                                  <CopyIcon size={12} />
+                                )}
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              tabIndex={interactive ? 0 : -1}
+                              onClick={(e) => toggleStar(e, node.id)}
+                              aria-label={isStarred ? 'Unstar' : 'Star'}
+                              className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded transition-opacity ${
+                                interactive ? 'cursor-pointer' : 'pointer-events-none'
+                              } ${
+                                isStarred
+                                  ? 'opacity-100'
+                                  : 'opacity-40 group-hover:opacity-85 [color:var(--gh-text-tertiary)]'
+                              }`}
+                            >
+                              <StarIcon
+                                size={13}
+                                filled={isStarred}
+                                color={isStarred ? '#f59e0b' : 'currentColor'}
+                              />
+                            </button>
+                          </div>
                         </li>
                       );
                     })
                   )}
                 </ul>
               </div>
-
-              {/* Panel footer: Top / Return Anchor / Bottom */}
-              <div className="flex items-center justify-between gap-2 border-t px-3 py-2.5 [border-color:var(--w-line)]">
-                <button
-                  type="button"
-                  tabIndex={interactive ? 0 : -1}
-                  onClick={() => handleSelectNode('q1')}
-                  className={`inline-flex h-7 flex-1 items-center justify-center gap-1 rounded-[7px] text-[12px] font-medium transition-colors [background:var(--w-soft)] [color:var(--w-muted)] hover:[color:var(--w-title)] ${
-                    interactive ? 'cursor-pointer' : 'pointer-events-none'
-                  }`}
-                >
-                  <ArrowUp className="h-3 w-3" aria-hidden="true" />
-                  <span>{labels.top}</span>
-                </button>
-
-                <button
-                  type="button"
-                  tabIndex={interactive ? 0 : -1}
-                  onClick={handleAnchorReturn}
-                  title={labels.anchorTitle}
-                  aria-label={labels.anchorTitle}
-                  className={`inline-flex h-7 w-8 shrink-0 items-center justify-center rounded-[7px] transition-colors [background:var(--w-accent-tint)] [color:var(--w-accent)] ${
-                    interactive ? 'cursor-pointer' : 'pointer-events-none'
-                  }`}
-                >
-                  <Anchor className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
-
-                <button
-                  type="button"
-                  tabIndex={interactive ? 0 : -1}
-                  onClick={() => handleSelectNode('runbook')}
-                  className={`inline-flex h-7 flex-1 items-center justify-center gap-1 rounded-[7px] text-[12px] font-medium transition-colors [background:var(--w-soft)] [color:var(--w-muted)] hover:[color:var(--w-title)] ${
-                    interactive ? 'cursor-pointer' : 'pointer-events-none'
-                  }`}
-                >
-                  <ArrowDown className="h-3 w-3" aria-hidden="true" />
-                  <span>{labels.bottom}</span>
-                </button>
-              </div>
             </div>
           )}
 
+          {/* ── TAB 2: AUTHENTIC CHATS TAB ── */}
           {activeTab === 'chats' && (
-            <div className="flex flex-1 flex-col gap-3 p-3">
-              <div className="flex items-center justify-between rounded-[7px] px-2.5 py-1.5 text-[12px] font-medium [background:var(--w-soft)] [color:var(--w-muted)]">
-                <span>{labels.workspace}</span>
-                <span className="font-mono text-[12px] [color:var(--w-accent)]">
-                  {labels.localTag}
-                </span>
-              </div>
+            <div className="relative flex min-h-0 flex-1 flex-col">
+              {/* Top Action Toolbar + Search + Tag Filter Dropdown */}
+              <div className="shrink-0 space-y-2 border-b px-2.5 py-2 [border-color:var(--gh-border)] [background:var(--gh-bg)]">
+                {/* Row 1: New folder / Batch / Locate | Sync + Target Folder Dropdown */}
+                <div className="relative flex items-center gap-1">
+                  <button
+                    type="button"
+                    tabIndex={interactive ? 0 : -1}
+                    title={labels.newFolderTitle}
+                    aria-label={labels.newFolderTitle}
+                    onClick={() => {
+                      if (!interactive) return;
+                      setTargetMenuOpen(false);
+                      setTagMenuOpen(false);
+                      setNewFolderOpen(true);
+                    }}
+                    className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors [color:var(--gh-text-secondary)] hover:[background:var(--gh-hover)] hover:[color:var(--gh-text)] ${
+                      interactive ? 'cursor-pointer' : 'pointer-events-none'
+                    }`}
+                  >
+                    <FolderPlusIcon size={16} />
+                  </button>
 
-              {CHATS_DATA[locale].map((group) => (
-                <div key={group.folder} className="space-y-1">
-                  <div className="flex items-center justify-between px-1.5 text-[12px] font-medium [color:var(--w-muted)]">
-                    <span className="inline-flex items-center gap-1.5">
-                      <Folder className="h-3.5 w-3.5 opacity-70" aria-hidden="true" />
-                      <span>{group.folder}</span>
-                    </span>
-                    <span className="font-mono text-[12px] opacity-70">{group.count}</span>
-                  </div>
-                  <div className="space-y-1">
-                    {group.items.map((item) => (
-                      <div
-                        key={item.title}
-                        className="rounded-[8px] px-2.5 py-2 [background:var(--w-soft)]"
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="truncate text-[12.5px] font-medium [color:var(--w-title)]">
-                            {item.title}
-                          </span>
-                          {item.pinned && (
-                            <Pin
-                              className="h-3 w-3 shrink-0 [color:var(--w-accent)]"
-                              aria-hidden="true"
-                            />
-                          )}
+                  <button
+                    type="button"
+                    tabIndex={interactive ? 0 : -1}
+                    title={labels.batchModeTitle}
+                    aria-label={labels.batchModeTitle}
+                    aria-pressed={batchMode}
+                    onClick={() => {
+                      if (!interactive) return;
+                      setBatchMode((prev) => {
+                        if (prev) setSelectedChatIds({});
+                        return !prev;
+                      });
+                    }}
+                    className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors ${
+                      interactive ? 'cursor-pointer' : 'pointer-events-none'
+                    } ${
+                      batchMode
+                        ? '[background:var(--gh-primary-soft)] [color:var(--gh-primary-text)]'
+                        : '[color:var(--gh-text-secondary)] hover:[background:var(--gh-hover)] hover:[color:var(--gh-text)]'
+                    }`}
+                  >
+                    <BatchIcon size={16} />
+                  </button>
+
+                  <button
+                    type="button"
+                    tabIndex={interactive ? 0 : -1}
+                    title={labels.locateCurrent}
+                    aria-label={labels.locateCurrent}
+                    onClick={handleLocateChat}
+                    className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors [color:var(--gh-text-secondary)] hover:[background:var(--gh-hover)] hover:[color:var(--gh-text)] ${
+                      interactive ? 'cursor-pointer' : 'pointer-events-none'
+                    }`}
+                  >
+                    <LocateIcon size={16} />
+                  </button>
+
+                  <span className="mx-0.5 h-4 w-px shrink-0 opacity-75 [background:var(--gh-border)]" />
+
+                  <button
+                    type="button"
+                    tabIndex={interactive ? 0 : -1}
+                    title={labels.syncTitle}
+                    aria-label={labels.syncTitle}
+                    onClick={handleSyncChats}
+                    className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors [color:var(--gh-text-secondary)] hover:[background:var(--gh-hover)] hover:[color:var(--gh-text)] ${
+                      interactive ? 'cursor-pointer' : 'pointer-events-none'
+                    }`}
+                  >
+                    <SyncIcon size={16} className={syncSpinning ? 'ophel-sync-spinning' : ''} />
+                  </button>
+
+                  <div className="relative ml-0.5 min-w-0 flex-1">
+                    <button
+                      type="button"
+                      tabIndex={interactive ? 0 : -1}
+                      aria-expanded={targetMenuOpen}
+                      aria-label={labels.saveNewChatsTo}
+                      onClick={() => {
+                        if (!interactive) return;
+                        setTagMenuOpen(false);
+                        setTargetMenuOpen((v) => !v);
+                      }}
+                      className={`flex h-[30px] w-full min-w-0 items-center justify-between gap-1 rounded-lg border px-2.5 text-[12.5px] font-medium transition-colors [color:var(--gh-text)] ${
+                        interactive ? 'cursor-pointer' : 'pointer-events-none'
+                      } ${
+                        targetMenuOpen
+                          ? '[border-color:var(--gh-primary)] [background:var(--gh-bg)] ring-2 ring-[#4285f4]/15'
+                          : 'border-transparent [background:var(--gh-bg-tertiary)] hover:[background:var(--gh-hover)]'
+                      }`}
+                    >
+                      <span className="inline-flex min-w-0 items-center gap-1.5">
+                        <span className="text-[14px] leading-none" aria-hidden="true">
+                          {syncTargetFolder?.emoji ?? '📥'}
+                        </span>
+                        <span className="truncate">
+                          {syncTargetFolder?.name ?? labels.inboxLabel}
+                        </span>
+                      </span>
+                      <ChevronDownIcon
+                        size={13}
+                        color="var(--gh-text-secondary)"
+                        style={{
+                          transform: targetMenuOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+                          transition: 'transform 0.16s ease',
+                        }}
+                      />
+                    </button>
+
+                    {/* Authentic "Save new chats to" Target Folder Dropdown */}
+                    {interactive && targetMenuOpen && (
+                      <div className="absolute top-[calc(100%+5px)] right-0 z-30 w-[184px] overflow-hidden rounded-[10px] border p-1 [border-color:var(--gh-border)] [background:var(--gh-bg)] shadow-[0_10px_28px_rgba(0,0,0,0.16)]">
+                        <div className="mb-1 flex items-center gap-1.5 border-b px-2.5 py-1.5 text-[11.5px] font-medium [border-color:var(--gh-border)] [color:var(--gh-text-secondary)]">
+                          <FolderMoveIcon size={13} color="var(--gh-primary-text)" />
+                          <span>{labels.saveNewChatsTo}</span>
                         </div>
-                        <div className="mt-1 flex items-center justify-between text-[12px] [color:var(--w-faint)]">
-                          <span className="inline-flex items-center gap-1.5">
-                            <span
-                              className="h-1.5 w-1.5 rounded-full"
-                              style={{ backgroundColor: item.color }}
-                              aria-hidden="true"
-                            />
-                            <span>{item.tag}</span>
-                          </span>
-                          <span>{item.time}</span>
+                        <div className="space-y-0.5">
+                          {chatFoldersState.map((folder) => {
+                            const selected = folder.id === syncTargetFolderId;
+                            return (
+                              <button
+                                key={folder.id}
+                                type="button"
+                                onClick={() => {
+                                  setSyncTargetFolderId(folder.id);
+                                  setTargetMenuOpen(false);
+                                  showToastMessage(labels.syncTargetChanged(folder.name));
+                                }}
+                                className={`flex w-full cursor-pointer items-center gap-2 rounded-[7px] px-2.5 py-1.5 text-left text-[12.5px] font-medium transition-colors ${
+                                  selected
+                                    ? '[background:var(--gh-primary)] [color:var(--gh-text-on-primary)]'
+                                    : '[color:var(--gh-text)] hover:[background:var(--gh-hover)]'
+                                }`}
+                              >
+                                <span className="text-[14px] leading-none" aria-hidden="true">
+                                  {folder.emoji}
+                                </span>
+                                <span className="truncate">{folder.name}</span>
+                              </button>
+                            );
+                          })}
                         </div>
                       </div>
-                    ))}
+                    )}
                   </div>
                 </div>
-              ))}
+
+                {/* Row 2: Segmented Search Input + Embedded Ophel Pin / Tag / Clear Controls */}
+                <div className="relative flex h-[32px] items-center gap-1 rounded-lg pr-1 pl-2.5 [background:var(--gh-bg-tertiary)]">
+                  <SearchIcon size={14} color="var(--gh-text-tertiary)" />
+                  {interactive ? (
+                    <input
+                      type="text"
+                      value={chatQuery}
+                      onChange={(e) => setChatQuery(e.target.value)}
+                      placeholder={labels.chatSearch}
+                      aria-label={labels.chatSearch}
+                      className="w-full min-w-0 bg-transparent text-[12.5px] outline-none [color:var(--gh-text)] placeholder:[color:var(--gh-text-tertiary)]"
+                    />
+                  ) : (
+                    <span className="flex-1 truncate text-[12.5px] [color:var(--gh-text-tertiary)]">
+                      {labels.chatSearch}
+                    </span>
+                  )}
+
+                  <button
+                    type="button"
+                    tabIndex={interactive ? 0 : -1}
+                    title={labels.filterPinnedTitle}
+                    aria-label={labels.filterPinnedTitle}
+                    aria-pressed={chatFilterPinned}
+                    onClick={() => interactive && setChatFilterPinned((v) => !v)}
+                    className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md transition-colors ${
+                      interactive ? 'cursor-pointer' : 'pointer-events-none'
+                    } ${
+                      chatFilterPinned
+                        ? '[background:var(--gh-primary-soft)] [color:var(--gh-primary-text)]'
+                        : '[color:var(--gh-text-secondary)] hover:[background:var(--gh-hover)]'
+                    }`}
+                  >
+                    <PinIcon size={14} />
+                  </button>
+
+                  <button
+                    type="button"
+                    tabIndex={interactive ? 0 : -1}
+                    title={labels.filterTagTitle}
+                    aria-label={labels.filterTagTitle}
+                    aria-expanded={tagMenuOpen}
+                    onClick={() => interactive && setTagMenuOpen((v) => !v)}
+                    className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md transition-colors ${
+                      interactive ? 'cursor-pointer' : 'pointer-events-none'
+                    } ${
+                      tagMenuOpen || chatFilterTag
+                        ? '[background:var(--gh-primary-soft)] [color:var(--gh-primary-text)]'
+                        : '[color:var(--gh-text-secondary)] hover:[background:var(--gh-hover)]'
+                    }`}
+                  >
+                    <TagIcon size={14} />
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={!hasChatFilter}
+                    onClick={() => {
+                      setChatQuery('');
+                      setChatFilterPinned(false);
+                      setChatFilterTag(null);
+                      setTagMenuOpen(false);
+                    }}
+                    aria-label="Clear filters"
+                    className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md transition-colors [color:var(--gh-text-tertiary)] ${
+                      hasChatFilter
+                        ? 'cursor-pointer hover:[background:var(--gh-danger-bg)] hover:[color:var(--gh-danger)]'
+                        : 'pointer-events-none opacity-40'
+                    }`}
+                  >
+                    <ClearIcon size={13} />
+                  </button>
+
+                  {/* Authentic Tag Filter Dropdown (matching Ophel screenshot) */}
+                  {interactive && tagMenuOpen && (
+                    <div className="absolute top-[calc(100%+5px)] right-0 z-20 w-[178px] overflow-hidden rounded-[9px] border [border-color:var(--gh-border)] [background:var(--gh-bg)] shadow-[0_8px_24px_rgba(0,0,0,0.16)]">
+                      <div className="space-y-0.5 p-1">
+                        {CHAT_TAGS.map((tg) => {
+                          const selected = chatFilterTag === tg.id;
+                          return (
+                            <button
+                              key={tg.id}
+                              type="button"
+                              onClick={() => {
+                                setChatFilterTag(selected ? null : tg.id);
+                                setTagMenuOpen(false);
+                              }}
+                              className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-left text-[12.5px] transition-colors ${
+                                selected
+                                  ? 'font-medium [background:var(--gh-primary-soft)] [color:var(--gh-primary-text)]'
+                                  : '[color:var(--gh-text)] hover:[background:var(--gh-hover)]'
+                              }`}
+                            >
+                              <span className="inline-flex items-center gap-2">
+                                <span
+                                  className="h-2.5 w-2.5 shrink-0 rounded-full"
+                                  style={{ backgroundColor: tg.bg }}
+                                  aria-hidden="true"
+                                />
+                                <span>{tg.label}</span>
+                              </span>
+                              {selected && <CheckIcon size={13} color="var(--gh-primary-text)" />}
+                            </button>
+                          );
+                        })}
+                      </div>
+                      <div className="border-t p-1.5 text-center [border-color:var(--gh-border)] [background:var(--gh-bg-secondary)]">
+                        <span className="block py-0.5 text-[12px] font-medium [color:var(--gh-primary-text)]">
+                          {labels.manageTags}
+                        </span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Filter Result Count + Removable Chips */}
+                {hasChatFilter && (
+                  <div className="flex flex-wrap items-center gap-1.5 px-0.5 text-[12px] [color:var(--gh-text-secondary)]">
+                    <span>{labels.resultsCount(totalFilteredChats)}</span>
+                    {chatFilterPinned && (
+                      <button
+                        type="button"
+                        onClick={() => setChatFilterPinned(false)}
+                        className="inline-flex cursor-pointer items-center gap-1 rounded-full border px-2 py-0.5 text-[11.5px] [border-color:var(--gh-border)] [background:var(--gh-bg-secondary)] [color:var(--gh-text)]"
+                      >
+                        <PinIcon size={11} />
+                        <span>{labels.pinnedLabel}</span>
+                        <ClearIcon size={10} />
+                      </button>
+                    )}
+                    {chatFilterTag && chatTagMap[chatFilterTag] && (
+                      <button
+                        type="button"
+                        onClick={() => setChatFilterTag(null)}
+                        className="inline-flex cursor-pointer items-center gap-1 rounded-full border px-2 py-0.5 text-[11.5px] [border-color:var(--gh-border)] [background:var(--gh-bg-secondary)] [color:var(--gh-text)]"
+                      >
+                        <span
+                          className="h-2 w-2 rounded-full"
+                          style={{ backgroundColor: chatTagMap[chatFilterTag].bg }}
+                        />
+                        <span>{chatTagMap[chatFilterTag].label}</span>
+                        <ClearIcon size={10} />
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {/* Rainbow Tinted Folders with Real Ophel Emojis + Solid Tag Pills */}
+              <div className="min-h-0 flex-1 space-y-1.5 overflow-y-auto px-2 py-2 no-scrollbar">
+                {folders.map((folder) => {
+                  const isOpen = hasChatFilter || expandedFolderId === folder.id;
+                  if (hasChatFilter && folder.items.length === 0) return null;
+                  const folderAllSelected =
+                    folder.items.length > 0 && folder.items.every((i) => selectedChatIds[i.id]);
+                  return (
+                    <div key={folder.id} className="space-y-1">
+                      <div
+                        style={{ background: folder.tint }}
+                        className="flex w-full items-center justify-between gap-2 rounded-[8px] px-3 py-2 text-left text-[13.5px] font-medium [color:var(--gh-text)] transition-opacity hover:opacity-95"
+                      >
+                        <div className="flex min-w-0 flex-1 items-center gap-2">
+                          {batchMode && (
+                            <input
+                              type="checkbox"
+                              checked={folderAllSelected}
+                              onChange={() => toggleFolderSelection(folder)}
+                              aria-label={folder.name}
+                              className="h-3.5 w-3.5 shrink-0 cursor-pointer accent-[#4285f4]"
+                            />
+                          )}
+                          <button
+                            type="button"
+                            tabIndex={interactive ? 0 : -1}
+                            aria-expanded={isOpen}
+                            onClick={() => {
+                              if (!interactive || hasChatFilter) return;
+                              setExpandedFolderId((prev) =>
+                                prev === folder.id ? null : folder.id,
+                              );
+                            }}
+                            className={`flex min-w-0 flex-1 items-center justify-between gap-2 text-left ${
+                              interactive ? 'cursor-pointer' : 'pointer-events-none'
+                            }`}
+                          >
+                            <span className="inline-flex min-w-0 items-center gap-2">
+                              <span className="text-[16px] leading-none" aria-hidden="true">
+                                {folder.emoji}
+                              </span>
+                              <span className="truncate">{folder.name}</span>
+                            </span>
+                            <span className="inline-flex shrink-0 items-center gap-1.5 text-[12px] font-normal [color:var(--gh-text-secondary)]">
+                              <span>({folder.items.length})</span>
+                              <MoreHorizontalIcon size={16} />
+                              <ChevronDownIcon
+                                size={13}
+                                style={{
+                                  transform: isOpen ? 'rotate(0deg)' : 'rotate(-90deg)',
+                                  transition: 'transform 0.18s ease',
+                                }}
+                              />
+                            </span>
+                          </button>
+                        </div>
+                      </div>
+
+                      {isOpen && (
+                        <ul className="ml-3 space-y-0.5 border-l pl-2.5 [border-color:var(--gh-border)]">
+                          {folder.items.map((item) => {
+                            const selected = activeChatId === item.id;
+                            const isLocated = locatedChatId === item.id;
+                            const isChecked = !!selectedChatIds[item.id];
+                            return (
+                              <li key={item.id}>
+                                <button
+                                  type="button"
+                                  tabIndex={interactive ? 0 : -1}
+                                  onClick={() => {
+                                    if (!interactive) return;
+                                    if (batchMode) {
+                                      toggleChatSelection(item.id);
+                                      return;
+                                    }
+                                    setActiveChatId(item.id);
+                                    handleSelectNode(item.docKey);
+                                  }}
+                                  className={`flex w-full items-center justify-between gap-2 rounded-[7px] px-2 py-1.5 text-left text-[12.5px] transition-colors ${
+                                    interactive ? 'cursor-pointer' : 'pointer-events-none'
+                                  } ${isLocated ? 'ophel-locate-highlight' : ''} ${
+                                    selected && !batchMode
+                                      ? 'font-medium [background:var(--gh-primary-soft)] [color:var(--gh-primary-text)]'
+                                      : '[color:var(--gh-text)] hover:[background:var(--gh-hover)]'
+                                  }`}
+                                >
+                                  <span className="flex min-w-0 items-center gap-1.5">
+                                    {batchMode && (
+                                      <input
+                                        type="checkbox"
+                                        readOnly
+                                        tabIndex={-1}
+                                        checked={isChecked}
+                                        className="pointer-events-none h-3.5 w-3.5 shrink-0 accent-[#4285f4]"
+                                      />
+                                    )}
+                                    {item.pinned && (
+                                      <PinIcon size={12} color="var(--gh-primary-text)" />
+                                    )}
+                                    <span className="truncate">{item.title}</span>
+                                  </span>
+                                  {item.tags.length > 0 && (
+                                    <span className="flex shrink-0 items-center gap-1">
+                                      {item.tags.slice(0, 2).map((tagId) => {
+                                        const tg = chatTagMap[tagId];
+                                        if (!tg) return null;
+                                        return (
+                                          <span
+                                            key={tagId}
+                                            style={{ backgroundColor: tg.bg, color: tg.text }}
+                                            className="rounded-[4px] px-1.5 py-[2px] text-[10.5px] font-medium leading-[1.2]"
+                                          >
+                                            {tg.label}
+                                          </span>
+                                        );
+                                      })}
+                                    </span>
+                                  )}
+                                </button>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Authentic Ophel Batch Mode Action Bar */}
+              {interactive && batchMode && (
+                <div className="flex shrink-0 items-center justify-between gap-2 border-t px-3 py-1.5 [border-color:var(--gh-border)] [background:var(--gh-bg-secondary)]">
+                  <span className="text-[12px] font-medium tabular-nums [color:var(--gh-text-secondary)]">
+                    {labels.batchSelected(selectedCount)}
+                  </span>
+                  <div className="flex items-center gap-0.5">
+                    <button
+                      type="button"
+                      disabled={selectedCount === 0}
+                      title={labels.batchPinTitle}
+                      aria-label={labels.batchPinTitle}
+                      onClick={handleBatchPin}
+                      className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md transition-colors [color:var(--gh-text-secondary)] hover:[background:var(--gh-hover)] hover:[color:var(--gh-text)] disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      <PinIcon size={14} />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={selectedCount === 0}
+                      title={labels.batchMoveTitle}
+                      aria-label={labels.batchMoveTitle}
+                      onClick={handleBatchMove}
+                      className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md transition-colors [color:var(--gh-text-secondary)] hover:[background:var(--gh-hover)] hover:[color:var(--gh-text)] disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      <FolderMoveIcon size={15} />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={selectedCount === 0}
+                      title={labels.batchTagTitle}
+                      aria-label={labels.batchTagTitle}
+                      onClick={handleBatchTag}
+                      className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md transition-colors [color:var(--gh-text-secondary)] hover:[background:var(--gh-hover)] hover:[color:var(--gh-text)] disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      <TagIcon size={14} />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={selectedCount === 0}
+                      title={labels.batchDeleteTitle}
+                      aria-label={labels.batchDeleteTitle}
+                      onClick={handleBatchDelete}
+                      className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md transition-colors [color:var(--gh-danger)] hover:[background:var(--gh-danger-bg)] disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      <DeleteIcon size={14} />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={labels.cancel}
+                      onClick={() => {
+                        setBatchMode(false);
+                        setSelectedChatIds({});
+                      }}
+                      className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md transition-colors [color:var(--gh-text-secondary)] hover:[background:var(--gh-hover)] hover:[color:var(--gh-text)]"
+                    >
+                      <ClearIcon size={14} />
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
+          {/* ── TAB 3: AUTHENTIC PROMPTS TAB ── */}
           {activeTab === 'prompts' && (
-            <div className="flex flex-1 flex-col gap-2.5 p-3">
-              {PROMPTS_DATA[locale].map((prompt) => {
-                const isQueued = copiedPrompt === prompt.title;
-                return (
-                  <div key={prompt.title} className="rounded-[9px] p-3 [background:var(--w-soft)]">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[12.5px] font-medium [color:var(--w-title)]">
-                        {prompt.title}
-                      </span>
-                      <button
-                        type="button"
-                        tabIndex={interactive ? 0 : -1}
-                        onClick={() => {
-                          if (!interactive) return;
-                          setCopiedPrompt(prompt.title);
-                          window.setTimeout(() => setCopiedPrompt(null), 1600);
-                        }}
-                        className={`inline-flex h-6 items-center gap-1 rounded-md px-2 text-[12px] font-medium transition-colors ${
-                          interactive ? 'cursor-pointer' : 'pointer-events-none'
-                        } ${
-                          isQueued
-                            ? '[background:var(--w-accent-tint)] [color:var(--w-accent)]'
-                            : '[background:var(--w-bg)] [color:var(--w-muted)] hover:[color:var(--w-title)]'
-                        }`}
-                      >
-                        {isQueued && <Check className="h-3 w-3" aria-hidden="true" />}
-                        <span>{isQueued ? labels.queued : labels.queueBtn}</span>
-                      </button>
-                    </div>
-                    <p className="mt-1.5 line-clamp-2 text-[12px] leading-relaxed [color:var(--w-muted)]">
-                      {prompt.body}
-                    </p>
-                    <div className="mt-2 flex flex-wrap gap-1">
-                      {prompt.vars.map((v) => (
-                        <span
-                          key={v}
-                          className="rounded px-1.5 py-0.5 font-mono text-[12px] [background:var(--w-accent-tint)] [color:var(--w-accent)]"
-                        >
-                          {v}
-                        </span>
-                      ))}
-                    </div>
+            <div className="relative flex min-h-0 flex-1 flex-col">
+              {/* Row 1: Concave Single/Chain Toggle + Search + ImportIcon */}
+              <div
+                className={`shrink-0 px-2.5 py-2 [background:var(--gh-bg)] ${
+                  promptView === 'chain' ? 'border-b [border-color:var(--gh-border)]' : ''
+                }`}
+              >
+                <div className="flex items-center gap-1.5">
+                  <div
+                    className="inline-flex h-[30px] shrink-0 items-center gap-0.5 rounded-lg p-[3px]"
+                    style={{ background: 'var(--gh-switch-track)' }}
+                  >
+                    <button
+                      type="button"
+                      tabIndex={interactive ? 0 : -1}
+                      onClick={() => interactive && setPromptView('single')}
+                      className={`h-6 min-w-[40px] rounded-[6px] px-2 text-[12px] font-semibold transition-all ${
+                        interactive ? 'cursor-pointer' : 'pointer-events-none'
+                      } ${
+                        promptView === 'single'
+                          ? '[background:var(--gh-switch-active)] [color:var(--gh-text)] shadow-[0_1px_2px_rgba(0,0,0,0.1)]'
+                          : '[color:var(--gh-text-secondary)] hover:[color:var(--gh-text)]'
+                      }`}
+                    >
+                      {labels.promptSingle}
+                    </button>
+                    <button
+                      type="button"
+                      tabIndex={interactive ? 0 : -1}
+                      onClick={() => {
+                        if (!interactive) return;
+                        setPromptView('chain');
+                        setPlatformMenuOpen(false);
+                      }}
+                      className={`h-6 min-w-[40px] rounded-[6px] px-2 text-[12px] font-semibold transition-all ${
+                        interactive ? 'cursor-pointer' : 'pointer-events-none'
+                      } ${
+                        promptView === 'chain'
+                          ? '[background:var(--gh-switch-active)] [color:var(--gh-text)] shadow-[0_1px_2px_rgba(0,0,0,0.1)]'
+                          : '[color:var(--gh-text-secondary)] hover:[color:var(--gh-text)]'
+                      }`}
+                    >
+                      {labels.promptChain}
+                    </button>
                   </div>
-                );
-              })}
+
+                  <div className="flex h-[30px] min-w-0 flex-1 items-center gap-1.5 rounded-lg px-2.5 text-[12.5px] [background:var(--gh-bg-tertiary)]">
+                    <SearchIcon size={14} color="var(--gh-text-tertiary)" />
+                    {interactive ? (
+                      <input
+                        type="text"
+                        value={promptQuery}
+                        onChange={(e) => setPromptQuery(e.target.value)}
+                        placeholder={
+                          promptView === 'single' ? labels.promptSearch : labels.chainSearch
+                        }
+                        aria-label={labels.promptSearch}
+                        className="w-full min-w-0 bg-transparent text-[12.5px] outline-none [color:var(--gh-text)] placeholder:[color:var(--gh-text-tertiary)]"
+                      />
+                    ) : (
+                      <span className="truncate [color:var(--gh-text-tertiary)]">
+                        {labels.promptSearch}
+                      </span>
+                    )}
+                  </div>
+
+                  <span
+                    className="inline-flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-lg [color:var(--gh-text-secondary)]"
+                    aria-hidden="true"
+                  >
+                    <ImportIcon size={15} />
+                  </span>
+                </div>
+              </div>
+
+              {/* Row 2 (Single view): Category Chips + Platform Filter / Recent / Settings */}
+              {promptView === 'single' && (
+                <div className="flex shrink-0 items-center border-b [border-color:var(--gh-border)] [background:var(--gh-bg)]">
+                  <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto py-1.5 pr-1 pl-2.5 no-scrollbar">
+                    {[
+                      { id: 'all', label: labels.allCategory },
+                      ...labels.categories.map((c) => ({ id: c, label: c })),
+                    ].map((cat) => {
+                      const active = promptCategory === cat.id;
+                      return (
+                        <button
+                          key={cat.id}
+                          type="button"
+                          tabIndex={interactive ? 0 : -1}
+                          onClick={() => interactive && setPromptCategory(cat.id)}
+                          className={`shrink-0 rounded-full px-2.5 py-1 text-[12px] font-medium leading-none transition-colors ${
+                            interactive ? 'cursor-pointer' : 'pointer-events-none'
+                          } ${
+                            active
+                              ? '[background:var(--gh-primary-soft)] [color:var(--gh-primary-text)]'
+                              : '[background:var(--gh-bg-tertiary)] [color:var(--gh-text-secondary)] hover:[color:var(--gh-text)]'
+                          }`}
+                        >
+                          {cat.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="relative flex shrink-0 items-center gap-0.5 border-l px-1.5 py-1 [border-color:var(--gh-border)]">
+                    <button
+                      type="button"
+                      tabIndex={interactive ? 0 : -1}
+                      title={labels.platformFilterTitle}
+                      aria-label={labels.platformFilterTitle}
+                      aria-expanded={platformMenuOpen}
+                      onClick={() => interactive && setPlatformMenuOpen((v) => !v)}
+                      className={`inline-flex h-7 w-7 items-center justify-center rounded-lg transition-colors ${
+                        interactive
+                          ? 'cursor-pointer hover:[background:var(--gh-hover)]'
+                          : 'pointer-events-none'
+                      }`}
+                    >
+                      {activePlatformObj ? (
+                        <img
+                          src={activePlatformObj.icon}
+                          alt=""
+                          width="16"
+                          height="16"
+                          className={`h-4 w-4 rounded-[3px] object-contain ${
+                            activePlatformObj.invertOnDark ? 'icon-invert-on-dark' : ''
+                          }`}
+                        />
+                      ) : (
+                        <GlobeIcon size={16} color="var(--gh-text-secondary)" />
+                      )}
+                    </button>
+
+                    <button
+                      type="button"
+                      tabIndex={interactive ? 0 : -1}
+                      title={labels.recentCategory}
+                      aria-label={labels.recentCategory}
+                      aria-pressed={promptCategory === '__recent__'}
+                      onClick={() =>
+                        interactive &&
+                        setPromptCategory((curr) => (curr === '__recent__' ? 'all' : '__recent__'))
+                      }
+                      className={`inline-flex h-7 w-7 items-center justify-center rounded-lg transition-colors ${
+                        interactive ? 'cursor-pointer' : 'pointer-events-none'
+                      } ${
+                        promptCategory === '__recent__'
+                          ? '[background:var(--gh-primary-soft)] [color:var(--gh-primary-text)]'
+                          : '[color:var(--gh-text-secondary)] hover:[background:var(--gh-hover)]'
+                      }`}
+                    >
+                      <TimeIcon size={16} />
+                    </button>
+
+                    <span
+                      className="inline-flex h-7 w-7 items-center justify-center rounded-lg [color:var(--gh-text-secondary)]"
+                      aria-hidden="true"
+                    >
+                      <SettingsIcon size={16} />
+                    </span>
+
+                    {/* Authentic Ophel Platform Filter Dropdown */}
+                    {interactive && platformMenuOpen && (
+                      <div className="absolute top-[calc(100%+6px)] right-1 z-20 w-[212px] overflow-hidden rounded-[10px] border p-1.5 [border-color:var(--gh-border)] [background:var(--gh-bg)] shadow-[0_8px_24px_rgba(0,0,0,0.16)]">
+                        <div className="mb-1 border-b px-2 pb-1.5 text-[12px] font-semibold [border-color:var(--gh-border)] [color:var(--gh-text-secondary)]">
+                          {labels.platformFilterTitle}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setPromptPlatform('deepseek');
+                            setPlatformMenuOpen(false);
+                          }}
+                          className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-[7px] px-2 py-1.5 text-left text-[12.5px] ${
+                            promptPlatform === 'deepseek'
+                              ? 'font-medium [background:var(--gh-hover)] [color:var(--gh-text)]'
+                              : '[color:var(--gh-text)] hover:[background:var(--gh-hover)]'
+                          }`}
+                        >
+                          <span className="inline-flex min-w-0 items-center gap-2">
+                            <img
+                              src="/icons/deepseek.svg"
+                              alt=""
+                              width="16"
+                              height="16"
+                              className="h-4 w-4 shrink-0"
+                            />
+                            <span className="truncate">
+                              {labels.currentPlatformPrefix} · DeepSeek
+                            </span>
+                          </span>
+                          {promptPlatform === 'deepseek' && (
+                            <CheckIcon size={14} color="var(--gh-primary-text)" />
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setPromptPlatform('all');
+                            setPlatformMenuOpen(false);
+                          }}
+                          className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-[7px] px-2 py-1.5 text-left text-[12.5px] ${
+                            promptPlatform === 'all'
+                              ? 'font-medium [background:var(--gh-hover)] [color:var(--gh-text)]'
+                              : '[color:var(--gh-text)] hover:[background:var(--gh-hover)]'
+                          }`}
+                        >
+                          <span className="inline-flex items-center gap-2">
+                            <GlobeIcon size={16} color="var(--gh-text-secondary)" />
+                            <span>{labels.allPlatforms}</span>
+                          </span>
+                          {promptPlatform === 'all' && (
+                            <CheckIcon size={14} color="var(--gh-primary-text)" />
+                          )}
+                        </button>
+                        <div className="my-1 h-px [background:var(--gh-border)]" />
+                        {PROMPT_PLATFORMS.filter((p) => p.id !== 'deepseek').map((pl) => (
+                          <button
+                            key={pl.id}
+                            type="button"
+                            onClick={() => {
+                              setPromptPlatform(pl.id);
+                              setPlatformMenuOpen(false);
+                            }}
+                            className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-[7px] px-2 py-1.5 text-left text-[12.5px] ${
+                              promptPlatform === pl.id
+                                ? 'font-medium [background:var(--gh-hover)] [color:var(--gh-text)]'
+                                : '[color:var(--gh-text)] hover:[background:var(--gh-hover)]'
+                            }`}
+                          >
+                            <span className="inline-flex items-center gap-2">
+                              <img
+                                src={pl.icon}
+                                alt=""
+                                width="16"
+                                height="16"
+                                className={`h-4 w-4 shrink-0 rounded-[3px] object-contain ${
+                                  pl.invertOnDark ? 'icon-invert-on-dark' : ''
+                                }`}
+                              />
+                              <span>{pl.name}</span>
+                            </span>
+                            {promptPlatform === pl.id && (
+                              <CheckIcon size={14} color="var(--gh-primary-text)" />
+                            )}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* Prompt / Chain Cards */}
+              <div className="min-h-0 flex-1 space-y-2 overflow-y-auto p-2 no-scrollbar">
+                {promptView === 'single'
+                  ? prompts.map((prompt) => {
+                      const isPinned = !!pinnedPrompts[prompt.id];
+                      const isSelected = selectedPromptId === prompt.id;
+                      const isPreviewing = previewPromptId === prompt.id;
+                      return (
+                        <div
+                          key={prompt.id}
+                          data-active={isSelected || isPreviewing ? 'true' : undefined}
+                          onClick={() => {
+                            if (!interactive) return;
+                            setSelectedPromptId(prompt.id);
+                            handleInsertPrompt(prompt.title);
+                          }}
+                          className={`ophel-prompt-card relative rounded-[8px] border p-3 transition-colors ${
+                            interactive ? 'cursor-pointer' : ''
+                          } ${
+                            isSelected || isPreviewing
+                              ? '[border-color:var(--gh-primary)] [background:var(--gh-bg)]'
+                              : '[border-color:var(--gh-border)] [background:var(--gh-bg)] hover:[border-color:var(--gh-primary)]'
+                          }`}
+                        >
+                          {/* Header row: Title + { } varCount badge on left; Globe + Category on right */}
+                          <div className="mb-1.5 flex items-center justify-between gap-2">
+                            <div className="flex min-w-0 items-center gap-1.5">
+                              <span className="truncate text-[13.5px] font-semibold [color:var(--gh-text)]">
+                                {prompt.title}
+                              </span>
+                              <span className="inline-flex h-[18px] shrink-0 items-center gap-0.5 rounded-full px-1.5 text-[11px] leading-none tabular-nums [background:var(--gh-bg-tertiary)] [color:var(--gh-text-secondary)]">
+                                <VariableIcon size={11} />
+                                <span>{prompt.varCount}</span>
+                              </span>
+                            </div>
+
+                            <div className="inline-flex shrink-0 items-center gap-1.5">
+                              <GlobeIcon size={14} color="var(--gh-text-secondary)" />
+                              <span className="rounded-[4px] px-1.5 py-[2px] text-[11.5px] [background:var(--gh-bg-tertiary)] [color:var(--gh-text-secondary)]">
+                                {prompt.category}
+                              </span>
+                            </div>
+                          </div>
+
+                          <p className="m-0 line-clamp-2 text-[12.5px] leading-[1.55] [color:var(--gh-text-secondary)]">
+                            {prompt.summary}
+                          </p>
+
+                          {/* Exact Ophel Hover Action Toolbar: Pin | Eye | Copy | More | Edit | Delete(red) */}
+                          <div className="ophel-prompt-actions absolute top-2 right-2 flex items-center gap-0.5 rounded-r-[6px]">
+                            <button
+                              type="button"
+                              tabIndex={interactive ? 0 : -1}
+                              title={isPinned ? labels.unpinAction : labels.pinAction}
+                              aria-label={isPinned ? labels.unpinAction : labels.pinAction}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                if (!interactive) return;
+                                setPinnedPrompts((prev) => ({
+                                  ...prev,
+                                  [prompt.id]: !prev[prompt.id],
+                                }));
+                              }}
+                              className={`inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[5px] transition-colors ${
+                                isPinned
+                                  ? '[background:var(--gh-primary-soft)] [color:var(--gh-primary-text)]'
+                                  : '[color:var(--gh-text-secondary)] hover:[background:var(--gh-hover)]'
+                              }`}
+                            >
+                              <PinIcon size={14} filled={isPinned} />
+                            </button>
+
+                            <button
+                              type="button"
+                              tabIndex={interactive ? 0 : -1}
+                              title={labels.previewAction}
+                              aria-label={labels.previewAction}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                if (!interactive) return;
+                                setSelectedPromptId(prompt.id);
+                                setPreviewPromptId(isPreviewing ? null : prompt.id);
+                              }}
+                              className={`inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[5px] transition-colors ${
+                                isPreviewing
+                                  ? '[background:var(--gh-primary-soft)] [color:var(--gh-primary-text)]'
+                                  : '[color:var(--gh-text-secondary)] hover:[background:var(--gh-hover)]'
+                              }`}
+                            >
+                              <EyeIcon size={14} />
+                            </button>
+
+                            <button
+                              type="button"
+                              tabIndex={interactive ? 0 : -1}
+                              title={labels.copyAction}
+                              aria-label={labels.copyAction}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                if (!interactive) return;
+                                showToastMessage(labels.copiedToast(prompt.title));
+                              }}
+                              className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[5px] transition-colors [color:var(--gh-text-secondary)] hover:[background:var(--gh-hover)]"
+                            >
+                              <CopyIcon size={14} />
+                            </button>
+
+                            <span
+                              className="inline-flex h-6 w-6 items-center justify-center rounded-[5px] [color:var(--gh-text-secondary)]"
+                              aria-hidden="true"
+                            >
+                              <MoreHorizontalIcon size={14} />
+                            </span>
+
+                            <span
+                              className="inline-flex h-6 w-6 items-center justify-center rounded-[5px] [color:var(--gh-text-secondary)]"
+                              aria-hidden="true"
+                            >
+                              <EditIcon size={14} />
+                            </span>
+
+                            <span
+                              className="inline-flex h-6 w-6 items-center justify-center rounded-[5px] [color:var(--gh-danger)]"
+                              aria-hidden="true"
+                            >
+                              <DeleteIcon size={14} />
+                            </span>
+                          </div>
+                        </div>
+                      );
+                    })
+                  : chains.map((chain) => (
+                      <div
+                        key={chain.id}
+                        className="rounded-[8px] border p-2.5 transition-colors [border-color:var(--gh-border)] [background:var(--gh-bg)] hover:[border-color:var(--gh-primary)]"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="inline-flex min-w-0 items-center gap-1.5">
+                            <span className="text-[14px] leading-none" aria-hidden="true">
+                              {chain.emoji}
+                            </span>
+                            <span className="truncate text-[13px] font-semibold [color:var(--gh-text)]">
+                              {chain.title}
+                            </span>
+                          </span>
+                          <button
+                            type="button"
+                            tabIndex={interactive ? 0 : -1}
+                            onClick={() => handleInsertPrompt(chain.title, true)}
+                            className={`inline-flex h-6 shrink-0 items-center gap-1 rounded-md px-2 text-[12px] font-medium [background:var(--gh-primary-soft)] [color:var(--gh-primary-text)] ${
+                              interactive
+                                ? 'cursor-pointer hover:opacity-85'
+                                : 'pointer-events-none'
+                            }`}
+                          >
+                            <PromptQueueIcon size={13} />
+                            <span>{locale === 'zh' ? '运行' : 'Run'}</span>
+                          </button>
+                        </div>
+                        <div className="mt-1.5 flex items-center gap-2 font-mono text-[11.5px] [color:var(--gh-text-tertiary)]">
+                          <span>{labels.stepsCount(chain.steps.length)}</span>
+                          <span aria-hidden="true">·</span>
+                          <span>{labels.varsCount(chain.varCount)}</span>
+                        </div>
+                        <ul className="mt-1.5 space-y-0.5 text-[12px] [color:var(--gh-text-secondary)]">
+                          {chain.steps.map((step) => (
+                            <li key={step} className="truncate">
+                              {step}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+              </div>
+
+              {/* Authentic Bottom "+ 添加提示词" full-width outlined button */}
+              <div className="shrink-0 px-2 pt-1.5 pb-2 [background:var(--gh-bg)]">
+                <button
+                  type="button"
+                  tabIndex={interactive ? 0 : -1}
+                  onClick={() =>
+                    interactive && setPreviewPromptId(PROMPTS_DATA[locale][0]?.id ?? null)
+                  }
+                  className={`flex h-9 w-full items-center justify-center gap-1.5 rounded-[8px] border text-[13px] font-medium transition-colors [border-color:var(--gh-border)] [background:var(--gh-bg)] [color:var(--gh-primary-text)] hover:[background:var(--gh-bg-secondary)] ${
+                    interactive ? 'cursor-pointer' : 'pointer-events-none'
+                  }`}
+                >
+                  <PlusIcon size={14} />
+                  <span>{promptView === 'single' ? labels.addPrompt : labels.addChain}</span>
+                </button>
+              </div>
             </div>
           )}
+
+          {/* 3. Shared Authentic Ophel Panel Footer: ↑ 顶部 | ⚓ | ↓ 底部 */}
+          <div className="grid shrink-0 grid-cols-3 items-center border-t px-3 py-2 [border-color:var(--gh-border)] [background:var(--gh-bg)]">
+            <button
+              type="button"
+              tabIndex={interactive ? 0 : -1}
+              onClick={() => handleSelectNode('q1')}
+              className={`inline-flex h-8 items-center justify-center gap-1.5 rounded-lg text-[12.5px] font-medium transition-colors [color:var(--gh-text-secondary)] hover:[background:var(--gh-hover)] hover:[color:var(--gh-text)] ${
+                interactive ? 'cursor-pointer' : 'pointer-events-none'
+              }`}
+            >
+              <ScrollTopIcon size={14} />
+              <span>{labels.top}</span>
+            </button>
+
+            <button
+              type="button"
+              tabIndex={interactive ? 0 : -1}
+              onClick={handleAnchorReturn}
+              title={labels.anchorTitle}
+              aria-label={labels.anchorTitle}
+              className={`ophel-anchor-btn mx-auto inline-flex h-8 w-10 items-center justify-center rounded-lg transition-colors [color:var(--gh-text-secondary)] hover:[background:var(--gh-hover)] hover:[color:var(--gh-primary-text)] ${
+                interactive ? 'cursor-pointer' : 'pointer-events-none'
+              }`}
+            >
+              <span className="ophel-anchor-icon inline-flex items-center justify-center">
+                <AnchorIcon size={15} />
+              </span>
+            </button>
+
+            <button
+              type="button"
+              tabIndex={interactive ? 0 : -1}
+              onClick={() => handleSelectNode('runbook')}
+              className={`inline-flex h-8 items-center justify-center gap-1.5 rounded-lg text-[12.5px] font-medium transition-colors [color:var(--gh-text-secondary)] hover:[background:var(--gh-hover)] hover:[color:var(--gh-text)] ${
+                interactive ? 'cursor-pointer' : 'pointer-events-none'
+              }`}
+            >
+              <ScrollBottomIcon size={14} />
+              <span>{labels.bottom}</span>
+            </button>
+          </div>
         </aside>
       </div>
+
+      {/* Authentic Two-Level Ophel Export Modal (Export Dialog -> Image Export Studio) */}
+      {interactive && exportModalMode && (
+        <WorkspaceExportModal
+          mode={exportModalMode}
+          locale={locale}
+          onModeChange={setExportModalMode}
+          onClose={() => setExportModalMode(null)}
+          onComplete={(msg) => {
+            setExportModalMode(null);
+            showToastMessage(msg);
+          }}
+        />
+      )}
+
+      {/* Authentic Ophel New Folder Modal */}
+      {interactive && newFolderOpen && (
+        <div
+          onClick={() => setNewFolderOpen(false)}
+          className="absolute inset-0 z-30 flex items-center justify-center bg-black/35 p-4 backdrop-blur-[1.5px]"
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={labels.newFolderTitle}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-[332px] overflow-hidden rounded-[12px] border p-4 [border-color:var(--gh-border)] [background:var(--gh-bg)] shadow-[0_18px_48px_rgba(0,0,0,0.24)]"
+          >
+            <div className="mb-3 text-[15px] font-semibold [color:var(--gh-text)]">
+              {labels.newFolderTitle}
+            </div>
+
+            <div className="space-y-2.5">
+              <div className="space-y-1.5">
+                <div className="text-[12px] font-medium [color:var(--gh-text-secondary)]">
+                  {labels.folderIconLabel}
+                </div>
+                <div className="flex items-center gap-2 rounded-lg border px-2.5 py-1.5 [border-color:var(--gh-border)] [background:var(--gh-bg-secondary)]">
+                  <span className="text-[12px] [color:var(--gh-text-secondary)]">
+                    {labels.customIconLabel}
+                  </span>
+                  <span className="inline-flex h-6 min-w-[44px] items-center justify-center rounded-md border text-[15px] [border-color:var(--gh-border)] [background:var(--gh-bg)]">
+                    {newFolderEmoji}
+                  </span>
+                </div>
+                <div className="grid grid-cols-8 gap-1 pt-0.5">
+                  {PRESET_FOLDER_EMOJIS.map((em) => {
+                    const active = newFolderEmoji === em;
+                    return (
+                      <button
+                        key={em}
+                        type="button"
+                        onClick={() => setNewFolderEmoji(em)}
+                        className={`flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-[15px] transition-colors ${
+                          active
+                            ? 'border [border-color:var(--gh-primary)] [background:var(--gh-primary-soft)]'
+                            : 'hover:[background:var(--gh-hover)]'
+                        }`}
+                      >
+                        {em}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <label
+                  htmlFor="ophel-new-folder-name"
+                  className="block text-[12px] font-medium [color:var(--gh-text-secondary)]"
+                >
+                  {labels.folderNameLabel}
+                </label>
+                <input
+                  id="ophel-new-folder-name"
+                  type="text"
+                  value={newFolderName}
+                  onChange={(e) => setNewFolderName(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') handleCreateFolder();
+                  }}
+                  placeholder={labels.folderNamePlaceholder}
+                  className="h-9 w-full rounded-lg border px-3 text-[13px] outline-none [border-color:var(--gh-border)] [background:var(--gh-bg)] [color:var(--gh-text)] placeholder:[color:var(--gh-text-tertiary)] focus:[border-color:var(--gh-primary)] focus:ring-2 focus:ring-[#4285f4]/20"
+                />
+              </div>
+            </div>
+
+            <div className="mt-4 flex items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setNewFolderOpen(false)}
+                className="inline-flex h-8 cursor-pointer items-center rounded-lg border px-3.5 text-[12.5px] font-medium transition-colors [border-color:var(--gh-border)] [background:var(--gh-bg)] [color:var(--gh-text)] hover:[background:var(--gh-hover)]"
+              >
+                {labels.cancel}
+              </button>
+              <button
+                type="button"
+                disabled={!newFolderName.trim()}
+                onClick={handleCreateFolder}
+                className="inline-flex h-8 cursor-pointer items-center rounded-lg px-4 text-[12.5px] font-medium transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-45 [background:var(--gh-primary)] [color:var(--gh-text-on-primary)]"
+              >
+                {labels.confirm}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

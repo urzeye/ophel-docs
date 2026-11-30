@@ -1001,6 +1001,155 @@ section[id] {
   display: none;
 }
 
+/* ─── Authentic Ophel Panel Theme Tokens (google-gradient light / classic-dark dark) ─── */
+.ophel-panel-surface {
+  --gh-bg: #ffffff;
+  --gh-bg-secondary: #f9fafb;
+  --gh-bg-tertiary: #f3f4f6;
+  --gh-text: #1f2937;
+  --gh-text-secondary: #6b7280;
+  --gh-text-tertiary: #8d94a1;
+  --gh-text-on-primary: #ffffff;
+  --gh-border: #e5e7eb;
+  --gh-hover: #f3f4f6;
+  --gh-primary: #4285f4;
+  --gh-primary-text: #4285f4;
+  --gh-secondary: #34a853;
+  --gh-sparkle-start: #4285f4;
+  --gh-sparkle-end: #34a853;
+  --gh-danger: #ef4444;
+  --gh-danger-bg: #fef2f2;
+  --gh-header-bg: linear-gradient(135deg, #f0f5ff 0%, #eefaf3 100%);
+  --gh-tab-rail-bg: rgba(249, 250, 251, 0.92);
+  --gh-user-query-bg: rgba(66, 133, 244, 0.08);
+  --gh-user-query-hover: rgba(66, 133, 244, 0.13);
+  --gh-outline-sync-bg: rgba(52, 211, 153, 0.12);
+  --gh-outline-sync-border: #10b981;
+  --gh-locate-bg: rgba(16, 185, 129, 0.22);
+  --gh-locate-border: #10b981;
+  --gh-locate-shadow: rgba(16, 185, 129, 0.45);
+  --gh-slider-dot-bg: #d1d5db;
+  --gh-badge-bg: #ffffff;
+  --gh-badge-text: #4b5563;
+  --gh-badge-border: #e5e7eb;
+  --gh-badge-shadow: #ffffff;
+  --gh-primary-soft: rgba(66, 133, 244, 0.11);
+  --gh-primary-border: rgba(66, 133, 244, 0.2);
+  --gh-var-bg: #dbeafe;
+  --gh-var-text: #2563eb;
+  --gh-switch-track: rgba(31, 41, 55, 0.06);
+  --gh-switch-active: #ffffff;
+  --gh-folder-default: #e0f2fe;
+  --gh-folder-1: #fdf2f8;
+  --gh-folder-2: #eff6ff;
+  --gh-folder-3: #ecfdf5;
+  --gh-code-bg: #f6f8fa;
+  --gh-chat-bubble-bg: #f3f4f6;
+}
+
+[data-theme='dark'] .ophel-panel-surface:not([data-forced-theme='light']),
+.ophel-panel-surface[data-forced-theme='dark'] {
+  --gh-bg: #1e1e1e;
+  --gh-bg-secondary: #141414;
+  --gh-bg-tertiary: #262626;
+  --gh-text: #e3e3e3;
+  --gh-text-secondary: #a0a0a0;
+  --gh-text-tertiary: #757c87;
+  --gh-text-on-primary: #ffffff;
+  --gh-border: #333333;
+  --gh-hover: #262626;
+  --gh-primary: #4285f4;
+  --gh-primary-text: #8ab4f8;
+  --gh-secondary: #81c995;
+  --gh-sparkle-start: #8ab4f8;
+  --gh-sparkle-end: #81c995;
+  --gh-danger: #f87171;
+  --gh-danger-bg: rgba(239, 68, 68, 0.14);
+  --gh-header-bg: linear-gradient(135deg, #232429 0%, #1e1e1e 100%);
+  --gh-tab-rail-bg: #18181b;
+  --gh-user-query-bg: rgba(66, 133, 244, 0.16);
+  --gh-user-query-hover: rgba(66, 133, 244, 0.24);
+  --gh-outline-sync-bg: rgba(16, 185, 129, 0.16);
+  --gh-outline-sync-border: #10b981;
+  --gh-locate-bg: rgba(52, 211, 153, 0.28);
+  --gh-locate-border: #34d399;
+  --gh-locate-shadow: rgba(52, 211, 153, 0.52);
+  --gh-slider-dot-bg: #4b5563;
+  --gh-badge-bg: #374151;
+  --gh-badge-text: #e5e7eb;
+  --gh-badge-border: #4b5563;
+  --gh-badge-shadow: #1e1e1e;
+  --gh-primary-soft: rgba(66, 133, 244, 0.18);
+  --gh-primary-border: rgba(138, 180, 248, 0.28);
+  --gh-var-bg: rgba(96, 165, 250, 0.22);
+  --gh-var-text: #93c5fd;
+  --gh-switch-track: rgba(255, 255, 255, 0.08);
+  --gh-switch-active: #2e2f34;
+  --gh-folder-default: rgba(66, 133, 244, 0.16);
+  --gh-folder-1: rgba(244, 114, 182, 0.16);
+  --gh-folder-2: rgba(96, 165, 250, 0.16);
+  --gh-folder-3: rgba(52, 211, 153, 0.16);
+  --gh-code-bg: #16181c;
+  --gh-chat-bubble-bg: #26272b;
+}
+
+.ophel-panel-surface[data-forced-theme='dark'] .icon-invert-on-dark {
+  filter: brightness(0) invert(1);
+}
+
+.ophel-panel-surface[data-forced-theme='light'] .icon-invert-on-dark {
+  filter: none;
+}
+
+.ophel-anchor-btn:hover .ophel-anchor-icon {
+  transform: rotate(360deg) scale(1.12);
+}
+
+.ophel-anchor-icon {
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ophel-prompt-card .ophel-prompt-actions {
+  opacity: 0;
+  pointer-events: none;
+  background: linear-gradient(to right, transparent, var(--gh-bg) 16px);
+  padding-left: 16px;
+  transition: opacity 0.14s ease;
+}
+
+.ophel-prompt-card:hover .ophel-prompt-actions,
+.ophel-prompt-card:focus-within .ophel-prompt-actions,
+.ophel-prompt-card[data-active='true'] .ophel-prompt-actions {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@keyframes ophel-locate-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 var(--gh-locate-shadow);
+  }
+  50% {
+    box-shadow: 0 0 0 4px var(--gh-locate-shadow);
+  }
+}
+
+.ophel-locate-highlight {
+  background: var(--gh-locate-bg) !important;
+  box-shadow: inset 0 0 0 1.5px var(--gh-locate-border);
+  animation: ophel-locate-pulse 0.6s ease-in-out 2;
+}
+
+@keyframes ophel-sync-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ophel-sync-spinning {
+  animation: ophel-sync-spin 0.65s linear infinite;
+}
+
 /* ─── Reduced Motion ─── */
 @media (prefers-reduced-motion: reduce) {
   html {
