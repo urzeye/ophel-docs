@@ -22,7 +22,6 @@ export const SCRIPTCAT_URL = 'https://scriptcat.org/script-show-page/6519';
 
 const en = {
   nav: {
-    features: 'Live Demo',
     platforms: 'Sites',
     reviews: 'Reviews',
     reviewsHref: '/#reviews',
@@ -30,6 +29,8 @@ const en = {
     changelogHref: '/changelog/',
     docs: 'Docs',
     docsHref: 'https://ophel.app/docs',
+    sponsor: 'Sponsor',
+    sponsorHref: '/sponsor/',
     githubHref: 'https://github.com/urzeye/ophel',
     githubAriaLabel: 'View Ophel on GitHub',
     install: 'Install',
@@ -145,6 +146,8 @@ const en = {
       githubHref: 'https://github.com/urzeye/ophel',
       issue: 'Report an Issue',
       issueHref: 'https://github.com/urzeye/ophel/issues',
+      sponsor: 'Sponsor Ophel',
+      sponsorHref: '/sponsor/',
     },
     ariaLabel: 'Footer navigation',
   },
@@ -236,7 +239,6 @@ const en = {
 
 const zh = {
   nav: {
-    features: '实机演示',
     platforms: '支持站点',
     reviews: '用户评价',
     reviewsHref: '/zh/#reviews',
@@ -244,6 +246,8 @@ const zh = {
     changelogHref: '/zh/changelog/',
     docs: '文档',
     docsHref: 'https://ophel.app/docs/zh',
+    sponsor: '赞助',
+    sponsorHref: '/zh/sponsor/',
     githubHref: 'https://github.com/urzeye/ophel',
     githubAriaLabel: '在 GitHub 上查看 Ophel',
     install: '立即安装',
@@ -357,6 +361,8 @@ const zh = {
       githubHref: 'https://github.com/urzeye/ophel',
       issue: '问题反馈',
       issueHref: 'https://github.com/urzeye/ophel/issues',
+      sponsor: '赞助支持',
+      sponsorHref: '/zh/sponsor/',
     },
     ariaLabel: '页脚导航',
   },

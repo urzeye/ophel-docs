@@ -5,18 +5,19 @@ import { getGitHubStarLabel } from '../lib/github';
 interface Props {
   t: T['nav'];
   homeHref?: string;
+  langSwitchHref?: string;
 }
 
-const { t, homeHref = '/' } = Astro.props;
+const { t, homeHref = '/', langSwitchHref = t.langSwitchHref } = Astro.props;
 const initialStarLabel = (await getGitHubStarLabel()) ?? '';
 const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 
 const navLinks = [
-  { label: t.features, href: homeHref + '#features' },
   { label: t.platforms, href: homeHref + '#platforms' },
   { label: t.reviews, href: t.reviewsHref },
   { label: t.changelog, href: t.changelogHref },
   { label: t.docs, href: t.docsHref },
+  { label: t.sponsor, href: t.sponsorHref },
 ];
 
 const isLinkActive = (href: string) => {
@@ -70,7 +71,7 @@ const themeToggleLabel = isZh ? '切换浅色或深色主题' : 'Toggle light or
 
       <div class="flex items-center gap-1 sm:gap-2">
         <a
-          href={t.langSwitchHref}
+          href={langSwitchHref}
           class="inline-flex h-9 items-center whitespace-nowrap rounded-[7px] px-2 text-[14px] font-[450] text-[color:var(--muted)] transition-colors hover:bg-[color:var(--wash)] hover:text-[color:var(--title)] sm:px-2.5"
           aria-label={t.langSwitchAriaLabel}
         >
