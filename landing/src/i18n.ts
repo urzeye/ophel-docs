@@ -149,12 +149,12 @@ const en = {
     ariaLabel: 'Footer navigation',
   },
   meta: {
-    title: 'Ophel Atlas — AI Chat Outline, Folder Organizer & Prompt Workbench',
+    title: 'Ophel · Nothing gets lost',
     description:
       'Turn AI chats into readable, navigable knowledge. Supports major built-in AI platforms (ChatGPT, Gemini, Claude, DeepSeek, Doubao/Dola) plus extensible Site Packs across Chrome, Edge, Firefox, Safari & Userscript.',
   },
   privacy: {
-    title: 'Privacy Policy — Ophel Atlas',
+    title: 'Privacy · Ophel',
     metaDesc: "Ophel's local-first privacy policy: how your data stays on your device.",
     h1: 'Privacy Policy',
     updatedLabel: 'Last updated: ',
@@ -202,7 +202,7 @@ const en = {
     },
   },
   uninstall: {
-    metaTitle: 'Uninstall Feedback — Ophel Atlas',
+    metaTitle: 'Uninstall Feedback · Ophel',
     metaDesc: 'Tell us why you uninstalled Ophel so we know what to improve next.',
     kicker: 'Sorry to see you go',
     heading: 'What made you uninstall Ophel?',
@@ -361,12 +361,12 @@ const zh = {
     ariaLabel: '页脚导航',
   },
   meta: {
-    title: 'Ophel Atlas — AI 对话大纲 · 对话文件夹管理 · Prompt 词库',
+    title: 'Ophel · 凡所问，皆有迹',
     description:
       'Ophel 为 ChatGPT、Gemini、Claude、DeepSeek、豆包/Dola 等主流内置平台及持续扩展的站点适配包提供实时大纲、对话文件夹与 Prompt 词库，支持 Chrome、Edge、Firefox、Safari 与油猴脚本。',
   },
   privacy: {
-    title: '隐私政策 — Ophel Atlas',
+    title: '隐私政策 · Ophel',
     metaDesc: 'Ophel 的本地优先隐私承诺：您的数据始终留在本地设备。',
     h1: '隐私政策',
     updatedLabel: '最后更新：',
@@ -414,7 +414,7 @@ const zh = {
     },
   },
   uninstall: {
-    metaTitle: '卸载反馈 — Ophel Atlas',
+    metaTitle: '卸载反馈 · Ophel',
     metaDesc: '告诉我们你卸载 Ophel 的原因，帮助我们确定之后的改进方向。',
     kicker: '很遗憾看到你离开',
     heading: '是什么让你卸载了 Ophel？',
@@ -471,7 +471,7 @@ export const uninstallSurveyI18n: Record<UninstallSurveyLang, UninstallSurveyStr
   en: en.uninstall,
   'zh-CN': zh.uninstall,
   'zh-TW': {
-    metaTitle: '移除意見回饋 — Ophel Atlas',
+    metaTitle: '移除意見回饋 · Ophel',
     metaDesc: '告訴我們你移除 Ophel 的原因，幫助我們決定之後的改進方向。',
     kicker: '很遺憾看到你離開',
     heading: '是什麼讓你移除了 Ophel？',
@@ -500,7 +500,7 @@ export const uninstallSurveyI18n: Record<UninstallSurveyLang, UninstallSurveyStr
     footerNote: '我們知道它還不夠好，只是不清楚問題出在哪。你的選擇能幫我們找到方向。',
   },
   ja: {
-    metaTitle: 'アンインストールのご意見 — Ophel Atlas',
+    metaTitle: 'アンインストールのご意見 · Ophel',
     metaDesc: 'Ophel をアンインストールした理由を教えてください。今後の改善に活かします。',
     kicker: 'ご満足いただけず、残念です',
     heading: 'Ophel をアンインストールした理由を教えてください',
@@ -531,7 +531,7 @@ export const uninstallSurveyI18n: Record<UninstallSurveyLang, UninstallSurveyStr
       'Ophel がまだ十分でないことは分かっています。足りない場所を知るために、あなたの選択が道標になります。',
   },
   ko: {
-    metaTitle: '제거 설문 — Ophel Atlas',
+    metaTitle: '제거 설문 · Ophel',
     metaDesc: 'Ophel을 삭제한 이유를 알려주시면 다음 개선 방향을 정하는 데 도움이 됩니다.',
     kicker: '떠나신다니 아쉽습니다',
     heading: 'Ophel을 삭제하신 이유가 무엇인가요?',
@@ -562,7 +562,7 @@ export const uninstallSurveyI18n: Record<UninstallSurveyLang, UninstallSurveyStr
       '아직 부족하다는 건 알지만 어디가 문제인지 모릅니다. 당신의 선택이 방향을 찾아줍니다.',
   },
   it: {
-    metaTitle: 'Feedback di disinstallazione — Ophel Atlas',
+    metaTitle: 'Feedback di disinstallazione · Ophel',
     metaDesc: 'Dicci perché hai disinstallato Ophel, così sapremo cosa migliorare.',
     kicker: 'Ci dispiace vederti andare via',
     heading: 'Cosa ti ha spinto a disinstallare Ophel?',
@@ -593,7 +593,7 @@ export const uninstallSurveyI18n: Record<UninstallSurveyLang, UninstallSurveyStr
       'Sappiamo che Ophel non è ancora abbastanza buono — dobbiamo solo capire dove. La tua scelta ci indica la direzione giusta.',
   },
   de: {
-    metaTitle: 'Deinstallations-Feedback — Ophel Atlas',
+    metaTitle: 'Deinstallations-Feedback · Ophel',
     metaDesc:
       'Sag uns, warum du Ophel deinstalliert hast, damit wir wissen, was wir als Nächstes verbessern.',
     kicker: 'Schade, dass du gehst',
@@ -625,7 +625,7 @@ export const uninstallSurveyI18n: Record<UninstallSurveyLang, UninstallSurveyStr
       'Wir wissen, dass Ophel noch nicht gut genug ist – wir müssen nur wissen, wo es hakt. Deine Wahl zeigt uns die Richtung.',
   },
   es: {
-    metaTitle: 'Comentarios de desinstalación — Ophel Atlas',
+    metaTitle: 'Comentarios de desinstalación · Ophel',
     metaDesc: 'Cuéntanos por qué desinstalaste Ophel para saber qué mejorar.',
     kicker: 'Lamentamos verte partir',
     heading: '¿Qué te hizo desinstalar Ophel?',
@@ -656,7 +656,7 @@ export const uninstallSurveyI18n: Record<UninstallSurveyLang, UninstallSurveyStr
       'Sabemos que Ophel aún no es lo suficientemente bueno; solo necesitamos saber dónde falla. Tu elección nos señala el camino.',
   },
   fr: {
-    metaTitle: 'Avis de désinstallation — Ophel Atlas',
+    metaTitle: 'Avis de désinstallation · Ophel',
     metaDesc: 'Dites-nous pourquoi vous avez désinstallé Ophel pour nous aider à nous améliorer.',
     kicker: 'Nous sommes tristes de vous voir partir',
     heading: "Qu'est-ce qui vous a poussé à désinstaller Ophel ?",
@@ -688,7 +688,7 @@ export const uninstallSurveyI18n: Record<UninstallSurveyLang, UninstallSurveyStr
       "Nous savons qu'Ophel n'est pas encore assez bon — il nous manque juste de savoir où. Votre choix nous montre la direction.",
   },
   pt: {
-    metaTitle: 'Feedback de desinstalação — Ophel Atlas',
+    metaTitle: 'Feedback de desinstalação · Ophel',
     metaDesc: 'Conte por que você desinstalou o Ophel para sabermos o que melhorar.',
     kicker: 'Lamentamos ver você partir',
     heading: 'O que fez você desinstalar o Ophel?',
@@ -719,7 +719,7 @@ export const uninstallSurveyI18n: Record<UninstallSurveyLang, UninstallSurveyStr
       'Sabemos que o Ophel ainda não é bom o suficiente — só precisamos saber onde. Sua escolha nos aponta a direção certa.',
   },
   ru: {
-    metaTitle: 'Отзыв об удалении — Ophel Atlas',
+    metaTitle: 'Отзыв об удалении · Ophel',
     metaDesc: 'Расскажите, почему вы удалили Ophel, чтобы мы знали, что улучшить.',
     kicker: 'Жаль, что вы уходите',
     heading: 'Что заставило вас удалить Ophel?',
