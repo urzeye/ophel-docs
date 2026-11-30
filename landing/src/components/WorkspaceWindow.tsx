@@ -44,7 +44,6 @@ import {
 } from './OphelPanelIcons';
 import { WorkspaceExportModal, type ExportModalMode } from './WorkspaceExportModal';
 import { WorkspaceCodeBlock } from './WorkspaceCodeBlock';
-import { toggleSiteTheme } from '../lib/theme';
 import { getShortcuts, useIsMac } from '../lib/platform';
 
 export type WorkspaceTab = 'outline' | 'chats' | 'prompts';
@@ -54,6 +53,7 @@ interface WorkspaceWindowProps {
   forcedTheme?: 'light' | 'dark' | 'auto';
   themeOverrides?: React.CSSProperties;
   onHeaderThemeToggle?: (originEl: HTMLButtonElement) => void;
+  onActiveTabChange?: (tab: WorkspaceTab) => void;
   interactive?: boolean;
   defaultTab?: WorkspaceTab;
   compact?: boolean;
@@ -1845,6 +1845,7 @@ export function WorkspaceWindow({
   forcedTheme = 'auto',
   themeOverrides,
   onHeaderThemeToggle,
+  onActiveTabChange,
   interactive = true,
   defaultTab = 'outline',
   compact = false,
@@ -2122,14 +2123,8 @@ export function WorkspaceWindow({
   };
 
   const handlePanelThemeToggle = (originEl: HTMLButtonElement) => {
-    if (!interactive) return;
-    if (onHeaderThemeToggle) {
-      onHeaderThemeToggle(originEl);
-      return;
-    }
-    if (forcedTheme !== 'auto') return;
-    const next = toggleSiteTheme(originEl);
-    showToastMessage(next === 'dark' ? labels.themeSyncedDark : labels.themeSyncedLight);
+    if (!interactive || !onHeaderThemeToggle) return;
+    onHeaderThemeToggle(originEl);
   };
 
   // Derived Outline tree & per-node fold/expand state (matching real Ophel OutlineTab)
@@ -3208,9 +3203,10 @@ export function WorkspaceWindow({
               >
                 <SnapToEdgeIcon size={16} />
               </span>
-              {interactive && (forcedTheme === 'auto' || Boolean(onHeaderThemeToggle)) ? (
+              {interactive && Boolean(onHeaderThemeToggle) ? (
                 <button
                   type="button"
+                  data-testid="workspace-theme-toggle"
                   onClick={(e) => handlePanelThemeToggle(e.currentTarget)}
                   title={labels.toggleTheme}
                   aria-label={labels.toggleTheme}
@@ -3293,6 +3289,7 @@ export function WorkspaceWindow({
                       setActiveChatId('c-multi');
                     }
                     setActiveTab(id);
+                    onActiveTabChange?.(id);
                     setTagMenuOpen(false);
                     setPlatformMenuOpen(false);
                     setPreviewPromptId(null);

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Sparkles } from 'lucide-react';
-import { WorkspaceWindow } from './WorkspaceWindow';
+import type { SiteTheme } from '../lib/theme';
+import { WorkspaceWindow, type WorkspaceTab } from './WorkspaceWindow';
 
 export interface OphelThemeShowcasePreset {
   id: string;
@@ -338,16 +339,56 @@ interface RadialTransition {
 export function ThemeShowcase({ locale = 'en' }: { locale?: 'en' | 'zh' }) {
   const isZh = locale === 'zh';
   const stageRef = useRef<HTMLDivElement | null>(null);
+  const baseRef = useRef<HTMLDivElement | null>(null);
   const overlayRef = useRef<HTMLDivElement | null>(null);
   const animRef = useRef<Animation | null>(null);
   const seqRef = useRef(0);
 
-  const [activeId, setActiveId] = useState<string>('midnight-blue');
+  const [activeId, setActiveId] = useState<string>('google-gradient');
+  const [activeTab, setActiveTab] = useState<WorkspaceTab>('chats');
   const [transition, setTransition] = useState<RadialTransition | null>(null);
 
   const activePreset = SHOWCASE_PRESETS.find((p) => p.id === activeId) ?? SHOWCASE_PRESETS[0];
   const lightGroup = SHOWCASE_PRESETS.filter((p) => p.mode === 'light');
   const darkGroup = SHOWCASE_PRESETS.filter((p) => p.mode === 'dark');
+
+  // Sync with the global Navbar theme on initial mount and whenever ophel.app toggles light/dark,
+  // while clicks inside this showcase remain strictly sandboxed to this demo window.
+  useEffect(() => {
+    const syncToSiteTheme = (siteTheme: SiteTheme) => {
+      if (animRef.current) {
+        try {
+          animRef.current.cancel();
+        } catch {
+          // Ignore
+        }
+        animRef.current = null;
+      }
+      setTransition(null);
+      setActiveId((prev) => {
+        const curr = SHOWCASE_PRESETS.find((p) => p.id === prev);
+        if (curr && curr.mode === siteTheme) return prev;
+        return siteTheme === 'dark' ? 'classic-dark' : 'google-gradient';
+      });
+    };
+
+    const initialSiteTheme: SiteTheme =
+      document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+    syncToSiteTheme(initialSiteTheme);
+
+    const handleGlobalThemeChange = (e: Event) => {
+      const detail = (e as CustomEvent<{ theme?: SiteTheme }>).detail;
+      const nextTheme: SiteTheme =
+        detail?.theme === 'dark' ||
+        (!detail?.theme && document.documentElement.getAttribute('data-theme') === 'dark')
+          ? 'dark'
+          : 'light';
+      syncToSiteTheme(nextTheme);
+    };
+
+    window.addEventListener('ophel-theme-change', handleGlobalThemeChange);
+    return () => window.removeEventListener('ophel-theme-change', handleGlobalThemeChange);
+  }, []);
 
   const triggerPresetChange = (
     targetId: string,
@@ -419,6 +460,15 @@ export function ThemeShowcase({ locale = 'en' }: { locale?: 'en' | 'zh' }) {
     const el = overlayRef.current;
     if (!el) return;
 
+    const baseEl = baseRef.current;
+    if (baseEl) {
+      for (const testId of ['chat-scroll-pane', 'outline-scroll-pane']) {
+        const src = baseEl.querySelector(`[data-testid="${testId}"]`);
+        const dst = el.querySelector(`[data-testid="${testId}"]`);
+        if (src && dst) dst.scrollTop = src.scrollTop;
+      }
+    }
+
     const collapsed = `circle(0px at ${transition.x}px ${transition.y}px)`;
     const expanded = `circle(${transition.maxRadius}px at ${transition.x}px ${transition.y}px)`;
     const keyframes =
@@ -467,7 +517,7 @@ export function ThemeShowcase({ locale = 'en' }: { locale?: 'en' | 'zh' }) {
         type="button"
         aria-pressed={selected}
         onClick={(e) => triggerPresetChange(preset.id, e.currentTarget)}
-        className={`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-[12px] font-medium transition-all ${
+        className={`inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-2 text-[12px] font-medium whitespace-nowrap transition-all ${
           selected
             ? 'bg-[color:var(--card)] text-[color:var(--title)] [box-shadow:0_0_0_1px_var(--line-strong),0_2px_6px_rgba(0,0,0,0.06)]'
             : 'text-[color:var(--muted)] hover:bg-[color:var(--wash)] hover:text-[color:var(--title)]'
@@ -490,32 +540,35 @@ export function ThemeShowcase({ locale = 'en' }: { locale?: 'en' | 'zh' }) {
   return (
     <div>
       {/* Curated Ophel 24-preset interactive swatch bar (4 light + 4 dark + 16 more = 24) */}
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2.5 rounded-[14px] bg-[color:var(--bg-soft)] px-3 py-2 [box-shadow:inset_0_0_0_0.5px_var(--line)]">
-        <div className="flex flex-wrap items-center gap-1">
-          <span className="px-1.5 text-[11.5px] font-medium text-[color:var(--faint)]">
+      <div
+        data-testid="theme-swatch-bar"
+        className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-[14px] bg-[color:var(--bg-soft)] px-2.5 py-2 [box-shadow:inset_0_0_0_0.5px_var(--line)]"
+      >
+        <div className="flex flex-wrap items-center gap-0.5 sm:gap-1">
+          <span className="px-1 text-[11.5px] font-medium text-[color:var(--faint)]">
             {isZh ? '浅色' : 'Light'}
           </span>
           {lightGroup.map(renderSwatchButton)}
           <span
             aria-hidden="true"
-            className="mx-1.5 hidden h-4 w-px bg-[color:var(--line-strong)] sm:inline-block"
+            className="mx-1 hidden h-4 w-px bg-[color:var(--line-strong)] sm:inline-block"
           />
-          <span className="px-1.5 text-[11.5px] font-medium text-[color:var(--faint)]">
+          <span className="px-1 text-[11.5px] font-medium text-[color:var(--faint)]">
             {isZh ? '深色' : 'Dark'}
           </span>
           {darkGroup.map(renderSwatchButton)}
-          <span className="ml-1 hidden rounded-full bg-[color:var(--chip)] px-2 py-0.5 text-[11.5px] font-medium text-[color:var(--faint)] xl:inline-flex">
-            {isZh ? '+16 套预置' : '+16 more'}
+          <span className="ml-0.5 hidden rounded-full bg-[color:var(--chip)] px-2 py-0.5 text-[11.5px] font-medium whitespace-nowrap text-[color:var(--faint)] xl:inline-flex">
+            {isZh ? '+16 套预置' : '+16'}
           </span>
         </div>
 
         <button
           type="button"
           onClick={(e) => handleQuickRadialToggle(e.currentTarget)}
-          className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-[color:var(--card)] px-3 text-[12.5px] font-medium text-[color:var(--title)] [box-shadow:var(--shadow)] transition-colors hover:bg-[color:var(--wash)]"
+          className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-[color:var(--card)] px-2.5 text-[12px] font-medium whitespace-nowrap text-[color:var(--title)] [box-shadow:var(--shadow)] transition-colors hover:bg-[color:var(--wash)]"
         >
           <Sparkles className="h-3.5 w-3.5 text-[color:var(--accent)]" aria-hidden="true" />
-          <span>{isZh ? '演示圆形扩散' : 'Play radial switch'}</span>
+          <span>{isZh ? '演示圆形扩散' : 'Radial demo'}</span>
         </button>
       </div>
 
@@ -526,7 +579,7 @@ export function ThemeShowcase({ locale = 'en' }: { locale?: 'en' | 'zh' }) {
         data-active-preset={activePreset.id}
         className="k-stage-frame relative"
       >
-        <div className="relative z-0 isolate">
+        <div ref={baseRef} className="relative z-0 isolate">
           <WorkspaceWindow
             locale={locale}
             forcedTheme={baseToRender.mode}
@@ -534,6 +587,7 @@ export function ThemeShowcase({ locale = 'en' }: { locale?: 'en' | 'zh' }) {
             defaultTab="chats"
             interactive={true}
             compact
+            onActiveTabChange={setActiveTab}
             onHeaderThemeToggle={(originEl) => {
               const nextId = activePreset.mode === 'dark' ? 'google-gradient' : 'classic-dark';
               triggerPresetChange(nextId, originEl);
@@ -557,7 +611,7 @@ export function ThemeShowcase({ locale = 'en' }: { locale?: 'en' | 'zh' }) {
               locale={locale}
               forcedTheme={transition.overlayPreset.mode}
               themeOverrides={transition.overlayPreset.vars as React.CSSProperties}
-              defaultTab="chats"
+              defaultTab={activeTab}
               interactive={false}
               compact
             />
