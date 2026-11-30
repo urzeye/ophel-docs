@@ -2708,7 +2708,7 @@ export function WorkspaceWindow({
       {/* Main 3-zone layered workbench: Host rail + Pure-white AI Chat Card + Pure-white Ophel Panel Card */}
       <div
         className={`flex flex-col lg:flex-row lg:gap-1.5 lg:px-1.5 lg:pb-1.5 ${
-          compact ? 'lg:h-[540px]' : 'lg:h-[640px]'
+          compact ? 'h-[470px] lg:h-[540px]' : 'h-[500px] lg:h-[640px]'
         }`}
       >
         {/* Zone 1: Narrow Collapsed Host AI Platform Sidebar Rail (authentic DeepSeek context) */}
@@ -3183,7 +3183,7 @@ export function WorkspaceWindow({
         {/* Zone 3: 1:1 Authentic Ophel MainPanel Card (google-gradient light / classic-dark dark) */}
         <aside
           aria-label={locale === 'zh' ? 'Ophel 侧边工作台预览' : 'Ophel side panel preview'}
-          className="flex min-h-0 flex-col overflow-hidden border-t lg:w-[354px] lg:shrink-0 lg:rounded-[10px] lg:border [border-color:var(--gh-border)] [background:var(--gh-bg)]"
+          className="flex min-h-0 flex-1 flex-col overflow-hidden border-t lg:w-[354px] lg:flex-none lg:shrink-0 lg:rounded-[10px] lg:border [border-color:var(--gh-border)] [background:var(--gh-bg)]"
         >
           {/* 1. Authentic Ophel Header: pastel blue-mint wash + real SparkleIcon aurora gradient + 4 controls */}
           <div

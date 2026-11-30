@@ -72,7 +72,7 @@ const COPY = {
         lockLabel: '滚动锁定',
         lockOn: '已开启',
         tabRunning: '生成中 · DeepSeek',
-        tabDone: '回复已完成 · 点击查看',
+        tabDone: 'DeepSeek · 回复已完成',
       },
       hotfix: {
         title: '云端签名规则热修',
@@ -119,7 +119,7 @@ const COPY = {
             time: 'Today',
           },
           {
-            title: 'v1.3.6 bilingual release notes',
+            title: 'Bilingual release notes polish',
             folder: 'Docs',
             tag: 'Review',
             color: 'var(--tag-amber)',
@@ -141,7 +141,7 @@ const COPY = {
         lockLabel: 'Scroll lock',
         lockOn: 'Active',
         tabRunning: 'Streaming · DeepSeek',
-        tabDone: 'Reply finished · Click to jump',
+        tabDone: 'DeepSeek · Reply finished',
       },
       hotfix: {
         title: 'Signed rule hot-updates',

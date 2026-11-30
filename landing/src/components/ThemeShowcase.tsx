@@ -550,22 +550,22 @@ export function ThemeShowcase({ locale = 'en' }: { locale?: 'en' | 'zh' }) {
       {/* Curated Ophel 24-preset interactive swatch bar (4 light + 4 dark + 16 more = 24) */}
       <div
         data-testid="theme-swatch-bar"
-        className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-[14px] bg-[color:var(--bg-soft)] px-2.5 py-2 [box-shadow:inset_0_0_0_0.5px_var(--line)]"
+        className="mb-4 flex items-center justify-between gap-2 rounded-[14px] bg-[color:var(--bg-soft)] px-2.5 py-2 [box-shadow:inset_0_0_0_0.5px_var(--line)]"
       >
-        <div className="flex flex-wrap items-center gap-0.5 sm:gap-1">
-          <span className="px-1 text-[11.5px] font-medium text-[color:var(--faint)]">
+        <div className="flex min-w-0 flex-1 flex-nowrap items-center gap-0.5 overflow-x-auto pr-3 no-scrollbar [mask-image:linear-gradient(to_right,black_0%,black_88%,transparent_100%)] sm:gap-1 lg:pr-0 lg:[mask-image:none]">
+          <span className="shrink-0 px-1 text-[12px] font-medium text-[color:var(--faint)]">
             {isZh ? '浅色' : 'Light'}
           </span>
           {lightGroup.map(renderSwatchButton)}
           <span
             aria-hidden="true"
-            className="mx-1 hidden h-4 w-px bg-[color:var(--line-strong)] sm:inline-block"
+            className="mx-1 inline-block h-4 w-px shrink-0 bg-[color:var(--line-strong)]"
           />
-          <span className="px-1 text-[11.5px] font-medium text-[color:var(--faint)]">
+          <span className="shrink-0 px-1 text-[12px] font-medium text-[color:var(--faint)]">
             {isZh ? '深色' : 'Dark'}
           </span>
           {darkGroup.map(renderSwatchButton)}
-          <span className="ml-0.5 hidden rounded-full bg-[color:var(--chip)] px-2 py-0.5 text-[11.5px] font-medium whitespace-nowrap text-[color:var(--faint)] xl:inline-flex">
+          <span className="ml-0.5 hidden shrink-0 rounded-full bg-[color:var(--chip)] px-2 py-0.5 text-[12px] font-medium whitespace-nowrap text-[color:var(--faint)] xl:inline-flex">
             {isZh ? '+16 套预置' : '+16'}
           </span>
         </div>

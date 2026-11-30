@@ -617,7 +617,7 @@ export function GlobalSearchDemo({ locale = 'en' }: { locale?: Locale }) {
       </div>
 
       {/* 2. Authentic Category Filter Pills with Live Dynamic Hit Counts */}
-      <div className="flex flex-wrap items-center gap-1.5 border-b px-4 py-2.5 [border-color:var(--gh-border)]">
+      <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto border-b px-4 py-2.5 no-scrollbar [border-color:var(--gh-border)] [mask-image:linear-gradient(to_right,black_0%,black_90%,transparent_100%)] sm:[mask-image:none]">
         {labels.tabs.map((tab) => {
           const active = activeCat === tab.id;
           const cnt = counts[tab.id];
@@ -626,7 +626,7 @@ export function GlobalSearchDemo({ locale = 'en' }: { locale?: Locale }) {
               key={tab.id}
               type="button"
               onClick={() => setActiveCat(tab.id)}
-              className={`inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full border px-2.5 text-[12px] font-medium transition-colors ${
+              className={`inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-2.5 text-[12px] font-medium whitespace-nowrap transition-colors ${
                 active
                   ? '[border-color:var(--gh-primary)] [background:var(--gh-primary-soft)] [color:var(--gh-primary-text)]'
                   : '[border-color:var(--gh-border)] [background:var(--gh-bg)] [color:var(--gh-text-secondary)] hover:[background:var(--gh-hover)] hover:[color:var(--gh-text)]'
@@ -659,11 +659,12 @@ export function GlobalSearchDemo({ locale = 'en' }: { locale?: Locale }) {
       </div>
 
       {/* 4. FIXED-HEIGHT Scrollable Results Container (Zero Layout Jump!) */}
-      <div
-        ref={listRef}
-        data-testid="global-search-results"
-        className="ophel-chat-scroll h-[356px] overflow-y-auto px-3 py-2.5"
-      >
+      <div className="relative">
+        <div
+          ref={listRef}
+          data-testid="global-search-results"
+          className="ophel-chat-scroll h-[384px] overflow-y-auto px-3 pt-2.5 pb-4"
+        >
         {visibleItems.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center gap-3 px-4 text-center">
             <div className="text-[13.5px] font-medium [color:var(--gh-text)]">
@@ -841,6 +842,11 @@ export function GlobalSearchDemo({ locale = 'en' }: { locale?: Locale }) {
             })}
           </div>
         )}
+        </div>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-5 bg-gradient-to-t from-[var(--gh-bg)] to-transparent"
+        />
       </div>
 
       {/* 5. Authentic Ophel Keyboard Footer Bar */}

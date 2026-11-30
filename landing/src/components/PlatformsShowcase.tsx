@@ -430,7 +430,7 @@ export function PlatformsShowcase({
   };
 
   return (
-    <section ref={sectionRef} className="k-sec" id="platforms">
+    <section ref={sectionRef} className="k-sec overflow-x-clip" id="platforms">
       <div className="k-wrap">
         {/* Top split: Dual-orbit 14-platform constellation (left) + headline & odometer count (right) */}
         <div className="mx-auto grid max-w-[960px] grid-cols-1 items-center gap-10 md:grid-cols-[340px_minmax(0,1fr)] md:gap-14">

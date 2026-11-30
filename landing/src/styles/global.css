@@ -364,6 +364,7 @@ section[id] {
 :lang(zh) .k-h2--cta,
 :lang(zh) .k-h3 {
   letter-spacing: -0.015em;
+  text-wrap: wrap;
 }
 
 :lang(zh) .k-h1 {
@@ -374,6 +375,7 @@ section[id] {
 
 :lang(zh) .k-lede {
   max-width: 38em;
+  text-wrap: wrap;
 }
 
 .k-lede {
@@ -861,6 +863,25 @@ section[id] {
     transparent 100%
   );
   mask-image: linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%);
+}
+
+@media (max-width: 640px) {
+  .reviews-row-outer {
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      black 2.5%,
+      black 97.5%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      black 2.5%,
+      black 97.5%,
+      transparent 100%
+    );
+  }
 }
 
 .reviews-track {

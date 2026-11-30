@@ -175,7 +175,16 @@ export function ReviewsMarquee({ title, subtitle, locale = 'en' }: ReviewsMarque
       <div className="k-wrap">
         <div className="k-sec-head">
           <h2 className="k-h2">{title}</h2>
-          <p className="k-lede">{subtitle}</p>
+          <p className="k-lede">
+            {locale === 'zh' && subtitle.includes('，')
+              ? subtitle.split('，').map((part, idx, arr) => (
+                  <span key={idx} className="inline-block">
+                    {part}
+                    {idx < arr.length - 1 ? '，' : ''}
+                  </span>
+                ))
+              : subtitle}
+          </p>
 
           <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
             <a

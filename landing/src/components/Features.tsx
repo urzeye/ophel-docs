@@ -500,7 +500,16 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
             {/* Left column: Pure Global Search copy */}
             <div>
               <div className="k-sec-head k-sec-head--left">
-                <h2 className="k-h2">{ui.searchTitle}</h2>
+                <h2 className="k-h2">
+                  {locale === 'zh' && ui.searchTitle.includes('，')
+                    ? ui.searchTitle.split('，').map((part, idx, arr) => (
+                        <span key={idx} className="inline-block">
+                          {part}
+                          {idx < arr.length - 1 ? '，' : ''}
+                        </span>
+                      ))
+                    : ui.searchTitle}
+                </h2>
                 <p className="k-lede">{ui.searchSub}</p>
               </div>
 

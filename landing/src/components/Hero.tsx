@@ -305,7 +305,7 @@ export function Hero({
               href={ui.changelogHref}
               className="group mb-5 inline-flex items-center gap-2 rounded-full bg-[color:var(--bg-soft)] py-1 pr-3 pl-1.5 text-[13px] font-[450] text-[color:var(--muted)] [box-shadow:inset_0_0_0_0.5px_var(--line)] transition-colors hover:bg-[color:var(--rim)] hover:text-[color:var(--title)] sm:mb-6 sm:text-[13.5px]"
             >
-              <span className="inline-flex items-center rounded-full bg-[color:var(--accent-tint)] px-2 py-0.5 text-[11.5px] font-semibold text-[color:var(--accent)]">
+              <span className="inline-flex items-center rounded-full bg-[color:var(--accent-tint)] px-2 py-0.5 text-[12px] font-semibold text-[color:var(--accent)]">
                 {ui.newBadge}
               </span>
               <span className="inline-flex items-center gap-1.5 tabular-nums">
@@ -326,7 +326,16 @@ export function Hero({
             <span>{titleLine2}</span>
           </h1>
 
-          <p className="k-lede mt-4 sm:mt-5">{description}</p>
+          <p className="k-lede mt-4 sm:mt-5">
+            {locale === 'zh' && description.includes('，')
+              ? description.split('，').map((part, idx, arr) => (
+                  <span key={idx} className="inline-block">
+                    {part}
+                    {idx < arr.length - 1 ? '，' : ''}
+                  </span>
+                ))
+              : description}
+          </p>
 
           {/* Clean 2-button CTA pair */}
           <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5 sm:mt-7 sm:gap-3">

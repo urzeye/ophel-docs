@@ -105,14 +105,14 @@ export function FinalCta({ t, primaryLink, browserCtas, locale = 'en' }: FinalCt
           status: '刚刚',
           title: 'DeepSeek 回复已完成',
           body: '已实时解析 14 个章节标题，并保留当前阅读位置。',
-          action: '回到对应标签页',
+          meta: '桌面通知 · 提示音 · 标签页状态同步',
           footnote: 'Chrome · Edge · Firefox · Safari · 油猴脚本',
         }
       : {
           status: 'Just now',
           title: 'DeepSeek reply finished',
           body: '14 outline headings indexed live while your scroll stayed locked.',
-          action: 'Jump back to tab',
+          meta: 'Desktop alert · Sound · Tab status badge',
           footnote: 'Chrome · Edge · Firefox · Safari · Userscript',
         };
 
@@ -142,7 +142,16 @@ export function FinalCta({ t, primaryLink, browserCtas, locale = 'en' }: FinalCt
         {/* Clean closing CTA split panel (zero nested card) */}
         <div className="k-panel-card grid grid-cols-1 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
           <div className="p-7 sm:p-11">
-            <h2 className="k-h2--cta">{t.title}</h2>
+            <h2 className="k-h2--cta">
+              {locale === 'zh' && t.title.includes('，')
+                ? t.title.split('，').map((part, idx, arr) => (
+                    <span key={idx} className="inline-block">
+                      {part}
+                      {idx < arr.length - 1 ? '，' : ''}
+                    </span>
+                  ))
+                : t.title}
+            </h2>
             <p className="mt-3.5 max-w-[52ch] text-[15.5px] leading-relaxed text-[color:var(--muted)]">
               {t.desc}
             </p>
@@ -231,9 +240,9 @@ export function FinalCta({ t, primaryLink, browserCtas, locale = 'en' }: FinalCt
                 {notif.body}
               </p>
 
-              <div className="mt-4 inline-flex items-center gap-1 text-[13px] font-medium text-[color:var(--accent)]">
-                <span>{notif.action}</span>
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              <div className="mt-4 inline-flex items-center gap-1.5 rounded-[7px] bg-[color:var(--card)] px-2.5 py-1 text-[12px] text-[color:var(--muted)] [box-shadow:inset_0_0_0_0.5px_var(--line)]">
+                <Check className="h-3.5 w-3.5 shrink-0 text-[color:var(--accent)]" aria-hidden="true" />
+                <span>{notif.meta}</span>
               </div>
             </div>
           </div>
