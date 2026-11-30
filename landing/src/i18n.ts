@@ -23,8 +23,6 @@ export const SCRIPTCAT_URL = 'https://scriptcat.org/script-show-page/6519';
 const en = {
   nav: {
     platforms: 'Sites',
-    reviews: 'Reviews',
-    reviewsHref: '/#reviews',
     changelog: 'Changelog',
     changelogHref: '/changelog/',
     docs: 'Docs',
@@ -240,8 +238,6 @@ const en = {
 const zh = {
   nav: {
     platforms: '支持站点',
-    reviews: '用户评价',
-    reviewsHref: '/zh/#reviews',
     changelog: '更新日志',
     changelogHref: '/zh/changelog/',
     docs: '文档',
