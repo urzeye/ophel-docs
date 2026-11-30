@@ -51,7 +51,9 @@ const COPY = {
     minorBadge: '次版本',
     initialBadge: '首个版本',
     copyAnchor: (v: string) => `复制 v${v} 链接`,
-    copiedAnchor: '已复制链接',
+    copiedAnchor: '已复制',
+    copiedAnnouncement: (v: string) => `已复制 v${v} 的页面链接`,
+    paginationProgress: (shown: number, total: number) => `已显示最新 ${shown} / ${total} 个版本`,
     countAdded: (n: number) => `${n} 新增`,
     countImproved: (n: number) => `${n} 优化`,
     countFixed: (n: number) => `${n} 修复`,
@@ -94,7 +96,9 @@ const COPY = {
     minorBadge: 'Minor',
     initialBadge: 'Initial',
     copyAnchor: (v: string) => `Copy link to v${v}`,
-    copiedAnchor: 'Link copied',
+    copiedAnchor: 'Copied',
+    copiedAnnouncement: (v: string) => `Copied link to v${v}`,
+    paginationProgress: (shown: number, total: number) => `Showing ${shown} of ${total} releases`,
     countAdded: (n: number) => `${n} new`,
     countImproved: (n: number) => `${n} improved`,
     countFixed: (n: number) => `${n} fixed`,
@@ -224,7 +228,7 @@ function filterReleaseSections(
           filteredBlocks.push({ type: 'list', items: matchedItems });
           matchedCount += matchedItems.length;
         }
-      } else if (blk.type === 'paragraph' || blk.type === 'blockquote') {
+      } else if (blk.type === 'paragraph' || blk.type === 'blockquote' || blk.type === 'notice') {
         if (blk.plain.toLowerCase().includes(queryLower)) {
           filteredBlocks.push(blk);
           matchedCount += 1;
@@ -342,7 +346,11 @@ export function ChangelogView({ releases, locale }: ChangelogViewProps) {
       setQuery('');
       setVisibleLimit((cur) => (idx >= cur ? idx + 5 : cur));
       setHighlightedId(targetId);
-      setPendingHashTarget({ id: targetId, instant: isInitial || idx > 10 });
+      const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      setPendingHashTarget({
+        id: targetId,
+        instant: isInitial || idx > 3 || Boolean(reduceMotion),
+      });
     };
 
     const onHashChange = () => handleHash(false);
@@ -441,41 +449,43 @@ export function ChangelogView({ releases, locale }: ChangelogViewProps) {
 
       {/* Quiet Inline Filter & Wayfinding Bar */}
       <div className="cl-toolbar" role="search" aria-label={ui.searchAria}>
-        {/* Left: Series segmented switcher */}
-        <div
-          className="flex min-w-0 flex-nowrap items-center gap-1 overflow-x-auto no-scrollbar"
-          role="tablist"
-          aria-label={locale === 'zh' ? '按版本系列筛选' : 'Filter by release series'}
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={selectedSeries === 'all'}
-            onClick={() => setSelectedSeries('all')}
-            className={`cl-tab ${selectedSeries === 'all' ? 'cl-tab--active' : ''}`}
+        <div className="cl-toolbar-filters">
+          {/* Left: Series segmented switcher */}
+          <div
+            className="flex min-w-0 flex-nowrap items-center gap-1 overflow-x-auto no-scrollbar"
+            role="group"
+            aria-label={locale === 'zh' ? '按版本系列筛选' : 'Filter by release series'}
           >
-            {ui.allSeries}
-          </button>
-          {seriesList.map((series) => {
-            const active = selectedSeries === series;
-            return (
-              <button
-                key={series}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setSelectedSeries(series)}
-                className={`cl-tab font-mono ${active ? 'cl-tab--active' : ''}`}
-              >
-                v{series}
-              </button>
-            );
-          })}
-        </div>
+            <button
+              type="button"
+              aria-pressed={selectedSeries === 'all'}
+              onClick={() => setSelectedSeries('all')}
+              className={`cl-tab ${selectedSeries === 'all' ? 'cl-tab--active' : ''}`}
+            >
+              {ui.allSeries}
+            </button>
+            {seriesList.map((series) => {
+              const active = selectedSeries === series;
+              return (
+                <button
+                  key={series}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setSelectedSeries(series)}
+                  className={`cl-tab font-mono ${active ? 'cl-tab--active' : ''}`}
+                >
+                  v{series}
+                </button>
+              );
+            })}
+          </div>
 
-        {/* Right: Category filter + compact keyword search */}
-        <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
-          <div className="flex flex-nowrap items-center gap-1 overflow-x-auto no-scrollbar">
+          {/* Middle/Right: Category filter chips */}
+          <div
+            className="flex flex-nowrap items-center gap-1 overflow-x-auto no-scrollbar"
+            role="group"
+            aria-label={locale === 'zh' ? '按变更类型筛选' : 'Filter by change type'}
+          >
             {ui.categories.map((cat) => {
               const active = selectedCategory === cat.id;
               return (
@@ -491,43 +501,53 @@ export function ChangelogView({ releases, locale }: ChangelogViewProps) {
               );
             })}
           </div>
-
-          <div className="cl-search-box">
-            <Search className="h-3.5 w-3.5 shrink-0 text-[color:var(--faint)]" aria-hidden="true" />
-            <input
-              ref={searchInputRef}
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Escape') {
-                  if (query) setQuery('');
-                  else e.currentTarget.blur();
-                }
-              }}
-              placeholder={ui.searchPlaceholder}
-              aria-label={ui.searchAria}
-              className="w-full min-w-0 bg-transparent text-[13px] text-[color:var(--title)] outline-none placeholder:text-[color:var(--faint)]"
-            />
-            {query ? (
-              <button
-                type="button"
-                onClick={() => setQuery('')}
-                aria-label={ui.clearSearch}
-                className="inline-flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded text-[color:var(--faint)] transition-colors hover:text-[color:var(--title)]"
-              >
-                <X className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-            ) : (
-              <kbd
-                aria-hidden="true"
-                className="hidden h-[19px] min-w-[19px] shrink-0 items-center justify-center rounded border border-[color:var(--line-strong)] px-1 font-mono text-[12px] leading-none text-[color:var(--faint)] sm:inline-flex"
-              >
-                /
-              </kbd>
-            )}
-          </div>
         </div>
+
+        {/* Keyword search box */}
+        <div className="cl-search-box">
+          <Search className="h-3.5 w-3.5 shrink-0 text-[color:var(--faint)]" aria-hidden="true" />
+          <input
+            ref={searchInputRef}
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') {
+                if (query) setQuery('');
+                else e.currentTarget.blur();
+              }
+            }}
+            placeholder={ui.searchPlaceholder}
+            aria-label={ui.searchAria}
+            className="w-full min-w-0 bg-transparent text-[13px] text-[color:var(--title)] outline-none placeholder:text-[color:var(--faint)]"
+          />
+          {query ? (
+            <button
+              type="button"
+              onClick={() => setQuery('')}
+              aria-label={ui.clearSearch}
+              className="inline-flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded text-[color:var(--faint)] transition-colors hover:text-[color:var(--title)]"
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          ) : (
+            <kbd
+              aria-hidden="true"
+              className="hidden h-[19px] min-w-[19px] shrink-0 items-center justify-center rounded border border-[color:var(--line-strong)] px-1 font-mono text-[12px] leading-none text-[color:var(--faint)] sm:inline-flex"
+            >
+              /
+            </kbd>
+          )}
+        </div>
+      </div>
+
+      {/* Screen-reader live region for copy & filter feedback */}
+      <div className="sr-only" role="status" aria-live="polite">
+        {copiedId
+          ? ui.copiedAnnouncement(copiedId.replace(/^v/, ''))
+          : isFiltered
+            ? ui.filterStatus(filteredReleases.length, totalMatchedItems)
+            : ''}
       </div>
 
       {/* Active filter summary line */}
@@ -605,32 +625,38 @@ export function ChangelogView({ releases, locale }: ChangelogViewProps) {
                     >
                       <span>v{rel.version}</span>
                       {isCopied ? (
-                        <Check
-                          className="h-3.5 w-3.5 text-[color:var(--accent)]"
-                          aria-hidden="true"
-                        />
+                        <>
+                          <Check
+                            className="h-3.5 w-3.5 shrink-0 text-[color:var(--accent)]"
+                            aria-hidden="true"
+                          />
+                          <span className="cl-copy-pill">{ui.copiedAnchor}</span>
+                        </>
                       ) : (
                         <Link2
-                          className="h-3.5 w-3.5 opacity-0 transition-opacity group-hover:opacity-65 group-focus-visible:opacity-65"
+                          className="h-3.5 w-3.5 shrink-0 opacity-0 transition-opacity group-hover:opacity-65 group-focus-visible:opacity-65"
                           aria-hidden="true"
                         />
                       )}
                     </a>
 
-                    {isCopied && (
-                      <span className="text-[12px] font-medium text-[color:var(--accent)]">
-                        {ui.copiedAnchor}
-                      </span>
-                    )}
-
-                    {rel.isLatest && (
-                      <span className="cl-badge cl-badge--latest">{ui.latestBadge}</span>
-                    )}
-                    {rel.isMinor && !rel.isLatest && (
-                      <span className="cl-badge cl-badge--minor">{ui.minorBadge}</span>
-                    )}
-                    {rel.isInitial && (
-                      <span className="cl-badge cl-badge--minor">{ui.initialBadge}</span>
+                    {(rel.date || rel.isLatest || rel.isMinor || rel.isInitial) && (
+                      <div className="cl-meta-row">
+                        {rel.date && (
+                          <time dateTime={rel.date} className="cl-date">
+                            {rel.date}
+                          </time>
+                        )}
+                        {rel.isLatest && (
+                          <span className="cl-badge cl-badge--latest">{ui.latestBadge}</span>
+                        )}
+                        {rel.isMinor && !rel.isLatest && (
+                          <span className="cl-badge cl-badge--minor">{ui.minorBadge}</span>
+                        )}
+                        {rel.isInitial && (
+                          <span className="cl-badge cl-badge--minor">{ui.initialBadge}</span>
+                        )}
+                      </div>
                     )}
 
                     {countPills.length > 0 && (
@@ -658,31 +684,42 @@ export function ChangelogView({ releases, locale }: ChangelogViewProps) {
                 <div className="cl-body">
                   {/* Mobile inline release header */}
                   <div className="cl-mobile-head">
-                    <a
-                      href={`#${rel.id}`}
-                      onClick={(e) => handleCopyVersionLink(e, rel.id)}
-                      className="cl-ver-link"
-                    >
-                      <span>v{rel.version}</span>
-                    </a>
-                    {rel.isLatest && (
-                      <span className="cl-badge cl-badge--latest">{ui.latestBadge}</span>
-                    )}
-                    {rel.isMinor && !rel.isLatest && (
-                      <span className="cl-badge cl-badge--minor">{ui.minorBadge}</span>
-                    )}
-                    {rel.isInitial && (
-                      <span className="cl-badge cl-badge--minor">{ui.initialBadge}</span>
-                    )}
-                    {isCopied && (
-                      <span className="text-[12px] font-medium text-[color:var(--accent)]">
-                        {ui.copiedAnchor}
-                      </span>
-                    )}
+                    <div className="flex flex-wrap items-center gap-2">
+                      <a
+                        href={`#${rel.id}`}
+                        onClick={(e) => handleCopyVersionLink(e, rel.id)}
+                        className="cl-ver-link"
+                      >
+                        <span>v{rel.version}</span>
+                        {isCopied && (
+                          <>
+                            <Check
+                              className="h-3.5 w-3.5 shrink-0 text-[color:var(--accent)]"
+                              aria-hidden="true"
+                            />
+                            <span className="cl-copy-pill">{ui.copiedAnchor}</span>
+                          </>
+                        )}
+                      </a>
+                      {rel.isLatest && (
+                        <span className="cl-badge cl-badge--latest">{ui.latestBadge}</span>
+                      )}
+                      {rel.isMinor && !rel.isLatest && (
+                        <span className="cl-badge cl-badge--minor">{ui.minorBadge}</span>
+                      )}
+                      {rel.isInitial && (
+                        <span className="cl-badge cl-badge--minor">{ui.initialBadge}</span>
+                      )}
+                      {rel.date && (
+                        <time dateTime={rel.date} className="cl-date">
+                          {rel.date}
+                        </time>
+                      )}
+                    </div>
                     {countPills.length > 0 && (
-                      <span className="text-[12.5px] text-[color:var(--faint)] tabular-nums">
+                      <div className="text-[12.5px] text-[color:var(--faint)] tabular-nums">
                         {countPills.join(' · ')}
-                      </span>
+                      </div>
                     )}
                   </div>
 
@@ -690,17 +727,46 @@ export function ChangelogView({ releases, locale }: ChangelogViewProps) {
                   <div className="space-y-6">
                     {sections.map((sec, sIdx) => (
                       <section key={`${rel.id}-${sec.title}-${sIdx}`} className="cl-section">
-                        <h2 className="cl-cat-head">
-                          <SectionIcon category={sec.category} />
-                          <span>{sec.title}</span>
-                        </h2>
+                        {sec.title && (
+                          <h2 className="cl-cat-head">
+                            <SectionIcon category={sec.category} />
+                            <span>{sec.title}</span>
+                          </h2>
+                        )}
 
                         {sec.blocks.map((blk, bIdx) => {
                           if (blk.type === 'subheading') {
                             return (
-                              <h3 key={bIdx} className="cl-subhead">
-                                {blk.text}
-                              </h3>
+                              <h3
+                                key={bIdx}
+                                className="cl-subhead"
+                                dangerouslySetInnerHTML={{
+                                  __html: highlightHtmlMatches(blk.text, queryLower),
+                                }}
+                              />
+                            );
+                          }
+                          if (blk.type === 'notice') {
+                            return (
+                              <div
+                                key={bIdx}
+                                className={`cl-notice cl-notice--${blk.tone}`}
+                                role="note"
+                              >
+                                {blk.tone === 'warning' ? (
+                                  <AlertTriangle className="cl-notice-icon" aria-hidden="true" />
+                                ) : (
+                                  <Info className="cl-notice-icon" aria-hidden="true" />
+                                )}
+                                <p className="m-0 min-w-0 flex-1">
+                                  <span className="cl-notice-label">{blk.label} — </span>
+                                  <span
+                                    dangerouslySetInnerHTML={{
+                                      __html: highlightHtmlMatches(blk.html, queryLower),
+                                    }}
+                                  />
+                                </p>
+                              </div>
                             );
                           }
                           if (blk.type === 'paragraph') {
@@ -843,24 +909,29 @@ export function ChangelogView({ releases, locale }: ChangelogViewProps) {
 
       {/* Progressive Pagination Footer */}
       {!isFiltered && displayedReleases.length > 0 && (
-        <div className="mt-10 flex flex-col items-center gap-3 border-t border-[color:var(--line)] pt-10 text-center">
+        <div className="mt-8 flex flex-col items-center gap-3 border-t border-[color:var(--line)] pt-8 text-center">
           {remainingCount > 0 ? (
-            <div className="flex flex-wrap items-center justify-center gap-3">
-              <button
-                type="button"
-                onClick={() => setVisibleLimit((n) => n + LOAD_MORE_STEP)}
-                className="k-btn-secondary"
-              >
-                {ui.loadMore(remainingCount)}
-              </button>
-              <button
-                type="button"
-                onClick={() => setVisibleLimit(releases.length)}
-                className="cursor-pointer px-2 py-1 text-[13.5px] font-medium text-[color:var(--faint)] transition-colors hover:text-[color:var(--title)]"
-              >
-                {ui.showAll}
-              </button>
-            </div>
+            <>
+              <p className="m-0 text-[12.5px] text-[color:var(--faint)] tabular-nums">
+                {ui.paginationProgress(displayedReleases.length, releases.length)}
+              </p>
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setVisibleLimit((n) => n + LOAD_MORE_STEP)}
+                  className="k-btn-secondary"
+                >
+                  {ui.loadMore(remainingCount)}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setVisibleLimit(releases.length)}
+                  className="cursor-pointer rounded-[6px] px-2.5 py-1.5 text-[13.5px] font-medium text-[color:var(--faint)] transition-colors hover:bg-[color:var(--wash)] hover:text-[color:var(--title)]"
+                >
+                  {ui.showAll}
+                </button>
+              </div>
+            </>
           ) : (
             <p className="m-0 text-[13px] text-[color:var(--faint)] tabular-nums">
               {ui.allLoaded(releases.length)}
@@ -875,7 +946,7 @@ export function ChangelogView({ releases, locale }: ChangelogViewProps) {
           type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           aria-label={ui.backToTop}
-          className="k-btn-secondary k-btn-sm fixed right-5 bottom-6 z-40 shadow-[var(--shadow-md)]"
+          className="k-btn-secondary k-btn-sm fixed right-5 bottom-6 z-40 shadow-[var(--shadow)]"
         >
           <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
           <span className="hidden sm:inline">{ui.backToTop}</span>

@@ -17,7 +17,7 @@ const releases = getChangelogReleases('zh');
   enPath="/changelog/"
 >
   <Navbar t={t.nav} homeHref="/zh/" />
-  <main id="main-content" class="min-h-screen bg-[color:var(--bg)] pb-16">
+  <main id="main-content" class="min-h-screen bg-[color:var(--bg)] pb-12 sm:pb-16">
     <ChangelogView client:load releases={releases} locale="zh" />
   </main>
   <Footer t={t.footer} homeHref="/zh/" />

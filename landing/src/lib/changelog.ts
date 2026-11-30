@@ -14,6 +14,13 @@ export type ChangelogBlock =
   | { type: 'subheading'; text: string }
   | { type: 'paragraph'; html: string; plain: string }
   | { type: 'blockquote'; html: string; plain: string }
+  | {
+      type: 'notice';
+      tone: 'warning' | 'info';
+      label: string;
+      html: string;
+      plain: string;
+    }
   | { type: 'image'; src: string; alt: string };
 
 export interface ChangelogSection {
@@ -26,6 +33,7 @@ export interface ChangelogSection {
 export interface ChangelogRelease {
   version: string;
   id: string;
+  date?: string;
   series: string;
   isLatest: boolean;
   isMinor: boolean;
@@ -174,7 +182,7 @@ function extractContributors(rawBody: string): string[] {
   return contributors;
 }
 
-function parseReleaseBody(rawBody: string, locale: 'en' | 'zh'): ChangelogSection[] {
+function parseReleaseBody(rawBody: string): ChangelogSection[] {
   // Strip MDX comments and trailing reference-style link definitions
   const cleaned = rawBody
     .replace(/\{\/\*[\s\S]*?\*\/\}/g, '')
@@ -190,8 +198,8 @@ function parseReleaseBody(rawBody: string, locale: 'en' | 'zh'): ChangelogSectio
   const ensureSection = () => {
     if (!currentSection) {
       currentSection = {
-        category: 'other',
-        title: locale === 'zh' ? '版本说明' : 'Release Notes',
+        category: 'note',
+        title: '',
         blocks: [],
         itemCount: 0,
       };
@@ -279,6 +287,23 @@ function parseReleaseBody(rawBody: string, locale: 'en' | 'zh'): ChangelogSectio
       continue;
     }
 
+    // Leading release notice / announcement paragraph (e.g. **⚠️ Notice — ...**)
+    const noticeMatch = trimmed.match(/^\*\*(⚠️|📢)\s*(公告|Notice)\s*[—–-]\s*([\s\S]+?)\*\*$/u);
+    if (noticeMatch) {
+      const sec = ensureSection();
+      const tone: 'warning' | 'info' = noticeMatch[1] === '⚠️' ? 'warning' : 'info';
+      const label = noticeMatch[2].trim();
+      const bodyMd = noticeMatch[3].trim();
+      sec.blocks.push({
+        type: 'notice',
+        tone,
+        label,
+        html: renderInlineMarkdown(bodyMd),
+        plain: `${label} ${toPlainText(bodyMd)}`,
+      });
+      continue;
+    }
+
     // Plain paragraph
     const sec = ensureSection();
     sec.blocks.push({
@@ -302,13 +327,18 @@ export function getChangelogReleases(locale: 'en' | 'zh'): ChangelogRelease[] {
     return [];
   }
 
-  const regex = /<Update\s+label="([^"]+)"[^>]*>([\s\S]*?)<\/Update>/g;
+  const regex = /<Update\s+([^>]+)>([\s\S]*?)<\/Update>/g;
   const parsed: ChangelogRelease[] = [];
   let match: RegExpExecArray | null;
 
   while ((match = regex.exec(rawContent)) !== null) {
-    const rawLabel = match[1].trim();
+    const attrs = match[1];
+    const labelMatch = attrs.match(/label="([^"]+)"/);
+    if (!labelMatch) continue;
+    const rawLabel = labelMatch[1].trim();
     if (rawLabel.toLowerCase().includes('unreleased')) continue;
+    const descMatch = attrs.match(/description="(\d{4}-\d{2}-\d{2})"/);
+    const date = descMatch?.[1];
     const version = rawLabel.replace(/^v/i, '');
     const parts = version.split('.');
     const series = parts.length >= 2 ? `${parts[0]}.${parts[1]}` : version;
@@ -316,12 +346,12 @@ export function getChangelogReleases(locale: 'en' | 'zh'): ChangelogRelease[] {
     const isMinor = !isInitial && parts.length === 3 && parts[2] === '0';
 
     const contributors = extractContributors(match[2]);
-    const sections = parseReleaseBody(match[2], locale);
+    const sections = parseReleaseBody(match[2]);
     const counts = { added: 0, improved: 0, fixed: 0, breaking: 0, other: 0, total: 0 };
-    const textChunks: string[] = [`v${version}`, version, ...contributors];
+    const textChunks: string[] = [`v${version}`, version, ...(date ? [date] : []), ...contributors];
 
     for (const sec of sections) {
-      textChunks.push(sec.title);
+      if (sec.title) textChunks.push(sec.title);
       if (sec.category === 'added') counts.added += sec.itemCount;
       else if (sec.category === 'improved') counts.improved += sec.itemCount;
       else if (sec.category === 'fixed') counts.fixed += sec.itemCount;
@@ -339,7 +369,7 @@ export function getChangelogReleases(locale: 'en' | 'zh'): ChangelogRelease[] {
           }
         } else if (blk.type === 'subheading') {
           textChunks.push(blk.text);
-        } else if (blk.type === 'paragraph' || blk.type === 'blockquote') {
+        } else if (blk.type === 'paragraph' || blk.type === 'blockquote' || blk.type === 'notice') {
           textChunks.push(blk.plain);
         }
       }
@@ -348,6 +378,7 @@ export function getChangelogReleases(locale: 'en' | 'zh'): ChangelogRelease[] {
     parsed.push({
       version,
       id: `v${version}`,
+      date,
       series,
       isLatest: parsed.length === 0,
       isMinor,

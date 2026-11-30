@@ -63,10 +63,14 @@ function parseVersions(raw) {
   let current = null;
 
   for (const line of lines) {
-    const versionMatch = line.match(/^## \[(.+?)\]/);
+    const versionMatch = line.match(/^## \[(.+?)\](?:\[[^\]]+\])?(?:\s*-\s*(\d{4}-\d{2}-\d{2}))?/);
     if (versionMatch) {
       if (current) versions.push(current);
-      current = { label: versionMatch[1], lines: [] };
+      current = {
+        label: versionMatch[1],
+        date: versionMatch[2] || "",
+        lines: [],
+      };
       continue;
     }
     if (current) {
@@ -118,7 +122,8 @@ function versionToUpdate(version) {
     .split("\n")
     .map((l) => (l.trim() === "" ? "" : "  " + l))
     .join("\n");
-  return `<Update label="v${version.label}">\n${indented}\n</Update>`;
+  const descAttr = version.date ? ` description="${version.date}"` : "";
+  return `<Update label="v${version.label}"${descAttr}>\n${indented}\n</Update>`;
 }
 
 // ── Build MDX file content ───────────────────────────────────────────────────
