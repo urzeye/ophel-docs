@@ -192,7 +192,15 @@
   }
 }
 
-/* ─── View Transitions Radial Theme Switch ─── */
+/* ─── View Transitions Radial Theme Switch (mirrors Ophel ThemeManager) ─── */
+:root[data-theme-transition],
+:root[data-theme-transition] *,
+:root[data-theme-transition] *::before,
+:root[data-theme-transition] *::after {
+  transition: none !important;
+  animation-play-state: paused !important;
+}
+
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
@@ -205,6 +213,11 @@
 
 ::view-transition-new(root) {
   z-index: 9999;
+}
+
+:root[data-theme-transition='expand']::view-transition-new(root) {
+  z-index: 9999;
+  clip-path: circle(0px at var(--theme-x, 50%) var(--theme-y, 50%));
 }
 
 :root[data-theme-transition='shrink']::view-transition-old(root) {
@@ -1148,6 +1161,44 @@ section[id] {
 
 .ophel-sync-spinning {
   animation: ophel-sync-spin 0.65s linear infinite;
+}
+
+.ophel-chat-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--gh-text-tertiary) 35%, transparent) transparent;
+}
+
+.ophel-chat-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.ophel-chat-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.ophel-chat-scroll::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--gh-text-tertiary) 28%, transparent);
+  border-radius: 9999px;
+}
+
+.ophel-chat-scroll:hover::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--gh-text-tertiary) 48%, transparent);
+}
+
+@keyframes ophel-chat-target-flash {
+  0% {
+    background: var(--gh-outline-sync-bg);
+  }
+  70% {
+    background: var(--gh-outline-sync-bg);
+  }
+  100% {
+    background: transparent;
+  }
+}
+
+.ophel-chat-target-highlight {
+  animation: ophel-chat-target-flash 1.1s ease-out forwards;
 }
 
 /* ─── Reduced Motion ─── */

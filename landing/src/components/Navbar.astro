@@ -153,87 +153,20 @@ const themeToggleLabel = isZh ? '切换浅色或深色主题' : 'Toggle light or
   }
 </style>
 
-<script is:inline>
-  (function () {
-    var header = document.getElementById('site-header');
-    if (header) {
-      var onScroll = function () {
-        header.setAttribute('data-scrolled', window.scrollY > 8 ? 'true' : 'false');
-      };
-      onScroll();
-      window.addEventListener('scroll', onScroll, { passive: true });
-    }
+<script>
+  import { toggleSiteTheme } from '../lib/theme';
 
-    var toggle = document.getElementById('ophel-theme-toggle');
-    if (!toggle) return;
-
-    var applyTheme = function (next) {
-      document.documentElement.setAttribute('data-theme', next);
-      document.documentElement.style.colorScheme = next;
-      try {
-        localStorage.setItem('ophel-theme', next);
-      } catch (e) {}
+  const header = document.getElementById('site-header');
+  if (header) {
+    const onScroll = () => {
+      header.setAttribute('data-scrolled', window.scrollY > 8 ? 'true' : 'false');
     };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+  }
 
-    var transitionSeq = 0;
-
-    toggle.addEventListener('click', function () {
-      var current = document.documentElement.getAttribute('data-theme') || 'light';
-      var next = current === 'dark' ? 'light' : 'dark';
-      var isShrinking = current === 'dark' && next === 'light';
-      var prefersReduced =
-        window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-      if (!document.startViewTransition || prefersReduced) {
-        applyTheme(next);
-        return;
-      }
-
-      var rect = toggle.getBoundingClientRect();
-      var x = rect.left + rect.width / 2;
-      var y = rect.top + rect.height / 2;
-      var maxRadius = Math.hypot(
-        Math.max(x, window.innerWidth - x),
-        Math.max(y, window.innerHeight - y),
-      );
-
-      var seq = ++transitionSeq;
-      document.documentElement.setAttribute(
-        'data-theme-transition',
-        isShrinking ? 'shrink' : 'expand',
-      );
-
-      var transition = document.startViewTransition(function () {
-        applyTheme(next);
-      });
-
-      transition.ready
-        .then(function () {
-          var clipPath = [
-            'circle(0px at ' + x + 'px ' + y + 'px)',
-            'circle(' + maxRadius + 'px at ' + x + 'px ' + y + 'px)',
-          ];
-          document.documentElement.animate(
-            {
-              clipPath: isShrinking ? clipPath.slice().reverse() : clipPath,
-            },
-            {
-              duration: 420,
-              easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
-              fill: 'both',
-              pseudoElement: isShrinking
-                ? '::view-transition-old(root)'
-                : '::view-transition-new(root)',
-            },
-          );
-        })
-        .catch(function () {});
-
-      transition.finished.finally(function () {
-        if (seq === transitionSeq) {
-          document.documentElement.removeAttribute('data-theme-transition');
-        }
-      });
-    });
-  })();
+  const toggle = document.getElementById('ophel-theme-toggle');
+  toggle?.addEventListener('click', () => {
+    toggleSiteTheme(toggle);
+  });
 </script>

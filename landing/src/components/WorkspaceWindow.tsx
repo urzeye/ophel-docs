@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   AddToQueueIcon,
   AnchorIcon,
@@ -43,6 +43,7 @@ import {
   VariableIcon,
 } from './OphelPanelIcons';
 import { WorkspaceExportModal, type ExportModalMode } from './WorkspaceExportModal';
+import { toggleSiteTheme } from '../lib/theme';
 
 export type WorkspaceTab = 'outline' | 'chats' | 'prompts';
 
@@ -62,7 +63,7 @@ interface OutlineNode {
   emoji?: string;
   starred?: boolean;
   hasChildren?: boolean;
-  turn: 1 | 2;
+  turn: 1 | 2 | 3;
 }
 
 interface DocSection {
@@ -72,7 +73,7 @@ interface DocSection {
   bullets: string[];
   code: string;
   codeLang: string;
-  turn: 1 | 2;
+  turn: 1 | 2 | 3;
 }
 
 interface ChatTagDef {
@@ -198,6 +199,23 @@ const OUTLINE_DATA: Record<'en' | 'zh', OutlineNode[]> = {
       title: '跨可用区容灾与自动降级',
     },
     { id: 'runbook', level: 2, turn: 2, emoji: '📋', title: '脑裂防护与租约切换手册' },
+    {
+      id: 'q3',
+      level: 0,
+      turn: 3,
+      hasChildren: true,
+      title: '给出生产级可观测性告警阈值与 10 万 QPS 压测基线',
+    },
+    {
+      id: 'metrics',
+      level: 1,
+      turn: 3,
+      emoji: '📊',
+      hasChildren: true,
+      starred: true,
+      title: '核心可观测性与黄金指标',
+    },
+    { id: 'benchmark', level: 2, turn: 3, emoji: '🧪', title: '10 万 QPS 压测与回归基线' },
   ],
   en: [
     {
@@ -258,6 +276,23 @@ const OUTLINE_DATA: Record<'en' | 'zh', OutlineNode[]> = {
       title: 'Cross-AZ Failover & Recovery',
     },
     { id: 'runbook', level: 2, turn: 2, emoji: '📋', title: 'Split-Brain Mitigation Runbook' },
+    {
+      id: 'q3',
+      level: 0,
+      turn: 3,
+      hasChildren: true,
+      title: 'Define observability alert thresholds & 100k QPS load baseline',
+    },
+    {
+      id: 'metrics',
+      level: 1,
+      turn: 3,
+      emoji: '📊',
+      hasChildren: true,
+      starred: true,
+      title: 'Observability & Golden Signals',
+    },
+    { id: 'benchmark', level: 2, turn: 3, emoji: '🧪', title: '100k QPS Load Test Baseline' },
   ],
 };
 
@@ -387,6 +422,49 @@ const DOC_SECTIONS: Record<'en' | 'zh', Record<string, DocSection>> = {
       code: `if (!lease.isValid(now)) {
   throw new ReadOnlyReplicaError('Lease expired, fencing writes');
 }`,
+    },
+    q3: {
+      turn: 3,
+      emoji: '💬',
+      heading: 'Q3 · 生产可观测性与压测基线',
+      summary:
+        '围绕延迟、复制滞后与租户隔离错误率建立红线告警，并通过 10 万 QPS 持续混沌压测验证容量裕度。',
+      bullets: [
+        '关键告警按租户分级聚合，防止单租户抖动引发全局告警风暴',
+        '每次发布前自动回放生产读流量镜像并校验 P99 退化不超过 5%',
+      ],
+      codeLang: 'txt',
+      code: `[SLO] p99=94ms · rep_lag=18ms · rls_mismatch=0`,
+    },
+    metrics: {
+      turn: 3,
+      emoji: '📊',
+      heading: '核心可观测性与黄金指标',
+      summary:
+        '以延迟、饱和度、复制滞后与连接池等待时长四项指标为核心，接入 Prometheus 与 OpenTelemetry 全链路追踪。',
+      bullets: [
+        '主从同步延迟超过 250ms 自动将读权重切向健康副本',
+        '所有慢查询自动脱敏并携带 tenant_id 与 trace_id 上报',
+      ],
+      codeLang: 'yaml',
+      code: `alerts:
+  replication_lag_ms: { warn: 150, critical: 300 }
+  rls_context_missing: { critical: 1, page: true }
+  pool_wait_p99_ms: { warn: 20, critical: 60 }`,
+    },
+    benchmark: {
+      turn: 3,
+      emoji: '🧪',
+      heading: '10 万 QPS 压测与回归基线',
+      summary:
+        '在三可用区 90/10 读写混合流量下持续压测 60 分钟，同时注入单可用区断网故障，验证零丢数与无毛刺切流。',
+      bullets: [
+        '10 万 QPS 稳态下 P99 读取 94ms、写入 186ms，CPU 留有 38% 裕度',
+        '故障演练期间写错误率峰值 0.02%，自动重试后全部幂等收敛',
+      ],
+      codeLang: 'txt',
+      code: `wrk2 -t16 -c400 -d60m -R100000 https://edge.ophel.internal/query
+  Latency p99: 94.2ms | Errors: 0 | Failover RTO: 14.8s`,
     },
   },
   en: {
@@ -525,6 +603,49 @@ const DOC_SECTIONS: Record<'en' | 'zh', Record<string, DocSection>> = {
       code: `if (!lease.isValid(now)) {
   throw new ReadOnlyReplicaError('Lease expired, fencing writes');
 }`,
+    },
+    q3: {
+      turn: 3,
+      emoji: '💬',
+      heading: 'Q3 · Production Observability & Load Baseline',
+      summary:
+        'Sets alert thresholds around replication lag, pool wait time, and tenant context checks, verified under sustained 100k QPS chaos testing.',
+      bullets: [
+        'Per-tenant alert aggregation prevents noisy neighbors from waking on-call',
+        'Pre-release shadow replay blocks deploys with > 5% p99 latency regression',
+      ],
+      codeLang: 'txt',
+      code: `[SLO] p99=94ms · rep_lag=18ms · rls_mismatch=0`,
+    },
+    metrics: {
+      turn: 3,
+      emoji: '📊',
+      heading: 'Observability & Golden Signals',
+      summary:
+        'Tracks latency, saturation, replication lag, and connection pool wait time end-to-end with Prometheus and OpenTelemetry traces.',
+      bullets: [
+        'Replicas exceeding 250ms lag automatically drain read traffic',
+        'Slow query logs redact payloads while retaining tenant_id and trace_id',
+      ],
+      codeLang: 'yaml',
+      code: `alerts:
+  replication_lag_ms: { warn: 150, critical: 300 }
+  rls_context_missing: { critical: 1, page: true }
+  pool_wait_p99_ms: { warn: 20, critical: 60 }`,
+    },
+    benchmark: {
+      turn: 3,
+      emoji: '🧪',
+      heading: '100k QPS Load Test Baseline',
+      summary:
+        'Sustained 60-minute 90/10 read-write soak across three availability zones with live AZ blackhole injection confirms RPO = 0.',
+      bullets: [
+        '100k QPS steady state holds 94ms p99 reads and 186ms p99 writes at 62% CPU',
+        'Transient failover errors peak at 0.02% and converge cleanly via idempotent retries',
+      ],
+      codeLang: 'txt',
+      code: `wrk2 -t16 -c400 -d60m -R100000 https://edge.ophel.internal/query
+  Latency p99: 94.2ms | Errors: 0 | Failover RTO: 14.8s`,
     },
   },
 };
@@ -939,8 +1060,17 @@ export function WorkspaceWindow({
   compact = false,
 }: WorkspaceWindowProps) {
   const [activeTab, setActiveTab] = useState<WorkspaceTab>(defaultTab);
-  const [activeId, setActiveId] = useState<string>('isolation');
-  const [prevId, setPrevId] = useState<string>('q1');
+  const [activeId, setActiveId] = useState<string>('overview');
+  const [prevId, setPrevId] = useState<string>('isolation');
+  const [focusedDocId, setFocusedDocId] = useState<string | null>(null);
+  const [copiedCodeId, setCopiedCodeId] = useState<string | null>(null);
+
+  const chatScrollRef = useRef<HTMLDivElement | null>(null);
+  const outlineScrollRef = useRef<HTMLDivElement | null>(null);
+  const sectionRefs = useRef<Record<string, HTMLElement | null>>({});
+  const outlineItemRefs = useRef<Record<string, HTMLLIElement | null>>({});
+  const programmaticScrollLockRef = useRef<number>(0);
+  const scrollRafRef = useRef<number | null>(null);
 
   // Outline tab state (faithful to Ophel OutlineTab)
   const [maxDepth, setMaxDepth] = useState<number>(3);
@@ -953,6 +1083,7 @@ export function WorkspaceWindow({
     latency: true,
     isolation: true,
     failover: true,
+    metrics: true,
   });
 
   // Chats tab state (faithful to Ophel ConversationsTab)
@@ -996,6 +1127,8 @@ export function WorkspaceWindow({
           promptHeaderTurn1:
             '从 0 到 1 设计全球多活、多租户实时知识引擎架构，要求 RPO = 0 且支持大客户独立分片。',
           promptHeaderTurn2: '补充跨可用区脑裂防护方案与月度灰度演练检查清单。',
+          promptHeaderTurn3: '最后给出生产级可观测性告警阈值与 10 万 QPS 压测基线。',
+          assistantLabel: 'DeepSeek',
           turns: '14 轮长对话 · 8,420 字',
           tabs: { outline: '大纲', chats: '对话', prompts: '提示词' },
           outlineSearch: '搜索大纲...',
@@ -1061,9 +1194,14 @@ export function WorkspaceWindow({
           top: '顶部',
           bottom: '底部',
           anchorTitle: '返回锚点',
-          cleanCopy: 'Ophel · 纯净复制',
+          copyCodeLabel: '复制代码',
+          copiedCodeLabel: '已复制',
+          codeCopiedToast: (lang: string) => `已复制 ${lang} 代码`,
+          toggleTheme: '切换并同步深浅主题',
+          themeSyncedDark: '已同步深色主题',
+          themeSyncedLight: '已同步浅色主题',
           footerHints: {
-            outline: '点击右侧大纲或 0–6 级滑块定位，点蓝色导出图标体验长图导出',
+            outline: '滚动左侧对话体验大纲同步高亮，点击右侧大纲项平滑定位，点右上角月亮同步主题',
             chats: '点击右侧文件夹、标签筛选或会话条目，快速切换历史上下文',
             prompts: '悬停卡片可预览变量高亮、复制或置顶，或切换「链式」体验队列',
           },
@@ -1074,6 +1212,9 @@ export function WorkspaceWindow({
             'Design a global multi-region, multi-tenant knowledge engine with RPO = 0 and seamless shard promotion.',
           promptHeaderTurn2:
             'Add cross-AZ split-brain fencing mechanics and a monthly canary game-day checklist.',
+          promptHeaderTurn3:
+            'Finally, define production observability alert thresholds and a 100k QPS load baseline.',
+          assistantLabel: 'DeepSeek',
           turns: '14 turns · 8,420 words',
           tabs: { outline: 'Outline', chats: 'Chats', prompts: 'Prompts' },
           outlineSearch: 'Search outline...',
@@ -1139,10 +1280,15 @@ export function WorkspaceWindow({
           top: 'Top',
           bottom: 'Bottom',
           anchorTitle: 'Return to Anchor',
-          cleanCopy: 'Ophel · Clean copy',
+          copyCodeLabel: 'Copy code',
+          copiedCodeLabel: 'Copied',
+          codeCopiedToast: (lang: string) => `Copied ${lang} code`,
+          toggleTheme: 'Toggle & sync theme',
+          themeSyncedDark: 'Synced dark theme',
+          themeSyncedLight: 'Synced light theme',
           footerHints: {
             outline:
-              'Click any outline item to jump, or click the blue Export icon to try HD export',
+              'Scroll the chat for live outline sync, click any heading to jump, or toggle theme sync',
             chats: 'Filter by tags or click any folder and chat on the right to switch context',
             prompts: 'Hover any card to preview {{variables}}, pin or copy, or try Chain mode',
           },
@@ -1153,6 +1299,12 @@ export function WorkspaceWindow({
     window.setTimeout(() => {
       setToastMsg((curr) => (curr === msg ? null : curr));
     }, 2400);
+  };
+
+  const handlePanelThemeToggle = (originEl: HTMLButtonElement) => {
+    if (!interactive || forcedTheme !== 'auto') return;
+    const next = toggleSiteTheme(originEl);
+    showToastMessage(next === 'dark' ? labels.themeSyncedDark : labels.themeSyncedLight);
   };
 
   // Derived Outline list
@@ -1217,12 +1369,120 @@ export function WorkspaceWindow({
     '🎯',
   ];
 
+  // Map current activeId to the closest visible outline node when depth/filters hide deeper levels
+  const visibleOutlineIds = new Set(visibleOutline.map((n) => n.id));
+  const syncedOutlineId = (() => {
+    if (visibleOutlineIds.has(activeId)) return activeId;
+    const idx = outlineItems.findIndex((n) => n.id === activeId);
+    for (let i = idx - 1; i >= 0; i -= 1) {
+      if (visibleOutlineIds.has(outlineItems[i].id)) return outlineItems[i].id;
+    }
+    return visibleOutline[0]?.id ?? activeId;
+  })();
+
+  const scrollOutlineRowIntoView = (id: string, behavior: ScrollBehavior = 'smooth') => {
+    const listEl = outlineScrollRef.current;
+    const itemEl = outlineItemRefs.current[id];
+    if (!listEl || !itemEl) return;
+    const listRect = listEl.getBoundingClientRect();
+    const itemRect = itemEl.getBoundingClientRect();
+    const relTop = itemRect.top - listRect.top + listEl.scrollTop;
+    const relBottom = relTop + itemRect.height;
+    const pad = 28;
+    if (
+      relTop < listEl.scrollTop + pad ||
+      relBottom > listEl.scrollTop + listEl.clientHeight - pad
+    ) {
+      const centeredTop = Math.max(0, relTop - (listEl.clientHeight - itemRect.height) / 2);
+      listEl.scrollTo({ top: centeredTop, behavior });
+    }
+  };
+
+  const scrollChatToSection = (id: string, opts?: { pulse?: boolean; instant?: boolean }) => {
+    const container = chatScrollRef.current;
+    const target = sectionRefs.current[id];
+    if (!container || !target) return;
+    const containerRect = container.getBoundingClientRect();
+    const targetRect = target.getBoundingClientRect();
+    const isFirstItem = id === outlineItems[0]?.id;
+    const nextTop = isFirstItem
+      ? 0
+      : Math.max(0, container.scrollTop + (targetRect.top - containerRect.top) - 20);
+    programmaticScrollLockRef.current = Date.now() + (opts?.instant ? 120 : 850);
+    if (!opts?.instant) {
+      const onScrollEnd = () => {
+        programmaticScrollLockRef.current = 0;
+      };
+      container.addEventListener('scrollend', onScrollEnd, { once: true });
+    }
+    container.scrollTo({ top: nextTop, behavior: opts?.instant ? 'auto' : 'smooth' });
+
+    if (opts?.pulse) {
+      setFocusedDocId(null);
+      window.setTimeout(() => {
+        setFocusedDocId(id);
+        window.setTimeout(() => {
+          setFocusedDocId((curr) => (curr === id ? null : curr));
+        }, 1200);
+      }, 16);
+    }
+  };
+
+  const handleChatScroll = () => {
+    if (!interactive) return;
+    if (Date.now() < programmaticScrollLockRef.current) return;
+    if (scrollRafRef.current !== null) return;
+
+    scrollRafRef.current = window.requestAnimationFrame(() => {
+      scrollRafRef.current = null;
+      const container = chatScrollRef.current;
+      if (!container) return;
+
+      const { scrollTop, clientHeight, scrollHeight } = container;
+      let nextId = outlineItems[0]?.id ?? 'q1';
+
+      if (scrollTop <= 12) {
+        nextId = outlineItems[0]?.id ?? 'q1';
+      } else if (scrollTop + clientHeight >= scrollHeight - 28) {
+        nextId = outlineItems[outlineItems.length - 1]?.id ?? nextId;
+      } else {
+        const containerRect = container.getBoundingClientRect();
+        const anchorLine = scrollTop + 116;
+        for (const item of outlineItems) {
+          const el = sectionRefs.current[item.id];
+          if (!el) continue;
+          const relTop = el.getBoundingClientRect().top - containerRect.top + scrollTop;
+          if (relTop <= anchorLine) {
+            nextId = item.id;
+          } else {
+            break;
+          }
+        }
+      }
+
+      setActiveId((curr) => (curr === nextId ? curr : nextId));
+    });
+  };
+
+  useEffect(() => {
+    if (!interactive || activeTab !== 'outline') return;
+    scrollOutlineRowIntoView(syncedOutlineId, 'smooth');
+  }, [syncedOutlineId, activeTab, interactive]);
+
+  useEffect(() => {
+    return () => {
+      if (scrollRafRef.current !== null) {
+        window.cancelAnimationFrame(scrollRafRef.current);
+      }
+    };
+  }, []);
+
   const handleLocateOutline = () => {
     if (!interactive) return;
-    const target = visibleOutline.some((n) => n.id === activeId)
-      ? activeId
-      : (visibleOutline[0]?.id ?? 'isolation');
+    const target = syncedOutlineId;
     setActiveId(target);
+    scrollOutlineRowIntoView(target, 'smooth');
+    scrollChatToSection(target, { pulse: true });
     setLocatedOutlineId(null);
     window.setTimeout(() => {
       setLocatedOutlineId(target);
@@ -1406,14 +1666,13 @@ export function WorkspaceWindow({
     : null;
   const activePlatformObj = PROMPT_PLATFORMS.find((p) => p.id === promptPlatform) ?? null;
 
-  const activeDoc = DOC_SECTIONS[locale][activeId] ?? DOC_SECTIONS[locale].isolation;
-  const activePromptHeader =
-    activeDoc.turn === 2 ? labels.promptHeaderTurn2 : labels.promptHeaderTurn1;
-
   const handleSelectNode = (id: string) => {
-    if (!interactive || id === activeId) return;
-    setPrevId(activeId);
-    setActiveId(id);
+    if (!interactive) return;
+    if (id !== activeId) {
+      setPrevId(activeId);
+      setActiveId(id);
+    }
+    scrollChatToSection(id, { pulse: true });
   };
 
   const handleAnchorReturn = () => {
@@ -1421,6 +1680,7 @@ export function WorkspaceWindow({
     const target = prevId;
     setPrevId(activeId);
     setActiveId(target);
+    scrollChatToSection(target, { pulse: true });
   };
 
   const toggleStar = (e: React.MouseEvent, id: string) => {
@@ -1437,6 +1697,18 @@ export function WorkspaceWindow({
     window.setTimeout(() => {
       setCopiedOutlineId((curr) => (curr === node.id ? null : curr));
     }, 1500);
+  };
+
+  const handleCopyCode = (secId: string, code: string, lang: string) => {
+    if (!interactive) return;
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+      void navigator.clipboard.writeText(code).catch(() => {});
+    }
+    setCopiedCodeId(secId);
+    showToastMessage(labels.codeCopiedToast(lang));
+    window.setTimeout(() => {
+      setCopiedCodeId((curr) => (curr === secId ? null : curr));
+    }, 1600);
   };
 
   const handleInsertPrompt = (title: string, isChain = false) => {
@@ -1458,10 +1730,10 @@ export function WorkspaceWindow({
     >
       {/* Clean native browser title bar */}
       <div className="flex h-10 items-center justify-between border-b px-3.5 [border-color:var(--gh-border)] [background:var(--gh-bg-secondary)]">
-        <div className="flex items-center gap-1.5" aria-hidden="true">
-          <span className="h-2.5 w-2.5 rounded-full bg-current opacity-15" />
-          <span className="h-2.5 w-2.5 rounded-full bg-current opacity-15" />
-          <span className="h-2.5 w-2.5 rounded-full bg-current opacity-15" />
+        <div className="flex items-center gap-[7px]" aria-hidden="true">
+          <span className="h-[11px] w-[11px] rounded-full bg-[#ff5f56] ring-[0.5px] ring-black/10" />
+          <span className="h-[11px] w-[11px] rounded-full bg-[#ffbd2e] ring-[0.5px] ring-black/10" />
+          <span className="h-[11px] w-[11px] rounded-full bg-[#27c93f] ring-[0.5px] ring-black/10" />
         </div>
 
         <div className="flex max-w-[340px] items-center gap-1.5 truncate px-2 font-mono text-[12px] [color:var(--gh-text-secondary)]">
@@ -1474,55 +1746,171 @@ export function WorkspaceWindow({
         </div>
       </div>
 
-      {/* Main split workbench: AI chat document (left) + 1:1 Authentic Ophel panel (right) */}
+      {/* Main split workbench: scrollable multi-turn AI chat (left) + 1:1 Authentic Ophel panel (right) */}
       <div
         className={`grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_354px] ${
-          compact ? 'lg:h-[472px]' : 'lg:h-[494px]'
+          compact ? 'lg:h-[540px]' : 'lg:h-[640px]'
         }`}
       >
-        {/* Left: Clean AI Chat Reading Canvas */}
-        <div className="relative hidden flex-col justify-between overflow-hidden p-5 sm:p-6 lg:flex lg:p-7">
-          <div className="space-y-4">
-            {/* User prompt bubble */}
-            <div className="flex justify-end">
-              <div className="max-w-[85%] rounded-2xl px-4 py-2.5 text-[13.5px] leading-relaxed [background:var(--gh-chat-bubble-bg)] [color:var(--gh-text)]">
-                {activePromptHeader}
-              </div>
-            </div>
+        {/* Left: Real Scrollable Multi-Turn AI Chat Reading Canvas synced with Outline */}
+        <div className="relative hidden min-h-0 flex-col overflow-hidden lg:flex">
+          <div
+            ref={chatScrollRef}
+            onScroll={handleChatScroll}
+            data-testid="chat-scroll-pane"
+            className="ophel-chat-scroll min-h-0 flex-1 overflow-y-auto px-6 py-6 sm:px-7"
+          >
+            <div className="space-y-7 pb-24">
+              {(
+                [
+                  {
+                    turn: 1 as const,
+                    qId: 'q1',
+                    promptText: labels.promptHeaderTurn1,
+                    sectionIds: ['overview', 'latency', 'isolation', 'logical', 'physical'],
+                  },
+                  {
+                    turn: 2 as const,
+                    qId: 'q2',
+                    promptText: labels.promptHeaderTurn2,
+                    sectionIds: ['failover', 'runbook'],
+                  },
+                  {
+                    turn: 3 as const,
+                    qId: 'q3',
+                    promptText: labels.promptHeaderTurn3,
+                    sectionIds: ['metrics', 'benchmark'],
+                  },
+                ] as const
+              ).map(({ turn, qId, promptText, sectionIds }) => {
+                const isQueryFocused = focusedDocId === qId;
+                return (
+                  <div
+                    key={qId}
+                    className={
+                      turn > 1
+                        ? 'space-y-5 border-t pt-6 [border-color:var(--gh-border)]'
+                        : 'space-y-5'
+                    }
+                  >
+                    {/* User prompt bubble (scroll anchor for level-0 query node) */}
+                    <div
+                      ref={(el) => {
+                        sectionRefs.current[qId] = el;
+                      }}
+                      data-section-id={qId}
+                      className={`flex justify-end rounded-xl py-0.5 transition-colors ${
+                        isQueryFocused ? 'ophel-chat-target-highlight px-2' : ''
+                      }`}
+                    >
+                      <div className="max-w-[86%] rounded-2xl px-4 py-2.5 text-[13.5px] leading-relaxed [background:var(--gh-chat-bubble-bg)] [color:var(--gh-text)]">
+                        {promptText}
+                      </div>
+                    </div>
 
-            {/* Active AI response section synced with outline / chat click */}
-            <div className="space-y-3">
-              <div className="flex items-center gap-2 text-[14.5px] font-semibold [color:var(--gh-text)]">
-                <span aria-hidden="true">{activeDoc.emoji}</span>
-                <span>{activeDoc.heading}</span>
-              </div>
+                    {/* Assistant turn header */}
+                    <div className="flex items-center gap-2 text-[12px] font-medium [color:var(--gh-text-secondary)]">
+                      <SparkleIcon size={14} />
+                      <span>{labels.assistantLabel}</span>
+                      <span className="rounded px-1.5 py-0.5 font-mono text-[10.5px] [background:var(--gh-bg-tertiary)] [color:var(--gh-text-tertiary)]">
+                        #{turn}
+                      </span>
+                    </div>
 
-              <p className="text-[14px] leading-[1.68] [color:var(--gh-text)]">
-                {activeDoc.summary}
-              </p>
+                    {/* Continuous multi-section Markdown-style AI response */}
+                    <div className="space-y-6">
+                      {sectionIds.map((secId) => {
+                        const sec = DOC_SECTIONS[locale][secId];
+                        const nodeMeta = outlineItems.find((n) => n.id === secId);
+                        if (!sec) return null;
+                        const isSectionFocused = focusedDocId === secId;
+                        const level = nodeMeta?.level ?? 1;
+                        const headingSizeClass =
+                          level === 1
+                            ? 'text-[15.5px] font-semibold'
+                            : level === 2
+                              ? 'text-[14.5px] font-semibold'
+                              : 'text-[13.5px] font-semibold';
 
-              <ul className="space-y-1.5 pl-0 text-[13.5px] leading-relaxed [color:var(--gh-text-secondary)]">
-                {activeDoc.bullets.map((b) => (
-                  <li key={b} className="flex items-start gap-2">
-                    <span
-                      className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full [background:var(--gh-primary)]"
-                      aria-hidden="true"
-                    />
-                    <span>{b}</span>
-                  </li>
-                ))}
-              </ul>
+                        return (
+                          <section
+                            key={secId}
+                            ref={(el) => {
+                              sectionRefs.current[secId] = el;
+                            }}
+                            data-section-id={secId}
+                            className={`space-y-2.5 rounded-lg px-2 py-1.5 -mx-2 transition-colors ${
+                              isSectionFocused ? 'ophel-chat-target-highlight' : ''
+                            }`}
+                          >
+                            <div
+                              className={`flex items-center gap-2 ${headingSizeClass} [color:var(--gh-text)]`}
+                            >
+                              <span aria-hidden="true">{sec.emoji}</span>
+                              <span>{sec.heading}</span>
+                            </div>
 
-              {/* Crisp code snippet */}
-              <div className="overflow-hidden rounded-[10px] border [border-color:var(--gh-border)] [background:var(--gh-code-bg)]">
-                <div className="flex items-center justify-between border-b px-3 py-1.5 font-mono text-[12px] [border-color:var(--gh-border)] [color:var(--gh-text-secondary)]">
-                  <span>{activeDoc.codeLang}</span>
-                  <span>{labels.cleanCopy}</span>
-                </div>
-                <pre className="m-0 overflow-x-auto px-3.5 py-2.5 font-mono text-[12px] leading-[1.58] [color:var(--gh-text)]">
-                  <code>{activeDoc.code}</code>
-                </pre>
-              </div>
+                            <p className="m-0 text-[13.5px] leading-[1.66] [color:var(--gh-text)]">
+                              {sec.summary}
+                            </p>
+
+                            <ul className="m-0 space-y-1.5 pl-0 text-[13px] leading-relaxed [color:var(--gh-text-secondary)]">
+                              {sec.bullets.map((b) => (
+                                <li key={b} className="flex items-start gap-2">
+                                  <span
+                                    className="mt-[8px] h-1.5 w-1.5 shrink-0 rounded-full [background:var(--gh-primary)]"
+                                    aria-hidden="true"
+                                  />
+                                  <span>{b}</span>
+                                </li>
+                              ))}
+                            </ul>
+
+                            <div className="overflow-hidden rounded-[10px] border [border-color:var(--gh-border)] [background:var(--gh-code-bg)]">
+                              <div className="flex items-center justify-between border-b px-3 py-1 font-mono text-[11.5px] [border-color:var(--gh-border)] [color:var(--gh-text-secondary)]">
+                                <span>{sec.codeLang}</span>
+                                {interactive ? (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleCopyCode(secId, sec.code, sec.codeLang)}
+                                    title={
+                                      copiedCodeId === secId
+                                        ? labels.copiedCodeLabel
+                                        : labels.copyCodeLabel
+                                    }
+                                    aria-label={
+                                      copiedCodeId === secId
+                                        ? labels.copiedCodeLabel
+                                        : labels.copyCodeLabel
+                                    }
+                                    className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md transition-colors [color:var(--gh-text-secondary)] hover:[background:var(--gh-hover)] hover:[color:var(--gh-text)]"
+                                  >
+                                    {copiedCodeId === secId ? (
+                                      <CheckIcon size={13} color="var(--gh-secondary)" />
+                                    ) : (
+                                      <CopyIcon size={13} />
+                                    )}
+                                  </button>
+                                ) : (
+                                  <span
+                                    aria-hidden="true"
+                                    className="inline-flex h-6 w-6 items-center justify-center [color:var(--gh-text-secondary)]"
+                                  >
+                                    <CopyIcon size={13} />
+                                  </span>
+                                )}
+                              </div>
+                              <pre className="m-0 overflow-x-auto px-3.5 py-2.5 font-mono text-[12px] leading-[1.56] [color:var(--gh-text)]">
+                                <code>{sec.code}</code>
+                              </pre>
+                            </div>
+                          </section>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
 
@@ -1635,8 +2023,8 @@ export function WorkspaceWindow({
             </div>
           )}
 
-          {/* Dynamic tab-synced footer hint / action toast */}
-          <div className="mt-4 flex items-center justify-between gap-3 border-t pt-3 text-[12.5px] [border-color:var(--gh-border)] [color:var(--gh-text-tertiary)]">
+          {/* Fixed bottom dynamic tab-synced footer hint / action toast */}
+          <div className="flex shrink-0 items-center justify-between gap-3 border-t px-6 py-3 text-[12.5px] sm:px-7 [border-color:var(--gh-border)] [background:var(--gh-bg)] [color:var(--gh-text-tertiary)]">
             {toastMsg ? (
               <span className="inline-flex min-w-0 items-center gap-1.5 font-medium [color:var(--gh-primary-text)]">
                 <CheckIcon size={14} color="var(--gh-secondary)" />
@@ -1665,33 +2053,59 @@ export function WorkspaceWindow({
                 Ophel
               </span>
             </div>
-            <div
-              className="flex items-center gap-0.5 [color:var(--gh-text-secondary)]"
-              aria-hidden="true"
-            >
-              <span className="inline-flex h-7 w-7 items-center justify-center rounded-md">
+            <div className="flex items-center gap-0.5 [color:var(--gh-text-secondary)]">
+              <span
+                aria-hidden="true"
+                className="inline-flex h-7 w-7 items-center justify-center rounded-md"
+              >
                 <SnapToEdgeIcon size={16} />
               </span>
-              <span className="inline-flex h-7 w-7 items-center justify-center rounded-md">
-                {isDarkForced ? (
-                  <ThemeLightIcon size={16} />
-                ) : isLightForced ? (
-                  <ThemeDarkIcon size={16} />
-                ) : (
-                  <>
-                    <span className="ws-auto-sun">
-                      <ThemeLightIcon size={16} />
-                    </span>
-                    <span className="ws-auto-moon">
-                      <ThemeDarkIcon size={16} />
-                    </span>
-                  </>
-                )}
-              </span>
-              <span className="inline-flex h-7 w-7 items-center justify-center rounded-md">
+              {interactive && forcedTheme === 'auto' ? (
+                <button
+                  type="button"
+                  onClick={(e) => handlePanelThemeToggle(e.currentTarget)}
+                  title={labels.toggleTheme}
+                  aria-label={labels.toggleTheme}
+                  className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md transition-colors hover:[background:var(--gh-hover)] hover:[color:var(--gh-text)]"
+                >
+                  <span className="ws-auto-sun">
+                    <ThemeLightIcon size={16} />
+                  </span>
+                  <span className="ws-auto-moon">
+                    <ThemeDarkIcon size={16} />
+                  </span>
+                </button>
+              ) : (
+                <span
+                  aria-hidden="true"
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-md"
+                >
+                  {isDarkForced ? (
+                    <ThemeLightIcon size={16} />
+                  ) : isLightForced ? (
+                    <ThemeDarkIcon size={16} />
+                  ) : (
+                    <>
+                      <span className="ws-auto-sun">
+                        <ThemeLightIcon size={16} />
+                      </span>
+                      <span className="ws-auto-moon">
+                        <ThemeDarkIcon size={16} />
+                      </span>
+                    </>
+                  )}
+                </span>
+              )}
+              <span
+                aria-hidden="true"
+                className="inline-flex h-7 w-7 items-center justify-center rounded-md"
+              >
                 <SettingsIcon size={16} />
               </span>
-              <span className="inline-flex h-7 w-7 items-center justify-center rounded-md">
+              <span
+                aria-hidden="true"
+                className="inline-flex h-7 w-7 items-center justify-center rounded-md"
+              >
                 <MinimizeIcon size={16} />
               </span>
             </div>
@@ -1944,7 +2358,11 @@ export function WorkspaceWindow({
               </div>
 
               {/* Scrollable Outline Tree */}
-              <div className="min-h-0 flex-1 overflow-y-auto px-2 py-2 no-scrollbar">
+              <div
+                ref={outlineScrollRef}
+                data-testid="outline-scroll-pane"
+                className="min-h-0 flex-1 overflow-y-auto px-2 py-2 no-scrollbar"
+              >
                 <ul className="space-y-1">
                   {visibleOutline.length === 0 ? (
                     <li className="py-10 text-center text-[12.5px] [color:var(--gh-text-tertiary)]">
@@ -1952,7 +2370,7 @@ export function WorkspaceWindow({
                     </li>
                   ) : (
                     visibleOutline.map((node, index) => {
-                      const isCurrent = node.id === activeId;
+                      const isCurrent = node.id === syncedOutlineId;
                       const isLocated = node.id === locatedOutlineId;
                       const isStarred = !!starredIds[node.id];
                       const isQuestion = node.level === 0;
@@ -1981,6 +2399,11 @@ export function WorkspaceWindow({
                       return (
                         <li
                           key={node.id}
+                          ref={(el) => {
+                            outlineItemRefs.current[node.id] = el;
+                          }}
+                          data-outline-id={node.id}
+                          data-active={isCurrent ? 'true' : undefined}
                           style={{ background: rowBg }}
                           className={`group relative flex items-center justify-between gap-1 rounded-[8px] pr-1.5 transition-colors ${
                             isQuestion && index > 0 ? 'mt-2.5' : ''
@@ -3071,7 +3494,7 @@ export function WorkspaceWindow({
             <button
               type="button"
               tabIndex={interactive ? 0 : -1}
-              onClick={() => handleSelectNode('runbook')}
+              onClick={() => handleSelectNode('benchmark')}
               className={`inline-flex h-8 items-center justify-center gap-1.5 rounded-lg text-[12.5px] font-medium transition-colors [color:var(--gh-text-secondary)] hover:[background:var(--gh-hover)] hover:[color:var(--gh-text)] ${
                 interactive ? 'cursor-pointer' : 'pointer-events-none'
               }`}
