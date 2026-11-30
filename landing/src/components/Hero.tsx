@@ -58,11 +58,12 @@ const STRIP_PLATFORMS: Array<{
   { name: 'ChatGPT', icon: '/icons/chatgpt.png', invertOnDark: true },
   { name: 'Gemini', icon: '/icons/gemini.png' },
   { name: 'Claude', icon: '/icons/claude.svg' },
+  { name: 'AI Studio', icon: '/icons/aistudio.png' },
+  { name: 'Grok', icon: '/icons/grok.png' },
   { name: 'DeepSeek', icon: '/icons/deepseek.svg' },
   { name: 'Kimi', icon: '/icons/kimi.png' },
   { name: 'Doubao / Dola', zhName: '豆包 / Dola', icon: '/icons/doubao.png' },
   { name: 'Perplexity', icon: '/icons/site-packs/perplexity.svg' },
-  { name: 'Open WebUI', icon: '/icons/site-packs/open-webui.png' },
 ];
 
 const COPY = {
@@ -241,7 +242,7 @@ export function Hero({
           <p className="mb-4 text-center text-[12.5px] text-[color:var(--faint)]">
             {ui.stripLabel(TOTAL_SUPPORTED_SITES)}
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 sm:gap-x-8">
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-3 sm:gap-x-6 lg:gap-x-7">
             {STRIP_PLATFORMS.map((platform) => (
               <span
                 key={platform.name}

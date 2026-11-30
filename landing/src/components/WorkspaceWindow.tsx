@@ -10,6 +10,7 @@ import {
   Folder,
   ListTree,
   MessageSquare,
+  MessageSquareText,
   Moon,
   Pin,
   Search,
@@ -32,31 +33,55 @@ interface WorkspaceWindowProps {
 
 interface OutlineNode {
   id: string;
-  level: 1 | 2 | 3;
+  /** 0 = User question, 1–6 = Markdown H1–H6 */
+  level: 0 | 1 | 2 | 3 | 4 | 5 | 6;
   title: string;
   starred?: boolean;
+  turn: 1 | 2;
 }
 
 const OUTLINE_DATA: Record<'en' | 'zh', OutlineNode[]> = {
   zh: [
-    { id: 'overview', level: 1, title: '1. 核心架构目标与约束' },
-    { id: 'latency', level: 2, title: '1.1 全球低延迟与多活 SLO', starred: true },
-    { id: 'isolation', level: 1, title: '2. 多租户数据隔离方案', starred: true },
-    { id: 'logical', level: 2, title: '2.1 行级策略与租户上下文注入' },
-    { id: 'physical', level: 2, title: '2.2 大客户独立集群与路由表' },
-    { id: 'failover', level: 1, title: '3. 跨可用区容灾与自动降级', starred: true },
-    { id: 'runbook', level: 2, title: '3.1 脑裂防护与租约切换手册' },
-    { id: 'rollout', level: 3, title: '3.1.1 灰度演练检查清单' },
+    {
+      id: 'q1',
+      level: 0,
+      turn: 1,
+      title: '从 0 到 1 设计全球多活多租户知识引擎，要求 RPO = 0',
+    },
+    { id: 'overview', level: 1, turn: 1, title: '1. 核心架构目标与约束' },
+    { id: 'latency', level: 2, turn: 1, title: '1.1 全球低延迟与多活 SLO', starred: true },
+    { id: 'isolation', level: 1, turn: 1, title: '2. 多租户数据隔离方案', starred: true },
+    { id: 'logical', level: 2, turn: 1, title: '2.1 行级策略与租户上下文注入' },
+    { id: 'physical', level: 3, turn: 1, title: '2.1.1 大客户独立集群与路由表' },
+    {
+      id: 'q2',
+      level: 0,
+      turn: 2,
+      title: '补充跨可用区脑裂防护与灰度演练检查清单',
+    },
+    { id: 'failover', level: 1, turn: 2, title: '3. 跨可用区容灾与自动降级', starred: true },
+    { id: 'runbook', level: 2, turn: 2, title: '3.1 脑裂防护与租约切换手册' },
   ],
   en: [
-    { id: 'overview', level: 1, title: '1. Architecture Goals & SLOs' },
-    { id: 'latency', level: 2, title: '1.1 Multi-Region Latency Budget', starred: true },
-    { id: 'isolation', level: 1, title: '2. Multi-Tenant Isolation Model', starred: true },
-    { id: 'logical', level: 2, title: '2.1 Row-Level Policies & Context' },
-    { id: 'physical', level: 2, title: '2.2 Dedicated Shards & Routing' },
-    { id: 'failover', level: 1, title: '3. Cross-AZ Failover & Recovery', starred: true },
-    { id: 'runbook', level: 2, title: '3.1 Split-Brain Mitigation Runbook' },
-    { id: 'rollout', level: 3, title: '3.1.1 Canary Verification Checklist' },
+    {
+      id: 'q1',
+      level: 0,
+      turn: 1,
+      title: 'Design a multi-region, multi-tenant engine (RPO = 0)',
+    },
+    { id: 'overview', level: 1, turn: 1, title: '1. Architecture Goals & SLOs' },
+    { id: 'latency', level: 2, turn: 1, title: '1.1 Multi-Region Latency Budget', starred: true },
+    { id: 'isolation', level: 1, turn: 1, title: '2. Multi-Tenant Isolation Model', starred: true },
+    { id: 'logical', level: 2, turn: 1, title: '2.1 Row-Level Policies & Context' },
+    { id: 'physical', level: 3, turn: 1, title: '2.1.1 Dedicated Shards & Routing' },
+    {
+      id: 'q2',
+      level: 0,
+      turn: 2,
+      title: 'Add cross-AZ split-brain fencing & canary checklist',
+    },
+    { id: 'failover', level: 1, turn: 2, title: '3. Cross-AZ Failover & Recovery', starred: true },
+    { id: 'runbook', level: 2, turn: 2, title: '3.1 Split-Brain Mitigation Runbook' },
   ],
 };
 
@@ -70,11 +95,29 @@ const DOC_SECTIONS: Record<
       bullets: string[];
       code: string;
       codeLang: string;
+      turn: 1 | 2;
     }
   >
 > = {
   zh: {
+    q1: {
+      turn: 1,
+      heading: 'Q1 · 全球多活与多租户架构蓝图',
+      summary:
+        '以下从架构目标、多租户隔离模型与分片路由策略三部分拆解，确保单可用区故障时 RPO = 0 且支持大客户无感迁移。',
+      bullets: [
+        '所有写链路强制校验 tenant_id，控制面与数据面解耦',
+        '常规租户共享集群 + PostgreSQL RLS，大客户按需升级独立分片',
+        '边缘节点就近终结 TLS，读请求按延迟权重路由至最近副本',
+      ],
+      codeLang: 'yaml',
+      code: `architecture_blueprint:
+  rpo: 0
+  rto_target: < 30s
+  isolation: hybrid (RLS + dedicated shards)`,
+    },
     overview: {
+      turn: 1,
       heading: '1. 核心架构目标与约束',
       summary:
         '面向全球多区域部署的实时知识引擎，要求在单可用区故障时保证 RPO = 0、RTO < 30s，同时维持清晰的租户安全边界。',
@@ -90,6 +133,7 @@ const DOC_SECTIONS: Record<
   consistency: strong-per-tenant`,
     },
     latency: {
+      turn: 1,
       heading: '1.1 全球低延迟与多活 SLO',
       summary: '边缘节点就近终结 TLS 并缓存只读元数据，将 99 分位首包延迟稳定压在 120ms 以内。',
       bullets: [
@@ -104,6 +148,7 @@ const DOC_SECTIONS: Record<
 };`,
     },
     isolation: {
+      turn: 1,
       heading: '2. 多租户数据隔离方案',
       summary:
         '采用「逻辑共享 + 关键客户物理隔离」的混合模型，在成本效率与合规审计之间取得工程平衡。',
@@ -117,6 +162,7 @@ const DOC_SECTIONS: Record<
   USING (tenant_id = current_setting('app.tenant_id')::uuid);`,
     },
     logical: {
+      turn: 1,
       heading: '2.1 行级策略与租户上下文注入',
       summary: '网关在鉴权完成后签发短期上下文令牌，连接池借出连接时自动注入会话级租户参数。',
       bullets: [
@@ -130,13 +176,27 @@ const DOC_SECTIONS: Record<
 });`,
     },
     physical: {
-      heading: '2.2 大客户独立集群与路由表',
+      turn: 1,
+      heading: '2.1.1 大客户独立集群与路由表',
       summary: '通过轻量租户目录服务动态下发数据源映射，迁移过程对业务代码完全透明。',
       bullets: ['支持双写校验后再切流，迁移窗口零停机', '独立 KMS 密钥托管，满足区域数据驻留要求'],
       codeLang: 'json',
       code: `{ "tenant": "acme-eu", "tier": "dedicated", "cluster": "pg-eu-04" }`,
     },
+    q2: {
+      turn: 2,
+      heading: 'Q2 · 跨可用区脑裂防护与演练',
+      summary:
+        '在多活架构之上补充 Raft 多数派租约防护机制与月度故障注入演练清单，确保切换过程不丢事务。',
+      bullets: [
+        '旧主节点租约失效后立刻自降只读，阻断隔离区幽灵写入',
+        '每月在预发环境模拟单可用区断网，校验 10 秒内告警触达',
+      ],
+      codeLang: 'txt',
+      code: `[PASS] Quorum election completed in 4.2s · 0 writes lost`,
+    },
     failover: {
+      turn: 2,
       heading: '3. 跨可用区容灾与自动降级',
       summary: '基于 Raft 共识与租约心跳自动识别分区故障，30 秒内完成主节点安全切换并避免脑裂。',
       bullets: [
@@ -147,6 +207,7 @@ const DOC_SECTIONS: Record<
       code: `ophel-ctl failover --zone ap-east-1b --verify-quorum --dry-run=false`,
     },
     runbook: {
+      turn: 2,
       heading: '3.1 脑裂防护与租约切换手册',
       summary: '旧主失去多数派心跳后立即自降为只读并拒绝写入，直到重新同步日志追平。',
       bullets: ['客户端内置幂等键与指数退避重试', '状态面板实时标注当前主节点与同步延迟'],
@@ -155,16 +216,26 @@ const DOC_SECTIONS: Record<
   throw new ReadOnlyReplicaError('Lease expired, fencing writes');
 }`,
     },
-    rollout: {
-      heading: '3.1.1 灰度演练检查清单',
-      summary: '每月在预发环境注入单可用区断网演练，自动校验指标告警与切换耗时。',
-      bullets: ['验证 0 笔已提交事务丢失', '验证全链路告警在 10 秒内触达值班通道'],
-      codeLang: 'txt',
-      code: `[PASS] Quorum election completed in 4.2s · 0 writes lost`,
-    },
   },
   en: {
+    q1: {
+      turn: 1,
+      heading: 'Q1 · Global Multi-Tenant Blueprint',
+      summary:
+        'Structured across latency budgets, hybrid tenant isolation, and shard routing so single-AZ outages keep RPO = 0 with zero-downtime enterprise promotion.',
+      bullets: [
+        'Every write enforces tenant_id context while decoupling control and data planes',
+        'Standard tenants share PostgreSQL RLS; enterprise accounts graduate to dedicated shards',
+        'Edge PoPs terminate TLS and route reads by live replica latency',
+      ],
+      codeLang: 'yaml',
+      code: `architecture_blueprint:
+  rpo: 0
+  rto_target: < 30s
+  isolation: hybrid (RLS + dedicated shards)`,
+    },
     overview: {
+      turn: 1,
       heading: '1. Architecture Goals & SLOs',
       summary:
         'A multi-region knowledge engine targeting RPO = 0 and RTO < 30s during single-AZ outages while enforcing strict tenant isolation.',
@@ -180,6 +251,7 @@ const DOC_SECTIONS: Record<
   consistency: strong-per-tenant`,
     },
     latency: {
+      turn: 1,
       heading: '1.1 Multi-Region Latency Budget',
       summary:
         'Edge PoPs terminate TLS and cache read-only metadata to keep p99 time-to-first-byte under 120ms.',
@@ -195,6 +267,7 @@ const DOC_SECTIONS: Record<
 };`,
     },
     isolation: {
+      turn: 1,
       heading: '2. Multi-Tenant Isolation Model',
       summary:
         'A hybrid logical-plus-dedicated topology balances infrastructure efficiency with strict enterprise compliance.',
@@ -208,6 +281,7 @@ const DOC_SECTIONS: Record<
   USING (tenant_id = current_setting('app.tenant_id')::uuid);`,
     },
     logical: {
+      turn: 1,
       heading: '2.1 Row-Level Policies & Context',
       summary:
         'The gateway stamps a short-lived tenant claim injected into each pooled database transaction automatically.',
@@ -222,7 +296,8 @@ const DOC_SECTIONS: Record<
 });`,
     },
     physical: {
-      heading: '2.2 Dedicated Shards & Routing',
+      turn: 1,
+      heading: '2.1.1 Dedicated Shards & Routing',
       summary:
         'A lightweight directory maps high-volume workspaces to dedicated clusters without application code changes.',
       bullets: [
@@ -232,7 +307,20 @@ const DOC_SECTIONS: Record<
       codeLang: 'json',
       code: `{ "tenant": "acme-eu", "tier": "dedicated", "cluster": "pg-eu-04" }`,
     },
+    q2: {
+      turn: 2,
+      heading: 'Q2 · Split-Brain Fencing & Canary Drill',
+      summary:
+        'Adds Raft quorum lease fencing and monthly fault-injection checks to guarantee zero committed write loss during zone failovers.',
+      bullets: [
+        'An isolated primary drops to read-only immediately once its lease expires',
+        'Monthly staging blackhole drills verify < 10s alerting and clean promotion',
+      ],
+      codeLang: 'txt',
+      code: `[PASS] Quorum election completed in 4.2s · 0 writes lost`,
+    },
     failover: {
+      turn: 2,
       heading: '3. Cross-AZ Failover & Recovery',
       summary:
         'Raft consensus and lease fencing detect zone partitions automatically and promote a warm standby in under 30 seconds.',
@@ -244,6 +332,7 @@ const DOC_SECTIONS: Record<
       code: `ophel-ctl failover --zone us-west-2b --verify-quorum --dry-run=false`,
     },
     runbook: {
+      turn: 2,
       heading: '3.1 Split-Brain Mitigation Runbook',
       summary:
         'An isolated primary fences writes the moment its quorum lease expires and rejoins as a follower once connectivity returns.',
@@ -255,17 +344,6 @@ const DOC_SECTIONS: Record<
       code: `if (!lease.isValid(now)) {
   throw new ReadOnlyReplicaError('Lease expired, fencing writes');
 }`,
-    },
-    rollout: {
-      heading: '3.1.1 Canary Verification Checklist',
-      summary:
-        'Monthly game-day fault injection simulates AZ blackholes and asserts zero committed write loss.',
-      bullets: [
-        'Confirms zero dropped transactions across failover window',
-        'Verifies on-call alerts fire within 10 seconds',
-      ],
-      codeLang: 'txt',
-      code: `[PASS] Quorum election completed in 4.2s · 0 writes lost`,
     },
   },
 };
@@ -373,8 +451,9 @@ export function WorkspaceWindow({
 }: WorkspaceWindowProps) {
   const [activeTab, setActiveTab] = useState<WorkspaceTab>(defaultTab);
   const [activeId, setActiveId] = useState<string>('isolation');
-  const [prevId, setPrevId] = useState<string>('overview');
-  const [maxDepth, setMaxDepth] = useState<number>(3);
+  const [prevId, setPrevId] = useState<string>('q1');
+  const [maxDepth, setMaxDepth] = useState<number>(6);
+  const [showQueries, setShowQueries] = useState<boolean>(true);
   const [onlyStarred, setOnlyStarred] = useState<boolean>(false);
   const [query, setQuery] = useState<string>('');
   const [starredIds, setStarredIds] = useState<Record<string, boolean>>({
@@ -386,6 +465,7 @@ export function WorkspaceWindow({
 
   const outlineItems = OUTLINE_DATA[locale];
   const visibleOutline = outlineItems.filter((item) => {
+    if (item.level === 0 && !showQueries) return false;
     if (item.level > maxDepth) return false;
     if (onlyStarred && !starredIds[item.id]) return false;
     if (query.trim() && !item.title.toLowerCase().includes(query.trim().toLowerCase())) {
@@ -399,12 +479,17 @@ export function WorkspaceWindow({
     locale === 'zh'
       ? {
           address: 'chat.deepseek.com/c/multi-region-architecture',
-          promptHeader:
+          promptHeaderTurn1:
             '从 0 到 1 设计全球多活、多租户实时知识引擎架构，要求 RPO = 0 且支持大客户独立分片。',
+          promptHeaderTurn2: '补充跨可用区脑裂防护方案与月度灰度演练检查清单。',
           turns: '14 轮长对话 · 8,420 字',
           tabs: { outline: '大纲', chats: '对话', prompts: '提示词' },
-          searchPlaceholder: '筛选目录标题…',
+          searchPlaceholder: '筛选提问或目录…',
           depthLabel: '深度',
+          promptsOnly: '仅用户提问',
+          toggleQueries: '显示/隐藏用户提问',
+          depthZeroTitle: '0 级：仅看用户提问',
+          depthLevelTitle: (d: number) => `展开至 H${d} 标题`,
           top: '顶部',
           bottom: '底部',
           anchorTitle: '返回跳转前的位置',
@@ -413,17 +498,23 @@ export function WorkspaceWindow({
           cleanCopy: 'Ophel · 纯净复制',
           queueBtn: '加入队列',
           queued: '已加入',
-          emptyOutline: '没有匹配的标题',
+          emptyOutline: '没有匹配的提问或标题',
           starredOnly: '只看星标',
         }
       : {
           address: 'chat.deepseek.com/c/multi-region-architecture',
-          promptHeader:
+          promptHeaderTurn1:
             'Design a global multi-region, multi-tenant knowledge engine with RPO = 0 and seamless shard promotion.',
+          promptHeaderTurn2:
+            'Add cross-AZ split-brain fencing mechanics and a monthly canary game-day checklist.',
           turns: '14 turns · 8,420 words',
           tabs: { outline: 'Outline', chats: 'Chats', prompts: 'Prompts' },
-          searchPlaceholder: 'Filter headings…',
+          searchPlaceholder: 'Filter prompts & headings…',
           depthLabel: 'Depth',
+          promptsOnly: 'Prompts only',
+          toggleQueries: 'Show/hide user prompts',
+          depthZeroTitle: 'Level 0: User prompts only',
+          depthLevelTitle: (d: number) => `Expand through H${d} headings`,
           top: 'Top',
           bottom: 'Bottom',
           anchorTitle: 'Jump back to previous spot',
@@ -432,9 +523,21 @@ export function WorkspaceWindow({
           cleanCopy: 'Ophel · Clean copy',
           queueBtn: 'Queue',
           queued: 'Queued',
-          emptyOutline: 'No matching headings',
+          emptyOutline: 'No matching prompts or headings',
           starredOnly: 'Starred only',
         };
+
+  const activePromptHeader =
+    activeDoc.turn === 2 ? labels.promptHeaderTurn2 : labels.promptHeaderTurn1;
+  const headingRange = maxDepth === 1 ? 'H1' : `H1–H${maxDepth}`;
+  const depthSummary =
+    maxDepth === 0
+      ? labels.promptsOnly
+      : showQueries
+        ? locale === 'zh'
+          ? `提问 + ${headingRange}`
+          : `Q + ${headingRange}`
+        : `${labels.depthLabel} ${headingRange}`;
 
   const handleSelectNode = (id: string) => {
     if (!interactive || id === activeId) return;
@@ -541,7 +644,7 @@ export function WorkspaceWindow({
             {/* User prompt row (flat soft tint, no nested shadow box) */}
             <div className="flex justify-end">
               <div className="max-w-[85%] rounded-xl px-3.5 py-2 text-[13px] leading-relaxed [background:var(--w-soft)] [color:var(--w-title)]">
-                {labels.promptHeader}
+                {activePromptHeader}
               </div>
             </div>
 
@@ -672,9 +775,9 @@ export function WorkspaceWindow({
           {activeTab === 'outline' && (
             <div className="flex flex-1 flex-col justify-between">
               <div className="p-3">
-                {/* Inline search + depth + star toggle */}
+                {/* Inline search + user questions toggle + star toggle */}
                 <div className="flex items-center gap-1.5">
-                  <div className="flex flex-1 items-center gap-1.5 rounded-[7px] px-2.5 py-1.5 text-[12px] [background:var(--w-soft)] [box-shadow:inset_0_0_0_0.5px_var(--w-line)]">
+                  <div className="flex min-w-0 flex-1 items-center gap-1.5 rounded-[7px] px-2.5 py-1.5 text-[12px] [background:var(--w-soft)] [box-shadow:inset_0_0_0_0.5px_var(--w-line)]">
                     <Search
                       className="h-3.5 w-3.5 shrink-0 [color:var(--w-faint)]"
                       aria-hidden="true"
@@ -689,9 +792,36 @@ export function WorkspaceWindow({
                         className="w-full bg-transparent text-[12px] outline-none [color:var(--w-title)] placeholder:[color:var(--w-faint)]"
                       />
                     ) : (
-                      <span className="[color:var(--w-faint)]">{labels.searchPlaceholder}</span>
+                      <span className="truncate [color:var(--w-faint)]">
+                        {labels.searchPlaceholder}
+                      </span>
                     )}
                   </div>
+
+                  <button
+                    type="button"
+                    tabIndex={interactive ? 0 : -1}
+                    onClick={() => {
+                      if (!interactive) return;
+                      setShowQueries((prev) => {
+                        const next = !prev;
+                        if (!next && maxDepth === 0) setMaxDepth(6);
+                        return next;
+                      });
+                    }}
+                    aria-label={labels.toggleQueries}
+                    aria-pressed={showQueries}
+                    title={labels.toggleQueries}
+                    className={`inline-flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-[7px] transition-colors ${
+                      interactive ? 'cursor-pointer' : 'pointer-events-none'
+                    } ${
+                      showQueries
+                        ? '[background:var(--w-accent-tint)] [color:var(--w-accent)]'
+                        : '[background:var(--w-soft)] [color:var(--w-muted)] hover:[color:var(--w-title)]'
+                    }`}
+                  >
+                    <MessageSquareText className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
 
                   <button
                     type="button"
@@ -715,54 +845,74 @@ export function WorkspaceWindow({
                   </button>
                 </div>
 
-                {/* Compact depth control */}
-                <div className="mt-2.5 flex items-center justify-between gap-2 px-1 text-[12px] [color:var(--w-faint)]">
-                  <span className="inline-flex items-center gap-1">
-                    <SlidersHorizontal className="h-3 w-3" aria-hidden="true" />
-                    <span>
-                      {labels.depthLabel} H1–H{maxDepth}
-                    </span>
+                {/* Full 0–6 depth control (User Questions + H1–H6) */}
+                <div className="mt-2.5 flex items-center justify-between gap-1.5 px-0.5 text-[11.5px] [color:var(--w-faint)]">
+                  <span className="inline-flex min-w-0 items-center gap-1 truncate">
+                    <SlidersHorizontal className="h-3 w-3 shrink-0" aria-hidden="true" />
+                    <span className="truncate">{depthSummary}</span>
                   </span>
-                  <div className="flex items-center gap-1">
-                    {[1, 2, 3].map((d) => (
-                      <button
-                        key={d}
-                        type="button"
-                        tabIndex={interactive ? 0 : -1}
-                        onClick={() => interactive && setMaxDepth(d)}
-                        className={`h-5 w-5 rounded text-[12px] font-mono transition-colors ${
-                          interactive ? 'cursor-pointer' : 'pointer-events-none'
-                        } ${
-                          maxDepth === d
-                            ? '[background:var(--w-accent-tint)] [color:var(--w-accent)] font-semibold'
-                            : 'hover:[background:var(--w-wash)] [color:var(--w-muted)]'
-                        }`}
-                      >
-                        {d}
-                      </button>
-                    ))}
+                  <div className="flex shrink-0 items-center gap-0.5">
+                    {[0, 1, 2, 3, 4, 5, 6].map((d) => {
+                      const isSelected = !onlyStarred && maxDepth === d;
+                      const isIncluded = !onlyStarred && d < maxDepth;
+                      return (
+                        <button
+                          key={d}
+                          type="button"
+                          tabIndex={interactive ? 0 : -1}
+                          title={d === 0 ? labels.depthZeroTitle : labels.depthLevelTitle(d)}
+                          onClick={() => {
+                            if (!interactive) return;
+                            setOnlyStarred(false);
+                            if (d === 0) setShowQueries(true);
+                            setMaxDepth(d);
+                          }}
+                          className={`inline-flex h-5 w-[19px] items-center justify-center rounded text-[11px] font-mono transition-colors ${
+                            interactive ? 'cursor-pointer' : 'pointer-events-none'
+                          } ${
+                            isSelected
+                              ? '[background:var(--w-accent-tint)] [color:var(--w-accent)] font-semibold'
+                              : isIncluded
+                                ? '[color:var(--w-muted)] hover:[background:var(--w-wash)]'
+                                : '[color:var(--w-faint)] opacity-60 hover:[background:var(--w-wash)] hover:opacity-100'
+                          }`}
+                        >
+                          {d === 0 ? 'Q' : d}
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
 
-                {/* Heading tree list */}
+                {/* User questions + multi-level heading tree list */}
                 <ul className="mt-2.5 space-y-0.5">
                   {visibleOutline.length === 0 ? (
                     <li className="py-8 text-center text-[12px] [color:var(--w-faint)]">
                       {labels.emptyOutline}
                     </li>
                   ) : (
-                    visibleOutline.map((node) => {
+                    visibleOutline.map((node, index) => {
                       const isCurrent = node.id === activeId;
                       const isStarred = !!starredIds[node.id];
-                      const indentClass =
-                        node.level === 1 ? 'pl-2' : node.level === 2 ? 'pl-5' : 'pl-8';
+                      const isQuestion = node.level === 0;
+                      const indentClass = isQuestion
+                        ? 'pl-2'
+                        : node.level === 1
+                          ? 'pl-3'
+                          : node.level === 2
+                            ? 'pl-6'
+                            : 'pl-9';
                       return (
                         <li
                           key={node.id}
                           className={`group flex items-center justify-between gap-1 rounded-[7px] pr-1.5 transition-colors ${
+                            isQuestion && index > 0 ? 'mt-1.5' : ''
+                          } ${
                             isCurrent
                               ? '[background:var(--w-accent-tint)] [color:var(--w-accent)] font-medium'
-                              : '[color:var(--w-ink)] hover:[background:var(--w-wash)]'
+                              : isQuestion
+                                ? '[background:var(--w-soft)] [color:var(--w-title)] hover:[background:var(--w-wash)]'
+                                : '[color:var(--w-ink)] hover:[background:var(--w-wash)]'
                           }`}
                         >
                           <button
@@ -773,18 +923,37 @@ export function WorkspaceWindow({
                               interactive ? 'cursor-pointer' : 'pointer-events-none'
                             }`}
                           >
-                            {node.level === 1 ? (
-                              <ChevronDown
-                                className="h-3 w-3 shrink-0 opacity-50"
-                                aria-hidden="true"
-                              />
+                            {isQuestion ? (
+                              <>
+                                <span
+                                  className="h-3.5 w-[2px] shrink-0 rounded-full [background:var(--w-accent)]"
+                                  aria-hidden="true"
+                                />
+                                <MessageSquareText
+                                  className="h-3 w-3 shrink-0 [color:var(--w-accent)]"
+                                  aria-hidden="true"
+                                />
+                                <span className="shrink-0 font-mono text-[10.5px] font-semibold [color:var(--w-accent)]">
+                                  Q{node.turn}
+                                </span>
+                                <span className="truncate font-medium">{node.title}</span>
+                              </>
                             ) : (
-                              <ChevronRight
-                                className="h-3 w-3 shrink-0 opacity-35"
-                                aria-hidden="true"
-                              />
+                              <>
+                                {node.level === 1 ? (
+                                  <ChevronDown
+                                    className="h-3 w-3 shrink-0 opacity-50"
+                                    aria-hidden="true"
+                                  />
+                                ) : (
+                                  <ChevronRight
+                                    className="h-3 w-3 shrink-0 opacity-35"
+                                    aria-hidden="true"
+                                  />
+                                )}
+                                <span className="truncate">{node.title}</span>
+                              </>
                             )}
-                            <span className="truncate">{node.title}</span>
                           </button>
 
                           <button
@@ -817,7 +986,7 @@ export function WorkspaceWindow({
                 <button
                   type="button"
                   tabIndex={interactive ? 0 : -1}
-                  onClick={() => handleSelectNode('overview')}
+                  onClick={() => handleSelectNode('q1')}
                   className={`inline-flex h-7 flex-1 items-center justify-center gap-1 rounded-[7px] text-[12px] font-medium transition-colors [background:var(--w-soft)] [color:var(--w-muted)] hover:[color:var(--w-title)] ${
                     interactive ? 'cursor-pointer' : 'pointer-events-none'
                   }`}
@@ -842,7 +1011,7 @@ export function WorkspaceWindow({
                 <button
                   type="button"
                   tabIndex={interactive ? 0 : -1}
-                  onClick={() => handleSelectNode('rollout')}
+                  onClick={() => handleSelectNode('runbook')}
                   className={`inline-flex h-7 flex-1 items-center justify-center gap-1 rounded-[7px] text-[12px] font-medium transition-colors [background:var(--w-soft)] [color:var(--w-muted)] hover:[color:var(--w-title)] ${
                     interactive ? 'cursor-pointer' : 'pointer-events-none'
                   }`}

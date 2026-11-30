@@ -6,6 +6,7 @@ import {
   Folder,
   ListTree,
   Loader2,
+  MessageSquareText,
   MoveHorizontal,
   Pause,
   Play,
@@ -170,8 +171,8 @@ const COPY = {
     outlineModes: [
       {
         id: 'depth',
-        title: '1–6 级深度滑块',
-        desc: '按需展开或一键收起次级小节，整篇长聊结构瞬间清晰。',
+        title: '提问 + 1–6 级深度滑块',
+        desc: '0 级只看每轮用户提问，1–6 级按需展开或收起次级小节，整篇长聊结构瞬间清晰。',
         videoSec: 0,
       },
       {
@@ -190,12 +191,20 @@ const COPY = {
     outlineModeInteractive: '交互式大纲',
     outlineModeVideo: '24 秒实机录屏',
     outlineDemoHeadings: [
-      { id: 'h1', level: 1, label: '1. 产品背景与核心指标', starred: false },
-      { id: 'h2', level: 2, label: '1.1 关键延迟约束 (P99 < 120ms)', starred: true },
-      { id: 'h3', level: 1, label: '2. 多租户隔离与路由设计', starred: true },
-      { id: 'h4', level: 2, label: '2.1 行级安全策略与连接池隔离', starred: false },
-      { id: 'h5', level: 3, label: '2.1.1 租户上下文注入边界', starred: false },
-      { id: 'h6', level: 1, label: '3. 故障切换演练与回滚清单', starred: true },
+      {
+        id: 'q1',
+        level: 0,
+        turn: 1,
+        label: '从 0 到 1 设计全球多活多租户知识引擎（RPO = 0）',
+        starred: false,
+      },
+      { id: 'h1', level: 1, turn: 1, label: '1. 产品背景与核心指标', starred: false },
+      { id: 'h2', level: 2, turn: 1, label: '1.1 关键延迟约束 (P99 < 120ms)', starred: true },
+      { id: 'h3', level: 1, turn: 1, label: '2. 多租户隔离与路由设计', starred: true },
+      { id: 'h4', level: 2, turn: 1, label: '2.1 行级安全策略与连接池隔离', starred: false },
+      { id: 'h5', level: 3, turn: 1, label: '2.1.1 租户上下文注入边界', starred: false },
+      { id: 'q2', level: 0, turn: 2, label: '补充跨可用区故障切换演练与回滚清单', starred: false },
+      { id: 'h6', level: 1, turn: 2, label: '3. 故障切换演练与回滚清单', starred: true },
     ],
     anchorStatus: (from: string) => `已记录原阅读位：${from} · 点击锚点可秒回`,
     anchorJumpBtn: '返回原位',
@@ -243,8 +252,8 @@ const COPY = {
     outlineModes: [
       {
         id: 'depth',
-        title: '1–6 heading depth slider',
-        desc: 'Collapse noisy sub-bullets to scan only top-level sections when threads grow.',
+        title: 'Prompts + H1–H6 depth slider',
+        desc: 'Drop to level 0 for user prompts only, or expand H1–H6 headings on demand.',
         videoSec: 0,
       },
       {
@@ -263,12 +272,26 @@ const COPY = {
     outlineModeInteractive: 'Interactive outline',
     outlineModeVideo: '24s live recording',
     outlineDemoHeadings: [
-      { id: 'h1', level: 1, label: '1. Goals & Latency Budget', starred: false },
-      { id: 'h2', level: 2, label: '1.1 P99 Constraint (< 120ms)', starred: true },
-      { id: 'h3', level: 1, label: '2. Multi-Tenant Isolation Model', starred: true },
-      { id: 'h4', level: 2, label: '2.1 Row-Level Policies & Pool Scope', starred: false },
-      { id: 'h5', level: 3, label: '2.1.1 Context Injection Guards', starred: false },
-      { id: 'h6', level: 1, label: '3. Failover Drill & Rollback List', starred: true },
+      {
+        id: 'q1',
+        level: 0,
+        turn: 1,
+        label: 'Design a multi-region, multi-tenant engine (RPO = 0)',
+        starred: false,
+      },
+      { id: 'h1', level: 1, turn: 1, label: '1. Goals & Latency Budget', starred: false },
+      { id: 'h2', level: 2, turn: 1, label: '1.1 P99 Constraint (< 120ms)', starred: true },
+      { id: 'h3', level: 1, turn: 1, label: '2. Multi-Tenant Isolation Model', starred: true },
+      { id: 'h4', level: 2, turn: 1, label: '2.1 Row-Level Policies & Pool Scope', starred: false },
+      { id: 'h5', level: 3, turn: 1, label: '2.1.1 Context Injection Guards', starred: false },
+      {
+        id: 'q2',
+        level: 0,
+        turn: 2,
+        label: 'Add cross-AZ failover drill & rollback checklist',
+        starred: false,
+      },
+      { id: 'h6', level: 1, turn: 2, label: '3. Failover Drill & Rollback List', starred: true },
     ],
     anchorStatus: (from: string) => `Saved spot: ${from} · Click anchor to bounce back`,
     anchorJumpBtn: 'Bounce back',
@@ -327,25 +350,63 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
     };
   }, []);
 
-  // ── 2. Outline Explorer + Clean 24s Outline Recording state ──
-  const [outlineView, setOutlineView] = useState<'interactive' | 'video'>('interactive');
+  // ── 2. Clean 24s Outline Recording (default) + Interactive Outline Explorer state ──
+  const [outlineView, setOutlineView] = useState<'video' | 'interactive'>('video');
   const [outlineFocusMode, setOutlineFocusMode] = useState<'depth' | 'stars' | 'anchor'>('depth');
-  const [explorerDepth, setExplorerDepth] = useState(2);
+  const [explorerDepth, setExplorerDepth] = useState(6);
+  const [showExplorerQueries, setShowExplorerQueries] = useState(true);
   const [explorerStarOnly, setExplorerStarOnly] = useState(false);
   const [explorerActive, setExplorerActive] = useState('h3');
   const [explorerAnchorFrom, setExplorerAnchorFrom] = useState('h6');
 
-  // Video player controls (lazy-load only when user switches to 24s recording in Section 3)
+  // Video player controls (lazy-loads when Section 3 approaches viewport)
+  const outlineSectionRef = useRef<HTMLElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const pendingSeekRef = useRef<number | null>(null);
+  const userPausedRef = useRef(false);
   const [hasLoadedVideo, setHasLoadedVideo] = useState(false);
+  const [isVideoInView, setIsVideoInView] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isBuffering, setIsBuffering] = useState(false);
   const [videoTime, setVideoTime] = useState(0);
   const [activeChapter, setActiveChapter] = useState(0);
 
+  useEffect(() => {
+    const el = outlineSectionRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setHasLoadedVideo(true);
+      setIsVideoInView(true);
+      return;
+    }
+
+    const preloadObserver = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setHasLoadedVideo(true);
+          preloadObserver.disconnect();
+        }
+      },
+      { rootMargin: '260px 0px' },
+    );
+
+    const visibilityObserver = new IntersectionObserver(
+      (entries) => {
+        setIsVideoInView(Boolean(entries[0]?.isIntersecting));
+      },
+      { threshold: 0.2 },
+    );
+
+    preloadObserver.observe(el);
+    visibilityObserver.observe(el);
+    return () => {
+      preloadObserver.disconnect();
+      visibilityObserver.disconnect();
+    };
+  }, []);
+
   const openVideoMode = (seekSec?: number) => {
     setOutlineView('video');
+    userPausedRef.current = false;
     if (typeof seekSec === 'number') {
       pendingSeekRef.current = seekSec;
       setVideoTime(seekSec);
@@ -368,29 +429,46 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
     if (outlineView !== 'video' || !hasLoadedVideo) return;
     const v = videoRef.current;
     if (!v) return;
-    v.load();
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!prefersReduced) {
-      v.play().catch(() => setIsBuffering(false));
-    } else {
-      setIsBuffering(false);
+    if (v.networkState === 0 || v.readyState === 0) {
+      v.load();
     }
-  }, [outlineView, hasLoadedVideo]);
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (isVideoInView && !prefersReduced && !userPausedRef.current) {
+      v.play().catch(() => setIsBuffering(false));
+    } else if (!isVideoInView && !v.paused) {
+      v.pause();
+    }
+  }, [outlineView, hasLoadedVideo, isVideoInView]);
 
   const togglePlay = () => {
+    if (!hasLoadedVideo) {
+      userPausedRef.current = false;
+      setHasLoadedVideo(true);
+      setIsBuffering(true);
+      return;
+    }
     const v = videoRef.current;
     if (!v) return;
     if (v.paused) {
+      userPausedRef.current = false;
       v.play().catch(() => setIsBuffering(false));
     } else {
+      userPausedRef.current = true;
       v.pause();
     }
   };
 
   const seekToSeconds = (targetSec: number) => {
+    userPausedRef.current = false;
     setVideoTime(targetSec);
     const matched = chapters.findIndex((c) => targetSec >= c.startSec && targetSec < c.endSec);
     if (matched !== -1) setActiveChapter(matched);
+    if (!hasLoadedVideo) {
+      pendingSeekRef.current = targetSec;
+      setHasLoadedVideo(true);
+      setIsBuffering(true);
+      return;
+    }
     const v = videoRef.current;
     if (!v) return;
     if (v.readyState >= 1) {
@@ -417,19 +495,22 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
     }
     if (mode === 'depth') {
       setExplorerStarOnly(false);
-      setExplorerDepth(2);
+      setShowExplorerQueries(true);
+      setExplorerDepth((prev) => (prev === 2 ? 6 : 2));
     } else if (mode === 'stars') {
-      setExplorerDepth(3);
+      setExplorerDepth(6);
       setExplorerStarOnly(true);
     } else {
       setExplorerStarOnly(false);
-      setExplorerDepth(3);
+      setShowExplorerQueries(true);
+      setExplorerDepth(6);
       setExplorerAnchorFrom('h6');
-      setExplorerActive('h1');
+      setExplorerActive('q1');
     }
   };
 
   const visibleExplorerHeadings = ui.outlineDemoHeadings.filter((h) => {
+    if (h.level === 0 && !showExplorerQueries) return false;
     if (h.level > explorerDepth) return false;
     if (explorerStarOnly && !h.starred) return false;
     return true;
@@ -437,7 +518,7 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
 
   const anchorSourceLabel =
     ui.outlineDemoHeadings.find((h) => h.id === explorerAnchorFrom)?.label ??
-    ui.outlineDemoHeadings[5].label;
+    ui.outlineDemoHeadings[ui.outlineDemoHeadings.length - 1].label;
 
   // ── 3. Pure Global Search ⌘K state ──
   const [searchText, setSearchText] = useState('');
@@ -583,28 +664,15 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
         </div>
       </section>
 
-      {/* ─── Section 3: Interactive Outline Explorer + 24s Live Outline Recording ─── */}
-      <section className="k-sec">
+      {/* ─── Section 3: 24s Live Outline Recording (default) + Interactive Outline Explorer ─── */}
+      <section ref={outlineSectionRef} className="k-sec">
         <div className="k-wrap">
           <div className="k-sec-head">
             <h2 className="k-h2">{ui.outlineTitle}</h2>
             <p className="k-lede">{ui.outlineSub}</p>
 
-            {/* Clean segmented toggle between interactive outline & real 24s DeepSeek recording */}
+            {/* Clean segmented toggle between real 24s DeepSeek recording (default) & interactive outline */}
             <div className="mt-2 inline-flex items-center gap-1 rounded-[10px] bg-[color:var(--bg-soft)] p-1 [box-shadow:inset_0_0_0_0.5px_var(--line)]">
-              <button
-                type="button"
-                onClick={() => setOutlineView('interactive')}
-                aria-pressed={outlineView === 'interactive'}
-                className={`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[7px] px-3 text-[13px] font-medium transition-all ${
-                  outlineView === 'interactive'
-                    ? 'bg-[color:var(--card)] text-[color:var(--title)] [box-shadow:var(--shadow)]'
-                    : 'text-[color:var(--muted)] hover:text-[color:var(--title)]'
-                }`}
-              >
-                <ListTree className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{ui.outlineModeInteractive}</span>
-              </button>
               <button
                 type="button"
                 onClick={() => openVideoMode()}
@@ -617,6 +685,19 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
               >
                 <Video className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{ui.outlineModeVideo}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setOutlineView('interactive')}
+                aria-pressed={outlineView === 'interactive'}
+                className={`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[7px] px-3 text-[13px] font-medium transition-all ${
+                  outlineView === 'interactive'
+                    ? 'bg-[color:var(--card)] text-[color:var(--title)] [box-shadow:var(--shadow)]'
+                    : 'text-[color:var(--muted)] hover:text-[color:var(--title)]'
+                }`}
+              >
+                <ListTree className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{ui.outlineModeInteractive}</span>
               </button>
             </div>
           </div>
@@ -631,7 +712,7 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
             {/* Left: Interactive outline panel OR clean 24s DeepSeek recording */}
             {outlineView === 'interactive' ? (
               <div className="flex flex-col justify-between border-b border-[color:var(--line)] lg:border-r lg:border-b-0">
-                <div className="flex items-center justify-between border-b border-[color:var(--line)] px-5 py-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[color:var(--line)] px-5 py-3.5">
                   <span className="inline-flex items-center gap-2 text-[13.5px] font-medium text-[color:var(--title)]">
                     <ListTree className="h-4 w-4 text-[color:var(--accent)]" aria-hidden="true" />
                     <span>{locale === 'zh' ? '实时大纲' : 'Live Outline'}</span>
@@ -639,31 +720,69 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
 
                   <div className="flex items-center gap-1.5">
                     <div
-                      className="inline-flex items-center gap-1 rounded-[7px] bg-[color:var(--bg-soft)] px-2 py-1 text-[12px] font-mono text-[color:var(--muted)]"
+                      className="inline-flex items-center gap-0.5 rounded-[7px] bg-[color:var(--bg-soft)] px-2 py-1 text-[11.5px] font-mono text-[color:var(--muted)]"
                       role="group"
-                      aria-label={locale === 'zh' ? '标题深度层级' : 'Heading depth'}
+                      aria-label={
+                        locale === 'zh' ? '用户提问与 H1–H6 深度层级' : 'Prompts & H1–H6 depth'
+                      }
                     >
-                      <SlidersHorizontal className="mr-0.5 h-3 w-3" aria-hidden="true" />
-                      {[1, 2, 3].map((d) => (
-                        <button
-                          key={d}
-                          type="button"
-                          onClick={() => {
-                            setExplorerDepth(d);
-                            setExplorerStarOnly(false);
-                            setOutlineFocusMode('depth');
-                          }}
-                          aria-pressed={explorerDepth === d && !explorerStarOnly}
-                          className={`h-5 w-5 cursor-pointer rounded text-[12px] transition-colors ${
-                            explorerDepth === d && !explorerStarOnly
-                              ? 'bg-[color:var(--accent-tint)] font-semibold text-[color:var(--accent)]'
-                              : 'text-[color:var(--muted)] hover:bg-[color:var(--wash)] hover:text-[color:var(--title)]'
-                          }`}
-                        >
-                          {d}
-                        </button>
-                      ))}
+                      <SlidersHorizontal className="mr-1 h-3 w-3 shrink-0" aria-hidden="true" />
+                      {[0, 1, 2, 3, 4, 5, 6].map((d) => {
+                        const isSelected = explorerDepth === d && !explorerStarOnly;
+                        const isIncluded = d < explorerDepth && !explorerStarOnly;
+                        return (
+                          <button
+                            key={d}
+                            type="button"
+                            title={
+                              d === 0
+                                ? locale === 'zh'
+                                  ? '0 级：仅看用户提问'
+                                  : 'Level 0: Prompts only'
+                                : locale === 'zh'
+                                  ? `展开至 H${d} 标题`
+                                  : `Expand through H${d}`
+                            }
+                            onClick={() => {
+                              setExplorerDepth(d);
+                              setExplorerStarOnly(false);
+                              if (d === 0) setShowExplorerQueries(true);
+                              setOutlineFocusMode('depth');
+                            }}
+                            aria-pressed={isSelected}
+                            className={`h-5 w-5 cursor-pointer rounded text-[11.5px] transition-colors ${
+                              isSelected
+                                ? 'bg-[color:var(--accent-tint)] font-semibold text-[color:var(--accent)]'
+                                : isIncluded
+                                  ? 'text-[color:var(--muted)] hover:bg-[color:var(--wash)] hover:text-[color:var(--title)]'
+                                  : 'text-[color:var(--faint)] opacity-65 hover:bg-[color:var(--wash)] hover:text-[color:var(--title)] hover:opacity-100'
+                            }`}
+                          >
+                            {d === 0 ? 'Q' : d}
+                          </button>
+                        );
+                      })}
                     </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowExplorerQueries((prev) => {
+                          const next = !prev;
+                          if (!next && explorerDepth === 0) setExplorerDepth(6);
+                          return next;
+                        });
+                      }}
+                      aria-pressed={showExplorerQueries}
+                      aria-label={locale === 'zh' ? '显示/隐藏用户提问' : 'Show/hide user prompts'}
+                      title={locale === 'zh' ? '显示/隐藏用户提问' : 'Show/hide user prompts'}
+                      className={`inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[7px] transition-colors ${
+                        showExplorerQueries
+                          ? 'bg-[color:var(--accent-tint)] text-[color:var(--accent)]'
+                          : 'bg-[color:var(--bg-soft)] text-[color:var(--muted)] hover:text-[color:var(--title)]'
+                      }`}
+                    >
+                      <MessageSquareText className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
                     <button
                       type="button"
                       onClick={() => {
@@ -688,11 +807,18 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
 
                 <div className="flex-1 p-4">
                   <ul className="space-y-0.5">
-                    {visibleExplorerHeadings.map((item) => {
+                    {visibleExplorerHeadings.map((item, idx) => {
                       const active = item.id === explorerActive;
-                      const pad = item.level === 1 ? 'pl-2.5' : item.level === 2 ? 'pl-6' : 'pl-10';
+                      const isQuestion = item.level === 0;
+                      const pad = isQuestion
+                        ? 'pl-2.5'
+                        : item.level === 1
+                          ? 'pl-3.5'
+                          : item.level === 2
+                            ? 'pl-7'
+                            : 'pl-10';
                       return (
-                        <li key={item.id}>
+                        <li key={item.id} className={isQuestion && idx > 0 ? 'pt-1.5' : undefined}>
                           <button
                             type="button"
                             onClick={() => {
@@ -704,10 +830,29 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
                             className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-[8px] py-2 pr-3 text-left text-[13.5px] transition-colors ${pad} ${
                               active
                                 ? 'bg-[color:var(--accent-tint)] font-medium text-[color:var(--accent)]'
-                                : 'text-[color:var(--ink)] hover:bg-[color:var(--wash)]'
+                                : isQuestion
+                                  ? 'bg-[color:var(--bg-soft)] font-medium text-[color:var(--title)] hover:bg-[color:var(--wash)]'
+                                  : 'text-[color:var(--ink)] hover:bg-[color:var(--wash)]'
                             }`}
                           >
-                            <span className="truncate">{item.label}</span>
+                            <span className="flex min-w-0 items-center gap-1.5">
+                              {isQuestion && (
+                                <>
+                                  <span
+                                    className="h-3.5 w-[2px] shrink-0 rounded-full bg-[color:var(--accent)]"
+                                    aria-hidden="true"
+                                  />
+                                  <MessageSquareText
+                                    className="h-3.5 w-3.5 shrink-0 text-[color:var(--accent)]"
+                                    aria-hidden="true"
+                                  />
+                                  <span className="shrink-0 font-mono text-[11px] font-semibold text-[color:var(--accent)]">
+                                    Q{item.turn}
+                                  </span>
+                                </>
+                              )}
+                              <span className="truncate">{item.label}</span>
+                            </span>
                             {item.starred && (
                               <Star
                                 className="h-3.5 w-3.5 shrink-0 fill-amber-500 text-amber-500"
