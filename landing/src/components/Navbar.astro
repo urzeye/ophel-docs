@@ -9,6 +9,7 @@ interface Props {
 
 const { t, homeHref = '/' } = Astro.props;
 const initialStarLabel = (await getGitHubStarLabel()) ?? '';
+const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 
 const navLinks = [
   { label: t.features, href: homeHref + '#features' },
@@ -17,6 +18,12 @@ const navLinks = [
   { label: t.changelog, href: t.changelogHref },
   { label: t.docs, href: t.docsHref },
 ];
+
+const isLinkActive = (href: string) => {
+  if (!href.startsWith('/') || href.includes('#')) return false;
+  const normalized = href.replace(/\/+$/, '') || '/';
+  return currentPath === normalized;
+};
 
 const isZh = homeHref.startsWith('/zh');
 const themeToggleLabel = isZh ? '切换浅色或深色主题' : 'Toggle light or dark theme';
@@ -41,14 +48,22 @@ const themeToggleLabel = isZh ? '切换浅色或深色主题' : 'Toggle light or
 
         <nav class="hidden items-center gap-1 md:flex" aria-label={t.ariaLabel}>
           {
-            navLinks.map((link) => (
-              <a
-                href={link.href}
-                class="inline-flex h-9 items-center rounded-[7px] px-3 text-[14.5px] font-[450] text-[color:var(--muted)] transition-colors hover:bg-[color:var(--wash)] hover:text-[color:var(--title)] lg:text-[15px]"
-              >
-                {link.label}
-              </a>
-            ))
+            navLinks.map((link) => {
+              const active = isLinkActive(link.href);
+              return (
+                <a
+                  href={link.href}
+                  aria-current={active ? 'page' : undefined}
+                  class={`inline-flex h-9 items-center rounded-[7px] px-3 text-[14.5px] transition-colors lg:text-[15px] ${
+                    active
+                      ? 'bg-[color:var(--wash)] font-medium text-[color:var(--title)]'
+                      : 'font-[450] text-[color:var(--muted)] hover:bg-[color:var(--wash)] hover:text-[color:var(--title)]'
+                  }`}
+                >
+                  {link.label}
+                </a>
+              );
+            })
           }
         </nav>
       </div>
@@ -144,14 +159,22 @@ const themeToggleLabel = isZh ? '切换浅色或深色主题' : 'Toggle light or
       aria-label={t.ariaLabel}
     >
       {
-        navLinks.map((link) => (
-          <a
-            href={link.href}
-            class="inline-flex min-h-[38px] shrink-0 items-center rounded-[7px] px-2.5 text-[13.5px] font-[450] text-[color:var(--muted)] transition-colors hover:bg-[color:var(--wash)] hover:text-[color:var(--title)]"
-          >
-            {link.label}
-          </a>
-        ))
+        navLinks.map((link) => {
+          const active = isLinkActive(link.href);
+          return (
+            <a
+              href={link.href}
+              aria-current={active ? 'page' : undefined}
+              class={`inline-flex min-h-[38px] shrink-0 items-center rounded-[7px] px-2.5 text-[13.5px] transition-colors ${
+                active
+                  ? 'bg-[color:var(--wash)] font-medium text-[color:var(--title)]'
+                  : 'font-[450] text-[color:var(--muted)] hover:bg-[color:var(--wash)] hover:text-[color:var(--title)]'
+              }`}
+            >
+              {link.label}
+            </a>
+          );
+        })
       }
     </nav>
   </div>
