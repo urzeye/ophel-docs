@@ -8,12 +8,14 @@
   --color-accent: var(--accent);
   --color-accent-blue: var(--accent);
   --font-display:
-    'Figtree', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB',
-    'Microsoft YaHei', sans-serif;
+    'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system, 'PingFang SC', 'Segoe UI',
+    sans-serif;
   --font-sans:
-    'Figtree', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB',
-    'Microsoft YaHei', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system, 'PingFang SC', 'Segoe UI',
+    sans-serif;
+  --font-mono:
+    'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas,
+    monospace;
 }
 
 @layer base {
@@ -22,12 +24,14 @@
     color-scheme: light;
 
     --font-display:
-      'Figtree', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB',
-      'Microsoft YaHei', sans-serif;
+      'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system, 'PingFang SC', 'Segoe UI',
+      sans-serif;
     --font-sans:
-      'Figtree', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB',
-      'Microsoft YaHei', system-ui, sans-serif;
-    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system, 'PingFang SC', 'Segoe UI',
+      sans-serif;
+    --font-mono:
+      'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas,
+      monospace;
 
     /* Core Neutral Canvas — Crisp Pure White + Soft Neutral Gray */
     --bg: #ffffff;
@@ -36,14 +40,14 @@
     --card: #ffffff;
     --card-subtle: #fafafa;
 
-    --title: #18181b;
+    --title: #141417;
     --ink: #27272a;
     --muted: #52525b;
-    --faint: #61616b;
+    --faint: #5e5e68;
 
-    --line: rgba(24, 24, 27, 0.07);
-    --line-strong: rgba(24, 24, 27, 0.13);
-    --wash: rgba(24, 24, 27, 0.035);
+    --line: rgba(24, 24, 27, 0.075);
+    --line-strong: rgba(24, 24, 27, 0.14);
+    --wash: rgba(24, 24, 27, 0.038);
     --chip: rgba(24, 24, 27, 0.055);
 
     --solid: #18181b;
@@ -54,11 +58,15 @@
     --accent: #0b6e69;
     --accent-strong: #085955;
     --on-accent: #ffffff;
-    --accent-tint: rgba(11, 110, 105, 0.09);
+    --accent-tint: rgba(11, 110, 105, 0.095);
     --accent-line: rgba(11, 110, 105, 0.24);
     --ok: #15803d;
     --amber: #b45309;
     --danger: #b42318;
+    --tag-teal: #0b6e69;
+    --tag-blue: #2563eb;
+    --tag-amber: #b45309;
+    --tag-violet: #7c3aed;
 
     /* Hairline Optical Shadows */
     --shadow-hairline: 0 0 0 0.5px rgba(24, 24, 27, 0.09);
@@ -98,10 +106,10 @@
     --card: #141619;
     --card-subtle: #181a1e;
 
-    --title: #f4f4f5;
+    --title: #f5f5f7;
     --ink: #e4e4e7;
     --muted: #a1a1aa;
-    --faint: #8e8e98;
+    --faint: #92929d;
 
     --line: rgba(255, 255, 255, 0.08);
     --line-strong: rgba(255, 255, 255, 0.15);
@@ -115,11 +123,15 @@
     --accent: #2dd4bf;
     --accent-strong: #5eead4;
     --on-accent: #042f2d;
-    --accent-tint: rgba(45, 212, 191, 0.12);
-    --accent-line: rgba(45, 212, 191, 0.28);
+    --accent-tint: rgba(45, 212, 191, 0.13);
+    --accent-line: rgba(45, 212, 191, 0.3);
     --ok: #4ade80;
     --amber: #fbbf24;
     --danger: #f87171;
+    --tag-teal: #2dd4bf;
+    --tag-blue: #60a5fa;
+    --tag-amber: #fbbf24;
+    --tag-violet: #a78bfa;
 
     --shadow-hairline: 0 0 0 0.5px rgba(255, 255, 255, 0.1);
     --shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.35);
@@ -279,9 +291,9 @@ section[id] {
   display: grid;
   justify-items: center;
   text-align: center;
-  gap: 14px;
-  max-width: 660px;
-  margin: 0 auto 48px;
+  gap: 16px;
+  max-width: 700px;
+  margin: 0 auto 52px;
 }
 
 .k-sec-head--left {
@@ -293,7 +305,7 @@ section[id] {
 
 @media (max-width: 768px) {
   .k-sec-head {
-    margin-bottom: 32px;
+    margin-bottom: 34px;
   }
 }
 
@@ -301,9 +313,9 @@ section[id] {
   margin: 0;
   color: var(--title);
   font-family: var(--font-display);
-  font-size: clamp(32px, 5vw, 66px);
+  font-size: clamp(36px, 5.4vw, 74px);
   font-weight: 560;
-  line-height: 1.06;
+  line-height: 1.05;
   letter-spacing: -0.035em;
   text-wrap: balance;
 }
@@ -312,21 +324,52 @@ section[id] {
   margin: 0;
   color: var(--title);
   font-family: var(--font-display);
-  font-size: clamp(28px, 4vw, 46px);
-  font-weight: 540;
+  font-size: clamp(30px, 4.1vw, 50px);
+  font-weight: 550;
   line-height: 1.12;
   letter-spacing: -0.03em;
   text-wrap: balance;
 }
 
+.k-h2--cta {
+  margin: 0;
+  color: var(--title);
+  font-family: var(--font-display);
+  font-size: clamp(26px, 3.2vw, 38px);
+  font-weight: 550;
+  line-height: 1.14;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+:lang(zh) .k-h1,
+:lang(zh) .k-h2,
+:lang(zh) .k-h2--cta,
+:lang(zh) .k-h3 {
+  letter-spacing: 0;
+}
+
+:lang(zh) .k-h1 {
+  line-height: 1.08;
+}
+
+:lang(zh) .k-lede {
+  max-width: 42em;
+}
+
 .k-lede {
   margin: 0;
   color: var(--muted);
-  font-size: clamp(16px, 1.3vw, 18.5px);
+  font-size: clamp(16px, 1.35vw, 18.5px);
   font-weight: 400;
   line-height: 1.62;
   max-width: 56ch;
   text-wrap: pretty;
+}
+
+[data-theme='dark'] .k-lede {
+  letter-spacing: 0.005em;
+  line-height: 1.66;
 }
 
 /* ─── Seamless Sticky Header ─── */
@@ -363,13 +406,13 @@ section[id] {
 .k-btn-primary,
 .k-btn-secondary {
   display: inline-flex;
-  height: 42px;
+  height: 44px;
   align-items: center;
   justify-content: center;
   gap: 8px;
   border-radius: 9px;
-  padding: 0 18px;
-  font-size: 14px;
+  padding: 0 20px;
+  font-size: 14.5px;
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
@@ -412,9 +455,9 @@ section[id] {
 }
 
 .k-btn-sm {
-  height: 34px;
-  padding: 0 13px;
-  font-size: 13px;
+  height: 35px;
+  padding: 0 14px;
+  font-size: 13.5px;
   border-radius: 8px;
 }
 

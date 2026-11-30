@@ -1,4 +1,6 @@
 ---
+import '@fontsource-variable/inter';
+import '@fontsource-variable/jetbrains-mono';
 import '../styles/global.css';
 import { getLatestVersion } from '../lib/changelog';
 import { SCRIPTCAT_URL } from '../i18n';
@@ -65,9 +67,6 @@ const jsonLd = {
     SCRIPTCAT_URL,
   ],
 };
-
-const fontUrl =
-  'https://fonts.googleapis.com/css2?family=Figtree:wght@300..900&family=JetBrains+Mono:wght@400;500;600&display=swap';
 ---
 
 <!doctype html>
@@ -139,15 +138,6 @@ const fontUrl =
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
     <link rel="icon" href="/favicon.ico" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-
-    <!-- Google Fonts — async load to avoid render blocking -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="preload" as="style" href={fontUrl} />
-    <link rel="stylesheet" href={fontUrl} media="print" onload="this.media='all'" />
-    <noscript>
-      <link rel="stylesheet" href={fontUrl} />
-    </noscript>
 
     {withJsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
   </head>

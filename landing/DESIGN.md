@@ -8,44 +8,51 @@ colors:
   canvas-light: '#ffffff'
   surface-soft-light: '#f7f7f8'
   rim-light: '#f1f1f3'
-  title-light: '#18181b'
+  title-light: '#141417'
   ink-light: '#27272a'
   muted-light: '#52525b'
-  faint-light: '#61616b'
+  faint-light: '#5e5e68'
   canvas-dark: '#0e0f11'
   surface-soft-dark: '#15171a'
   card-dark: '#141619'
-  title-dark: '#f4f4f5'
+  title-dark: '#f5f5f7'
   ink-dark: '#e4e4e7'
   muted-dark: '#a1a1aa'
-  faint-dark: '#8e8e98'
+  faint-dark: '#92929d'
   amber-star: '#b45309'
+  tag-blue: '#2563eb'
+  tag-violet: '#7c3aed'
 typography:
   display:
-    fontFamily: "'Figtree', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif"
-    fontSize: 'clamp(32px, 5vw, 66px)'
+    fontFamily: "'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system, 'PingFang SC', 'Segoe UI', sans-serif"
+    fontSize: 'clamp(36px, 5.4vw, 74px)'
     fontWeight: 560
-    lineHeight: 1.06
+    lineHeight: 1.05
     letterSpacing: '-0.035em'
   headline:
-    fontFamily: "'Figtree', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif"
-    fontSize: 'clamp(28px, 4vw, 46px)'
-    fontWeight: 540
+    fontFamily: "'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system, 'PingFang SC', 'Segoe UI', sans-serif"
+    fontSize: 'clamp(30px, 4.1vw, 50px)'
+    fontWeight: 550
     lineHeight: 1.12
     letterSpacing: '-0.03em'
   title:
-    fontFamily: "'Figtree', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif"
+    fontFamily: "'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system, 'PingFang SC', 'Segoe UI', sans-serif"
     fontSize: '15px'
     fontWeight: 600
     lineHeight: 1.4
     letterSpacing: '-0.01em'
   body:
-    fontFamily: "'Figtree', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, sans-serif"
+    fontFamily: "'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system, 'PingFang SC', 'Segoe UI', sans-serif"
     fontSize: '16px'
     fontWeight: 400
     lineHeight: 1.55
+  ui:
+    fontFamily: "'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system, 'PingFang SC', 'Segoe UI', sans-serif"
+    fontSize: '14px'
+    fontWeight: 450
+    lineHeight: 1.5
   label:
-    fontFamily: "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+    fontFamily: "'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
     fontSize: '12px'
     fontWeight: 500
     lineHeight: 1.4
@@ -130,19 +137,19 @@ The palette commits to ultra-clean neutral grays anchored by a single calm teal 
 
 ## Typography
 
-**Display Font:** Figtree (with `-apple-system, BlinkMacSystemFont, PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif`)
-**Body Font:** Figtree (same native CJK fallback stack)
-**Label/Mono Font:** JetBrains Mono (`ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`)
+**Display & Body Font:** Self-hosted `Inter Variable` (`@fontsource-variable/inter`) paired with `ui-sans-serif, system-ui, -apple-system, 'PingFang SC', 'Segoe UI', sans-serif` (zero third-party font network blocking; Windows resolves CJK cleanly to `Microsoft YaHei UI` and macOS to `PingFang SC`).
+**Label/Mono Font:** Self-hosted `JetBrains Mono Variable` (`@fontsource-variable/jetbrains-mono`) with `ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`.
 
-**Character:** Geometric yet approachable sans-serif lettering paired with crisp Chinese system sans at restrained medium weights (`540–560`) and tight display tracking (`-0.03em` to `-0.035em`), avoiding heavy `800`-weight poster bloat.
+**Character:** Kettu-calibrated neutral grotesque Latin lettering paired with crisp native UI CJK rendering at restrained variable weights (`450–560`). English display type uses tight tracking (`-0.03em` to `-0.035em`), while `:lang(zh)` headlines reset to `letter-spacing: 0` so CJK characters stay balanced and uncramped.
 
 ### Hierarchy
 
-- **Display** (`560`, `clamp(32px, 5vw, 66px)`, `1.06` line-height): Centered Hero thesis headline only, kept to a single sharp thought.
-- **Headline** (`540`, `clamp(28px, 4vw, 46px)`, `1.12` line-height): Section headings with no eyebrow kicker above them.
-- **Title** (`600`, `14.5px–15px`, `1.4` line-height): Bento cards, feature pillars, and panel headings.
+- **Display** (`560`, `clamp(36px, 5.4vw, 74px)`, `1.05` / `1.08` ZH line-height): Centered Hero thesis headline only, kept to a single sharp thought.
+- **Headline** (`550`, `clamp(30px, 4.1vw, 50px)`, `1.12` line-height): Section headings with `:lang(zh)` zero tracking and no eyebrow kicker.
+- **Title** (`600`, `15px`, `1.4` line-height): Bento cards, feature pillars, and panel headings.
 - **Body** (`400`, `16px` / lede `16px–18.5px`, `1.55–1.62` line-height): Concise single-sentence section leads capped around `56ch`.
-- **Label** (`500`, `12px` floor, `tabular-nums`): Version numbers, keyboard shortcuts, and metadata tags—never smaller than `12px`.
+- **UI & Metadata** (`450`, `13.5px–15px`, `tabular-nums`): Navigation links, release pill, channel row, and platform marquee labels — kept above `13.5px` so Windows ClearType/antialiased rendering stays crisp.
+- **Label** (`500`, `12px` floor, `tabular-nums`): Compact workspace controls, code headers, and keyboard shortcuts—never smaller than `12px`.
 
 ### Named Rules
 

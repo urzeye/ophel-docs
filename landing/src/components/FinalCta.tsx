@@ -125,11 +125,13 @@ export function FinalCta({ t, primaryLink, browserCtas, locale = 'en' }: FinalCt
             const Icon = PILLAR_ICONS[idx % PILLAR_ICONS.length] ?? HardDrive;
             return (
               <div key={pillar.title} className="k-surface p-5 sm:p-6">
-                <Icon className="h-4 w-4 text-[color:var(--muted)]" aria-hidden="true" />
-                <h3 className="mt-3 text-[14.5px] font-semibold text-[color:var(--title)]">
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-[9px] bg-[color:var(--accent-tint)] text-[color:var(--accent)]">
+                  <Icon className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <h3 className="mt-3.5 text-[15px] font-semibold text-[color:var(--title)]">
                   {pillar.title}
                 </h3>
-                <p className="mt-1.5 text-[13.5px] leading-relaxed text-[color:var(--muted)]">
+                <p className="mt-1.5 text-[14px] leading-relaxed text-[color:var(--muted)]">
                   {pillar.detail}
                 </p>
               </div>
@@ -140,10 +142,8 @@ export function FinalCta({ t, primaryLink, browserCtas, locale = 'en' }: FinalCt
         {/* Clean closing CTA split panel (zero nested card) */}
         <div className="k-panel-card grid grid-cols-1 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
           <div className="p-7 sm:p-11">
-            <h2 className="font-display text-[clamp(26px,3.2vw,38px)] font-[550] leading-[1.14] tracking-[-0.03em] text-[color:var(--title)]">
-              {t.title}
-            </h2>
-            <p className="mt-3 max-w-[52ch] text-[15.5px] leading-relaxed text-[color:var(--muted)]">
+            <h2 className="k-h2--cta">{t.title}</h2>
+            <p className="mt-3.5 max-w-[52ch] text-[15.5px] leading-relaxed text-[color:var(--muted)]">
               {t.desc}
             </p>
 
@@ -191,7 +191,7 @@ export function FinalCta({ t, primaryLink, browserCtas, locale = 'en' }: FinalCt
               </a>
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] text-[color:var(--faint)]">
+            <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13.5px] text-[color:var(--faint)]">
               <span>{notif.footnote}</span>
               <span aria-hidden="true">·</span>
               <a

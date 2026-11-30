@@ -357,19 +357,34 @@ const CHATS_DATA = {
         {
           title: '全球多活与租户隔离设计',
           tag: '架构',
-          color: '#0d7a75',
+          color: 'var(--tag-teal)',
           pinned: true,
           time: '刚刚',
         },
-        { title: 'PostgreSQL RLS 性能基准分析', tag: '数据库', color: '#2563eb', time: '2 小时前' },
+        {
+          title: 'PostgreSQL RLS 性能基准分析',
+          tag: '数据库',
+          color: 'var(--tag-blue)',
+          time: '2 小时前',
+        },
       ],
     },
     {
       folder: '产品与发布',
       count: 3,
       items: [
-        { title: 'v1.3.6 更新日志中英文润色', tag: '文档', color: '#b45309', time: '昨天' },
-        { title: '竞品交互细节拆解笔记', tag: '调研', color: '#7c3aed', time: '3 天前' },
+        {
+          title: 'v1.3.6 更新日志中英文润色',
+          tag: '文档',
+          color: 'var(--tag-amber)',
+          time: '昨天',
+        },
+        {
+          title: '竞品交互细节拆解笔记',
+          tag: '调研',
+          color: 'var(--tag-violet)',
+          time: '3 天前',
+        },
       ],
     },
   ],
@@ -381,19 +396,34 @@ const CHATS_DATA = {
         {
           title: 'Multi-region failover & tenant isolation',
           tag: 'Specs',
-          color: '#0d7a75',
+          color: 'var(--tag-teal)',
           pinned: true,
           time: 'Now',
         },
-        { title: 'PostgreSQL RLS index benchmarks', tag: 'DB', color: '#2563eb', time: '2h ago' },
+        {
+          title: 'PostgreSQL RLS index benchmarks',
+          tag: 'DB',
+          color: 'var(--tag-blue)',
+          time: '2h ago',
+        },
       ],
     },
     {
       folder: 'Product & Release',
       count: 3,
       items: [
-        { title: 'v1.3.6 release notes polish', tag: 'Docs', color: '#b45309', time: 'Yesterday' },
-        { title: 'Landing page craft teardown', tag: 'Design', color: '#7c3aed', time: '3d ago' },
+        {
+          title: 'v1.3.6 release notes polish',
+          tag: 'Docs',
+          color: 'var(--tag-amber)',
+          time: 'Yesterday',
+        },
+        {
+          title: 'Landing page craft teardown',
+          tag: 'Design',
+          color: 'var(--tag-violet)',
+          time: '3d ago',
+        },
       ],
     },
   ],
@@ -846,7 +876,7 @@ export function WorkspaceWindow({
                 </div>
 
                 {/* Full 0–6 depth control (User Questions + H1–H6) */}
-                <div className="mt-2.5 flex items-center justify-between gap-1.5 px-0.5 text-[11.5px] [color:var(--w-faint)]">
+                <div className="mt-2.5 flex items-center justify-between gap-1.5 px-0.5 text-[12px] [color:var(--w-faint)]">
                   <span className="inline-flex min-w-0 items-center gap-1 truncate">
                     <SlidersHorizontal className="h-3 w-3 shrink-0" aria-hidden="true" />
                     <span className="truncate">{depthSummary}</span>
@@ -867,7 +897,7 @@ export function WorkspaceWindow({
                             if (d === 0) setShowQueries(true);
                             setMaxDepth(d);
                           }}
-                          className={`inline-flex h-5 w-[19px] items-center justify-center rounded text-[11px] font-mono transition-colors ${
+                          className={`inline-flex h-5 w-[19px] items-center justify-center rounded text-[12px] font-mono transition-colors ${
                             interactive ? 'cursor-pointer' : 'pointer-events-none'
                           } ${
                             isSelected
@@ -933,7 +963,7 @@ export function WorkspaceWindow({
                                   className="h-3 w-3 shrink-0 [color:var(--w-accent)]"
                                   aria-hidden="true"
                                 />
-                                <span className="shrink-0 font-mono text-[10.5px] font-semibold [color:var(--w-accent)]">
+                                <span className="shrink-0 font-mono text-[12px] font-semibold [color:var(--w-accent)]">
                                   Q{node.turn}
                                 </span>
                                 <span className="truncate font-medium">{node.title}</span>

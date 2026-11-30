@@ -622,7 +622,7 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
                     setSplitPct((p) => Math.min(92, p + 5));
                   }
                 }}
-                className="pointer-events-auto absolute top-1/2 left-0 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize items-center justify-center rounded-full bg-white text-zinc-900 shadow-[0_2px_12px_rgba(0,0,0,0.28)]"
+                className="pointer-events-auto absolute top-1/2 left-0 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize items-center justify-center rounded-full bg-white text-zinc-900 shadow-[0_2px_12px_rgba(0,0,0,0.28)] transition-shadow hover:ring-2 hover:ring-[color:var(--accent)]/60"
               >
                 <MoveHorizontal className="h-4 w-4" aria-hidden="true" />
               </div>
@@ -630,7 +630,7 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
           </div>
 
           {/* Caption bar below slider */}
-          <div className="mt-3 flex items-center justify-between px-1 text-[12px] text-[color:var(--faint)]">
+          <div className="mt-3 flex items-center justify-between px-1 text-[13px] text-[color:var(--faint)]">
             <button
               type="button"
               onClick={() => setSplitPct(86)}
@@ -652,10 +652,10 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
           <div className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-3">
             {ui.detailCards.map((card) => (
               <div key={card.title} className="k-surface p-5">
-                <h3 className="text-[14.5px] font-semibold text-[color:var(--title)]">
+                <h3 className="text-[15px] font-semibold text-[color:var(--title)]">
                   {card.title}
                 </h3>
-                <p className="mt-1.5 text-[13.5px] leading-relaxed text-[color:var(--muted)]">
+                <p className="mt-1.5 text-[14px] leading-relaxed text-[color:var(--muted)]">
                   {card.desc}
                 </p>
               </div>
@@ -677,26 +677,32 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
                 type="button"
                 onClick={() => openVideoMode()}
                 aria-pressed={outlineView === 'video'}
-                className={`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[7px] px-3 text-[13px] font-medium transition-all ${
+                className={`inline-flex h-8.5 cursor-pointer items-center gap-1.5 rounded-[7px] px-3.5 text-[13.5px] font-medium transition-all ${
                   outlineView === 'video'
                     ? 'bg-[color:var(--card)] text-[color:var(--title)] [box-shadow:var(--shadow)]'
                     : 'text-[color:var(--muted)] hover:text-[color:var(--title)]'
                 }`}
               >
-                <Video className="h-3.5 w-3.5" aria-hidden="true" />
+                <Video
+                  className={`h-3.5 w-3.5 ${outlineView === 'video' ? 'text-[color:var(--accent)]' : ''}`}
+                  aria-hidden="true"
+                />
                 <span>{ui.outlineModeVideo}</span>
               </button>
               <button
                 type="button"
                 onClick={() => setOutlineView('interactive')}
                 aria-pressed={outlineView === 'interactive'}
-                className={`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[7px] px-3 text-[13px] font-medium transition-all ${
+                className={`inline-flex h-8.5 cursor-pointer items-center gap-1.5 rounded-[7px] px-3.5 text-[13.5px] font-medium transition-all ${
                   outlineView === 'interactive'
                     ? 'bg-[color:var(--card)] text-[color:var(--title)] [box-shadow:var(--shadow)]'
                     : 'text-[color:var(--muted)] hover:text-[color:var(--title)]'
                 }`}
               >
-                <ListTree className="h-3.5 w-3.5" aria-hidden="true" />
+                <ListTree
+                  className={`h-3.5 w-3.5 ${outlineView === 'interactive' ? 'text-[color:var(--accent)]' : ''}`}
+                  aria-hidden="true"
+                />
                 <span>{ui.outlineModeInteractive}</span>
               </button>
             </div>
@@ -720,7 +726,7 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
 
                   <div className="flex items-center gap-1.5">
                     <div
-                      className="inline-flex items-center gap-0.5 rounded-[7px] bg-[color:var(--bg-soft)] px-2 py-1 text-[11.5px] font-mono text-[color:var(--muted)]"
+                      className="inline-flex items-center gap-0.5 rounded-[7px] bg-[color:var(--bg-soft)] px-2 py-1 text-[12px] font-mono text-[color:var(--muted)]"
                       role="group"
                       aria-label={
                         locale === 'zh' ? '用户提问与 H1–H6 深度层级' : 'Prompts & H1–H6 depth'
@@ -750,7 +756,7 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
                               setOutlineFocusMode('depth');
                             }}
                             aria-pressed={isSelected}
-                            className={`h-5 w-5 cursor-pointer rounded text-[11.5px] transition-colors ${
+                            className={`h-5 w-5 cursor-pointer rounded text-[12px] transition-colors ${
                               isSelected
                                 ? 'bg-[color:var(--accent-tint)] font-semibold text-[color:var(--accent)]'
                                 : isIncluded
@@ -846,7 +852,7 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
                                     className="h-3.5 w-3.5 shrink-0 text-[color:var(--accent)]"
                                     aria-hidden="true"
                                   />
-                                  <span className="shrink-0 font-mono text-[11px] font-semibold text-[color:var(--accent)]">
+                                  <span className="shrink-0 font-mono text-[12px] font-semibold text-[color:var(--accent)]">
                                     Q{item.turn}
                                   </span>
                                 </>

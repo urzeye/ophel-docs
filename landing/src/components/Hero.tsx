@@ -158,20 +158,20 @@ export function Hero({
   };
 
   return (
-    <section className="pt-4 sm:pt-10">
+    <section className="pt-5 sm:pt-12">
       <div className="k-wrap">
-        {/* Centered Kettu-grade opening: crisp release pill, display title, clean CTA pair */}
-        <div className="mx-auto flex max-w-[920px] flex-col items-center text-center">
+        {/* Centered Kettu-grade opening: crisp release pill, bold display title, clean CTA pair */}
+        <div className="mx-auto flex max-w-[960px] flex-col items-center text-center">
           {version && (
             <a
               href={ui.changelogHref}
-              className="group mb-4 inline-flex items-center gap-2 rounded-full bg-[color:var(--bg-soft)] py-1 pr-2.5 pl-1.5 text-[12.5px] text-[color:var(--muted)] [box-shadow:inset_0_0_0_0.5px_var(--line)] transition-colors hover:bg-[color:var(--rim)] hover:text-[color:var(--title)] sm:mb-5"
+              className="group mb-5 inline-flex items-center gap-2.5 rounded-full bg-[color:var(--bg-soft)] py-1.5 pr-3.5 pl-1.5 text-[13.5px] font-[450] text-[color:var(--muted)] [box-shadow:inset_0_0_0_0.5px_var(--line)] transition-colors hover:bg-[color:var(--rim)] hover:text-[color:var(--title)] sm:mb-6 sm:text-[14px]"
             >
-              <span className="inline-flex items-center rounded-full bg-[color:var(--card)] px-2 py-0.5 text-[11.5px] font-medium text-[color:var(--title)] [box-shadow:var(--shadow)]">
+              <span className="inline-flex items-center rounded-full bg-[color:var(--accent-tint)] px-2.5 py-0.5 text-[12px] font-semibold text-[color:var(--accent)]">
                 {ui.newBadge}
               </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="font-mono text-[12px]">v{version}</span>
+              <span className="inline-flex items-center gap-1.5 tabular-nums">
+                <span className="font-medium text-[color:var(--title)]">v{version}</span>
                 <span aria-hidden="true">·</span>
                 <span>{ui.whatsNew}</span>
               </span>
@@ -188,10 +188,10 @@ export function Hero({
             <span>{titleLine2}</span>
           </h1>
 
-          <p className="k-lede mt-2 sm:mt-3.5">{description}</p>
+          <p className="k-lede mt-3.5 sm:mt-4">{description}</p>
 
           {/* Clean 2-button CTA pair */}
-          <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2.5 sm:mt-5">
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-3 sm:mt-7">
             {isMobile ? (
               <button
                 type="button"
@@ -251,7 +251,7 @@ export function Hero({
           </div>
 
           {/* Single Kettu-style quiet channel line: active browser muted, alternatives underlined */}
-          <p className="mt-3 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[12.5px] text-[color:var(--faint)] sm:mt-4">
+          <p className="mt-3.5 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[13.5px] font-[450] text-[color:var(--faint)] sm:mt-4">
             {primaryChannel && (
               <>
                 <span>{primaryChannel.label}</span>
@@ -269,7 +269,7 @@ export function Hero({
                   <a
                     href={ch.href}
                     {...(ch.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                    className="underline decoration-[color:var(--faint)]/45 underline-offset-[3px] transition-colors hover:text-[color:var(--title)] hover:decoration-current"
+                    className="underline decoration-[color:var(--faint)]/50 underline-offset-[3px] transition-colors hover:text-[color:var(--title)] hover:decoration-current"
                   >
                     {ch.label}
                   </a>
@@ -282,13 +282,13 @@ export function Hero({
         </div>
 
         {/* Full-width 1200px interactive live workspace stage */}
-        <div className="k-stage-frame mt-4 sm:mt-9">
+        <div className="k-stage-frame mt-7 sm:mt-11">
           <WorkspaceWindow locale={locale} forcedTheme="auto" interactive={true} />
         </div>
 
         {/* Quiet Kettu-style slow scrolling platform marquee across all supported sites */}
-        <div className="mt-10 sm:mt-12" aria-label={ui.stripLabel}>
-          <p className="mb-4 text-center text-[12.5px] text-[color:var(--faint)]">
+        <div className="mt-12 sm:mt-14" aria-label={ui.stripLabel}>
+          <p className="mb-4 text-center text-[13.5px] font-[450] text-[color:var(--faint)]">
             {ui.stripLabel}
           </p>
           <div className="k-platform-marquee">
@@ -307,7 +307,7 @@ export function Hero({
                       key={`${copyIdx}-${platform.id}`}
                       href="#platforms"
                       tabIndex={copyIdx === 1 ? -1 : undefined}
-                      className="inline-flex shrink-0 items-center gap-2 text-[13.5px] font-medium text-[color:var(--muted)] transition-colors hover:text-[color:var(--title)]"
+                      className="inline-flex shrink-0 items-center gap-2 text-[14px] font-[450] text-[color:var(--muted)] transition-colors hover:text-[color:var(--title)]"
                     >
                       <img
                         src={platform.iconSrc}
