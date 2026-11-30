@@ -372,12 +372,8 @@ export function SponsorView({ locale, featured, regular, totalCount }: SponsorVi
           a: '不会。Ophel Atlas 全部核心功能基于 GPLv3 开源免费，不设付费会员墙或功能限制。每一份赞助都是出于认可的自愿鼓励，帮助项目持续维护与打磨。',
         },
         {
-          q: '赞助后如何登上「感谢支持者」名单？',
-          a: '通过微信、支付宝、爱发电或 Ko-fi 赞助时，欢迎在备注里留下你想展示的昵称或 GitHub 用户名。如需补充头像、个人主页链接或修改展示信息，可随时在 GitHub Issues 或 Discord 联系维护者。',
-        },
-        {
-          q: '可以匿名赞助或隐藏金额吗？',
-          a: '当然可以。如果不留备注或注明「匿名」，名单中会展示为匿名支持者；如果你希望隐藏金额或完全不公开上墙，也可以随时告知我们调整。',
+          q: '赞助记录会出现在「感谢支持者」名单里吗？',
+          a: '会的，维护者会定期将赞助记录整理同步到公开致谢名单中。如果你不希望公开展示或需要更正记录，随时可以通过 GitHub Issues 或 Discord 联系处理。',
         },
         {
           q: '不方便赞助的话，还有什么方式支持项目？',
@@ -390,12 +386,8 @@ export function SponsorView({ locale, featured, regular, totalCount }: SponsorVi
           a: 'No. Every feature in Ophel Atlas is free and open-source under GPLv3 with zero paywalls. Sponsorship is purely voluntary support to help sustain ongoing maintenance and platform fixes.',
         },
         {
-          q: 'How do I get listed on the Supporters wall?',
-          a: 'Leave your preferred display name or GitHub handle in your Ko-fi, Afdian, WeChat Pay, or Alipay note. To add a profile link, custom avatar, or update an existing entry, reach out via GitHub Issues or Discord.',
-        },
-        {
-          q: 'Can I sponsor anonymously?',
-          a: 'Yes. Leave the note blank or mention "anonymous" to be listed anonymously — or let us know if you prefer not to appear on the public list at all.',
+          q: 'Will my sponsorship appear on the Supporters list?',
+          a: 'Yes. The maintainer periodically updates and syncs sponsorship records to the public list above. If you prefer not to be listed or need an entry corrected, reach out via GitHub Issues or Discord.',
         },
         {
           q: 'Are there non-monetary ways to support Ophel?',
@@ -468,8 +460,8 @@ export function SponsorView({ locale, featured, regular, totalCount }: SponsorVi
       <div className="sp-qr-foot">
         <span className="sp-qr-foot-text">
           {isZh
-            ? '微信与支付宝均实时直达维护者，扫码时可备注昵称或保持匿名。'
-            : 'Both QR codes go directly to the maintainer — add a note or stay anonymous.'}
+            ? '微信与支付宝均直达维护者，感谢每一份支持。'
+            : 'Both QR codes go directly to the maintainer. Thank you for your support.'}
         </span>
       </div>
     </div>
@@ -504,12 +496,12 @@ export function SponsorView({ locale, featured, regular, totalCount }: SponsorVi
 
       <div className="sp-register-band">
         <p className="sp-register-title">
-          {isZh ? '登记致谢与信息更新' : 'Supporter wall & updates'}
+          {isZh ? '名单更正与联系维护者' : 'Questions or list updates'}
         </p>
         <p className="sp-register-desc">
           {isZh
-            ? '赞赏时备注昵称或 GitHub 用户名即可同步至致谢名单（也可保持匿名）；如需补登头像或链接，欢迎通过以下渠道告知：'
-            : 'Include your name or GitHub handle in your note to appear below (or stay anonymous). Need to update your entry or link your profile?'}
+            ? '致谢名单由维护者定期整理同步。如需更正信息、撤下展示或有其他疑问，可通过以下渠道联系：'
+            : 'The supporters list is maintained manually and synced periodically. Reach out below for corrections, removals, or questions:'}
         </p>
         <div className="sp-register-links">
           <a
@@ -785,27 +777,6 @@ export function SponsorView({ locale, featured, regular, totalCount }: SponsorVi
               />
             </button>
           ) : null}
-
-          <div className="sp-wall-foot">
-            <span>
-              {isZh
-                ? '支持自定义昵称、关联 GitHub 主页或匿名展示 · 同步自仓库 supporters.json'
-                : 'Custom display name, GitHub link, or anonymous · Synced from supporters.json'}
-            </span>
-            <a
-              href={
-                isZh
-                  ? 'https://github.com/urzeye/ophel/blob/main/README_zh-CN.md#-%E5%8F%82%E4%B8%8E%E5%85%B1%E5%BB%BA'
-                  : 'https://github.com/urzeye/ophel/blob/main/README.md#-get-involved'
-              }
-              target="_blank"
-              rel="noopener noreferrer"
-              className="sp-inline-action shrink-0"
-            >
-              <span>{isZh ? '查看代码与社区贡献者' : 'View project contributors'}</span>
-              <ArrowUpRight size={13} strokeWidth={2} />
-            </a>
-          </div>
         </div>
       </section>
 
