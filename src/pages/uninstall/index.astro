@@ -63,9 +63,12 @@ const langOptions: { value: UninstallSurveyLang; label: string }[] = [
             </div>
           </fieldset>
 
-          <label for="detail" class="group-title detail-label" data-i18n="detailTitle">
-            {en.detailTitle}
-          </label>
+          <div class="detail-head">
+            <label for="detail" class="group-title detail-label" data-i18n="detailTitle">
+              {en.detailTitle}
+            </label>
+            <span class="detail-count" id="detail-count" aria-live="polite" hidden>0 / 1000</span>
+          </div>
           <textarea id="detail" rows="3" maxlength="1000" placeholder={en.detailPlaceholder}
           ></textarea>
 
@@ -75,6 +78,20 @@ const langOptions: { value: UninstallSurveyLang; label: string }[] = [
       </section>
 
       <section id="thanks-view" hidden>
+        <div class="thanks-icon" aria-hidden="true">
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </div>
         <h2 class="thanks-title" id="thanks-heading" tabindex="-1" data-i18n="thanksTitle">
           {en.thanksTitle}
         </h2>
@@ -86,9 +103,25 @@ const langOptions: { value: UninstallSurveyLang; label: string }[] = [
         <p data-i18n="footerNote">{en.footerNote}</p>
         <div class="footer-actions">
           <button type="button" class="skip-btn" id="skip-btn">{en.skip}</button>
-          <select id="lang-select" aria-label="Language">
-            {langOptions.map((option) => <option value={option.value}>{option.label}</option>)}
-          </select>
+          <div class="select-wrap">
+            <select id="lang-select" aria-label="Language">
+              {langOptions.map((option) => <option value={option.value}>{option.label}</option>)}
+            </select>
+            <svg
+              class="select-chevron"
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m6 9 6 6 6-6"></path>
+            </svg>
+          </div>
         </div>
       </div>
     </div>
@@ -189,6 +222,17 @@ const langOptions: { value: UninstallSurveyLang; label: string }[] = [
       el('lang-select').addEventListener('change', (event) => applyLang(event.target.value));
       el('skip-btn').addEventListener('click', showThanks);
 
+      const detailEl = el('detail');
+      const detailCountEl = el('detail-count');
+      if (detailEl && detailCountEl) {
+        const syncDetailCount = () => {
+          const len = detailEl.value.length;
+          detailCountEl.textContent = `${len} / 1000`;
+          detailCountEl.hidden = len < 700;
+        };
+        detailEl.addEventListener('input', syncDetailCount);
+      }
+
       formEl.addEventListener('submit', async (event) => {
         event.preventDefault();
         const reason = new FormData(event.target).get('reason');
@@ -263,7 +307,7 @@ const langOptions: { value: UninstallSurveyLang; label: string }[] = [
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 48px 20px max(64px, env(safe-area-inset-bottom));
+    padding: 32px 20px max(48px, env(safe-area-inset-bottom));
   }
 
   .brand {
@@ -271,12 +315,14 @@ const langOptions: { value: UninstallSurveyLang; label: string }[] = [
     align-items: center;
     gap: 10px;
     min-height: 40px;
+    border-radius: 8px;
+    padding: 0 6px;
     font-family: var(--font-display);
     font-size: 19px;
     font-weight: 600;
     letter-spacing: -0.015em;
     color: var(--title);
-    margin-bottom: 24px;
+    margin-bottom: 18px;
     transition: opacity 150ms var(--ease);
   }
 
@@ -294,19 +340,19 @@ const langOptions: { value: UninstallSurveyLang; label: string }[] = [
     background: var(--card);
     border-radius: 16px;
     box-shadow: var(--shadow-md);
-    padding: 32px 32px 22px;
+    padding: 26px 28px 20px;
   }
 
   h1,
   #thanks-view .thanks-title {
     font-family: var(--font-display);
-    font-size: clamp(23px, 3vw, 27px);
+    font-size: clamp(22px, 2.8vw, 26px);
     font-weight: 600;
     line-height: 1.22;
     letter-spacing: -0.024em;
     color: var(--title);
     text-wrap: balance;
-    margin: 0 0 8px;
+    margin: 0 0 6px;
     outline: none;
   }
 
@@ -319,86 +365,163 @@ const langOptions: { value: UninstallSurveyLang; label: string }[] = [
   .sub {
     color: var(--muted);
     font-size: 14.5px;
-    line-height: 1.65;
+    line-height: 1.62;
     text-wrap: pretty;
-    margin: 0 0 8px;
+    margin: 0;
   }
 
   .reason-group {
     border: 0;
-    margin: 22px 0 0;
+    margin: 18px 0 0;
     padding: 0;
   }
 
   .group-title {
     display: block;
-    font-size: 14.5px;
+    font-size: 14px;
     font-weight: 600;
     color: var(--title);
     padding: 0;
     margin: 0 0 8px;
   }
 
+  .detail-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 16px 0 8px;
+  }
+
   .detail-label {
-    margin-top: 22px;
+    margin: 0;
+  }
+
+  .detail-count {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    color: var(--faint);
   }
 
   .reasons {
     display: flex;
     flex-direction: column;
     gap: 2px;
+    margin-inline: -10px;
   }
 
   .reason {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 10px;
-    min-height: 40px;
+    min-height: 36px;
     padding: 7px 10px;
     border-radius: 8px;
     font-size: 14px;
     line-height: 1.45;
     color: var(--ink);
     cursor: pointer;
-    transition: background-color 140ms var(--ease);
+    transition:
+      background-color 140ms var(--ease),
+      color 140ms var(--ease),
+      box-shadow 140ms var(--ease);
   }
 
   .reason:hover {
     background: var(--wash);
   }
 
+  .reason:has(input:checked) {
+    background: var(--bg-soft);
+    color: var(--title);
+    font-weight: 500;
+    box-shadow: inset 0 0 0 0.5px var(--line-strong);
+  }
+
+  :global([data-theme='dark']) .reason:has(input:checked) {
+    background: var(--rim);
+  }
+
   .reason input {
+    appearance: none;
+    -webkit-appearance: none;
     width: 16px;
     height: 16px;
+    margin: 2px 0 0;
     flex: none;
-    accent-color: var(--accent-vivid);
+    border-radius: 9999px;
+    border: 1.5px solid color-mix(in srgb, var(--faint) 70%, transparent);
+    background: var(--card);
     cursor: pointer;
+    transition:
+      border-color 140ms var(--ease),
+      background-color 140ms var(--ease),
+      box-shadow 140ms var(--ease);
+  }
+
+  :global([data-theme='dark']) .reason input {
+    background: var(--bg);
+  }
+
+  .reason:hover input:not(:checked) {
+    border-color: var(--title);
+  }
+
+  .reason input:checked {
+    border-color: var(--accent-vivid);
+    background: var(--accent-vivid);
+    box-shadow: inset 0 0 0 3px var(--card);
+  }
+
+  :global([data-theme='dark']) .reason input:checked {
+    box-shadow: inset 0 0 0 3px var(--rim);
+  }
+
+  .reason input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
 
   textarea {
+    display: block;
     width: 100%;
     box-sizing: border-box;
     border: 0;
     border-radius: 9px;
     background: var(--bg-soft);
     box-shadow: inset 0 0 0 0.5px var(--line-strong);
-    padding: 11px 13px;
+    padding: 10px 12px;
     font: inherit;
     font-size: 16px;
     line-height: 1.55;
     color: var(--title);
     resize: vertical;
-    min-height: 82px;
-    transition: box-shadow 150ms var(--ease);
+    min-height: 78px;
+    transition:
+      box-shadow 150ms var(--ease),
+      background-color 150ms var(--ease);
+  }
+
+  :global([data-theme='dark']) textarea {
+    background: var(--bg);
   }
 
   textarea::placeholder {
     color: var(--faint);
+    font-size: 14px;
   }
 
   textarea:focus {
     outline: none;
-    box-shadow: inset 0 0 0 1.5px var(--title);
+    background: var(--card);
+    box-shadow:
+      inset 0 0 0 1.25px var(--accent),
+      0 0 0 3px var(--accent-tint);
+  }
+
+  :global([data-theme='dark']) textarea:focus {
+    background: var(--bg);
   }
 
   .submit-btn {
@@ -406,13 +529,16 @@ const langOptions: { value: UninstallSurveyLang; label: string }[] = [
     align-items: center;
     justify-content: center;
     width: 100%;
-    min-height: 44px;
-    margin-top: 20px;
+    min-height: 42px;
+    margin-top: 18px;
     padding: 10px 18px;
     border: 0;
     border-radius: 9px;
-    background: var(--title);
-    color: var(--bg);
+    background: var(--solid);
+    color: var(--on-solid);
+    box-shadow:
+      0 0 0 0.5px rgba(0, 0, 0, 0.14),
+      0 2px 6px -1px rgba(0, 0, 0, 0.18);
     font: inherit;
     font-weight: 500;
     font-size: 14.5px;
@@ -420,16 +546,18 @@ const langOptions: { value: UninstallSurveyLang; label: string }[] = [
     text-decoration: none;
     cursor: pointer;
     transition:
-      opacity 150ms var(--ease),
-      transform 140ms var(--ease);
+      background-color 150ms var(--ease),
+      transform 140ms var(--ease),
+      opacity 150ms var(--ease);
   }
 
-  .submit-btn:hover {
-    opacity: 0.88;
+  .submit-btn:hover:not(:disabled) {
+    background: var(--solid-hover);
+    transform: translateY(-0.5px);
   }
 
-  .submit-btn:active {
-    transform: translateY(0.5px);
+  .submit-btn:active:not(:disabled) {
+    transform: translateY(0) scale(0.99);
   }
 
   .submit-btn:disabled {
@@ -438,25 +566,50 @@ const langOptions: { value: UninstallSurveyLang; label: string }[] = [
   }
 
   .form-error {
-    margin: 10px 0 0;
+    margin: 12px 0 0;
+    padding: 9px 12px;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--danger) 8%, transparent);
+    box-shadow: inset 0 0 0 0.5px color-mix(in srgb, var(--danger) 28%, transparent);
     color: var(--danger);
-    font-size: 13.5px;
+    font-size: 13px;
     line-height: 1.5;
   }
 
+  #thanks-view {
+    padding: 8px 0 4px;
+  }
+
+  .thanks-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    margin-bottom: 14px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--ok) 11%, transparent);
+    box-shadow: inset 0 0 0 0.5px color-mix(in srgb, var(--ok) 26%, transparent);
+    color: var(--ok);
+  }
+
+  #thanks-view .submit-btn {
+    margin-top: 22px;
+  }
+
   .card-footer {
-    margin-top: 24px;
-    padding-top: 16px;
+    margin-top: 20px;
+    padding-top: 15px;
     border-top: 0.5px solid var(--line);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 14px;
+    gap: 12px 16px;
     flex-wrap: wrap;
   }
 
   .card-footer p {
-    font-size: 13px;
+    font-size: 12.5px;
     color: var(--faint);
     line-height: 1.6;
     max-width: 34ch;
@@ -472,19 +625,21 @@ const langOptions: { value: UninstallSurveyLang; label: string }[] = [
   .skip-btn {
     display: inline-flex;
     align-items: center;
-    min-height: 40px;
+    min-height: 36px;
     background: none;
     border: 0;
     padding: 6px 8px;
     border-radius: 7px;
     font: inherit;
-    font-size: 13.5px;
+    font-size: 13px;
     color: var(--faint);
     text-decoration: underline;
     text-decoration-color: var(--line-strong);
     text-underline-offset: 3px;
     cursor: pointer;
-    transition: color 140ms var(--ease);
+    transition:
+      color 140ms var(--ease),
+      text-decoration-color 140ms var(--ease);
   }
 
   .skip-btn:hover {
@@ -492,27 +647,67 @@ const langOptions: { value: UninstallSurveyLang; label: string }[] = [
     text-decoration-color: currentColor;
   }
 
+  .select-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+  }
+
   select {
+    appearance: none;
+    -webkit-appearance: none;
     font: inherit;
-    font-size: 16px;
-    min-height: 40px;
+    font-size: 14px;
+    min-height: 36px;
     color: var(--title);
     border: 0;
     border-radius: 8px;
     background: var(--bg-soft);
     box-shadow: inset 0 0 0 0.5px var(--line-strong);
-    padding: 6px 10px;
+    padding: 6px 30px 6px 11px;
     cursor: pointer;
+    transition:
+      background-color 140ms var(--ease),
+      box-shadow 140ms var(--ease);
+  }
+
+  :global([data-theme='dark']) select {
+    background: var(--bg);
+  }
+
+  select:hover {
+    background: var(--wash);
+  }
+
+  :global([data-theme='dark']) select:hover {
+    background: var(--rim);
+  }
+
+  select:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .select-chevron {
+    position: absolute;
+    right: 9px;
+    pointer-events: none;
+    color: var(--faint);
   }
 
   @media (min-width: 768px) {
+    .reason {
+      min-height: 34px;
+      padding: 6px 10px;
+    }
+
     textarea {
       font-size: 14px;
     }
 
     select {
       font-size: 13px;
-      min-height: 36px;
+      min-height: 34px;
     }
   }
 
@@ -525,8 +720,32 @@ const langOptions: { value: UninstallSurveyLang; label: string }[] = [
   }
 
   @media (max-width: 640px) {
+    .uninstall-page {
+      padding: 24px 16px max(40px, env(safe-area-inset-bottom));
+    }
+
     .card {
-      padding: 24px 20px 18px;
+      padding: 22px 18px 18px;
+    }
+
+    .reasons {
+      margin-inline: -8px;
+    }
+
+    .reason {
+      padding-inline: 8px;
+    }
+
+    .footer-actions {
+      width: 100%;
+    }
+
+    .select-wrap {
+      margin-left: auto;
+    }
+
+    .skip-btn {
+      padding-left: 0;
     }
   }
 </style>
