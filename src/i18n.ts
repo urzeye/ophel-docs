@@ -156,7 +156,7 @@ const en = {
     ariaLabel: 'Footer navigation',
   },
   meta: {
-    title: 'Ophel · Nothing gets lost',
+    title: 'Ophel · AI Chat Outline & Organizer',
     description:
       'Turn AI chats into readable, navigable knowledge. Supports major built-in AI platforms (ChatGPT, Gemini, Claude, DeepSeek, Doubao/Dola) plus extensible Site Packs across Chrome, Edge, Firefox, Safari & Userscript.',
   },
