@@ -53,6 +53,8 @@ const isZh = locale === 'zh';
 const t = translations[locale];
 const homeHref = isZh ? '/zh/' : '/';
 const docsRootHref = isZh ? '/docs/zh/' : '/docs/';
+const isDocsIndex = currentHref === docsRootHref;
+const showBreadcrumbs = !isDocsIndex && breadcrumbs.length > 0;
 const langSwitchHref = isZh ? enHref : zhHref;
 const pageTitle = isZh ? `${title} · Ophel 文档` : `${title} · Ophel Docs`;
 const tocItems = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
@@ -361,10 +363,10 @@ if (faqJsonLd) extraSchemas.push(faqJsonLd);
 
     <main id="main-content" class="docs-main">
       <div class="docs-article-wrap">
-        <header class="docs-article-header">
-          <div class="docs-header-top-row">
+        <header class={`docs-article-header ${showBreadcrumbs ? '' : 'docs-article-header--root'}`}>
+          <div class="docs-header-head">
             {
-              breadcrumbs.length > 0 ? (
+              showBreadcrumbs && (
                 <nav class="docs-breadcrumbs" aria-label={isZh ? '面包屑导航' : 'Breadcrumb'}>
                   {breadcrumbs.map((crumb, idx) => (
                     <>
@@ -383,10 +385,10 @@ if (faqJsonLd) extraSchemas.push(faqJsonLd);
                     </>
                   ))}
                 </nav>
-              ) : (
-                <div />
               )
             }
+
+            <h1 class="docs-title">{title}</h1>
 
             <!-- Desktop content width preference switcher -->
             <div class="docs-width-control" data-docs-width-control data-open="false">
@@ -455,7 +457,6 @@ if (faqJsonLd) extraSchemas.push(faqJsonLd);
             </div>
           </div>
 
-          <h1 class="docs-title">{title}</h1>
           {description && <p class="docs-lead">{description}</p>}
         </header>
 
@@ -525,7 +526,24 @@ if (faqJsonLd) extraSchemas.push(faqJsonLd);
             <nav class="docs-pager" aria-label={isZh ? '文档翻页' : 'Pagination'}>
               {prevNext.prev ? (
                 <a href={prevNext.prev.href} class="docs-pager-card docs-pager-card--prev">
-                  <span class="docs-pager-label">{isZh ? '← 上一篇' : '← Previous'}</span>
+                  <span class="docs-pager-label">
+                    <svg
+                      class="docs-pager-arrow docs-pager-arrow--prev"
+                      width="13"
+                      height="13"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M19 12H5" />
+                      <path d="m12 19-7-7 7-7" />
+                    </svg>
+                    <span>{isZh ? '上一篇' : 'Previous'}</span>
+                  </span>
                   <span class="docs-pager-title">{prevNext.prev.title}</span>
                 </a>
               ) : (
@@ -533,7 +551,24 @@ if (faqJsonLd) extraSchemas.push(faqJsonLd);
               )}
               {prevNext.next ? (
                 <a href={prevNext.next.href} class="docs-pager-card docs-pager-card--next">
-                  <span class="docs-pager-label">{isZh ? '下一篇 →' : 'Next →'}</span>
+                  <span class="docs-pager-label">
+                    <span>{isZh ? '下一篇' : 'Next'}</span>
+                    <svg
+                      class="docs-pager-arrow docs-pager-arrow--next"
+                      width="13"
+                      height="13"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M5 12h14" />
+                      <path d="m12 5 7 7-7 7" />
+                    </svg>
+                  </span>
                   <span class="docs-pager-title">{prevNext.next.title}</span>
                 </a>
               ) : (
