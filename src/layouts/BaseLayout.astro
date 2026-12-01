@@ -188,6 +188,32 @@ const homeJsonLdSchemas: Record<string, unknown>[] = withJsonLd
               });
             });
           };
+          var recoverSwappedVideos = function () {
+            var videos = document.querySelectorAll('video');
+            for (var i = 0; i < videos.length; i++) {
+              var video = videos[i];
+              var hasSrc =
+                Boolean(video.getAttribute('src')) || Boolean(video.querySelector('source[src]'));
+              if (!hasSrc) continue;
+              if (video.preload === 'none' && !video.autoplay && !video.error) continue;
+              var needsReload =
+                Boolean(video.error) ||
+                video.networkState === HTMLMediaElement.NETWORK_NO_SOURCE ||
+                (video.readyState === HTMLMediaElement.HAVE_NOTHING && !video.currentSrc);
+              if (video.hasAttribute('muted')) {
+                video.muted = true;
+              }
+              if (needsReload) {
+                video.load();
+              }
+              if (video.autoplay && (needsReload || video.paused)) {
+                var playPromise = video.play();
+                if (playPromise && typeof playPromise.catch === 'function') {
+                  playPromise.catch(function () {});
+                }
+              }
+            }
+          };
           document.addEventListener('astro:before-preparation', function () {
             window.clearTimeout(progressTimer);
             window.clearTimeout(finishTimer);
@@ -223,6 +249,7 @@ const homeJsonLdSchemas: Record<string, unknown>[] = withJsonLd
                 }, 260);
               }
             }
+            recoverSwappedVideos();
             if (window.location.hash) {
               var hashId = decodeURIComponent(window.location.hash.slice(1));
               requestAnimationFrame(function () {
