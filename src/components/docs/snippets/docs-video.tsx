@@ -13,6 +13,7 @@ export function DocsVideo({ src, label }: DocsVideoProps) {
       muted
       playsInline
       controls
+      preload="metadata"
       aria-label={label}
     />
   );

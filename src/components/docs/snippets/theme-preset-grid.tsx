@@ -432,72 +432,40 @@ const lineStyle = (width: string, color: string) => ({
 function ThemePreview({ colors }: { colors: ThemeColors }) {
   return (
     <div
+      className="docs-theme-preview"
+      aria-hidden="true"
       style={{
-        height: 96,
-        borderRadius: 9,
-        overflow: 'hidden',
-        border: `1px solid ${colors.border}`,
+        borderColor: colors.border,
         background: colors.bg,
-        boxShadow: '0 1px 2px rgba(15, 23, 42, 0.05)',
       }}
     >
-      <div
-        style={{
-          height: 14,
-          background: colors.header,
-          display: 'flex',
-          gap: 4,
-          padding: '5px 8px',
-        }}
-      >
-        <span
-          style={{ width: 4, height: 4, borderRadius: 99, background: 'rgba(255,255,255,0.7)' }}
-        />
-        <span
-          style={{ width: 4, height: 4, borderRadius: 99, background: 'rgba(255,255,255,0.5)' }}
-        />
-        <span
-          style={{ width: 4, height: 4, borderRadius: 99, background: 'rgba(255,255,255,0.35)' }}
-        />
+      <div className="docs-theme-preview-bar" style={{ background: colors.header }}>
+        <span className="docs-theme-preview-dot" style={{ background: 'rgba(255,255,255,0.72)' }} />
+        <span className="docs-theme-preview-dot" style={{ background: 'rgba(255,255,255,0.5)' }} />
+        <span className="docs-theme-preview-dot" style={{ background: 'rgba(255,255,255,0.34)' }} />
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: '34% 66%', height: 82 }}>
+      <div className="docs-theme-preview-body">
         <div
+          className="docs-theme-preview-side"
           style={{
             background: colors.secondary,
-            borderRight: `1px solid ${colors.border}`,
-            padding: 10,
+            borderRightColor: colors.border,
           }}
         >
           <div style={lineStyle('70%', colors.muted)} />
-          <div style={{ ...lineStyle('92%', colors.muted), marginTop: 8 }} />
-          <div style={{ ...lineStyle('74%', colors.primary), marginTop: 8 }} />
+          <div style={{ ...lineStyle('92%', colors.muted), marginTop: 7 }} />
+          <div style={{ ...lineStyle('74%', colors.primary), marginTop: 7 }} />
         </div>
-        <div style={{ background: colors.bg, padding: 10 }}>
-          <div
-            style={{
-              height: 20,
-              borderRadius: 5,
-              background: colors.tertiary,
-              marginBottom: 10,
-            }}
-          />
-          <div style={{ display: 'grid', gridTemplateColumns: '12px 1fr', gap: 8 }}>
-            <span style={{ width: 12, height: 12, borderRadius: 99, background: colors.border }} />
+        <div className="docs-theme-preview-main" style={{ background: colors.bg }}>
+          <div className="docs-theme-preview-banner" style={{ background: colors.tertiary }} />
+          <div className="docs-theme-preview-row">
+            <span className="docs-theme-preview-avatar" style={{ background: colors.border }} />
             <span>
               <div style={lineStyle('70%', colors.muted)} />
-              <div style={{ ...lineStyle('48%', colors.text), marginTop: 7 }} />
+              <div style={{ ...lineStyle('48%', colors.text), marginTop: 6 }} />
             </span>
           </div>
-          <div
-            style={{
-              width: 42,
-              height: 10,
-              borderRadius: 999,
-              background: colors.primary,
-              marginTop: 10,
-              marginLeft: 'auto',
-            }}
-          />
+          <div className="docs-theme-preview-cta" style={{ background: colors.primary }} />
         </div>
       </div>
     </div>
