@@ -46,6 +46,7 @@ const themeToggleLabel = isZh ? '切换浅色或深色主题' : 'Toggle light or
       <div class="flex items-center gap-7">
         <a
           href={homeHref}
+          data-astro-prefetch="viewport"
           class="group inline-flex min-h-[38px] items-center gap-2 transition-opacity hover:opacity-80"
           aria-label={t.homeLabel}
         >
@@ -70,6 +71,7 @@ const themeToggleLabel = isZh ? '切换浅色或深色主题' : 'Toggle light or
               return (
                 <a
                   href={link.href}
+                  data-astro-prefetch={link.href === t.docsHref ? 'viewport' : undefined}
                   aria-current={active ? 'page' : undefined}
                   class={`group inline-flex h-9 items-center gap-1 whitespace-nowrap rounded-[8px] px-[11px] text-[15.5px] transition-colors ${
                     active

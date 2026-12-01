@@ -160,9 +160,50 @@ const homeJsonLdSchemas: Record<string, unknown>[] = withJsonLd
         applyRootState(document.documentElement);
         if (!window.__ophelRootSwapBound) {
           window.__ophelRootSwapBound = true;
+          var progressTimer = 0;
+          var finishTimer = 0;
+          var progressShown = false;
+          var getBar = function () {
+            return document.getElementById('ophel-nav-progress');
+          };
+          document.addEventListener('astro:before-preparation', function () {
+            window.clearTimeout(progressTimer);
+            window.clearTimeout(finishTimer);
+            progressShown = false;
+            progressTimer = window.setTimeout(function () {
+              progressShown = true;
+              var bar = getBar();
+              if (bar) bar.setAttribute('data-state', 'loading');
+            }, 100);
+          });
           document.addEventListener('astro:before-swap', function (ev) {
+            window.clearTimeout(progressTimer);
             if (ev && ev.newDocument && ev.newDocument.documentElement) {
               applyRootState(ev.newDocument.documentElement);
+              if (progressShown) {
+                var newBar = ev.newDocument.getElementById('ophel-nav-progress');
+                if (newBar) newBar.setAttribute('data-state', 'loading');
+              }
+            }
+          });
+          document.addEventListener('astro:after-swap', function () {
+            window.clearTimeout(progressTimer);
+            if (progressShown) {
+              progressShown = false;
+              var bar = getBar();
+              if (bar) {
+                bar.setAttribute('data-state', 'finishing');
+                finishTimer = window.setTimeout(function () {
+                  bar.removeAttribute('data-state');
+                }, 260);
+              }
+            }
+            if (window.location.hash) {
+              var hashId = decodeURIComponent(window.location.hash.slice(1));
+              requestAnimationFrame(function () {
+                var target = document.getElementById(hashId);
+                if (target) target.scrollIntoView({ behavior: 'instant', block: 'start' });
+              });
             }
           });
         }
@@ -250,6 +291,7 @@ const homeJsonLdSchemas: Record<string, unknown>[] = withJsonLd
     }
   </head>
   <body>
+    <div id="ophel-nav-progress" class="ophel-nav-progress" aria-hidden="true"></div>
     <a href="#main-content" class="skip-link">
       {lang === 'zh-CN' ? '跳转到正文内容' : 'Skip to main content'}
     </a>

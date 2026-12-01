@@ -767,6 +767,8 @@ export function GlobalSearchDemo({ locale = 'en' }: { locale?: Locale }) {
                             alt=""
                             width="15"
                             height="15"
+                            loading="lazy"
+                            decoding="async"
                             className={`h-[15px] w-[15px] shrink-0 object-contain ${
                               iconMeta.invertDark ? 'icon-invert-on-dark' : ''
                             }`}
