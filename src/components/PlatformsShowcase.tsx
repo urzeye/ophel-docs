@@ -76,7 +76,8 @@ const INNER_ORBIT: OrbitItem[] = [
   },
 ];
 
-// Outer orbit: 9 popular built-in & Site Pack platforms rotating counter-clockwise
+// Outer orbit: 11 popular built-in & Site Pack platforms rotating counter-clockwise
+// Ordered around the ring (~32.7° apart) so black and blue icons never sit adjacent
 const OUTER_ORBIT: OrbitItem[] = [
   {
     id: 'doubao',
@@ -85,61 +86,61 @@ const OUTER_ORBIT: OrbitItem[] = [
     icon: '/icons/doubao.png',
     angleDeg: -115,
     radius: 142,
-    size: 42,
+    size: 40,
     iconSize: 20,
+  },
+  {
+    id: 'grok',
+    name: 'Grok',
+    icon: '/icons/grok.png',
+    angleDeg: -82,
+    radius: 140,
+    size: 38,
+    iconSize: 18,
+  },
+  {
+    id: 'workbuddy',
+    name: 'WorkBuddy',
+    icon: '/icons/site-packs/workbuddy.png',
+    angleDeg: -50,
+    radius: 144,
+    size: 38,
+    iconSize: 19,
   },
   {
     id: 'qianwen',
     name: 'Qianwen',
     zhName: '通义千问',
     icon: '/icons/qianwen.png',
-    angleDeg: -75,
-    radius: 144,
+    angleDeg: -17,
+    radius: 141,
     size: 38,
-    iconSize: 18,
-  },
-  {
-    id: 'grok',
-    name: 'Grok',
-    icon: '/icons/grok.png',
-    angleDeg: -35,
-    radius: 140,
-    size: 40,
     iconSize: 18,
   },
   {
     id: 'perplexity',
     name: 'Perplexity',
     icon: '/icons/site-packs/perplexity.svg',
-    angleDeg: 5,
+    angleDeg: 16,
     radius: 144,
-    size: 44,
-    iconSize: 20,
+    size: 42,
+    iconSize: 19,
+  },
+  {
+    id: 'duck-ai',
+    name: 'Duck.ai',
+    icon: '/icons/site-packs/duck-ai.png',
+    angleDeg: 49,
+    radius: 140,
+    size: 38,
+    iconSize: 19,
   },
   {
     id: 'notebook',
     name: 'Gemini Notebook',
     icon: '/icons/notebook.png',
-    angleDeg: 45,
-    radius: 140,
-    size: 38,
-    iconSize: 18,
-  },
-  {
-    id: 'muse',
-    name: 'Muse',
-    icon: '/icons/site-packs/muse.png',
-    angleDeg: 85,
-    radius: 144,
-    size: 40,
-    iconSize: 19,
-  },
-  {
-    id: 'zai',
-    name: 'Z.ai',
-    icon: '/icons/zai.png',
-    angleDeg: 125,
-    radius: 142,
+    angleDeg: 81,
+    radius: 143,
     size: 38,
     iconSize: 18,
   },
@@ -147,18 +148,36 @@ const OUTER_ORBIT: OrbitItem[] = [
     id: 'kimi',
     name: 'Kimi',
     icon: '/icons/kimi.png',
-    angleDeg: 165,
-    radius: 144,
-    size: 40,
-    iconSize: 19,
+    angleDeg: 114,
+    radius: 141,
+    size: 38,
+    iconSize: 18,
   },
   {
-    id: 'notion-ai',
-    name: 'Notion AI',
-    icon: '/icons/site-packs/notion-ai.png',
-    angleDeg: 205,
+    id: 'librechat',
+    name: 'LibreChat',
+    icon: '/icons/site-packs/librechat.png',
+    angleDeg: 147,
+    radius: 144,
+    size: 40,
+    iconSize: 20,
+  },
+  {
+    id: 'muse',
+    name: 'Muse',
+    icon: '/icons/site-packs/muse.png',
+    angleDeg: 179,
     radius: 140,
-    size: 36,
+    size: 37,
+    iconSize: 18,
+  },
+  {
+    id: 'zai',
+    name: 'Z.ai',
+    icon: '/icons/zai.png',
+    angleDeg: 212,
+    radius: 143,
+    size: 37,
     iconSize: 17,
   },
 ];
@@ -175,7 +194,7 @@ const COPY = {
     requestText: '到 GitHub 上告诉我们',
     requestHref: 'https://github.com/urzeye/ophel/issues/new?template=feature_request_zh.yml',
     sitePackTag: '适配包',
-    orbitAria: 'Ophel 标志周围环绕着 14 个主流 AI 平台图标',
+    orbitAria: 'Ophel 标志周围环绕着 16 个主流 AI 平台图标',
   },
   en: {
     statSuffix: 'AI platforms ready to use',
@@ -189,7 +208,7 @@ const COPY = {
     requestText: 'Request it on GitHub',
     requestHref: 'https://github.com/urzeye/ophel/issues/new?template=feature_request_en.yml',
     sitePackTag: 'Pack',
-    orbitAria: 'Ophel logo surrounded by 14 orbiting AI platform icons',
+    orbitAria: 'Ophel logo surrounded by 16 orbiting AI platform icons',
   },
 } as const;
 
@@ -395,7 +414,7 @@ export function PlatformsShowcase({
             '--bx': `${x}px`,
             '--by': `${y}px`,
             '--b-size': `${item.size}px`,
-            '--b-delay': `${90 + idx * 45}ms`,
+            '--b-delay': `${90 + idx * 40}ms`,
           } as React.CSSProperties
         }
       >
@@ -432,7 +451,7 @@ export function PlatformsShowcase({
   return (
     <section ref={sectionRef} className="k-sec overflow-x-clip" id="platforms">
       <div className="k-wrap">
-        {/* Top split: Dual-orbit 14-platform constellation (left) + headline & odometer count (right) */}
+        {/* Top split: Dual-orbit 16-platform constellation (left) + headline & odometer count (right) */}
         <div className="mx-auto grid max-w-[960px] grid-cols-1 items-center gap-10 md:grid-cols-[340px_minmax(0,1fr)] md:gap-14">
           {/* Dual-orbit constellation */}
           <div className="flex flex-col items-center">
@@ -452,7 +471,7 @@ export function PlatformsShowcase({
                 aria-hidden="true"
               />
 
-              {/* Outer ring: 9 platforms rotating counter-clockwise */}
+              {/* Outer ring: 11 platforms rotating counter-clockwise */}
               <div className="k-orbit-ring-ccw">
                 {OUTER_ORBIT.map((item, idx) => renderOrbitNode(item, idx + 5, 'ccw'))}
               </div>

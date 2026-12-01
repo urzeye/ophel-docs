@@ -162,13 +162,37 @@ const homeJsonLdSchemas: Record<string, unknown>[] = withJsonLd
           window.__ophelRootSwapBound = true;
           var progressTimer = 0;
           var finishTimer = 0;
+          var smoothRaf1 = 0;
+          var smoothRaf2 = 0;
           var progressShown = false;
           var getBar = function () {
             return document.getElementById('ophel-nav-progress');
           };
+          var cancelSmoothScroll = function () {
+            if (smoothRaf1) {
+              window.cancelAnimationFrame(smoothRaf1);
+              smoothRaf1 = 0;
+            }
+            if (smoothRaf2) {
+              window.cancelAnimationFrame(smoothRaf2);
+              smoothRaf2 = 0;
+            }
+          };
+          var enableSmoothScrollAfterSettle = function () {
+            cancelSmoothScroll();
+            smoothRaf1 = window.requestAnimationFrame(function () {
+              smoothRaf1 = 0;
+              smoothRaf2 = window.requestAnimationFrame(function () {
+                smoothRaf2 = 0;
+                document.documentElement.setAttribute('data-smooth-scroll', 'true');
+              });
+            });
+          };
           document.addEventListener('astro:before-preparation', function () {
             window.clearTimeout(progressTimer);
             window.clearTimeout(finishTimer);
+            cancelSmoothScroll();
+            document.documentElement.removeAttribute('data-smooth-scroll');
             progressShown = false;
             progressTimer = window.setTimeout(function () {
               progressShown = true;
@@ -178,6 +202,7 @@ const homeJsonLdSchemas: Record<string, unknown>[] = withJsonLd
           });
           document.addEventListener('astro:before-swap', function (ev) {
             window.clearTimeout(progressTimer);
+            cancelSmoothScroll();
             if (ev && ev.newDocument && ev.newDocument.documentElement) {
               applyRootState(ev.newDocument.documentElement);
               if (progressShown) {
@@ -206,6 +231,12 @@ const homeJsonLdSchemas: Record<string, unknown>[] = withJsonLd
               });
             }
           });
+          document.addEventListener('astro:page-load', enableSmoothScrollAfterSettle);
+          if (document.readyState === 'complete') {
+            enableSmoothScrollAfterSettle();
+          } else {
+            window.addEventListener('load', enableSmoothScrollAfterSettle, { once: true });
+          }
         }
       })();
     </script>
