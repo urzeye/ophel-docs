@@ -14,9 +14,9 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 
 const navLinks = [
   { label: t.platforms, href: homeHref + '#platforms', external: false },
+  { label: t.docs, href: t.docsHref, external: false },
   { label: t.changelog, href: t.changelogHref, external: false },
   { label: t.sponsor, href: t.sponsorHref, external: false },
-  { label: t.docs, href: t.docsHref, external: false },
 ];
 
 const isLinkActive = (href: string) => {
