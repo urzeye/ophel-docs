@@ -158,7 +158,7 @@
   html {
     background: var(--bg);
     color: var(--ink);
-    scroll-behavior: smooth;
+    scroll-behavior: auto;
     scrollbar-gutter: stable;
     caret-color: var(--accent);
     scrollbar-color: var(--line-strong) transparent;
@@ -205,7 +205,14 @@
   }
 }
 
-/* Disable smooth-scroll during cross-page Astro View Transitions so hash links (e.g. /#platforms) land instantly */
+/* Enable smooth-scroll only after initial load / Astro View Transition positioning settles,
+ * so direct #hash visits, page reloads, and cross-page transitions land instantly. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-smooth-scroll='true']:not([data-astro-transition]) {
+    scroll-behavior: smooth;
+  }
+}
+
 html[data-astro-transition] {
   scroll-behavior: auto !important;
 }
@@ -384,6 +391,28 @@ section[id] {
   scroll-margin-top: 5.5rem;
 }
 
+/* Landing sections already have large top rhythm padding (76px mobile / 112px desktop);
+ * calibrate scroll-margin-top so #hash anchors clear the sticky header cleanly without
+ * exposing the bottom edge of the preceding section. */
+.k-sec[id],
+.reviews-section[id] {
+  scroll-margin-top: 3.5rem;
+}
+
+@media (min-width: 768px) {
+  .k-sec[id],
+  .reviews-section[id] {
+    scroll-margin-top: 2.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .k-sec[id],
+  .reviews-section[id] {
+    scroll-margin-top: 1rem;
+  }
+}
+
 /* ─── Layout Container & Rhythm ─── */
 .k-wrap {
   width: min(var(--max-width), 100% - 32px);
@@ -398,8 +427,6 @@ section[id] {
 
 .k-sec {
   padding-top: 112px;
-  content-visibility: auto;
-  contain-intrinsic-size: auto 760px;
 }
 
 @media (max-width: 768px) {
@@ -993,8 +1020,6 @@ section[id] {
   overflow: hidden;
   padding-top: 112px;
   padding-bottom: 16px;
-  content-visibility: auto;
-  contain-intrinsic-size: auto 620px;
 }
 
 @media (max-width: 768px) {
