@@ -4,8 +4,8 @@ import DocsLayout from '../../../layouts/DocsLayout.astro';
 import DocsMdxContent from '../../../components/docs/DocsMdxContent.astro';
 import { docIdToHref, docIdToSlug } from '../../../lib/docs-links';
 import {
+  docIdToMarkdownHref,
   getDocLastUpdatedIso,
-  getDocMarkdownSource,
   resolveDocFilePath,
 } from '../../../lib/docs-meta';
 import {
@@ -48,7 +48,7 @@ const sourceRelPath = entry.filePath
   : `${entry.id}.mdx`;
 const absFilePath = resolveDocFilePath(entry.filePath, entry.id);
 const lastUpdatedIso = getDocLastUpdatedIso(absFilePath);
-const markdownSource = getDocMarkdownSource(absFilePath, entry.data.title, entry.data.description);
+const markdownHref = docIdToMarkdownHref(entry.id);
 ---
 
 <DocsLayout
@@ -61,7 +61,7 @@ const markdownSource = getDocMarkdownSource(absFilePath, entry.data.title, entry
   zhHref={zhHref}
   sourceRelPath={sourceRelPath}
   lastUpdatedIso={lastUpdatedIso}
-  markdownSource={markdownSource}
+  markdownHref={markdownHref}
   navGroups={navGroups}
   breadcrumbs={breadcrumbs}
   headings={headings}

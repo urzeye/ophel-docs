@@ -15,6 +15,7 @@ interface Props {
   lang?: string;
   enPath?: string;
   zhPath?: string;
+  markdownHref?: string;
   withJsonLd?: boolean;
   extraJsonLd?: Record<string, unknown> | Record<string, unknown>[];
   robots?: string;
@@ -30,6 +31,7 @@ const {
   lang = 'en',
   enPath,
   zhPath,
+  markdownHref,
   withJsonLd = false,
   extraJsonLd,
   robots,
@@ -42,13 +44,16 @@ const extraJsonLdItems = extraJsonLd
     : [extraJsonLd]
   : [];
 
-const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const pathname = Astro.url.pathname;
+const canonicalURL = new URL(pathname, Astro.site);
 
-const enURL = new URL(enPath ?? Astro.url.pathname.replace(/^\/zh(\/|$)/, '/'), Astro.site);
-const zhURL = new URL(
-  zhPath ?? `/zh${Astro.url.pathname === '/' ? '/' : Astro.url.pathname}`,
-  Astro.site,
-);
+const isZhPath = pathname === '/zh' || pathname.startsWith('/zh/');
+const defaultEnPath = isZhPath ? pathname.replace(/^\/zh(\/|$)/, '/') : pathname;
+const defaultZhPath = isZhPath ? pathname : `/zh${pathname === '/' ? '/' : pathname}`;
+
+const enURL = new URL(enPath ?? defaultEnPath, Astro.site);
+const zhURL = new URL(zhPath ?? defaultZhPath, Astro.site);
+const isNoIndex = Boolean(robots && /\bnoindex\b/i.test(robots));
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -117,12 +122,23 @@ const jsonLd = {
     <meta name="description" content={description} />
     {keywordsContent && <meta name="keywords" content={keywordsContent} />}
     <meta name="google-site-verification" content="qlpmLkZCADw3RM8CMlxMIe_4xXFMX3GVT-1WGf2vpX8" />
-    <link rel="canonical" href={canonicalURL} />
+    {!isNoIndex && <link rel="canonical" href={canonicalURL} />}
     {robots && <meta name="robots" content={robots} />}
 
-    <link rel="alternate" hreflang="x-default" href={enURL} />
-    <link rel="alternate" hreflang="en" href={enURL} />
-    <link rel="alternate" hreflang="zh-CN" href={zhURL} />
+    {
+      !isNoIndex && (
+        <>
+          <link rel="alternate" hreflang="x-default" href={enURL} />
+          <link rel="alternate" hreflang="en" href={enURL} />
+          <link rel="alternate" hreflang="zh-CN" href={zhURL} />
+        </>
+      )
+    }
+    {
+      markdownHref && (
+        <link rel="alternate" type="text/markdown" href={new URL(markdownHref, Astro.site)} />
+      )
+    }
 
     <!-- Open Graph -->
     <meta property="og:type" content={ogType} />

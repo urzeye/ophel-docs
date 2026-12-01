@@ -1,0 +1,157 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Navbar from '../components/Navbar.astro';
+import Footer from '../components/Footer.astro';
+import { translations } from '../i18n';
+
+const t = translations.en;
+---
+
+<BaseLayout
+  title="404 · Page not found · Ophel"
+  description="The page you requested could not be found on Ophel Atlas."
+  lang="en"
+  robots="noindex, nofollow"
+>
+  <Navbar t={t.nav} homeHref="/" langSwitchHref="/zh/" />
+
+  <main id="main-content" class="nf-main">
+    <div class="nf-wrap">
+      <div class="nf-card">
+        <p class="nf-code" aria-hidden="true">404</p>
+        <h1 class="nf-title" data-nf-title>Page not found</h1>
+        <p class="nf-desc" data-nf-desc>
+          The page you are looking for may have moved or no longer exists. Browse the documentation
+          or return to the homepage.
+        </p>
+
+        <div class="nf-actions">
+          <a href="/docs/" class="k-btn-primary" data-nf-docs>Open Documentation</a>
+          <a href="/" class="k-btn-secondary" data-nf-home>Back to Home</a>
+        </div>
+
+        <nav class="nf-links" aria-label="Helpful links">
+          <a href="/docs/installation/" class="nf-link" data-nf-install>Installation guide</a>
+          <a href="/changelog/" class="nf-link" data-nf-changelog>Changelog</a>
+          <a href="/docs/faq/" class="nf-link" data-nf-faq>FAQ</a>
+          <a href="/docs/zh/" class="nf-link" data-nf-alt-lang>中文文档</a>
+        </nav>
+      </div>
+    </div>
+  </main>
+
+  <Footer t={t.footer} homeHref="/" />
+</BaseLayout>
+
+<style>
+  .nf-main {
+    min-height: calc(100vh - 280px);
+    display: flex;
+    align-items: center;
+    padding: 72px 16px 96px;
+  }
+
+  .nf-wrap {
+    width: min(560px, 100%);
+    margin-inline: auto;
+  }
+
+  .nf-card {
+    padding: 36px 28px;
+    border-radius: 16px;
+    background: var(--card);
+    box-shadow: var(--shadow);
+  }
+
+  @media (min-width: 640px) {
+    .nf-card {
+      padding: 44px 40px;
+    }
+  }
+
+  .nf-code {
+    margin: 0 0 10px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--accent);
+    letter-spacing: 0.04em;
+  }
+
+  .nf-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(26px, 3.2vw, 34px);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+    color: var(--title);
+  }
+
+  .nf-desc {
+    margin: 12px 0 0;
+    font-size: 15.5px;
+    line-height: 1.65;
+    color: var(--muted);
+  }
+
+  .nf-actions {
+    margin-top: 28px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .nf-links {
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 0.5px solid var(--line);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 20px;
+  }
+
+  .nf-link {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--muted);
+    transition: color 140ms var(--ease);
+  }
+
+  .nf-link:hover {
+    color: var(--accent);
+  }
+</style>
+
+<script>
+  // Localize 404 copy cleanly when the user hit a /zh/* or /docs/zh/* URL
+  const path = window.location.pathname;
+  if (
+    path === '/zh' ||
+    path.startsWith('/zh/') ||
+    path === '/docs/zh' ||
+    path.startsWith('/docs/zh/')
+  ) {
+    document.documentElement.lang = 'zh-CN';
+    document.title = '404 · 页面不存在 · Ophel';
+
+    const setText = (sel: string, text: string, href?: string) => {
+      const el = document.querySelector<HTMLElement>(sel);
+      if (!el) return;
+      el.textContent = text;
+      if (href && el instanceof HTMLAnchorElement) el.href = href;
+    };
+
+    setText('[data-nf-title]', '找不到该页面');
+    setText(
+      '[data-nf-desc]',
+      '你访问的页面可能已移动或不存在。可以前往中文文档继续浏览，或返回首页。',
+    );
+    setText('[data-nf-docs]', '查看中文文档', '/docs/zh/');
+    setText('[data-nf-home]', '返回首页', '/zh/');
+    setText('[data-nf-install]', '安装指南', '/docs/zh/installation/');
+    setText('[data-nf-changelog]', '更新日志', '/zh/changelog/');
+    setText('[data-nf-faq]', '常见问题', '/docs/zh/faq/');
+    setText('[data-nf-alt-lang]', 'English Docs', '/docs/');
+  }
+</script>

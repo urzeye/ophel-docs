@@ -21,21 +21,13 @@ Thank you for helping improve the Ophel Atlas documentation and website.
 
 ## Verification before opening a PR
 
-Run the checks relevant to the files you changed:
+Run these checks for `landing/`:
 
-- **Website & Docs (`landing/`)**:
-
-  ```bash
-  pnpm --dir landing typecheck
-  pnpm --dir landing format:check
-  pnpm --dir landing build
-  ```
-
-- **Cloudflare Worker (`worker/`)**:
-
-  ```bash
-  pnpm --dir worker typecheck
-  ```
+```bash
+pnpm --dir landing typecheck
+pnpm --dir landing format:check
+pnpm --dir landing build
+```
 
 ## Writing guidelines
 

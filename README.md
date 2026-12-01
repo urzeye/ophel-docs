@@ -1,6 +1,6 @@
 # Ophel Atlas Documentation & Website
 
-This repository contains the unified Astro marketing site, documentation site, data sync scripts, and Cloudflare Worker router for [Ophel Atlas](https://github.com/urzeye/ophel).
+This repository contains the unified Astro marketing site, documentation site, and data sync scripts for [Ophel Atlas](https://github.com/urzeye/ophel).
 
 - Website: <https://ophel.app>
 - Documentation (English): <https://ophel.app/docs/>
@@ -20,12 +20,11 @@ Ophel Atlas is a browser extension and userscript that adds a real-time outline,
 │   ├── src/lib/docs-nav.ts              # Bilingual docs sidebar tree, breadcrumbs & pagination
 │   ├── src/pages/docs/                  # Static route generators for /docs/* and /docs/zh/*
 │   └── public/images/                   # Screenshots, icons (synced with ophel), and panel media
-├── scripts/
-│   ├── sync.mjs                         # Runs all sync scripts in order (`pnpm sync` / `pnpm sync:local`)
-│   ├── sync-changelog.mjs               # Generates changelog.mdx and zh/changelog.mdx from the ophel repo
-│   ├── sync-supporters.mjs              # Syncs supporters.json and sponsor QR assets from the ophel repo
-│   └── sync-contributors.mjs            # Syncs .all-contributorsrc and first-contribution dates
-└── worker/                              # Cloudflare Worker router for ophel.app
+└── scripts/
+    ├── sync.mjs                         # Runs all sync scripts in order (`pnpm sync` / `pnpm sync:local`)
+    ├── sync-changelog.mjs               # Generates changelog.mdx and zh/changelog.mdx from the ophel repo
+    ├── sync-supporters.mjs              # Syncs supporters.json and sponsor QR assets from the ophel repo
+    └── sync-contributors.mjs            # Syncs .all-contributorsrc and first-contribution dates
 ```
 
 ## Unified Astro site (`landing/`)
@@ -71,20 +70,9 @@ You can also run individual scripts:
 - `pnpm sync:supporters` / `node scripts/sync-supporters.mjs --local` — syncs `landing/src/data/supporters.json` and `landing/public/media/sponsor/` (also runs daily via `.github/workflows/sync-supporters.yml`).
 - `pnpm sync:contributors` / `node scripts/sync-contributors.mjs --local` — syncs `landing/src/data/contributors.json` from `.all-contributorsrc` (also runs daily via `.github/workflows/sync-supporters.yml`).
 
-## Cloudflare Worker
+## Deployment
 
-The `worker/` directory routes production traffic on `ophel.app`:
-
-- `/.well-known/*` passes through directly.
-- Legacy `/docs/images/*` requests permanently redirect (`301`) to `/images/*`.
-- All other paths (both landing pages and `/docs/*`) are forwarded directly to the Cloudflare Pages deployment.
-
-```bash
-pnpm --dir worker install
-pnpm --dir worker dev
-pnpm --dir worker typecheck
-pnpm --dir worker deploy
-```
+The entire `ophel.app` site (marketing pages, `/docs/*`, `/docs/zh/*`, `/llms.txt`, and `/404.html`) builds statically from `landing/` and deploys directly to Cloudflare Pages with `ophel.app` bound as a Custom Domain. Legacy URL redirects are handled natively via `landing/public/_redirects`.
 
 ## Uninstall survey
 

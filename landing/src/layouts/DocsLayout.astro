@@ -5,6 +5,7 @@ import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
 import DocsSidebarTree from '../components/docs/DocsSidebarTree.astro';
 import DocsToc from '../components/docs/DocsToc.astro';
+import DocsSearchModal from '../components/docs/DocsSearchModal.astro';
 import '../styles/docs.css';
 import { translations } from '../i18n';
 import { formatDocLastUpdated } from '../lib/docs-meta';
@@ -20,7 +21,7 @@ interface Props {
   zhHref: string;
   sourceRelPath: string;
   lastUpdatedIso?: string;
-  markdownSource: string;
+  markdownHref: string;
   navGroups: ResolvedNavGroup[];
   breadcrumbs: BreadcrumbItem[];
   headings: MarkdownHeading[];
@@ -37,7 +38,7 @@ const {
   zhHref,
   sourceRelPath,
   lastUpdatedIso,
-  markdownSource,
+  markdownHref,
   navGroups,
   breadcrumbs,
   headings,
@@ -62,7 +63,7 @@ const techArticleJsonLd: Record<string, unknown> = {
   '@type': 'TechArticle',
   headline: title,
   description,
-  inLanguage: isZh ? 'zh-CN' : 'en-US',
+  inLanguage: isZh ? 'zh-CN' : 'en',
   url: canonicalUrl,
   mainEntityOfPage: {
     '@type': 'WebPage',
@@ -87,6 +88,8 @@ const techArticleJsonLd: Record<string, unknown> = {
   ...(keywords && keywords.length > 0 ? { keywords: keywords.join(', ') } : {}),
 };
 
+// Google Rich Results requires every non-final ListItem in BreadcrumbList to have a valid `item` URL.
+// Omit non-linkable sidebar category headings and avoid duplicating Docs root or current page.
 const breadcrumbListItems: Array<Record<string, unknown>> = [
   {
     '@type': 'ListItem',
@@ -104,11 +107,12 @@ const breadcrumbListItems: Array<Record<string, unknown>> = [
 
 let crumbPosition = 3;
 for (const crumb of breadcrumbs) {
+  if (!crumb.href || crumb.href === docsRootHref || crumb.href === currentHref) continue;
   breadcrumbListItems.push({
     '@type': 'ListItem',
     position: crumbPosition++,
     name: crumb.label,
-    ...(crumb.href ? { item: `${siteOrigin}${crumb.href}` } : {}),
+    item: `${siteOrigin}${crumb.href}`,
   });
 }
 
@@ -138,6 +142,7 @@ const breadcrumbJsonLd: Record<string, unknown> = {
   lang={isZh ? 'zh-CN' : 'en'}
   enPath={enHref}
   zhPath={zhHref}
+  markdownHref={markdownHref}
   extraJsonLd={[techArticleJsonLd, breadcrumbJsonLd]}
 >
   <script is:inline>
@@ -147,7 +152,7 @@ const breadcrumbJsonLd: Record<string, unknown> = {
         if (w === 'standard' || w === 'wide' || w === 'full') {
           document.documentElement.setAttribute('data-docs-width', w);
         } else {
-          document.documentElement.setAttribute('data-docs-width', 'wide');
+          document.documentElement.setAttribute('data-docs-width', 'standard');
         }
       } catch (e) {}
     })();
@@ -155,33 +160,60 @@ const breadcrumbJsonLd: Record<string, unknown> = {
 
   <Navbar t={t.nav} homeHref={homeHref} langSwitchHref={langSwitchHref} />
 
-  <!-- Mobile / Tablet sub-bar for docs navigation & on-page TOC -->
+  <!-- Mobile / Tablet sub-bar for docs navigation, search & on-page TOC -->
   <div class="docs-mobile-bar">
     <div class="docs-mobile-bar-in">
-      <button
-        type="button"
-        class="docs-mobile-menu-btn"
-        data-docs-drawer-open
-        aria-controls="docs-mobile-drawer"
-        aria-expanded="false"
-      >
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
+      <div class="docs-mobile-bar-left">
+        <button
+          type="button"
+          class="docs-mobile-menu-btn"
+          data-docs-drawer-open
+          aria-controls="docs-mobile-drawer"
+          aria-expanded="false"
         >
-          <line x1="4" x2="20" y1="6" y2="6"></line>
-          <line x1="4" x2="20" y1="12" y2="12"></line>
-          <line x1="4" x2="20" y1="18" y2="18"></line>
-        </svg>
-        <span>{isZh ? '文档目录' : 'Menu'}</span>
-      </button>
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <line x1="4" x2="20" y1="6" y2="6"></line>
+            <line x1="4" x2="20" y1="12" y2="12"></line>
+            <line x1="4" x2="20" y1="18" y2="18"></line>
+          </svg>
+          <span>{isZh ? '文档目录' : 'Menu'}</span>
+        </button>
+
+        <button
+          type="button"
+          class="docs-mobile-search-btn"
+          data-docs-search-open
+          aria-controls="docs-search-modal"
+          aria-expanded="false"
+          aria-label={isZh ? '搜索文档' : 'Search documentation'}
+        >
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <span>{isZh ? '搜索…' : 'Search…'}</span>
+        </button>
+      </div>
 
       {
         tocItems.length > 0 && (
@@ -267,8 +299,37 @@ const breadcrumbJsonLd: Record<string, unknown> = {
   </div>
 
   <!-- Main 3-column docs shell -->
-  <div class="docs-shell">
+  <div class="docs-shell" data-docs-markdown-url={markdownHref}>
     <aside class="docs-sidebar" aria-label={isZh ? '文档侧边栏' : 'Docs sidebar'}>
+      <div class="docs-sidebar-search-wrap">
+        <button
+          type="button"
+          class="docs-sidebar-search"
+          data-docs-search-open
+          aria-controls="docs-search-modal"
+          aria-expanded="false"
+          aria-label={isZh ? '搜索文档' : 'Search documentation'}
+        >
+          <span class="docs-sidebar-search-left">
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+            </svg>
+            <span>{isZh ? '搜索文档…' : 'Search docs…'}</span>
+          </span>
+          <kbd class="docs-search-kbd" data-docs-search-kbd>Ctrl K</kbd>
+        </button>
+      </div>
       <nav class="docs-sidebar-inner">
         <DocsSidebarTree
           items={navGroups}
@@ -345,21 +406,21 @@ const breadcrumbJsonLd: Record<string, unknown> = {
                   type="button"
                   class="docs-width-option"
                   role="menuitemradio"
-                  aria-checked="false"
+                  aria-checked="true"
                   data-width-value="standard"
                 >
                   <span>{isZh ? '标准' : 'Standard'}</span>
-                  <span class="docs-width-meta">720px</span>
+                  <span class="docs-width-meta">1200px</span>
                 </button>
                 <button
                   type="button"
                   class="docs-width-option"
                   role="menuitemradio"
-                  aria-checked="true"
+                  aria-checked="false"
                   data-width-value="wide"
                 >
                   <span>{isZh ? '宽适' : 'Wide'}</span>
-                  <span class="docs-width-meta">920px</span>
+                  <span class="docs-width-meta">1440px</span>
                 </button>
                 <button
                   type="button"
@@ -369,7 +430,7 @@ const breadcrumbJsonLd: Record<string, unknown> = {
                   data-width-value="full"
                 >
                   <span>{isZh ? '超宽' : 'Extra wide'}</span>
-                  <span class="docs-width-meta">1160px</span>
+                  <span class="docs-width-meta">1680px</span>
                 </button>
               </div>
             </div>
@@ -384,6 +445,7 @@ const breadcrumbJsonLd: Record<string, unknown> = {
           data-copy-label={isZh ? '复制代码' : 'Copy code'}
           data-copied-label={isZh ? '已复制' : 'Copied'}
           data-zoom-label={isZh ? '放大查看图片' : 'Zoom image'}
+          data-anchor-prefix={isZh ? '链接到' : 'Link to'}
         >
           <slot />
         </article>
@@ -439,12 +501,6 @@ const breadcrumbJsonLd: Record<string, unknown> = {
           </button>
         </div>
 
-        <script
-          type="application/json"
-          id="docs-markdown-source"
-          set:html={JSON.stringify(markdownSource).replace(/</g, '\\u003c')}
-        />
-
         {
           (prevNext.prev || prevNext.next) && (
             <nav class="docs-pager" aria-label={isZh ? '文档翻页' : 'Pagination'}>
@@ -472,6 +528,9 @@ const breadcrumbJsonLd: Record<string, unknown> = {
 
     <DocsToc headings={headings} locale={locale} editUrl={editUrl} />
   </div>
+
+  <!-- Full-text bilingual docs search dialog -->
+  <DocsSearchModal locale={locale} />
 
   <!-- Image lightbox overlay for zooming documentation screenshots -->
   <div
@@ -542,8 +601,38 @@ const breadcrumbJsonLd: Record<string, unknown> = {
   }
   window.addEventListener('resize', syncStickyMetrics, { passive: true });
 
-  // 1. Mobile drawer & TOC dropdown controls
+  // Adapt search shortcut badge for macOS vs Windows/Linux
+  if (/Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent)) {
+    document.querySelectorAll<HTMLElement>('[data-docs-search-kbd]').forEach((el) => {
+      el.textContent = '⌘K';
+    });
+  }
+
+  // Shared focus-trap helper for modal dialogs
+  const FOCUSABLE_SELECTOR =
+    'a[href], button:not([disabled]), input:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
+
+  const trapFocusInContainer = (e: KeyboardEvent, container: HTMLElement) => {
+    if (e.key !== 'Tab') return;
+    const items = Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
+      (el) => !el.hidden && el.offsetParent !== null,
+    );
+    if (items.length === 0) return;
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  };
+
+  // 1. Mobile drawer, lightbox & search modal state coordination
   const drawer = document.getElementById('docs-mobile-drawer');
+  const drawerPanel = drawer?.querySelector<HTMLElement>('.docs-drawer-panel');
+  const drawerCloseBtn = drawer?.querySelector<HTMLButtonElement>('.docs-drawer-close');
   const openBtn = document.querySelector<HTMLButtonElement>('[data-docs-drawer-open]');
   const closeEls = document.querySelectorAll('[data-docs-drawer-close]');
   const mobileToc = document.querySelector<HTMLDetailsElement>('.docs-mobile-toc');
@@ -551,22 +640,43 @@ const breadcrumbJsonLd: Record<string, unknown> = {
   const lightbox = document.getElementById('docs-lightbox');
   const lightboxImg = document.getElementById('docs-lightbox-img') as HTMLImageElement | null;
   const lightboxClose = lightbox?.querySelector<HTMLButtonElement>('[data-docs-lightbox-close]');
+  let lastDrawerTrigger: HTMLElement | null = null;
   let lastLightboxTrigger: HTMLElement | null = null;
+
+  const searchModal = document.getElementById('docs-search-modal');
+  const searchPanel = searchModal?.querySelector<HTMLElement>('.docs-search-panel');
+  const searchOpenBtns = document.querySelectorAll<HTMLButtonElement>('[data-docs-search-open]');
 
   const isDrawerOpen = () => drawer?.getAttribute('data-open') === 'true';
   const isLightboxOpen = () => lightbox?.getAttribute('data-open') === 'true';
+  const isSearchOpen = () => searchModal?.getAttribute('data-open') === 'true';
 
   const syncBodyScrollLock = () => {
-    document.body.style.overflow = isDrawerOpen() || isLightboxOpen() ? 'hidden' : '';
+    document.body.style.overflow =
+      isDrawerOpen() || isLightboxOpen() || isSearchOpen() ? 'hidden' : '';
   };
 
-  const setDrawerOpen = (open: boolean) => {
+  const setDrawerOpen = (open: boolean, trigger: HTMLElement | null = null) => {
     if (!drawer) return;
-    if (open && mobileToc) mobileToc.open = false;
-    drawer.setAttribute('data-open', open ? 'true' : 'false');
-    drawer.setAttribute('aria-hidden', open ? 'false' : 'true');
-    openBtn?.setAttribute('aria-expanded', open ? 'true' : 'false');
-    syncBodyScrollLock();
+    if (open) {
+      if (mobileToc) mobileToc.open = false;
+      lastDrawerTrigger = trigger ?? (document.activeElement as HTMLElement | null);
+      drawer.setAttribute('data-open', 'true');
+      drawer.setAttribute('aria-hidden', 'false');
+      openBtn?.setAttribute('aria-expanded', 'true');
+      syncBodyScrollLock();
+      drawerCloseBtn?.focus();
+    } else {
+      if (!isDrawerOpen()) return;
+      drawer.setAttribute('data-open', 'false');
+      drawer.setAttribute('aria-hidden', 'true');
+      openBtn?.setAttribute('aria-expanded', 'false');
+      syncBodyScrollLock();
+      if (lastDrawerTrigger && document.contains(lastDrawerTrigger)) {
+        lastDrawerTrigger.focus();
+      }
+      lastDrawerTrigger = null;
+    }
   };
 
   const setLightboxOpen = (
@@ -596,7 +706,7 @@ const breadcrumbJsonLd: Record<string, unknown> = {
     }
   };
 
-  openBtn?.addEventListener('click', () => setDrawerOpen(true));
+  openBtn?.addEventListener('click', () => setDrawerOpen(true, openBtn));
   closeEls.forEach((el) => el.addEventListener('click', () => setDrawerOpen(false)));
 
   // Close mobile TOC dropdown after choosing an item or clicking outside
@@ -628,6 +738,383 @@ const breadcrumbJsonLd: Record<string, unknown> = {
         else panel.setAttribute('hidden', '');
       }
     });
+  });
+
+  // 1c. Bilingual full-text docs search modal (Ctrl/⌘ + K or /)
+  interface SearchSection {
+    a: string;
+    h: string;
+    c: string;
+  }
+  interface SearchDoc {
+    u: string;
+    t: string;
+    g: string;
+    d: string;
+    k: string;
+    s: SearchSection[];
+  }
+  interface SearchHit {
+    href: string;
+    title: string;
+    group: string;
+    heading: string;
+    snippet: string;
+    score: number;
+  }
+
+  const searchInput = document.getElementById('docs-search-input') as HTMLInputElement | null;
+  const searchClearBtn = searchModal?.querySelector<HTMLButtonElement>('[data-docs-search-clear]');
+  const searchQuickEl = searchModal?.querySelector<HTMLElement>('[data-docs-search-quick]');
+  const searchResultsWrap = searchModal?.querySelector<HTMLElement>(
+    '[data-docs-search-results-wrap]',
+  );
+  const searchStatusEl = searchModal?.querySelector<HTMLElement>('[data-docs-search-status]');
+  const searchResultsList = searchModal?.querySelector<HTMLElement>('[data-docs-search-results]');
+  const searchEmptyEl = searchModal?.querySelector<HTMLElement>('[data-docs-search-empty]');
+  const searchEmptyText = searchModal?.querySelector<HTMLElement>('[data-docs-search-empty-text]');
+
+  let searchIndex: SearchDoc[] | null = null;
+  let searchIndexPromise: Promise<SearchDoc[] | null> | null = null;
+  let lastSearchTrigger: HTMLElement | null = null;
+  let activeOptionIdx = 0;
+
+  const escapeHtml = (str: string): string =>
+    str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+
+  const escapeRegExp = (str: string): string => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+  const highlightText = (text: string, tokens: string[]): string => {
+    const escaped = escapeHtml(text);
+    const validTokens = tokens.filter((tk) => tk.length > 0);
+    if (validTokens.length === 0) return escaped;
+    const sorted = [...new Set(validTokens)].sort((a, b) => b.length - a.length);
+    const re = new RegExp(`(${sorted.map((tk) => escapeRegExp(escapeHtml(tk))).join('|')})`, 'gi');
+    return escaped.replace(re, '<mark>$1</mark>');
+  };
+
+  const buildSnippet = (source: string, tokens: string[], maxLen = 138): string => {
+    if (!source) return '';
+    if (source.length <= maxLen) return source;
+    const lower = source.toLowerCase();
+    let firstPos = -1;
+    for (const tk of tokens) {
+      const idx = lower.indexOf(tk);
+      if (idx >= 0 && (firstPos === -1 || idx < firstPos)) firstPos = idx;
+    }
+    if (firstPos === -1) return `${source.slice(0, maxLen).trimEnd()}…`;
+    const start = Math.max(0, firstPos - 36);
+    const end = Math.min(source.length, start + maxLen);
+    const prefix = start > 0 ? '…' : '';
+    const suffix = end < source.length ? '…' : '';
+    return `${prefix}${source.slice(start, end).trim()}${suffix}`;
+  };
+
+  const loadSearchIndex = async (): Promise<SearchDoc[] | null> => {
+    if (searchIndex) return searchIndex;
+    if (searchIndexPromise) return searchIndexPromise;
+    const url = searchModal?.dataset.indexUrl;
+    if (!url) return null;
+    searchIndexPromise = fetch(url)
+      .then((res) => (res.ok ? (res.json() as Promise<SearchDoc[]>) : null))
+      .then((data) => {
+        if (Array.isArray(data)) {
+          searchIndex = data;
+          return data;
+        }
+        return null;
+      })
+      .catch(() => null)
+      .finally(() => {
+        if (!searchIndex) searchIndexPromise = null;
+      });
+    return searchIndexPromise;
+  };
+
+  const querySearchIndex = (docs: SearchDoc[], rawQuery: string): SearchHit[] => {
+    const query = rawQuery.trim().toLowerCase();
+    if (!query) return [];
+    const tokens = query.split(/\s+/).filter(Boolean);
+    const hits: SearchHit[] = [];
+
+    for (const doc of docs) {
+      const titleL = doc.t.toLowerCase();
+      const groupL = doc.g.toLowerCase();
+      const descL = doc.d.toLowerCase();
+      const kwL = doc.k.toLowerCase();
+      const allSectionsL = doc.s
+        .map((sec) => `${sec.h}\n${sec.c}`)
+        .join('\n')
+        .toLowerCase();
+      const docBlob = `${titleL}\n${groupL}\n${kwL}\n${descL}\n${allSectionsL}`;
+
+      if (!tokens.every((tk) => docBlob.includes(tk))) continue;
+
+      let baseScore = 0;
+      if (titleL === query) baseScore += 160;
+      else if (titleL.includes(query)) baseScore += 110;
+      for (const tk of tokens) {
+        if (titleL.includes(tk)) baseScore += 42;
+        if (kwL.includes(tk)) baseScore += 24;
+        if (descL.includes(tk)) baseScore += 18;
+        if (groupL.includes(tk)) baseScore += 10;
+      }
+
+      const sectionHits: SearchHit[] = [];
+      for (const sec of doc.s) {
+        const hL = sec.h.toLowerCase();
+        const cL = sec.c.toLowerCase();
+        let secScore = 0;
+        let matchedTokens = 0;
+
+        if (hL && hL.includes(query)) secScore += 88;
+        if (cL.includes(query)) secScore += 28;
+        for (const tk of tokens) {
+          const inH = hL.includes(tk);
+          const inC = cL.includes(tk);
+          if (inH) secScore += 34;
+          if (inC) secScore += 11;
+          if (inH || inC) matchedTokens += 1;
+        }
+
+        if (secScore > 0 || (sec.a === '' && baseScore > 0)) {
+          const coverageBonus = matchedTokens === tokens.length ? 22 : 0;
+          const href = sec.a ? `${doc.u}#${sec.a}` : doc.u;
+          const snippetSource = tokens.some((tk) => cL.includes(tk)) ? sec.c : doc.d || sec.c;
+          sectionHits.push({
+            href,
+            title: doc.t,
+            group: doc.g,
+            heading: sec.h,
+            snippet: buildSnippet(snippetSource, tokens),
+            score: baseScore + secScore + coverageBonus,
+          });
+        }
+      }
+
+      if (sectionHits.length === 0) {
+        sectionHits.push({
+          href: doc.u,
+          title: doc.t,
+          group: doc.g,
+          heading: '',
+          snippet: buildSnippet(doc.d, tokens),
+          score: baseScore,
+        });
+      }
+
+      sectionHits.sort((a, b) => b.score - a.score);
+      // Keep at most 2 best matching sections per document for broad result diversity
+      hits.push(...sectionHits.slice(0, 2));
+    }
+
+    hits.sort((a, b) => b.score - a.score);
+    return hits.slice(0, 12);
+  };
+
+  const getVisibleSearchOptions = (): HTMLAnchorElement[] => {
+    if (!searchModal) return [];
+    const activeContainer =
+      searchResultsWrap && !searchResultsWrap.hidden ? searchResultsList : searchQuickEl;
+    if (!activeContainer) return [];
+    return Array.from(activeContainer.querySelectorAll<HTMLAnchorElement>('[data-search-option]'));
+  };
+
+  const setActiveSearchOption = (index: number) => {
+    const options = getVisibleSearchOptions();
+    if (options.length === 0) {
+      activeOptionIdx = 0;
+      searchInput?.removeAttribute('aria-activedescendant');
+      return;
+    }
+    activeOptionIdx = ((index % options.length) + options.length) % options.length;
+    options.forEach((opt, i) => {
+      const selected = i === activeOptionIdx;
+      opt.setAttribute('aria-selected', selected ? 'true' : 'false');
+      if (selected) {
+        if (opt.id) searchInput?.setAttribute('aria-activedescendant', opt.id);
+        opt.scrollIntoView({ block: 'nearest' });
+      }
+    });
+  };
+
+  const setSearchOpen = (open: boolean, trigger: HTMLElement | null = null) => {
+    if (!searchModal) return;
+    if (open) {
+      if (isDrawerOpen()) setDrawerOpen(false);
+      if (mobileToc) mobileToc.open = false;
+      lastSearchTrigger = trigger ?? (document.activeElement as HTMLElement | null);
+      searchModal.setAttribute('data-open', 'true');
+      searchModal.setAttribute('aria-hidden', 'false');
+      searchOpenBtns.forEach((btn) => btn.setAttribute('aria-expanded', 'true'));
+      syncBodyScrollLock();
+      void loadSearchIndex();
+      searchInput?.focus();
+      searchInput?.select();
+      setActiveSearchOption(0);
+    } else {
+      if (!isSearchOpen()) return;
+      searchModal.setAttribute('data-open', 'false');
+      searchModal.setAttribute('aria-hidden', 'true');
+      searchOpenBtns.forEach((btn) => btn.setAttribute('aria-expanded', 'false'));
+      syncBodyScrollLock();
+      if (lastSearchTrigger && document.contains(lastSearchTrigger)) {
+        lastSearchTrigger.focus();
+      }
+      lastSearchTrigger = null;
+    }
+  };
+
+  const renderSearchQuery = async (rawQuery: string) => {
+    if (
+      !searchModal ||
+      !searchQuickEl ||
+      !searchResultsWrap ||
+      !searchStatusEl ||
+      !searchResultsList ||
+      !searchEmptyEl ||
+      !searchEmptyText
+    ) {
+      return;
+    }
+
+    const trimmed = rawQuery.trim();
+    if (searchClearBtn) searchClearBtn.hidden = trimmed.length === 0;
+
+    if (!trimmed) {
+      searchQuickEl.hidden = false;
+      searchResultsWrap.hidden = true;
+      searchResultsList.innerHTML = '';
+      searchEmptyEl.hidden = true;
+      setActiveSearchOption(0);
+      return;
+    }
+
+    searchQuickEl.hidden = true;
+    searchResultsWrap.hidden = false;
+
+    if (!searchIndex) {
+      searchStatusEl.textContent = searchModal.dataset.loadingLabel || 'Loading…';
+      searchResultsList.innerHTML = '';
+      searchEmptyEl.hidden = true;
+      const loaded = await loadSearchIndex();
+      if (!loaded) {
+        searchStatusEl.textContent =
+          searchModal.dataset.errorLabel || 'Failed to load search index.';
+        return;
+      }
+      // Guard against stale async completion if input changed while loading
+      if ((searchInput?.value || '').trim() !== trimmed) return;
+    }
+
+    const tokens = trimmed.toLowerCase().split(/\s+/).filter(Boolean);
+    const hits = querySearchIndex(searchIndex!, trimmed);
+
+    if (hits.length === 0) {
+      searchStatusEl.textContent = '';
+      searchResultsList.innerHTML = '';
+      const prefix = searchModal.dataset.emptyPrefix || 'No matching docs for';
+      const suffix = searchModal.dataset.emptySuffix || '';
+      searchEmptyText.textContent = suffix
+        ? `${prefix}「${trimmed}」${suffix}`
+        : `${prefix} "${trimmed}"`;
+      searchEmptyEl.hidden = false;
+      searchInput?.removeAttribute('aria-activedescendant');
+      return;
+    }
+
+    searchEmptyEl.hidden = true;
+    const countLabel =
+      hits.length === 1
+        ? searchModal.dataset.resultSingular || 'result'
+        : searchModal.dataset.resultsSuffix || 'results';
+    searchStatusEl.textContent = `${hits.length} ${countLabel}`;
+
+    searchResultsList.innerHTML = hits
+      .map((hit, idx) => {
+        const titleHtml = highlightText(hit.title, tokens);
+        const headingHtml = hit.heading ? highlightText(hit.heading, tokens) : '';
+        const snippetHtml = hit.snippet ? highlightText(hit.snippet, tokens) : '';
+        return `<li role="presentation"><a href="${escapeHtml(hit.href)}" class="docs-search-item" role="option" id="docs-search-opt-${idx}" aria-selected="${idx === 0 ? 'true' : 'false'}" data-search-option><span class="docs-search-item-head"><span class="docs-search-item-title">${titleHtml}</span>${hit.group ? `<span class="docs-search-item-group">${escapeHtml(hit.group)}</span>` : ''}</span>${headingHtml ? `<span class="docs-search-item-section"># ${headingHtml}</span>` : ''}${snippetHtml ? `<span class="docs-search-item-snippet">${snippetHtml}</span>` : ''}</a></li>`;
+      })
+      .join('');
+
+    setActiveSearchOption(0);
+  };
+
+  searchOpenBtns.forEach((btn) => {
+    btn.addEventListener('click', () => setSearchOpen(true, btn));
+    btn.addEventListener('mouseenter', () => void loadSearchIndex(), { once: true });
+    btn.addEventListener('focus', () => void loadSearchIndex(), { once: true });
+  });
+
+  searchModal?.querySelectorAll('[data-docs-search-close]').forEach((el) => {
+    el.addEventListener('click', () => setSearchOpen(false));
+  });
+
+  searchClearBtn?.addEventListener('click', () => {
+    if (!searchInput) return;
+    searchInput.value = '';
+    void renderSearchQuery('');
+    searchInput.focus();
+  });
+
+  searchInput?.addEventListener('input', () => {
+    void renderSearchQuery(searchInput.value);
+  });
+
+  searchInput?.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setActiveSearchOption(activeOptionIdx + 1);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setActiveSearchOption(activeOptionIdx - 1);
+    } else if (e.key === 'Enter') {
+      const options = getVisibleSearchOptions();
+      const target = options[activeOptionIdx];
+      if (target) {
+        e.preventDefault();
+        target.click();
+      }
+    }
+  });
+
+  searchModal?.addEventListener('click', (e) => {
+    const target = e.target as HTMLElement | null;
+    const suggestBtn = target?.closest<HTMLButtonElement>('[data-docs-search-suggest]');
+    if (suggestBtn && searchInput) {
+      const term = suggestBtn.dataset.docsSearchSuggest || '';
+      searchInput.value = term;
+      void renderSearchQuery(term);
+      searchInput.focus();
+      return;
+    }
+    const optionLink = target?.closest<HTMLAnchorElement>('[data-search-option]');
+    if (optionLink) {
+      setSearchOpen(false);
+    }
+  });
+
+  searchModal?.addEventListener('mousemove', (e) => {
+    const optionLink = (e.target as HTMLElement | null)?.closest<HTMLAnchorElement>(
+      '[data-search-option]',
+    );
+    if (!optionLink) return;
+    const options = getVisibleSearchOptions();
+    const idx = options.indexOf(optionLink);
+    if (idx >= 0 && idx !== activeOptionIdx) {
+      activeOptionIdx = idx;
+      options.forEach((opt, i) => {
+        opt.setAttribute('aria-selected', i === idx ? 'true' : 'false');
+      });
+      if (optionLink.id) searchInput?.setAttribute('aria-activedescendant', optionLink.id);
+    }
   });
 
   // 2. Tabs switching (click + keyboard ArrowLeft/ArrowRight/Home/End)
@@ -693,7 +1180,7 @@ const breadcrumbJsonLd: Record<string, unknown> = {
   };
 
   if (widthControl && widthTrigger) {
-    const initial = document.documentElement.getAttribute('data-docs-width') || 'wide';
+    const initial = document.documentElement.getAttribute('data-docs-width') || 'standard';
     syncWidthUI(initial);
 
     widthTrigger.addEventListener('click', (e) => {
@@ -705,7 +1192,7 @@ const breadcrumbJsonLd: Record<string, unknown> = {
     widthOptions?.forEach((btn) => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
-        const val = btn.dataset.widthValue || 'wide';
+        const val = btn.dataset.widthValue || 'standard';
         syncWidthUI(val);
         try {
           localStorage.setItem(WIDTH_KEY, val);
@@ -802,18 +1289,21 @@ const breadcrumbJsonLd: Record<string, unknown> = {
     }
   };
 
-  // Copy page Markdown action (desktop TOC footer & compact article meta footer)
-  const markdownSourceEl = document.getElementById('docs-markdown-source');
+  // Copy clean Markdown action (fetches static `.md` endpoint on demand & caches in memory)
+  const docsShell = document.querySelector<HTMLElement>('.docs-shell');
+  const markdownUrl = docsShell?.dataset.docsMarkdownUrl || '';
   let cachedMarkdownSource: string | null = null;
-  const getPageMarkdown = (): string => {
+  const getPageMarkdown = async (): Promise<string> => {
     if (cachedMarkdownSource !== null) return cachedMarkdownSource;
+    if (!markdownUrl) return '';
     try {
-      const parsed = JSON.parse(markdownSourceEl?.textContent || '""');
-      cachedMarkdownSource = typeof parsed === 'string' ? parsed : '';
+      const res = await fetch(markdownUrl);
+      if (!res.ok) return '';
+      cachedMarkdownSource = await res.text();
+      return cachedMarkdownSource;
     } catch {
-      cachedMarkdownSource = '';
+      return '';
     }
-    return cachedMarkdownSource;
   };
 
   document.querySelectorAll<HTMLButtonElement>('[data-docs-copy-md]').forEach((btn) => {
@@ -823,7 +1313,7 @@ const breadcrumbJsonLd: Record<string, unknown> = {
     const labelEl = btn.querySelector<HTMLElement>('[data-docs-copy-md-label]');
 
     btn.addEventListener('click', async () => {
-      const text = getPageMarkdown();
+      const text = await getPageMarkdown();
       if (!text) return;
       const ok = await copyTextToClipboard(text);
       if (!ok) return;
@@ -847,14 +1337,16 @@ const breadcrumbJsonLd: Record<string, unknown> = {
     const copyLabel = prose.dataset.copyLabel || 'Copy code';
     const copiedLabel = prose.dataset.copiedLabel || 'Copied';
     const zoomLabel = prose.dataset.zoomLabel || 'Zoom image';
+    const anchorPrefix = prose.dataset.anchorPrefix || 'Link to';
 
     // Heading anchors
     prose.querySelectorAll<HTMLElement>('h2[id], h3[id]').forEach((heading) => {
       if (heading.querySelector('.docs-heading-anchor')) return;
+      const headingLabel = heading.textContent?.trim() || 'section';
       const anchor = document.createElement('a');
       anchor.className = 'docs-heading-anchor';
       anchor.href = `#${heading.id}`;
-      anchor.setAttribute('aria-label', `Link to ${heading.textContent?.trim() || 'section'}`);
+      anchor.setAttribute('aria-label', `${anchorPrefix} ${headingLabel}`);
       anchor.textContent = '#';
       heading.appendChild(anchor);
     });
@@ -967,8 +1459,52 @@ const breadcrumbJsonLd: Record<string, unknown> = {
     });
   }
 
+  // 6. Global keyboard shortcuts (Ctrl/⌘ + K, /, Esc, modal focus traps)
+  const isEditableTarget = (el: EventTarget | null): boolean => {
+    if (!(el instanceof HTMLElement)) return false;
+    const tag = el.tagName;
+    return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el.isContentEditable;
+  };
+
   document.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (isLightboxOpen()) setLightboxOpen(false);
+      setSearchOpen(!isSearchOpen());
+      return;
+    }
+
+    if (
+      e.key === '/' &&
+      !e.metaKey &&
+      !e.ctrlKey &&
+      !e.altKey &&
+      !isEditableTarget(e.target) &&
+      !isSearchOpen() &&
+      !isLightboxOpen()
+    ) {
+      e.preventDefault();
+      setSearchOpen(true);
+      return;
+    }
+
+    if (e.key === 'Tab') {
+      if (isSearchOpen() && searchPanel) {
+        trapFocusInContainer(e, searchPanel);
+        return;
+      }
+      if (isDrawerOpen() && drawerPanel) {
+        trapFocusInContainer(e, drawerPanel);
+        return;
+      }
+      if (isLightboxOpen() && lightbox) {
+        trapFocusInContainer(e, lightbox);
+        return;
+      }
+    }
+
     if (e.key === 'Escape') {
+      if (isSearchOpen()) setSearchOpen(false);
       if (isLightboxOpen()) setLightboxOpen(false);
       if (isDrawerOpen()) setDrawerOpen(false);
       if (widthControl?.getAttribute('data-open') === 'true') setWidthMenuOpen(false);

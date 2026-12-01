@@ -7,19 +7,52 @@ import sitemap, { ChangeFreqEnum } from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@astrojs/react';
 import { remarkDocsLinks } from './src/lib/remark-docs-links.mjs';
+import { rehypeDocsImages } from './src/lib/rehype-docs-images.mjs';
+import { getRouteLastModifiedIso } from './src/lib/git-lastmod.mjs';
 
 // https://astro.build/config
 // 纯静态输出 —— Cloudflare Pages 无需适配器即可部署
-const lastmod = () => new Date().toISOString();
 const isBuildCommand = process.argv.includes('build');
 const docsComponentsDir = fileURLToPath(new URL('./src/components/docs', import.meta.url));
+const SITE_ORIGIN = 'https://ophel.app';
+
+/**
+ * Builds consistent bilingual `hreflang` alternates (`en`, `zh-CN`, `x-default`)
+ * matching `<head>` tags across both landing pages and documentation routes.
+ * @param {string} url
+ */
+function buildSitemapHreflangLinks(url) {
+  if (url.startsWith(`${SITE_ORIGIN}/docs/`)) {
+    const isZhDoc = url.startsWith(`${SITE_ORIGIN}/docs/zh/`);
+    const enUrl = isZhDoc ? url.replace(`${SITE_ORIGIN}/docs/zh/`, `${SITE_ORIGIN}/docs/`) : url;
+    const zhUrl = isZhDoc ? url : url.replace(`${SITE_ORIGIN}/docs/`, `${SITE_ORIGIN}/docs/zh/`);
+    return [
+      { lang: 'x-default', url: enUrl },
+      { lang: 'en', url: enUrl },
+      { lang: 'zh-CN', url: zhUrl },
+    ];
+  }
+
+  const pathname = new URL(url).pathname;
+  const isZhLanding = pathname === '/zh/' || pathname.startsWith('/zh/');
+  const enPath = isZhLanding ? pathname.replace(/^\/zh\//, '/') : pathname;
+  const zhPath = isZhLanding ? pathname : `/zh${pathname === '/' ? '/' : pathname}`;
+  const enUrl = `${SITE_ORIGIN}${enPath}`;
+  const zhUrl = `${SITE_ORIGIN}${zhPath}`;
+  return [
+    { lang: 'x-default', url: enUrl },
+    { lang: 'en', url: enUrl },
+    { lang: 'zh-CN', url: zhUrl },
+  ];
+}
 
 export default defineConfig({
   output: 'static',
-  site: 'https://ophel.app',
+  site: SITE_ORIGIN,
 
   markdown: {
     remarkPlugins: [remarkDocsLinks],
+    rehypePlugins: [rehypeDocsImages],
     shikiConfig: {
       themes: {
         light: 'github-light',
@@ -36,6 +69,8 @@ export default defineConfig({
     '/docs/zh/index': '/docs/zh/',
     '/docs/introduction': '/docs/',
     '/docs/zh/introduction': '/docs/zh/',
+    '/docs/enhancements/site-extensions/index': '/docs/enhancements/site-extensions/',
+    '/docs/zh/enhancements/site-extensions/index': '/docs/zh/enhancements/site-extensions/',
     '/docs/data/migration': '/docs/data/backup-sync/',
     '/docs/zh/data/migration': '/docs/zh/data/backup-sync/',
     '/docs/site-packs': '/docs/enhancements/site-extensions/',
@@ -53,100 +88,82 @@ export default defineConfig({
   integrations: [
     mdx(),
     sitemap({
-      // 卸载问卷页不进入 sitemap（页面自身带 noindex）
-      filter: (page) => !page.includes('/uninstall'),
-      // 多语言 sitemap：/zh/* 页面标注为 zh-CN，其余为 en-US
-      i18n: {
-        defaultLocale: 'en',
-        locales: {
-          en: 'en-US',
-          zh: 'zh-CN',
-        },
-      },
-      // 为各页面设置爬取优先级与更新频率
+      // 卸载问卷页与 404 页不进入 sitemap（页面自身带 noindex）
+      filter: (page) => !page.includes('/uninstall') && !page.includes('/404'),
+      // 为各页面设置爬取优先级、更新频率、真实 git lastmod 与完整双语 hreflang
       serialize(item) {
+        const pathname = new URL(item.url).pathname;
+        const lastmod = getRouteLastModifiedIso(pathname);
+        const links = buildSitemapHreflangLinks(item.url);
+        const base = {
+          ...item,
+          ...(lastmod ? { lastmod } : {}),
+          links,
+        };
+
         // 首页最高优先级，每周更新
-        if (item.url === 'https://ophel.app/' || item.url === 'https://ophel.app/zh/') {
+        if (item.url === `${SITE_ORIGIN}/` || item.url === `${SITE_ORIGIN}/zh/`) {
           return {
-            ...item,
+            ...base,
             changefreq: ChangeFreqEnum.WEEKLY,
             priority: 1.0,
-            lastmod: lastmod(),
           };
         }
-        // 文档入口页与子页（手动配对 /docs/* 与 /docs/zh/* 双语 hreflang）
-        if (item.url.startsWith('https://ophel.app/docs/')) {
+        // 文档入口页与子页
+        if (item.url.startsWith(`${SITE_ORIGIN}/docs/`)) {
           const isDocsRoot =
-            item.url === 'https://ophel.app/docs/' || item.url === 'https://ophel.app/docs/zh/';
-          const isZhDoc = item.url.startsWith('https://ophel.app/docs/zh/');
-          const enUrl = isZhDoc
-            ? item.url.replace('https://ophel.app/docs/zh/', 'https://ophel.app/docs/')
-            : item.url;
-          const zhUrl = isZhDoc
-            ? item.url
-            : item.url.replace('https://ophel.app/docs/', 'https://ophel.app/docs/zh/');
+            item.url === `${SITE_ORIGIN}/docs/` || item.url === `${SITE_ORIGIN}/docs/zh/`;
           return {
-            ...item,
+            ...base,
             changefreq: isDocsRoot ? ChangeFreqEnum.WEEKLY : ChangeFreqEnum.MONTHLY,
-            priority: isDocsRoot ? 0.85 : 0.75,
-            lastmod: lastmod(),
-            links: [
-              { lang: 'en-US', url: enUrl },
-              { lang: 'zh-CN', url: zhUrl },
-            ],
+            priority: isDocsRoot ? 0.9 : 0.8,
           };
         }
         // changelog 页面月度更新
         if (item.url.includes('/changelog')) {
           return {
-            ...item,
+            ...base,
             changefreq: ChangeFreqEnum.MONTHLY,
             priority: 0.8,
-            lastmod: lastmod(),
           };
         }
         // download 页面较稳定
         if (item.url.includes('/download')) {
           return {
-            ...item,
+            ...base,
             changefreq: ChangeFreqEnum.MONTHLY,
             priority: 0.9,
-            lastmod: lastmod(),
           };
         }
         // sponsor 页面随支持者更新
         if (item.url.includes('/sponsor')) {
           return {
-            ...item,
+            ...base,
             changefreq: ChangeFreqEnum.MONTHLY,
             priority: 0.7,
-            lastmod: lastmod(),
           };
         }
         // thanks 鸣谢页
         if (item.url.includes('/thanks')) {
           return {
-            ...item,
+            ...base,
             changefreq: ChangeFreqEnum.MONTHLY,
             priority: 0.7,
-            lastmod: lastmod(),
           };
         }
         // 隐私政策极少变更
         if (item.url.includes('/privacy')) {
           return {
-            ...item,
+            ...base,
             changefreq: ChangeFreqEnum.YEARLY,
             priority: 0.3,
-            lastmod: lastmod(),
           };
         }
         // 其余页面默认
         return {
-          ...item,
+          ...base,
           changefreq: ChangeFreqEnum.MONTHLY,
           priority: 0.6,
-          lastmod: lastmod(),
         };
       },
     }),
