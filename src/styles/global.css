@@ -3655,7 +3655,7 @@ section[id] {
 .th-stage {
   position: relative;
   width: 100%;
-  height: 500px;
+  height: clamp(530px, 56vh, 600px);
   user-select: none;
   -webkit-user-select: none;
   touch-action: pan-y;
@@ -4425,7 +4425,7 @@ section[id] {
   }
 
   .th-stage {
-    height: 390px;
+    height: 420px;
   }
 
   .th-card {

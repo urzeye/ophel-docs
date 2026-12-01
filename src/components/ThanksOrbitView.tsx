@@ -454,7 +454,7 @@ export function ThanksOrbitView({ locale, data }: ThanksOrbitViewProps) {
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     let requestRedraw = () => {};
 
-    // Load Ophel central logo
+    // Load high-res Ophel central logo (180x180 transparent asset for crisp enlarged rendering)
     let logoImg: HTMLImageElement | null = null;
     {
       const img = new Image();
@@ -463,7 +463,7 @@ export function ThanksOrbitView({ locale, data }: ThanksOrbitViewProps) {
         logoImg = img;
         requestRedraw();
       };
-      img.src = '/logo.png';
+      img.src = '/apple-touch-icon.png';
     }
 
     // Pre-clip circular 128x128 offscreen avatar canvases for fast 60fps blitting,
@@ -508,15 +508,15 @@ export function ThanksOrbitView({ locale, data }: ThanksOrbitViewProps) {
       let rad: number;
       if (idx < beltCount) {
         lon = (idx / Math.max(1, beltCount)) * Math.PI * 2 + 0.35;
-        lat = Math.sin(idx * 2.1) * 0.24;
-        rad = 1.08;
+        lat = Math.sin(idx * 2.1) * 0.255;
+        rad = 1.085;
       } else {
         const k = idx - beltCount;
         const rem = Math.max(1, count - beltCount);
         const yNorm = 1 - ((k + 0.5) / rem) * 2;
-        lat = Math.asin(clamp(yNorm * 0.84, -0.84, 0.84));
+        lat = Math.asin(clamp(yNorm * 0.855, -0.855, 0.855));
         lon = k * goldenAngle;
-        rad = 0.94 + (k % 3) * 0.055;
+        rad = 0.95 + (k % 3) * 0.055;
       }
       return {
         idx,
@@ -543,7 +543,7 @@ export function ThanksOrbitView({ locale, data }: ThanksOrbitViewProps) {
     let tweenToVal = 1;
 
     // Choose an opening yaw angle where no front-hemisphere node eclipses the central Ophel logo
-    let pitch = 0.3;
+    let pitch = 0.35;
     let yaw = -0.32;
     {
       const cosP = Math.cos(pitch);
@@ -606,14 +606,15 @@ export function ThanksOrbitView({ locale, data }: ThanksOrbitViewProps) {
     const arcFlashes: ArcFlash[] = [];
 
     let width = stage.clientWidth || 1080;
-    let height = stage.clientHeight || 500;
-    let lastOrbitR = 200;
+    let height = stage.clientHeight || 560;
+    let lastOrbitR = 235;
+    let lastCoreHitR = 52;
     let dpr = Math.min(2, window.devicePixelRatio || 1);
 
     const resize = () => {
       dpr = Math.min(2, window.devicePixelRatio || 1);
       width = stage.clientWidth || 1080;
-      height = stage.clientHeight || 500;
+      height = stage.clientHeight || 560;
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       requestRedraw();
@@ -962,20 +963,26 @@ export function ThanksOrbitView({ locale, data }: ThanksOrbitViewProps) {
       const pulseWave =
         pulseElapsed >= 0 && pulseElapsed < 900 ? Math.sin((pulseElapsed / 900) * Math.PI) : 0;
 
+      // Subtle parallax shift on central logo reacting to 3D tilt
+      const logoSize = Math.round(
+        clamp(orbitR * 0.38, 66, 98) * (1 + pulseWave * 0.045 + (coreHovered ? 0.05 : 0)),
+      );
+      lastCoreHitR = logoSize * 0.56;
+
       // Expanding warm flame shockwave ring when a new partner enters or core is clicked
       if (pulseWave > 0.01) {
         ctx.beginPath();
-        ctx.arc(cx, cy, 42 + pulseWave * 48, 0, Math.PI * 2);
+        ctx.arc(cx, cy, logoSize * 0.56 + pulseWave * (orbitR * 0.22), 0, Math.PI * 2);
         ctx.strokeStyle = flame;
         ctx.globalAlpha = (1 - pulseElapsed / 900) * 0.44;
-        ctx.lineWidth = 1.25;
+        ctx.lineWidth = 1.3;
         ctx.stroke();
         ctx.globalAlpha = 1;
       }
 
       // Warm luminous breathing aura behind Ophel logo (pure radial gradient, 60fps fast)
-      const auraR = orbitR * 0.56;
-      const grad = ctx.createRadialGradient(cx, cy, 8, cx, cy, auraR);
+      const auraR = Math.max(orbitR * 0.59, logoSize * 1.45);
+      const grad = ctx.createRadialGradient(cx, cy, logoSize * 0.24, cx, cy, auraR);
       if (dark) {
         grad.addColorStop(0, `rgba(255, 103, 40, ${0.24 + pulseWave * 0.12})`);
         grad.addColorStop(0.45, 'rgba(255, 103, 40, 0.06)');
@@ -990,17 +997,13 @@ export function ThanksOrbitView({ locale, data }: ThanksOrbitViewProps) {
       ctx.arc(cx, cy, auraR, 0, Math.PI * 2);
       ctx.fill();
 
-      // Subtle parallax shift on central logo reacting to 3D tilt
-      const logoSize = Math.round(
-        clamp(orbitR * 0.31, 52, 74) * (1 + pulseWave * 0.045 + (coreHovered ? 0.05 : 0)),
-      );
-      const px = Math.sin(yaw) * 2.5;
-      const py = -Math.sin(pitch) * 2.5;
+      const px = Math.sin(yaw) * 2.8;
+      const py = -Math.sin(pitch) * 2.8;
 
       ctx.beginPath();
-      ctx.arc(cx + px, cy + py, logoSize * 0.64, 0, Math.PI * 2);
+      ctx.arc(cx + px, cy + py, logoSize * 0.62, 0, Math.PI * 2);
       ctx.strokeStyle = dark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(17, 17, 19, 0.08)';
-      ctx.lineWidth = 0.85;
+      ctx.lineWidth = 0.9;
       ctx.stroke();
 
       if (logoImg) {
@@ -1009,6 +1012,8 @@ export function ThanksOrbitView({ locale, data }: ThanksOrbitViewProps) {
         ctx.beginPath();
         ctx.arc(0, 0, logoSize * 0.5, 0, Math.PI * 2);
         ctx.clip();
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
         // Logo spiral arms trail clockwise outward, so counter-clockwise rotation follows the swirl
         if (coreAngle !== 0) ctx.rotate(-coreAngle);
         ctx.drawImage(logoImg, -logoSize * 0.5, -logoSize * 0.5, logoSize, logoSize);
@@ -1029,7 +1034,7 @@ export function ThanksOrbitView({ locale, data }: ThanksOrbitViewProps) {
           hit = i;
         }
       }
-      coreHovered = hit < 0 && Math.hypot(px - width * 0.5, py - height * 0.49) <= 44;
+      coreHovered = hit < 0 && Math.hypot(px - width * 0.5, py - height * 0.49) <= lastCoreHitR;
       return hit;
     };
 
@@ -1109,7 +1114,7 @@ export function ThanksOrbitView({ locale, data }: ThanksOrbitViewProps) {
           clickedNode.sx - width * 0.5,
           clickedNode.sy - height * 0.49,
         );
-        if (distFromCore < lastOrbitR * 0.36) {
+        if (distFromCore < Math.max(lastOrbitR * 0.39, lastCoreHitR + 22)) {
           apiRef.current?.focusPartner(clickedPartner.id);
         } else {
           requestRedraw();
@@ -1120,7 +1125,7 @@ export function ThanksOrbitView({ locale, data }: ThanksOrbitViewProps) {
         lastPulseAt = now;
         triggerCoreSpin(now, 1, 1150);
         velYaw = 0.012;
-        pitch = 0.3;
+        pitch = 0.35;
         setSelectedId(null);
         focusedIdx = -1;
         requestRedraw();
@@ -1267,17 +1272,17 @@ export function ThanksOrbitView({ locale, data }: ThanksOrbitViewProps) {
 
       const dark = isDarkTheme;
       const flame = dark ? '#ff6728' : '#f2581b';
-      const ringPrimary = dark ? 'rgba(255, 255, 255, 0.18)' : 'rgba(17, 17, 19, 0.14)';
-      const ringSecondary = dark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(17, 17, 19, 0.07)';
+      const ringPrimary = dark ? 'rgba(255, 255, 255, 0.19)' : 'rgba(17, 17, 19, 0.15)';
+      const ringSecondary = dark ? 'rgba(255, 255, 255, 0.11)' : 'rgba(17, 17, 19, 0.095)';
 
       // Galaxy subtly breathes from 0.82x -> 1.0x as evolution unfolds
       const orbitR =
-        Math.min(width * 0.35, height * 0.42, 248) * lerp(0.82, 1, easeOutCubic(progress));
+        Math.min(width * 0.37, height * 0.425, 272) * lerp(0.82, 1, easeOutCubic(progress));
       lastOrbitR = orbitR;
-      const sizeScale = clamp(orbitR / 195, 0.72, 1);
+      const sizeScale = clamp(orbitR / 215, 0.74, 1.05);
       const cx = width * 0.5;
       const cy = height * 0.49;
-      const fov = 780;
+      const fov = 820;
 
       ctx.save();
       ctx.scale(dpr, dpr);
@@ -1322,9 +1327,9 @@ export function ThanksOrbitView({ locale, data }: ThanksOrbitViewProps) {
       }
 
       // 1. Back orbital rings (3 intersecting 3D great circles)
-      drawRingHalf(orbitR * 1.1, fov, 0.04, 0, 0.9, ringPrimary, false, true);
-      drawRingHalf(orbitR * 0.96, fov, 0.52, 0.32, 0.65, ringSecondary, true, true);
-      drawRingHalf(orbitR * 0.96, fov, -0.48, -0.28, 0.65, ringSecondary, true, true);
+      drawRingHalf(orbitR * 1.11, fov, 0.04, 0, 0.9, ringPrimary, false, true);
+      drawRingHalf(orbitR * 0.99, fov, 0.56, 0.35, 0.68, ringSecondary, true, true);
+      drawRingHalf(orbitR * 0.99, fov, -0.52, -0.31, 0.68, ringSecondary, true, true);
 
       // 2. Back hemisphere nodes
       for (let i = 0; i < backNodes.length; i += 1) {
@@ -1398,9 +1403,9 @@ export function ThanksOrbitView({ locale, data }: ThanksOrbitViewProps) {
       drawCore(cx, cy, orbitR, now, dark, flame);
 
       // 6. Front orbital rings
-      drawRingHalf(orbitR * 1.1, fov, 0.04, 0, 0.95, ringPrimary, false, false);
-      drawRingHalf(orbitR * 0.96, fov, 0.52, 0.32, 0.65, ringSecondary, true, false);
-      drawRingHalf(orbitR * 0.96, fov, -0.48, -0.28, 0.65, ringSecondary, true, false);
+      drawRingHalf(orbitR * 1.11, fov, 0.04, 0, 0.95, ringPrimary, false, false);
+      drawRingHalf(orbitR * 0.99, fov, 0.56, 0.35, 0.68, ringSecondary, true, false);
+      drawRingHalf(orbitR * 0.99, fov, -0.52, -0.31, 0.68, ringSecondary, true, false);
 
       // 7. Live warm-flame comet streak gliding along the equatorial orbit (tapered tail + glowing head)
       if (!reducedMotion) {
@@ -1408,7 +1413,7 @@ export function ThanksOrbitView({ locale, data }: ThanksOrbitViewProps) {
         const cometPts: Array<{ x: number; y: number; z: number }> = [];
         for (let step = 0; step <= 24; step += 1) {
           const a = headAngle - step * 0.032;
-          cometPts.push(project(Math.cos(a), 0, Math.sin(a), orbitR * 1.1, fov));
+          cometPts.push(project(Math.cos(a), 0, Math.sin(a), orbitR * 1.11, fov));
         }
         ctx.strokeStyle = flame;
         ctx.lineCap = 'round';
