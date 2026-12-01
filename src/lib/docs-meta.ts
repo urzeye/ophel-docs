@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { getGitFirstPublishedIso, getGitLastModifiedIso, LANDING_ROOT } from './git-lastmod.mjs';
+import { getGitFirstPublishedIso, getGitLastModifiedIso, REPO_ROOT } from './git-lastmod.mjs';
 import { normalizeDocsHref } from './docs-href.mjs';
 import { docIdToSlug } from './docs-links';
 import type { DocsLocale } from './docs-nav';
@@ -246,10 +246,10 @@ function transformMdxSegment(segment: string): string {
  */
 export function resolveDocFilePath(filePath: string | undefined, entryId: string): string {
   if (filePath) {
-    return resolve(LANDING_ROOT, filePath);
+    return resolve(REPO_ROOT, filePath);
   }
   const clean = entryId.replace(/\.mdx?$/i, '');
-  return resolve(LANDING_ROOT, 'src/content/docs', `${clean}.mdx`);
+  return resolve(REPO_ROOT, 'src/content/docs', `${clean}.mdx`);
 }
 
 /**

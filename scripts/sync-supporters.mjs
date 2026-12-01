@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * sync-supporters.mjs
- * Syncs supporters.json and sponsor QR assets from the main ophel repo into landing/.
+ * Syncs supporters.json and sponsor QR assets from the main ophel repo into src/data/ and public/.
  *
  * Usage:
  *   node scripts/sync-supporters.mjs              # fetch from GitHub
@@ -22,17 +22,17 @@ const isLocal = process.argv.includes("--local");
 const FILES = [
   {
     srcRel: "docs/data/supporters.json",
-    outRel: "landing/src/data/supporters.json",
+    outRel: "src/data/supporters.json",
     binary: false,
   },
   {
     srcRel: "assets/support/wechat-pay.jpg",
-    outRel: "landing/public/media/sponsor/wechat-pay.jpg",
+    outRel: "public/media/sponsor/wechat-pay.jpg",
     binary: true,
   },
   {
     srcRel: "assets/support/alipay.png",
-    outRel: "landing/public/media/sponsor/alipay.png",
+    outRel: "public/media/sponsor/alipay.png",
     binary: true,
   },
 ];
@@ -70,7 +70,7 @@ async function main() {
     await syncFile(entry);
   }
   const supporters = JSON.parse(
-    readFileSync(resolve(ROOT, "landing/src/data/supporters.json"), "utf8"),
+    readFileSync(resolve(ROOT, "src/data/supporters.json"), "utf8"),
   );
   console.log(`Synced ${supporters.length} supporters and sponsor assets.`);
 }

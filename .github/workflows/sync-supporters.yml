@@ -36,10 +36,10 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add landing/src/data/supporters.json landing/src/data/contributors.json landing/public/media/sponsor/wechat-pay.jpg landing/public/media/sponsor/alipay.png
+          git add src/data/supporters.json src/data/contributors.json public/media/sponsor/wechat-pay.jpg public/media/sponsor/alipay.png
           if git diff --cached --quiet; then
             echo "No changes to commit."
           else
-            git commit -m "chore(landing): sync supporters and contributors from ophel"
+            git commit -m "chore(data): sync supporters and contributors from ophel"
             git push
           fi

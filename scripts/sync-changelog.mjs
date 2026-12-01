@@ -9,8 +9,8 @@
  *   - CHANGELOG.zh-CN.md   (Chinese)
  *
  * Output files in this docs repo:
- *   - changelog.mdx        (English)
- *   - zh/changelog.mdx     (Chinese)
+ *   - src/data/changelog-en.mdx  (English)
+ *   - src/data/changelog-zh.mdx  (Chinese)
  *
  * Usage:
  *   node scripts/sync-changelog.mjs              # fetch from GitHub
@@ -29,14 +29,14 @@ const SOURCES = {
   en: {
     url: "https://raw.githubusercontent.com/urzeye/ophel/main/CHANGELOG.md",
     localPath: resolve(__dirname, "../../ophel/CHANGELOG.md"),
-    outPath: resolve(ROOT, "changelog.mdx"),
+    outPath: resolve(ROOT, "src/data/changelog-en.mdx"),
     title: "Changelog",
     description: "All notable changes to Ophel Atlas are documented here.",
   },
   zh: {
     url: "https://raw.githubusercontent.com/urzeye/ophel/main/CHANGELOG.zh-CN.md",
     localPath: resolve(__dirname, "../../ophel/CHANGELOG.zh-CN.md"),
-    outPath: resolve(ROOT, "zh/changelog.mdx"),
+    outPath: resolve(ROOT, "src/data/changelog-zh.mdx"),
     title: "更新日志",
     description: "Ophel Atlas 的所有重要更改均记录于此。",
   },

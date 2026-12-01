@@ -1,10 +1,30 @@
-# Node.js
-landing/node_modules/
-landing/.wrangler/
-landing/.astro/
-landing/dist/
+# build output
+dist/
+# generated types
+.astro/
 
+# dependencies
+node_modules/
+
+# wrangler local state
+.wrangler/
+
+# logs & runtime
 *.log
 *.pid
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# environment variables
+.env
+.env.production
+
+# OS & editor files
+.DS_Store
+.idea/
+
+# Playwright local artifacts
 .playwright-mcp/
 .playwright-cli/
