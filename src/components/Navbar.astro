@@ -115,12 +115,12 @@ const themeToggleLabel = isZh ? '切换浅色或深色主题' : 'Toggle light or
         </nav>
       </div>
 
-      <div class="flex items-center gap-1 sm:gap-2">
+      <div class="flex shrink-0 items-center gap-0.5 sm:gap-2">
         <a
           id="ophel-lang-switch"
           href={resolvedLangSwitchHref}
           data-base-href={resolvedLangSwitchHref}
-          class="inline-flex h-11 items-center whitespace-nowrap rounded-[8px] px-2 text-[14.5px] font-[450] text-[color:var(--muted)] transition-colors hover:bg-[color:var(--wash)] hover:text-[color:var(--title)] sm:px-2.5 lg:h-9"
+          class="inline-flex h-11 items-center whitespace-nowrap rounded-[8px] px-1.5 text-[14px] font-[450] text-[color:var(--muted)] transition-colors hover:bg-[color:var(--wash)] hover:text-[color:var(--title)] sm:px-2.5 sm:text-[14.5px] lg:h-9"
           aria-label={t.langSwitchAriaLabel}
         >
           {t.langSwitch}
@@ -129,7 +129,7 @@ const themeToggleLabel = isZh ? '切换浅色或深色主题' : 'Toggle light or
         <button
           type="button"
           id="ophel-theme-toggle"
-          class="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-[8px] text-[color:var(--muted)] transition-colors hover:bg-[color:var(--wash)] hover:text-[color:var(--title)] lg:h-9 lg:w-9"
+          class="inline-flex h-11 w-10 cursor-pointer items-center justify-center rounded-[8px] text-[color:var(--muted)] transition-colors hover:bg-[color:var(--wash)] hover:text-[color:var(--title)] sm:w-11 lg:h-9 lg:w-9"
           aria-label={themeToggleLabel}
           title={themeToggleLabel}
         >
@@ -173,7 +173,7 @@ const themeToggleLabel = isZh ? '切换浅色或深色主题' : 'Toggle light or
           href={t.githubHref}
           target="_blank"
           rel="noopener noreferrer"
-          class="inline-flex h-11 min-w-[44px] items-center justify-center gap-1.5 rounded-[8px] px-2 text-[color:var(--muted)] transition-colors hover:bg-[color:var(--wash)] hover:text-[color:var(--title)] sm:px-2.5 lg:h-9 lg:min-w-0"
+          class="inline-flex h-11 min-w-[40px] items-center justify-center gap-1.5 rounded-[8px] px-1.5 text-[color:var(--muted)] transition-colors hover:bg-[color:var(--wash)] hover:text-[color:var(--title)] sm:min-w-[44px] sm:px-2.5 lg:h-9 lg:min-w-0"
           aria-label={t.githubAriaLabel}
         >
           <svg

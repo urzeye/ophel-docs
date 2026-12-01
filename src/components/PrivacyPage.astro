@@ -1,0 +1,583 @@
+---
+import { translations } from '../i18n';
+
+interface Props {
+  locale: 'en' | 'zh';
+}
+
+const { locale } = Astro.props;
+const isZh = locale === 'zh';
+const p = translations[locale].privacy;
+
+const ui = isZh
+  ? {
+      lede: 'Ophel 是本地优先的浏览器扩展与油猴脚本，你的对话、文件夹与提示词始终保留在本地设备。',
+      privacyDocLabel: '阅读技术隐私说明',
+      privacyDocHref: '/docs/zh/data/privacy/',
+      permissionsDocLabel: '权限逐项核查表',
+      permissionsDocHref: '/docs/zh/data/permissions/',
+      pillarsAria: '核心隐私承诺',
+      pillars: [
+        {
+          num: '01',
+          title: '零后台遥测',
+          desc: '不集成任何统计、广告或用户行为追踪 SDK，静默后台零数据上报。',
+        },
+        {
+          num: '02',
+          title: '纯本地存储',
+          desc: '配置、大纲书签、文件夹与词库默认存储在本地浏览器，不经由 Ophel 服务器。',
+        },
+        {
+          num: '03',
+          title: '权限按需申请',
+          desc: '通知、Cookie、跨域同步与站点适配包主机权限仅在你手动开启对应功能时触发。',
+        },
+      ],
+      permissionScope: {
+        required: '基础必需',
+        browser: '仅 Chromium / Firefox',
+        optional: '按需申请',
+      },
+      permissionRows: [
+        {
+          key: 'storage',
+          scope: 'required' as const,
+          desc: p.sections.permissions.storage,
+        },
+        {
+          key: 'alarms',
+          scope: 'required' as const,
+          desc: p.sections.permissions.alarms,
+        },
+        {
+          key: 'declarativeNetRequestWithHostAccess',
+          scope: 'browser' as const,
+          desc: p.sections.permissions.dnr.replace(/^（[^）]+）：\s*/, ''),
+        },
+        {
+          key: 'host_permissions',
+          scope: 'required' as const,
+          desc: p.sections.permissions.hostPermissions,
+        },
+        {
+          key: '按需可选权限',
+          scope: 'optional' as const,
+          desc: p.sections.permissions.optional,
+        },
+      ],
+      networkNoticeLabel: '网络通信边界',
+    }
+  : {
+      lede: 'Ophel is a local-first browser extension and userscript. Your chats, folders, and prompt templates stay on your device.',
+      privacyDocLabel: 'Technical privacy docs',
+      privacyDocHref: '/docs/data/privacy/',
+      permissionsDocLabel: 'Full permissions breakdown',
+      permissionsDocHref: '/docs/data/permissions/',
+      pillarsAria: 'Core privacy commitments',
+      pillars: [
+        {
+          num: '01',
+          title: 'Zero telemetry',
+          desc: 'No analytics SDKs, ad networks, or behavioral trackers — zero silent background reporting.',
+        },
+        {
+          num: '02',
+          title: 'On-device storage',
+          desc: 'Settings, folders, tags, and prompts live in local browser storage — never routed through Ophel servers.',
+        },
+        {
+          num: '03',
+          title: 'On-demand permissions',
+          desc: 'Notifications, cookies, cross-host sync, and Site Pack origins stay off until you opt in.',
+        },
+      ],
+      permissionScope: {
+        required: 'Required',
+        browser: 'Chrome / Edge / Firefox',
+        optional: 'On-demand',
+      },
+      permissionRows: [
+        {
+          key: 'storage',
+          scope: 'required' as const,
+          desc: p.sections.permissions.storage,
+        },
+        {
+          key: 'alarms',
+          scope: 'required' as const,
+          desc: p.sections.permissions.alarms,
+        },
+        {
+          key: 'declarativeNetRequestWithHostAccess',
+          scope: 'browser' as const,
+          desc: p.sections.permissions.dnr.replace(/^\([^)]+\):\s*/, ''),
+        },
+        {
+          key: 'host_permissions',
+          scope: 'required' as const,
+          desc: p.sections.permissions.hostPermissions,
+        },
+        {
+          key: 'Optional permissions',
+          scope: 'optional' as const,
+          desc: p.sections.permissions.optional,
+        },
+      ],
+      networkNoticeLabel: 'Network boundary',
+    };
+---
+
+<main id="main-content" class="pv-page">
+  <div class="pv-wrap">
+    <!-- Editorial Masthead -->
+    <header class="pv-masthead">
+      <h1 class="k-h1 pv-h1">{p.h1}</h1>
+      <p class="pv-lede">{ui.lede}</p>
+      <div class="pv-meta">
+        <span class="pv-updated">
+          {p.updatedLabel}{p.updatedDate}
+        </span>
+        <span class="pv-dot" aria-hidden="true">·</span>
+        <a href={ui.privacyDocHref} class="pv-meta-link">{ui.privacyDocLabel}</a>
+        <span class="pv-dot" aria-hidden="true">·</span>
+        <a href={ui.permissionsDocHref} class="pv-meta-link">{ui.permissionsDocLabel}</a>
+      </div>
+    </header>
+
+    <!-- 3-Pillar Local-First Commitment Strip -->
+    <section class="pv-pillars" aria-label={ui.pillarsAria}>
+      {
+        ui.pillars.map((item) => (
+          <div class="pv-pillar">
+            <span class="pv-pillar-num" aria-hidden="true">
+              {item.num}
+            </span>
+            <h2 class="pv-pillar-title">{item.title}</h2>
+            <p class="pv-pillar-desc">{item.desc}</p>
+          </div>
+        ))
+      }
+    </section>
+
+    <!-- Clause 1: Data Collection -->
+    <section class="pv-clause" aria-labelledby="pv-collection">
+      <div class="pv-clause-head">
+        <h2 id="pv-collection" class="pv-clause-title">{p.sections.collection.title}</h2>
+      </div>
+      <div class="pv-clause-body">
+        <p>
+          {p.sections.collection.p1}<strong>{p.sections.collection.p1Strong}</strong>
+        </p>
+        <p>
+          {p.sections.collection.p2}<code>chrome.storage.local</code>{
+            p.sections.collection.p2Suffix
+          }
+        </p>
+      </div>
+    </section>
+
+    <!-- Clause 2: Structured Browser Permissions Ledger -->
+    <section class="pv-permissions" aria-labelledby="pv-permissions">
+      <div class="pv-permissions-head">
+        <h2 id="pv-permissions" class="pv-clause-title">{p.sections.permissions.title}</h2>
+      </div>
+
+      <div class="pv-ledger">
+        {
+          ui.permissionRows.map((row) => (
+            <div class="pv-ledger-row">
+              <div class="pv-ledger-key">
+                <code class="pv-perm-code">{row.key}</code>
+                <span class={`pv-scope-tag pv-scope-tag--${row.scope}`}>
+                  {ui.permissionScope[row.scope]}
+                </span>
+              </div>
+              <p class="pv-ledger-desc">{row.desc}</p>
+            </div>
+          ))
+        }
+        <div class="pv-ledger-foot">
+          <span class="pv-foot-label">{ui.networkNoticeLabel}</span>
+          <p class="pv-foot-text">{p.sections.permissions.noNetwork}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Clauses 3-6: WebDAV, Third-Party, Uninstall Survey, Contact -->
+    <section class="pv-clause" aria-labelledby="pv-webdav">
+      <div class="pv-clause-head">
+        <h2 id="pv-webdav" class="pv-clause-title">{p.sections.webdav.title}</h2>
+      </div>
+      <div class="pv-clause-body">
+        <p>{p.sections.webdav.p}</p>
+      </div>
+    </section>
+
+    <section class="pv-clause" aria-labelledby="pv-third-party">
+      <div class="pv-clause-head">
+        <h2 id="pv-third-party" class="pv-clause-title">{p.sections.thirdParty.title}</h2>
+      </div>
+      <div class="pv-clause-body">
+        <p>{p.sections.thirdParty.p}</p>
+      </div>
+    </section>
+
+    <section class="pv-clause" aria-labelledby="pv-uninstall">
+      <div class="pv-clause-head">
+        <h2 id="pv-uninstall" class="pv-clause-title">{p.sections.uninstallSurvey.title}</h2>
+      </div>
+      <div class="pv-clause-body">
+        <p>{p.sections.uninstallSurvey.p}</p>
+      </div>
+    </section>
+
+    <section class="pv-clause pv-clause--last" aria-labelledby="pv-contact">
+      <div class="pv-clause-head">
+        <h2 id="pv-contact" class="pv-clause-title">{p.sections.contact.title}</h2>
+      </div>
+      <div class="pv-clause-body">
+        <p>
+          {p.sections.contact.pre}<a
+            href="https://github.com/urzeye/ophel/issues"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="pv-inline-link">{p.sections.contact.linkLabel}</a
+          >{p.sections.contact.post}
+        </p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<style>
+  .pv-page {
+    padding: 64px 20px 104px;
+  }
+
+  @media (min-width: 768px) {
+    .pv-page {
+      padding: 84px 24px 120px;
+    }
+  }
+
+  .pv-wrap {
+    max-width: 880px;
+    margin: 0 auto;
+  }
+
+  /* Masthead */
+  .pv-masthead {
+    padding-bottom: 36px;
+  }
+
+  .pv-h1 {
+    margin: 0;
+  }
+
+  .pv-lede {
+    margin: 14px 0 0;
+    max-width: 58ch;
+    font-size: clamp(15.5px, 1.25vw, 17px);
+    line-height: 1.68;
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+
+  .pv-meta {
+    margin-top: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    font-size: 13px;
+    color: var(--faint);
+  }
+
+  .pv-updated {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pv-dot {
+    color: var(--line-strong);
+  }
+
+  .pv-meta-link {
+    color: var(--muted);
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 4px;
+    transition:
+      color 140ms var(--ease),
+      text-decoration-color 140ms var(--ease);
+  }
+
+  .pv-meta-link:hover {
+    color: var(--title);
+    text-decoration-color: currentColor;
+  }
+
+  /* 3-Pillar Commitment Strip */
+  .pv-pillars {
+    display: grid;
+    grid-template-columns: 1fr;
+    border-radius: 16px;
+    background: var(--bg-soft);
+    box-shadow: inset 0 0 0 0.5px var(--line-strong);
+    overflow: hidden;
+    margin-bottom: 52px;
+  }
+
+  @media (min-width: 768px) {
+    .pv-pillars {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .pv-pillar {
+    padding: 22px 22px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .pv-pillar + .pv-pillar {
+    border-top: 0.5px solid var(--line);
+  }
+
+  @media (min-width: 768px) {
+    .pv-pillar + .pv-pillar {
+      border-top: 0;
+      border-left: 0.5px solid var(--line);
+    }
+  }
+
+  .pv-pillar-num {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--faint);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+  }
+
+  .pv-pillar-title {
+    margin: 2px 0 0;
+    font-family: var(--font-display);
+    font-size: 15.5px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--title);
+    letter-spacing: -0.014em;
+  }
+
+  .pv-pillar-desc {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+
+  /* Split Editorial Clauses */
+  .pv-clause {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px 32px;
+    padding: 32px 0;
+    border-top: 0.5px solid var(--line);
+  }
+
+  @media (min-width: 768px) {
+    .pv-clause {
+      grid-template-columns: 220px minmax(0, 1fr);
+      gap: 16px 40px;
+      padding: 36px 0;
+    }
+  }
+
+  .pv-clause--last {
+    border-bottom: 0.5px solid var(--line);
+  }
+
+  .pv-clause-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.45;
+    letter-spacing: -0.015em;
+    color: var(--title);
+    text-wrap: balance;
+  }
+
+  .pv-clause-body p {
+    margin: 0 0 14px;
+    font-size: 15px;
+    line-height: 1.78;
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+
+  .pv-clause-body p:last-child {
+    margin-bottom: 0;
+  }
+
+  .pv-clause-body strong {
+    color: var(--title);
+    font-weight: 600;
+  }
+
+  .pv-clause-body code {
+    font-size: 0.86em;
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: var(--bg-soft);
+    color: var(--title);
+    box-shadow: inset 0 0 0 0.5px var(--line-strong);
+    font-family: var(--font-mono);
+    font-weight: 500;
+  }
+
+  .pv-inline-link {
+    color: var(--title);
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 3px;
+    transition: text-decoration-color 140ms var(--ease);
+  }
+
+  .pv-inline-link:hover {
+    text-decoration-color: currentColor;
+  }
+
+  /* Permissions Specification Ledger */
+  .pv-permissions {
+    padding: 36px 0 40px;
+    border-top: 0.5px solid var(--line);
+  }
+
+  .pv-permissions-head {
+    margin-bottom: 18px;
+  }
+
+  .pv-ledger {
+    border-radius: 16px;
+    background: var(--card);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+
+  .pv-ledger-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px 28px;
+    padding: 18px 20px;
+    border-bottom: 0.5px solid var(--line);
+  }
+
+  @media (min-width: 768px) {
+    .pv-ledger-row {
+      grid-template-columns: 308px minmax(0, 1fr);
+      align-items: start;
+      padding: 20px 24px;
+    }
+  }
+
+  .pv-ledger-key {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 7px;
+    min-width: 0;
+  }
+
+  .pv-perm-code {
+    display: inline-block;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--title);
+    background: var(--bg-soft);
+    padding: 3px 8px;
+    border-radius: 6px;
+    box-shadow: inset 0 0 0 0.5px var(--line-strong);
+  }
+
+  .pv-scope-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--faint);
+  }
+
+  .pv-scope-tag--optional {
+    color: var(--ok);
+  }
+
+  .pv-ledger-desc {
+    margin: 0;
+    font-size: 14.5px;
+    line-height: 1.72;
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+
+  .pv-ledger-foot {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px 28px;
+    padding: 18px 20px;
+    background: var(--bg-soft);
+  }
+
+  @media (min-width: 768px) {
+    .pv-ledger-foot {
+      grid-template-columns: 308px minmax(0, 1fr);
+      align-items: baseline;
+      padding: 18px 24px;
+    }
+  }
+
+  .pv-foot-label {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--title);
+  }
+
+  .pv-foot-text {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.68;
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+
+  @media print {
+    .pv-page {
+      padding: 0 !important;
+    }
+
+    .pv-wrap {
+      max-width: none !important;
+    }
+
+    .pv-pillars,
+    .pv-ledger {
+      box-shadow: none !important;
+      border: 1px solid #d4d4d8 !important;
+      break-inside: avoid;
+    }
+  }
+</style>
