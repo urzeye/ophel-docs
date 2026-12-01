@@ -3,23 +3,23 @@ import { resolve } from 'node:path';
 
 export type ChangelogCategory = 'added' | 'improved' | 'fixed' | 'breaking' | 'note' | 'other';
 
+export const CHANGELOG_INITIAL_PAGE_SIZE = 15;
+
 export interface ChangelogBullet {
   html: string;
-  plain: string;
   children?: ChangelogBullet[];
 }
 
 export type ChangelogBlock =
   | { type: 'list'; items: ChangelogBullet[] }
   | { type: 'subheading'; text: string }
-  | { type: 'paragraph'; html: string; plain: string }
-  | { type: 'blockquote'; html: string; plain: string }
+  | { type: 'paragraph'; html: string }
+  | { type: 'blockquote'; html: string }
   | {
       type: 'notice';
       tone: 'warning' | 'info';
       label: string;
       html: string;
-      plain: string;
     }
   | { type: 'image'; src: string; alt: string };
 
@@ -182,7 +182,10 @@ function extractContributors(rawBody: string): string[] {
   return contributors;
 }
 
-function parseReleaseBody(rawBody: string): ChangelogSection[] {
+function parseReleaseBody(rawBody: string): {
+  sections: ChangelogSection[];
+  plainChunks: string[];
+} {
   // Strip MDX comments and trailing reference-style link definitions
   const cleaned = rawBody
     .replace(/\{\/\*[\s\S]*?\*\/\}/g, '')
@@ -193,6 +196,7 @@ function parseReleaseBody(rawBody: string): ChangelogSection[] {
   const lines = cleaned.split('\n').map((line) => (line.startsWith('  ') ? line.slice(2) : line));
 
   const sections: ChangelogSection[] = [];
+  const plainChunks: string[] = [];
   let currentSection: ChangelogSection | null = null;
 
   const ensureSection = () => {
@@ -230,10 +234,9 @@ function parseReleaseBody(rawBody: string): ChangelogSection[] {
     const h4Match = trimmed.match(/^####\s+(.+)$/);
     if (h4Match) {
       const sec = ensureSection();
-      sec.blocks.push({
-        type: 'subheading',
-        text: stripLeadingEmoji(h4Match[1]) || h4Match[1].trim(),
-      });
+      const text = stripLeadingEmoji(h4Match[1]) || h4Match[1].trim();
+      sec.blocks.push({ type: 'subheading', text });
+      plainChunks.push(text);
       continue;
     }
 
@@ -254,8 +257,8 @@ function parseReleaseBody(rawBody: string): ChangelogSection[] {
         sec.blocks.push({
           type: 'blockquote',
           html: renderInlineMarkdown(bqText),
-          plain: toPlainText(bqText),
         });
+        plainChunks.push(toPlainText(bqText));
       }
       continue;
     }
@@ -268,8 +271,8 @@ function parseReleaseBody(rawBody: string): ChangelogSection[] {
       const content = bulletMatch[2].trim();
       const bullet: ChangelogBullet = {
         html: renderInlineMarkdown(content),
-        plain: toPlainText(content),
       };
+      plainChunks.push(toPlainText(content));
 
       const lastBlock = sec.blocks[sec.blocks.length - 1];
       if (indent >= 2 && lastBlock?.type === 'list' && lastBlock.items.length > 0) {
@@ -299,8 +302,8 @@ function parseReleaseBody(rawBody: string): ChangelogSection[] {
         tone,
         label,
         html: renderInlineMarkdown(bodyMd),
-        plain: `${label} ${toPlainText(bodyMd)}`,
       });
+      plainChunks.push(`${label} ${toPlainText(bodyMd)}`);
       continue;
     }
 
@@ -309,11 +312,23 @@ function parseReleaseBody(rawBody: string): ChangelogSection[] {
     sec.blocks.push({
       type: 'paragraph',
       html: renderInlineMarkdown(trimmed),
-      plain: toPlainText(trimmed),
     });
+    plainChunks.push(toPlainText(trimmed));
   }
 
-  return sections.filter((s) => s.blocks.length > 0);
+  return { sections: sections.filter((s) => s.blocks.length > 0), plainChunks };
+}
+
+export function getChangelogSeriesList(releases: ChangelogRelease[]): string[] {
+  const seen = new Set<string>();
+  const list: string[] = [];
+  for (const r of releases) {
+    if (!seen.has(r.series)) {
+      seen.add(r.series);
+      list.push(r.series);
+    }
+  }
+  return list;
 }
 
 export function getChangelogReleases(locale: 'en' | 'zh'): ChangelogRelease[] {
@@ -346,9 +361,15 @@ export function getChangelogReleases(locale: 'en' | 'zh'): ChangelogRelease[] {
     const isMinor = !isInitial && parts.length === 3 && parts[2] === '0';
 
     const contributors = extractContributors(match[2]);
-    const sections = parseReleaseBody(match[2]);
+    const { sections, plainChunks } = parseReleaseBody(match[2]);
     const counts = { added: 0, improved: 0, fixed: 0, breaking: 0, other: 0, total: 0 };
-    const textChunks: string[] = [`v${version}`, version, ...(date ? [date] : []), ...contributors];
+    const textChunks: string[] = [
+      `v${version}`,
+      version,
+      ...(date ? [date] : []),
+      ...contributors,
+      ...plainChunks,
+    ];
 
     for (const sec of sections) {
       if (sec.title) textChunks.push(sec.title);
@@ -358,21 +379,6 @@ export function getChangelogReleases(locale: 'en' | 'zh'): ChangelogRelease[] {
       else if (sec.category === 'breaking') counts.breaking += sec.itemCount;
       else counts.other += sec.itemCount;
       counts.total += sec.itemCount;
-
-      for (const blk of sec.blocks) {
-        if (blk.type === 'list') {
-          for (const item of blk.items) {
-            textChunks.push(item.plain);
-            if (item.children) {
-              for (const child of item.children) textChunks.push(child.plain);
-            }
-          }
-        } else if (blk.type === 'subheading') {
-          textChunks.push(blk.text);
-        } else if (blk.type === 'paragraph' || blk.type === 'blockquote' || blk.type === 'notice') {
-          textChunks.push(blk.plain);
-        }
-      }
     }
 
     parsed.push({

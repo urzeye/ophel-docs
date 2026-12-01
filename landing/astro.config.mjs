@@ -49,6 +49,10 @@ function buildSitemapHreflangLinks(url) {
 export default defineConfig({
   output: 'static',
   site: SITE_ORIGIN,
+  prefetch: {
+    prefetchAll: true,
+    defaultStrategy: 'hover',
+  },
 
   markdown: {
     remarkPlugins: [remarkDocsLinks],

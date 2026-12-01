@@ -35,6 +35,9 @@ let shallowSingleCommitCache = null;
 /** @type {Map<string, string | undefined>} */
 const fileIsoCache = new Map();
 
+/** @type {Map<string, string | undefined>} */
+const filePublishedIsoCache = new Map();
+
 /**
  * Detects a single-commit shallow clone (e.g. default Cloudflare Pages `--depth=1` checkout)
  * where `git log -1` would falsely report the latest repo commit timestamp for every file.
@@ -101,6 +104,43 @@ export function getGitLastModifiedIso(absPath) {
   }
 
   fileIsoCache.set(absPath, iso);
+  return iso;
+}
+
+/**
+ * Returns the ISO 8601 timestamp of the earliest git commit that introduced a file (following renames).
+ * Returns `undefined` in single-commit shallow clones so `datePublished` is never fabricated.
+ * @param {string} absPath
+ * @returns {string | undefined}
+ */
+export function getGitFirstPublishedIso(absPath) {
+  if (filePublishedIsoCache.has(absPath)) {
+    return filePublishedIsoCache.get(absPath);
+  }
+
+  if (isShallowSingleCommit() || !existsSync(absPath)) {
+    filePublishedIsoCache.set(absPath, undefined);
+    return undefined;
+  }
+
+  /** @type {string | undefined} */
+  let iso;
+  try {
+    const out = execFileSync('git', ['log', '--follow', '--format=%cI', '--', absPath], {
+      cwd: REPO_ROOT,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+    const lines = out.split(/\r?\n/).filter(Boolean);
+    const oldest = lines[lines.length - 1];
+    if (oldest && !Number.isNaN(Date.parse(oldest))) {
+      iso = oldest;
+    }
+  } catch {
+    // Ignore git lookup errors
+  }
+
+  filePublishedIsoCache.set(absPath, iso);
   return iso;
 }
 

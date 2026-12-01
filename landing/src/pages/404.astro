@@ -125,33 +125,40 @@ const t = translations.en;
 
 <script>
   // Localize 404 copy cleanly when the user hit a /zh/* or /docs/zh/* URL
-  const path = window.location.pathname;
-  if (
-    path === '/zh' ||
-    path.startsWith('/zh/') ||
-    path === '/docs/zh' ||
-    path.startsWith('/docs/zh/')
-  ) {
-    document.documentElement.lang = 'zh-CN';
-    document.title = '404 · 页面不存在 · Ophel';
+  function initNotFoundLocalization() {
+    const titleEl = document.querySelector<HTMLElement>('[data-nf-title]');
+    if (!titleEl) return;
 
-    const setText = (sel: string, text: string, href?: string) => {
-      const el = document.querySelector<HTMLElement>(sel);
-      if (!el) return;
-      el.textContent = text;
-      if (href && el instanceof HTMLAnchorElement) el.href = href;
-    };
+    const path = window.location.pathname;
+    if (
+      path === '/zh' ||
+      path.startsWith('/zh/') ||
+      path === '/docs/zh' ||
+      path.startsWith('/docs/zh/')
+    ) {
+      document.documentElement.lang = 'zh-CN';
+      document.title = '404 · 页面不存在 · Ophel';
 
-    setText('[data-nf-title]', '找不到该页面');
-    setText(
-      '[data-nf-desc]',
-      '你访问的页面可能已移动或不存在。可以前往中文文档继续浏览，或返回首页。',
-    );
-    setText('[data-nf-docs]', '查看中文文档', '/docs/zh/');
-    setText('[data-nf-home]', '返回首页', '/zh/');
-    setText('[data-nf-install]', '安装指南', '/docs/zh/installation/');
-    setText('[data-nf-changelog]', '更新日志', '/zh/changelog/');
-    setText('[data-nf-faq]', '常见问题', '/docs/zh/faq/');
-    setText('[data-nf-alt-lang]', 'English Docs', '/docs/');
+      const setText = (sel: string, text: string, href?: string) => {
+        const el = document.querySelector<HTMLElement>(sel);
+        if (!el) return;
+        el.textContent = text;
+        if (href && el instanceof HTMLAnchorElement) el.href = href;
+      };
+
+      setText('[data-nf-title]', '找不到该页面');
+      setText(
+        '[data-nf-desc]',
+        '你访问的页面可能已移动或不存在。可以前往中文文档继续浏览，或返回首页。',
+      );
+      setText('[data-nf-docs]', '查看中文文档', '/docs/zh/');
+      setText('[data-nf-home]', '返回首页', '/zh/');
+      setText('[data-nf-install]', '安装指南', '/docs/zh/installation/');
+      setText('[data-nf-changelog]', '更新日志', '/zh/changelog/');
+      setText('[data-nf-faq]', '常见问题', '/docs/zh/faq/');
+      setText('[data-nf-alt-lang]', 'English Docs', '/docs/');
+    }
   }
+
+  document.addEventListener('astro:page-load', initNotFoundLocalization);
 </script>

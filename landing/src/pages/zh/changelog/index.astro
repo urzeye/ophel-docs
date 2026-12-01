@@ -3,11 +3,21 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Navbar from '../../../components/Navbar.astro';
 import Footer from '../../../components/Footer.astro';
 import { ChangelogView } from '../../../components/ChangelogView';
-import { getChangelogReleases } from '../../../lib/changelog';
+import {
+  CHANGELOG_INITIAL_PAGE_SIZE,
+  getChangelogReleases,
+  getChangelogSeriesList,
+} from '../../../lib/changelog';
+import { buildBreadcrumbJsonLd } from '../../../lib/seo';
 import { translations } from '../../../i18n';
 
 const t = translations.zh;
-const releases = getChangelogReleases('zh');
+const allReleases = getChangelogReleases('zh');
+const initialReleases = allReleases.slice(0, CHANGELOG_INITIAL_PAGE_SIZE);
+const allSeries = getChangelogSeriesList(allReleases);
+const breadcrumbJsonLd = buildBreadcrumbJsonLd('zh', [
+  { name: '更新日志', path: '/zh/changelog/' },
+]);
 ---
 
 <BaseLayout
@@ -15,10 +25,18 @@ const releases = getChangelogReleases('zh');
   description="Ophel Atlas 每个版本的新增、优化与修复，最新在前。"
   lang="zh-CN"
   enPath="/changelog/"
+  extraJsonLd={breadcrumbJsonLd}
 >
   <Navbar t={t.nav} homeHref="/zh/" />
   <main id="main-content" class="min-h-screen bg-[color:var(--bg)] pb-12 sm:pb-16">
-    <ChangelogView client:load releases={releases} locale="zh" />
+    <ChangelogView
+      client:load
+      releases={initialReleases}
+      totalCount={allReleases.length}
+      allSeries={allSeries}
+      releasesUrl="/zh/changelog/releases.json"
+      locale="zh"
+    />
   </main>
   <Footer t={t.footer} homeHref="/zh/" />
 </BaseLayout>

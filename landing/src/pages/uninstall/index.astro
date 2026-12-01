@@ -72,7 +72,7 @@ const langOptions: { value: UninstallSurveyLang; label: string }[] = [
       </section>
 
       <section id="thanks-view" hidden>
-        <h1 data-i18n="thanksTitle">{en.thanksTitle}</h1>
+        <h2 class="thanks-title" data-i18n="thanksTitle">{en.thanksTitle}</h2>
         <p class="sub" data-i18n="thanksBody">{en.thanksBody}</p>
         <a class="submit-btn" id="reinstall-link" href="/download/">{en.reinstall}</a>
       </section>
@@ -91,120 +91,133 @@ const langOptions: { value: UninstallSurveyLang; label: string }[] = [
 
   <script define:vars={{ surveyStrings, posthogApiKey: POSTHOG_API_KEY, posthogHost: POSTHOG_HOST }}
   >
-    const params = new URLSearchParams(window.location.search);
+    (function () {
+      const formEl = document.getElementById('survey-form');
+      if (!formEl || formEl.dataset.bound === 'true') return;
+      formEl.dataset.bound = 'true';
 
-    // l 参数来自 chrome.i18n.getUILanguage()（BCP-47 标签），映射到 11 种支持语言
-    function resolveLang(raw) {
-      const tag = String(raw || '').toLowerCase();
-      if (tag.startsWith('zh')) {
-        return tag.includes('tw') ||
-          tag.includes('hk') ||
-          tag.includes('mo') ||
-          tag.includes('hant')
-          ? 'zh-TW'
-          : 'zh-CN';
-      }
-      const prefix = tag.split('-')[0];
-      return Object.prototype.hasOwnProperty.call(surveyStrings, prefix) ? prefix : 'en';
-    }
+      const params = new URLSearchParams(window.location.search);
 
-    let lang = resolveLang(params.get('l') || navigator.language);
-
-    const el = (id) => document.getElementById(id);
-    const strings = () => surveyStrings[lang] || surveyStrings.en;
-
-    function applyLang(next) {
-      lang = next;
-      const s = strings();
-      document.documentElement.lang = lang;
-      document.title = s.metaTitle;
-      document.querySelectorAll('[data-i18n]').forEach((node) => {
-        const value = s[node.getAttribute('data-i18n')];
-        if (typeof value === 'string') node.textContent = value;
-      });
-      document.querySelectorAll('#reasons .reason').forEach((label) => {
-        const input = label.querySelector('input');
-        const span = label.querySelector('span');
-        const value = s.reasons[input.value];
-        if (typeof value === 'string') span.textContent = value;
-      });
-      el('detail').placeholder = s.detailPlaceholder;
-      el('submit-btn').textContent = s.submit;
-      el('skip-btn').textContent = s.skip;
-      el('reinstall-link').textContent = s.reinstall;
-      el('reinstall-link').href = lang.startsWith('zh') ? '/zh/download/' : '/download/';
-      el('form-error').textContent = s.error;
-      el('lang-select').value = lang;
-      document.querySelector('[data-home-link]').href = lang.startsWith('zh') ? '/zh/' : '/';
-
-      const nextParams = new URLSearchParams(window.location.search);
-      nextParams.set('l', lang);
-      window.history.replaceState(null, '', `${window.location.pathname}?${nextParams.toString()}`);
-    }
-
-    function showThanks() {
-      el('survey-view').hidden = true;
-      el('thanks-view').hidden = false;
-      el('skip-btn').hidden = true;
-    }
-
-    el('lang-select').addEventListener('change', (event) => applyLang(event.target.value));
-    el('skip-btn').addEventListener('click', showThanks);
-
-    el('survey-form').addEventListener('submit', async (event) => {
-      event.preventDefault();
-      const reason = new FormData(event.target).get('reason');
-      if (!reason) return;
-
-      const s = strings();
-      const btn = el('submit-btn');
-      const errorEl = el('form-error');
-      btn.disabled = true;
-      btn.textContent = s.submitting;
-      errorEl.hidden = true;
-
-      const properties = {
-        $lib: 'web/uninstall-survey',
-        v: params.get('v') || undefined,
-        browser: params.get('b') || undefined,
-        ui_language: lang,
-        reason,
-        comment: el('detail').value.trim() || undefined,
-      };
-      // i 是安装日的 epoch day（静态值，打开页面时换算最准）；d 是旧版写入的相对天数，仅作回退
-      const installDay = parseInt(params.get('i') || '', 10);
-      const fallbackDays = parseInt(params.get('d') || '', 10);
-      if (Number.isFinite(installDay)) {
-        properties.days_since_install = Math.max(0, Math.floor(Date.now() / 86400000) - installDay);
-      } else if (Number.isFinite(fallbackDays)) {
-        properties.days_since_install = fallbackDays;
-      }
-
-      try {
-        if (!posthogApiKey || posthogApiKey.indexOf('REPLACE') !== -1) {
-          throw new Error('PostHog API key is not configured');
+      // l 参数来自 chrome.i18n.getUILanguage()（BCP-47 标签），映射到 11 种支持语言
+      function resolveLang(raw) {
+        const tag = String(raw || '').toLowerCase();
+        if (tag.startsWith('zh')) {
+          return tag.includes('tw') ||
+            tag.includes('hk') ||
+            tag.includes('mo') ||
+            tag.includes('hant')
+            ? 'zh-TW'
+            : 'zh-CN';
         }
-        const response = await fetch(`${posthogHost}/i/v0/e/`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            api_key: posthogApiKey,
-            event: 'uninstall_survey_submitted',
-            distinct_id: `survey-${crypto.randomUUID()}`,
-            properties,
-          }),
-        });
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        showThanks();
-      } catch (error) {
-        console.error('[Ophel] Uninstall survey submit failed:', error);
-        errorEl.hidden = false;
-        btn.disabled = false;
-        btn.textContent = s.submit;
+        const prefix = tag.split('-')[0];
+        return Object.prototype.hasOwnProperty.call(surveyStrings, prefix) ? prefix : 'en';
       }
-    });
 
-    applyLang(lang);
+      let lang = resolveLang(params.get('l') || navigator.language);
+
+      const el = (id) => document.getElementById(id);
+      const strings = () => surveyStrings[lang] || surveyStrings.en;
+
+      function applyLang(next) {
+        lang = next;
+        const s = strings();
+        document.documentElement.lang = lang;
+        document.title = s.metaTitle;
+        document.querySelectorAll('[data-i18n]').forEach((node) => {
+          const value = s[node.getAttribute('data-i18n')];
+          if (typeof value === 'string') node.textContent = value;
+        });
+        document.querySelectorAll('#reasons .reason').forEach((label) => {
+          const input = label.querySelector('input');
+          const span = label.querySelector('span');
+          const value = s.reasons[input.value];
+          if (typeof value === 'string') span.textContent = value;
+        });
+        el('detail').placeholder = s.detailPlaceholder;
+        el('submit-btn').textContent = s.submit;
+        el('skip-btn').textContent = s.skip;
+        el('reinstall-link').textContent = s.reinstall;
+        el('reinstall-link').href = lang.startsWith('zh') ? '/zh/download/' : '/download/';
+        el('form-error').textContent = s.error;
+        el('lang-select').value = lang;
+        document.querySelector('[data-home-link]').href = lang.startsWith('zh') ? '/zh/' : '/';
+
+        const nextParams = new URLSearchParams(window.location.search);
+        nextParams.set('l', lang);
+        window.history.replaceState(
+          null,
+          '',
+          `${window.location.pathname}?${nextParams.toString()}`,
+        );
+      }
+
+      function showThanks() {
+        el('survey-view').hidden = true;
+        el('thanks-view').hidden = false;
+        el('skip-btn').hidden = true;
+      }
+
+      el('lang-select').addEventListener('change', (event) => applyLang(event.target.value));
+      el('skip-btn').addEventListener('click', showThanks);
+
+      formEl.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const reason = new FormData(event.target).get('reason');
+        if (!reason) return;
+
+        const s = strings();
+        const btn = el('submit-btn');
+        const errorEl = el('form-error');
+        btn.disabled = true;
+        btn.textContent = s.submitting;
+        errorEl.hidden = true;
+
+        const properties = {
+          $lib: 'web/uninstall-survey',
+          v: params.get('v') || undefined,
+          browser: params.get('b') || undefined,
+          ui_language: lang,
+          reason,
+          comment: el('detail').value.trim() || undefined,
+        };
+        // i 是安装日的 epoch day（静态值，打开页面时换算最准）；d 是旧版写入的相对天数，仅作回退
+        const installDay = parseInt(params.get('i') || '', 10);
+        const fallbackDays = parseInt(params.get('d') || '', 10);
+        if (Number.isFinite(installDay)) {
+          properties.days_since_install = Math.max(
+            0,
+            Math.floor(Date.now() / 86400000) - installDay,
+          );
+        } else if (Number.isFinite(fallbackDays)) {
+          properties.days_since_install = fallbackDays;
+        }
+
+        try {
+          if (!posthogApiKey || posthogApiKey.indexOf('REPLACE') !== -1) {
+            throw new Error('PostHog API key is not configured');
+          }
+          const response = await fetch(`${posthogHost}/i/v0/e/`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              api_key: posthogApiKey,
+              event: 'uninstall_survey_submitted',
+              distinct_id: `survey-${crypto.randomUUID()}`,
+              properties,
+            }),
+          });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          showThanks();
+        } catch (error) {
+          console.error('[Ophel] Uninstall survey submit failed:', error);
+          errorEl.hidden = false;
+          btn.disabled = false;
+          btn.textContent = s.submit;
+        }
+      });
+
+      applyLang(lang);
+    })();
   </script>
 </BaseLayout>
 
@@ -354,8 +367,11 @@ const langOptions: { value: UninstallSurveyLang; label: string }[] = [
     font-size: 13px;
   }
 
-  #thanks-view h1 {
-    margin-bottom: 10px;
+  #thanks-view .thanks-title {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--ink-strong);
+    margin: 0 0 10px;
   }
 
   .card-footer {

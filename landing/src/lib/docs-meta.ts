@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { getGitLastModifiedIso, LANDING_ROOT } from './git-lastmod.mjs';
+import { getGitFirstPublishedIso, getGitLastModifiedIso, LANDING_ROOT } from './git-lastmod.mjs';
 import { normalizeDocsHref } from './docs-href.mjs';
 import { docIdToSlug } from './docs-links';
 import type { DocsLocale } from './docs-nav';
@@ -263,11 +263,60 @@ export function docIdToMarkdownHref(entryId: string): string {
 }
 
 /**
+ * Returns the ISO 8601 first-published timestamp for a doc file using real git history.
+ * Returns `undefined` in shallow 1-commit clones so unrelated deploys never fabricate `datePublished`.
+ */
+export function getDocPublishedIso(absPath: string): string | undefined {
+  return getGitFirstPublishedIso(absPath);
+}
+
+/**
  * Returns the ISO 8601 last-modified timestamp for a doc file using real git history.
  * Returns `undefined` in shallow 1-commit clones so unrelated deploys never overwrite `dateModified`.
  */
 export function getDocLastUpdatedIso(absPath: string): string | undefined {
   return getGitLastModifiedIso(absPath);
+}
+
+export interface DocFaqItem {
+  question: string;
+  answer: string;
+}
+
+/**
+ * Extracts clean plain-text question/answer pairs from `<Accordion title="...">` blocks
+ * for Schema.org `FAQPage` structured data on FAQ documentation routes.
+ */
+export function extractDocFaqItems(absPath: string): DocFaqItem[] {
+  try {
+    const raw = readFileSync(absPath, 'utf8').replace(/\r\n/g, '\n');
+    const items: DocFaqItem[] = [];
+    const re = /<Accordion\b([^>]*)>([\s\S]*?)<\/Accordion>/g;
+    let m: RegExpExecArray | null;
+    while ((m = re.exec(raw)) !== null) {
+      const question = extractAttr(m[1], 'title').trim();
+      if (!question) continue;
+      let answer = dedentBlock(m[2]);
+      answer = answer
+        .replace(/<Icon\b[^>]*\/>\s*/g, '')
+        .replace(/<Shortcut\b([^>]*)\/>/g, (_, attrs: string) =>
+          formatShortcutMarkdown(attrs).replace(/`/g, ''),
+        )
+        .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+        .replace(/\*\*(.+?)\*\*/g, '$1')
+        .replace(/`([^`]+)`/g, '$1')
+        .replace(/^\s*[-*]\s+/gm, '• ')
+        .replace(/\n{2,}/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (answer) {
+        items.push({ question, answer });
+      }
+    }
+    return items;
+  } catch {
+    return [];
+  }
 }
 
 /**

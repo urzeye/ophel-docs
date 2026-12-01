@@ -579,30 +579,34 @@ const secondaryChannels = [
   </section>
 </div>
 
-<script is:inline>
-  (function () {
+<script>
+  function highlightDetectedBrowser() {
     try {
-      var ua = navigator.userAgent || '';
-      var detected = '';
+      const ua = navigator.userAgent || '';
+      let detected = '';
       if (/Edg\//i.test(ua)) detected = 'edge';
       else if (/Firefox\//i.test(ua)) detected = 'firefox';
 
       if (!detected) return;
-      var card = document.querySelector('.dl-card[data-channel="' + detected + '"]');
-      var chromeCard = document.querySelector('.dl-card[data-channel="chrome"]');
+      const card = document.querySelector<HTMLElement>(`.dl-card[data-channel="${detected}"]`);
+      const chromeCard = document.querySelector<HTMLElement>('.dl-card[data-channel="chrome"]');
       if (!card || !chromeCard) return;
 
-      var detectedBadge = card.querySelector('[data-badge-role="detected"]');
+      const detectedBadge = card.querySelector<HTMLElement>('[data-badge-role="detected"]');
       if (detectedBadge) detectedBadge.hidden = false;
 
-      var detectedBtn = card.querySelector('[data-cta-btn]');
-      var chromeBtn = chromeCard.querySelector('[data-cta-btn]');
+      const detectedBtn = card.querySelector<HTMLElement>('[data-cta-btn]');
+      const chromeBtn = chromeCard.querySelector<HTMLElement>('[data-cta-btn]');
       if (detectedBtn && chromeBtn) {
         chromeBtn.classList.remove('k-btn-primary');
         chromeBtn.classList.add('k-btn-secondary');
         detectedBtn.classList.remove('k-btn-secondary');
         detectedBtn.classList.add('k-btn-primary');
       }
-    } catch (e) {}
-  })();
+    } catch {
+      // Ignore userAgent access errors
+    }
+  }
+
+  document.addEventListener('astro:page-load', highlightDetectedBrowser);
 </script>

@@ -245,70 +245,85 @@ const themeToggleLabel = isZh ? '切换浅色或深色主题' : 'Toggle light or
 <script>
   import { toggleSiteTheme } from '../lib/theme';
 
-  const header = document.getElementById('site-header');
-  if (header) {
-    const onScroll = () => {
-      header.setAttribute('data-scrolled', window.scrollY > 8 ? 'true' : 'false');
-    };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-  }
+  let navbarAc: AbortController | null = null;
 
-  const toggle = document.getElementById('ophel-theme-toggle');
-  toggle?.addEventListener('click', () => {
-    toggleSiteTheme(toggle);
-  });
+  function initNavbar() {
+    navbarAc?.abort();
+    navbarAc = new AbortController();
+    const { signal } = navbarAc;
 
-  // Live dynamic GitHub stars via CDN-cached Shields JSON (zero GitHub 403 rate limits)
-  const starsEl = document.getElementById('ophel-github-stars');
-  if (starsEl) {
-    const CACHE_KEY = 'ophel-gh-stars-label-v1';
-    const TTL_MS = 15 * 60 * 1000;
-    const renderStars = (label: string) => {
-      if (label && /^\d+(?:\.\d+)?[kKmM]?$/.test(label)) {
-        starsEl.textContent = label;
-        starsEl.classList.remove('sm:hidden');
-      }
-    };
-    let fresh = false;
-    try {
-      const raw = sessionStorage.getItem(CACHE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as { label?: string; ts?: number };
-        if (
-          typeof parsed.label === 'string' &&
-          typeof parsed.ts === 'number' &&
-          Date.now() - parsed.ts < TTL_MS
-        ) {
-          renderStars(parsed.label);
-          fresh = true;
+    const header = document.getElementById('site-header');
+    if (header) {
+      const onScroll = () => {
+        header.setAttribute('data-scrolled', window.scrollY > 8 ? 'true' : 'false');
+      };
+      onScroll();
+      window.addEventListener('scroll', onScroll, { passive: true, signal });
+    }
+
+    const toggle = document.getElementById('ophel-theme-toggle');
+    toggle?.addEventListener(
+      'click',
+      () => {
+        toggleSiteTheme(toggle);
+      },
+      { signal },
+    );
+
+    // Live dynamic GitHub stars via CDN-cached Shields JSON (zero GitHub 403 rate limits)
+    const starsEl = document.getElementById('ophel-github-stars');
+    if (starsEl) {
+      const CACHE_KEY = 'ophel-gh-stars-label-v1';
+      const TTL_MS = 15 * 60 * 1000;
+      const renderStars = (label: string) => {
+        if (label && /^\d+(?:\.\d+)?[kKmM]?$/.test(label)) {
+          starsEl.textContent = label;
+          starsEl.classList.remove('sm:hidden');
         }
-      }
-    } catch {
-      // Ignore storage access errors
-    }
-    if (!fresh) {
-      fetch('https://img.shields.io/github/stars/urzeye/ophel.json', {
-        headers: { Accept: 'application/json' },
-      })
-        .then((res) => (res.ok ? res.json() : null))
-        .then((data: { value?: unknown; message?: unknown } | null) => {
-          const val =
-            typeof data?.value === 'string'
-              ? data.value.trim()
-              : typeof data?.message === 'string'
-                ? data.message.trim()
-                : '';
-          if (val && /^\d+(?:\.\d+)?[kKmM]?$/.test(val)) {
-            renderStars(val);
-            try {
-              sessionStorage.setItem(CACHE_KEY, JSON.stringify({ label: val, ts: Date.now() }));
-            } catch {
-              // Ignore storage access errors
-            }
+      };
+      let fresh = false;
+      try {
+        const raw = sessionStorage.getItem(CACHE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw) as { label?: string; ts?: number };
+          if (
+            typeof parsed.label === 'string' &&
+            typeof parsed.ts === 'number' &&
+            Date.now() - parsed.ts < TTL_MS
+          ) {
+            renderStars(parsed.label);
+            fresh = true;
           }
+        }
+      } catch {
+        // Ignore storage access errors
+      }
+      if (!fresh) {
+        fetch('https://img.shields.io/github/stars/urzeye/ophel.json', {
+          headers: { Accept: 'application/json' },
+          signal,
         })
-        .catch(() => {});
+          .then((res) => (res.ok ? res.json() : null))
+          .then((data: { value?: unknown; message?: unknown } | null) => {
+            const val =
+              typeof data?.value === 'string'
+                ? data.value.trim()
+                : typeof data?.message === 'string'
+                  ? data.message.trim()
+                  : '';
+            if (val && /^\d+(?:\.\d+)?[kKmM]?$/.test(val)) {
+              renderStars(val);
+              try {
+                sessionStorage.setItem(CACHE_KEY, JSON.stringify({ label: val, ts: Date.now() }));
+              } catch {
+                // Ignore storage access errors
+              }
+            }
+          })
+          .catch(() => {});
+      }
     }
   }
+
+  document.addEventListener('astro:page-load', initNavbar);
 </script>

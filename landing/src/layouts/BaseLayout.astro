@@ -1,4 +1,5 @@
 ---
+import { ClientRouter } from 'astro:transitions';
 import '@fontsource-variable/inter';
 import '@fontsource-variable/jetbrains-mono';
 import '../styles/global.css';
@@ -11,6 +12,7 @@ interface Props {
   keywords?: string[];
   ogImage?: string;
   ogType?: 'website' | 'article';
+  publishedTime?: string;
   modifiedTime?: string;
   lang?: string;
   enPath?: string;
@@ -27,6 +29,7 @@ const {
   keywords,
   ogImage = '/og-image.png',
   ogType = 'website',
+  publishedTime,
   modifiedTime,
   lang = 'en',
   enPath,
@@ -54,39 +57,67 @@ const defaultZhPath = isZhPath ? pathname : `/zh${pathname === '/' ? '/' : pathn
 const enURL = new URL(enPath ?? defaultEnPath, Astro.site);
 const zhURL = new URL(zhPath ?? defaultZhPath, Astro.site);
 const isNoIndex = Boolean(robots && /\bnoindex\b/i.test(robots));
+const isZhLang = lang === 'zh-CN';
 
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'SoftwareApplication',
-  name: 'Ophel',
-  alternateName: 'Ophel Atlas',
-  applicationCategory: 'BrowserApplication',
-  applicationSubCategory: 'ProductivityApplication',
-  operatingSystem: 'Chrome, Edge, Firefox, Safari, Tampermonkey, ScriptCat',
-  softwareVersion: getLatestVersion() || '1.3.6',
-  url: 'https://ophel.app',
-  description:
-    'Transform AI conversations into readable, navigable, and reusable knowledge across major built-in AI platforms (including ChatGPT, Gemini, Claude, DeepSeek, Doubao/Dola) and extensible community Site Packs.',
-  screenshot: 'https://ophel.app/og-image.png',
-  offers: {
-    '@type': 'Offer',
-    price: '0',
-    priceCurrency: 'USD',
-  },
-  author: {
-    '@type': 'Organization',
-    name: 'Ophel',
-    url: 'https://ophel.app',
-  },
-  sameAs: [
-    'https://github.com/urzeye/ophel',
-    'https://chromewebstore.google.com/detail/ai-chat-organizer-outline/lpcohdfbomkgepfladogodgeoppclakd',
-    'https://microsoftedge.microsoft.com/addons/detail/ophel-atlas-ai-chat-navi/ffpenkdeifijngifjmbbpijfpdhlolga',
-    'https://addons.mozilla.org/firefox/addon/ophel-ai-chat-enhancer/',
-    'https://greasyfork.org/scripts/563646-ophel-ai-chat-page-enhancer',
-    SCRIPTCAT_URL,
-  ],
-};
+const sameAsUrls = [
+  'https://github.com/urzeye/ophel',
+  'https://chromewebstore.google.com/detail/ai-chat-organizer-outline/lpcohdfbomkgepfladogodgeoppclakd',
+  'https://microsoftedge.microsoft.com/addons/detail/ophel-atlas-ai-chat-navi/ffpenkdeifijngifjmbbpijfpdhlolga',
+  'https://addons.mozilla.org/firefox/addon/ophel-ai-chat-enhancer/',
+  'https://greasyfork.org/scripts/563646-ophel-ai-chat-page-enhancer',
+  SCRIPTCAT_URL,
+];
+
+const homeJsonLdSchemas: Record<string, unknown>[] = withJsonLd
+  ? [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'SoftwareApplication',
+        name: 'Ophel',
+        alternateName: 'Ophel Atlas',
+        applicationCategory: 'BrowserApplication',
+        applicationSubCategory: 'ProductivityApplication',
+        operatingSystem: 'Chrome, Edge, Firefox, Safari, Tampermonkey, ScriptCat',
+        softwareVersion: getLatestVersion() || '1.3.6',
+        inLanguage: isZhLang ? 'zh-CN' : 'en',
+        url: isZhLang ? 'https://ophel.app/zh/' : 'https://ophel.app/',
+        description: isZhLang
+          ? '把超长 AI 对话变成清晰、可导航、可复用的知识：实时大纲、对话文件夹、提示词库、全局搜索与多格式导出，支持主流内置 AI 平台与社区站点适配包。'
+          : 'Transform AI conversations into readable, navigable, and reusable knowledge across major built-in AI platforms (including ChatGPT, Gemini, Claude, DeepSeek, Doubao/Dola) and extensible community Site Packs.',
+        screenshot: 'https://ophel.app/og-image.png',
+        isAccessibleForFree: true,
+        license: 'https://www.gnu.org/licenses/gpl-3.0.html',
+        offers: {
+          '@type': 'Offer',
+          price: '0',
+          priceCurrency: 'USD',
+        },
+        author: {
+          '@type': 'Organization',
+          name: 'Ophel',
+          url: 'https://ophel.app/',
+        },
+        sameAs: sameAsUrls,
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'Organization',
+        name: 'Ophel',
+        alternateName: 'Ophel Atlas',
+        url: 'https://ophel.app/',
+        logo: 'https://ophel.app/logo.png',
+        sameAs: sameAsUrls,
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'WebSite',
+        name: isZhLang ? 'Ophel Atlas' : 'Ophel',
+        alternateName: isZhLang ? 'Ophel' : 'Ophel Atlas',
+        url: isZhLang ? 'https://ophel.app/zh/' : 'https://ophel.app/',
+        inLanguage: isZhLang ? 'zh-CN' : 'en',
+      },
+    ]
+  : [];
 ---
 
 <!doctype html>
@@ -98,23 +129,43 @@ const jsonLd = {
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0e0f11" media="(prefers-color-scheme: dark)" />
+    <ClientRouter />
 
     <script is:inline>
       (function () {
-        try {
-          var param = new URLSearchParams(window.location.search).get('theme');
-          var saved = localStorage.getItem('ophel-theme');
-          var theme =
-            param === 'dark' || param === 'light'
-              ? param
-              : saved === 'dark' || saved === 'light'
-                ? saved
-                : window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
-                  ? 'dark'
-                  : 'light';
-          document.documentElement.setAttribute('data-theme', theme);
-          document.documentElement.style.colorScheme = theme;
-        } catch (e) {}
+        function resolveTheme() {
+          try {
+            var param = new URLSearchParams(window.location.search).get('theme');
+            var saved = localStorage.getItem('ophel-theme');
+            if (param === 'dark' || param === 'light') return param;
+            if (saved === 'dark' || saved === 'light') return saved;
+            if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+              return 'dark';
+            }
+          } catch (e) {}
+          return 'light';
+        }
+        function applyRootState(docEl) {
+          var theme = resolveTheme();
+          docEl.setAttribute('data-theme', theme);
+          docEl.style.colorScheme = theme;
+          try {
+            var w = localStorage.getItem('ophel-docs-content-width');
+            docEl.setAttribute(
+              'data-docs-width',
+              w === 'standard' || w === 'wide' || w === 'full' ? w : 'standard',
+            );
+          } catch (e) {}
+        }
+        applyRootState(document.documentElement);
+        if (!window.__ophelRootSwapBound) {
+          window.__ophelRootSwapBound = true;
+          document.addEventListener('astro:before-swap', function (ev) {
+            if (ev && ev.newDocument && ev.newDocument.documentElement) {
+              applyRootState(ev.newDocument.documentElement);
+            }
+          });
+        }
       })();
     </script>
 
@@ -147,6 +198,11 @@ const jsonLd = {
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     {
+      ogType === 'article' && publishedTime && (
+        <meta property="article:published_time" content={publishedTime} />
+      )
+    }
+    {
       ogType === 'article' && modifiedTime && (
         <meta property="article:modified_time" content={modifiedTime} />
       )
@@ -176,7 +232,14 @@ const jsonLd = {
     <link rel="icon" href="/favicon.ico" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 
-    {withJsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    {
+      homeJsonLdSchemas.map((schema) => (
+        <script
+          type="application/ld+json"
+          set:html={JSON.stringify(schema).replace(/</g, '\\u003c')}
+        />
+      ))
+    }
     {
       extraJsonLdItems.map((schema) => (
         <script

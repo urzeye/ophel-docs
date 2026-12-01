@@ -52,14 +52,16 @@ function ReviewCard({
             className="reviews-avatar"
             onError={() => setAvatarError(true)}
             loading="lazy"
+            decoding="async"
+            referrerPolicy="no-referrer"
           />
         )}
         <div className="reviews-meta">
           <span className="reviews-name">{review.name}</span>
           <span className="reviews-stars" aria-label={starLabel}>
-            {[0, 1, 2, 3, 4].map((n) => (
-              <Star key={n} className="h-3 w-3 fill-current" aria-hidden="true" />
-            ))}
+            <svg className="h-3 w-[68px] shrink-0" viewBox="0 0 68 12" aria-hidden="true">
+              <use href="#ophel-review-5stars" />
+            </svg>
           </span>
         </div>
       </figcaption>
@@ -76,30 +78,36 @@ interface MarqueeRowProps {
   direction: 'left' | 'right';
   duration: number;
   paused: boolean;
+  hydrated: boolean;
   starLabel: string;
 }
 
-function MarqueeRow({ items, direction, duration, paused, starLabel }: MarqueeRowProps) {
+function MarqueeRow({ items, direction, duration, paused, hydrated, starLabel }: MarqueeRowProps) {
   return (
     <div className="reviews-row-outer">
       <div
-        className={`reviews-track reviews-track-${direction}`}
-        style={{
-          animationDuration: `${duration}s`,
-          animationPlayState: paused ? 'paused' : 'running',
-        }}
+        className={`reviews-track${hydrated ? ` reviews-track-${direction}` : ''}`}
+        style={
+          hydrated
+            ? {
+                animationDuration: `${duration}s`,
+                animationPlayState: paused ? 'paused' : 'running',
+              }
+            : undefined
+        }
       >
         {items.map((review) => (
           <ReviewCard key={review.id} review={review} starLabel={starLabel} />
         ))}
-        {items.map((review) => (
-          <ReviewCard
-            key={`${review.id}-clone`}
-            review={review}
-            starLabel={starLabel}
-            isClone={true}
-          />
-        ))}
+        {hydrated &&
+          items.map((review) => (
+            <ReviewCard
+              key={`${review.id}-clone`}
+              review={review}
+              starLabel={starLabel}
+              isClone={true}
+            />
+          ))}
       </div>
     </div>
   );
@@ -135,8 +143,13 @@ export function ReviewsMarquee({ title, subtitle, locale = 'en' }: ReviewsMarque
   const copy = TRUST_COPY[locale];
 
   const sectionRef = useRef<HTMLElement | null>(null);
+  const [isHydrated, setIsHydrated] = useState(false);
   const [isOffscreen, setIsOffscreen] = useState(false);
   const [userPaused, setUserPaused] = useState(false);
+
+  useEffect(() => {
+    setIsHydrated(true);
+  }, []);
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -228,6 +241,36 @@ export function ReviewsMarquee({ title, subtitle, locale = 'en' }: ReviewsMarque
         </div>
       </div>
 
+      {/* Shared 5-star SVG symbol defined once instead of repeating 850+ inline Star paths */}
+      <svg
+        aria-hidden="true"
+        focusable="false"
+        style={{
+          position: 'absolute',
+          width: 0,
+          height: 0,
+          overflow: 'hidden',
+          pointerEvents: 'none',
+        }}
+      >
+        <defs>
+          <symbol id="ophel-review-5stars" viewBox="0 0 68 12">
+            {[0, 14, 28, 42, 56].map((x) => (
+              <g key={x} transform={`translate(${x} 0) scale(0.5)`}>
+                <path
+                  fill="currentColor"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"
+                />
+              </g>
+            ))}
+          </symbol>
+        </defs>
+      </svg>
+
       {/* Preserves full dual-row marquee and all Chrome Web Store review entries */}
       <div className="reviews-marquee-wrapper">
         <MarqueeRow
@@ -235,6 +278,7 @@ export function ReviewsMarquee({ title, subtitle, locale = 'en' }: ReviewsMarque
           direction="left"
           duration={210}
           paused={isPaused}
+          hydrated={isHydrated}
           starLabel={copy.starLabel}
         />
         <MarqueeRow
@@ -242,6 +286,7 @@ export function ReviewsMarquee({ title, subtitle, locale = 'en' }: ReviewsMarque
           direction="right"
           duration={240}
           paused={isPaused}
+          hydrated={isHydrated}
           starLabel={copy.starLabel}
         />
       </div>
