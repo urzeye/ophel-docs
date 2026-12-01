@@ -2,8 +2,12 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Check, ChevronRight, Copy, Download } from 'lucide-react';
 import { CHROME_STORE_URL, EDGE_STORE_URL, FIREFOX_STORE_URL } from '../i18n';
 import { getAllSupportedSites } from '../lib/supported-platforms';
+import {
+  createRadialStageTransition,
+  type RadialStageTransitionController,
+} from '../lib/radial-stage-transition';
 import type { SiteTheme } from '../lib/theme';
-import { WorkspaceWindow, type WorkspaceTab } from './WorkspaceWindow';
+import { WorkspaceWindow } from './WorkspaceWindow';
 
 interface BrowserCta {
   label: string;
@@ -103,16 +107,6 @@ const COPY = {
   },
 } as const;
 
-interface HeroRadialTransition {
-  id: number;
-  baseTheme: SiteTheme;
-  overlayTheme: SiteTheme;
-  direction: 'expand' | 'shrink';
-  x: number;
-  y: number;
-  maxRadius: number;
-}
-
 function getDocumentSiteTheme(): SiteTheme {
   if (typeof document === 'undefined') return 'light';
   return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
@@ -140,13 +134,14 @@ export function Hero({
   // Sandboxed Hero workbench theme: follows global site theme by default (forcedTheme="auto"),
   // while clicking the panel moon icon toggles ONLY this demo window via a local radial sweep.
   const [heroThemeOverride, setHeroThemeOverride] = useState<SiteTheme | null>(null);
-  const [heroTab, setHeroTab] = useState<WorkspaceTab>('outline');
-  const [heroTransition, setHeroTransition] = useState<HeroRadialTransition | null>(null);
   const heroStageRef = useRef<HTMLDivElement | null>(null);
   const heroBaseRef = useRef<HTMLDivElement | null>(null);
-  const heroOverlayRef = useRef<HTMLDivElement | null>(null);
-  const heroAnimRef = useRef<Animation | null>(null);
-  const heroSeqRef = useRef(0);
+  const heroSnapshotRef = useRef<HTMLDivElement | null>(null);
+  const heroTransitionCtrlRef = useRef<RadialStageTransitionController | null>(null);
+
+  if (!heroTransitionCtrlRef.current) {
+    heroTransitionCtrlRef.current = createRadialStageTransition();
+  }
 
   useEffect(() => {
     setIsMobile(isMobileDevice());
@@ -162,19 +157,18 @@ export function Hero({
     }
   }, [browserCtas]);
 
+  useEffect(() => {
+    return () => {
+      heroTransitionCtrlRef.current?.cancel();
+    };
+  }, []);
+
   // When the global Navbar toggle changes ophel.app's theme, clear any local Hero override so Hero stays in sync.
   useEffect(() => {
     const onGlobalThemeChange = () => {
-      if (heroAnimRef.current) {
-        try {
-          heroAnimRef.current.cancel();
-        } catch {
-          // Ignore
-        }
-        heroAnimRef.current = null;
-      }
-      setHeroTransition(null);
-      setHeroThemeOverride(null);
+      heroTransitionCtrlRef.current?.commitInstant(heroBaseRef.current, () => {
+        setHeroThemeOverride(null);
+      });
     };
     window.addEventListener('ophel-theme-change', onGlobalThemeChange);
     return () => window.removeEventListener('ophel-theme-change', onGlobalThemeChange);
@@ -189,9 +183,12 @@ export function Hero({
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const stage = heroStageRef.current;
-    if (!stage || prefersReduced) {
-      setHeroTransition(null);
-      setHeroThemeOverride(next);
+    const baseEl = heroBaseRef.current;
+    const snapshotEl = heroSnapshotRef.current;
+    if (!stage || !baseEl || !snapshotEl || prefersReduced) {
+      heroTransitionCtrlRef.current?.commitInstant(baseEl, () => {
+        setHeroThemeOverride(next);
+      });
       return;
     }
 
@@ -201,77 +198,19 @@ export function Hero({
     const cy = Math.max(0, Math.min(rect.height, oRect.top + oRect.height / 2 - rect.top));
     const maxRadius = Math.hypot(Math.max(cx, rect.width - cx), Math.max(cy, rect.height - cy));
     const isShrinking = current === 'dark' && next === 'light';
-    const seq = ++heroSeqRef.current;
 
-    if (heroAnimRef.current) {
-      try {
-        heroAnimRef.current.cancel();
-      } catch {
-        // Ignore
-      }
-      heroAnimRef.current = null;
-    }
-
-    setHeroTransition({
-      id: seq,
-      baseTheme: isShrinking ? next : current,
-      overlayTheme: isShrinking ? current : next,
+    heroTransitionCtrlRef.current?.run({
+      baseEl,
+      snapshotEl,
       direction: isShrinking ? 'shrink' : 'expand',
       x: cx,
       y: cy,
       maxRadius,
+      durationMs: 420,
+      oldTheme: current,
+      commitNextTheme: () => setHeroThemeOverride(next),
     });
-    setHeroThemeOverride(next);
   };
-
-  useEffect(() => {
-    if (!heroTransition) return;
-    const el = heroOverlayRef.current;
-    if (!el) return;
-
-    // Mirror scroll positions from live workbench so circular sweep matches user's exact view
-    const baseEl = heroBaseRef.current;
-    if (baseEl) {
-      for (const testId of ['chat-scroll-pane', 'outline-scroll-pane']) {
-        const src = baseEl.querySelector(`[data-testid="${testId}"]`);
-        const dst = el.querySelector(`[data-testid="${testId}"]`);
-        if (src && dst) dst.scrollTop = src.scrollTop;
-      }
-    }
-
-    const collapsed = `circle(0px at ${heroTransition.x}px ${heroTransition.y}px)`;
-    const expanded = `circle(${heroTransition.maxRadius}px at ${heroTransition.x}px ${heroTransition.y}px)`;
-    const keyframes =
-      heroTransition.direction === 'shrink' ? [expanded, collapsed] : [collapsed, expanded];
-
-    const anim = el.animate(
-      { clipPath: keyframes },
-      {
-        duration: 420,
-        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-        fill: 'forwards',
-      },
-    );
-    heroAnimRef.current = anim;
-
-    const currentId = heroTransition.id;
-    anim.finished
-      .catch(() => {})
-      .finally(() => {
-        if (heroSeqRef.current === currentId) {
-          setHeroTransition(null);
-          heroAnimRef.current = null;
-        }
-      });
-
-    return () => {
-      try {
-        anim.cancel();
-      } catch {
-        // Ignore
-      }
-    };
-  }, [heroTransition]);
 
   const ui = COPY[locale];
   const allSites = getAllSupportedSites(locale);
@@ -437,35 +376,19 @@ export function Hero({
           <div ref={heroBaseRef} className="relative z-0 isolate">
             <WorkspaceWindow
               locale={locale}
-              forcedTheme={
-                heroTransition ? heroTransition.baseTheme : (heroThemeOverride ?? 'auto')
-              }
+              forcedTheme={heroThemeOverride ?? 'auto'}
               interactive={true}
-              onActiveTabChange={setHeroTab}
               onHeaderThemeToggle={handleHeroPanelThemeToggle}
             />
           </div>
 
-          {heroTransition && (
-            <div
-              ref={heroOverlayRef}
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 z-10 isolate"
-              style={{
-                clipPath:
-                  heroTransition.direction === 'shrink'
-                    ? `circle(${heroTransition.maxRadius}px at ${heroTransition.x}px ${heroTransition.y}px)`
-                    : `circle(0px at ${heroTransition.x}px ${heroTransition.y}px)`,
-              }}
-            >
-              <WorkspaceWindow
-                locale={locale}
-                forcedTheme={heroTransition.overlayTheme}
-                defaultTab={heroTab}
-                interactive={false}
-              />
-            </div>
-          )}
+          <div
+            ref={heroSnapshotRef}
+            aria-hidden="true"
+            inert
+            className="pointer-events-none absolute inset-0 isolate"
+            style={{ display: 'none' }}
+          />
         </div>
 
         {/* Quiet slow scrolling platform marquee across all supported sites */}
