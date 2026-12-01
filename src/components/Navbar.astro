@@ -8,9 +8,21 @@ interface Props {
   langSwitchHref?: string;
 }
 
-const { t, homeHref = '/', langSwitchHref = t.langSwitchHref } = Astro.props;
+const { t, homeHref = '/', langSwitchHref } = Astro.props;
 const initialStarLabel = (await getGitHubStarLabel()) ?? '';
-const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const rawPathname = Astro.url.pathname;
+const currentPath = rawPathname.replace(/\/+$/, '') || '/';
+const isZh = homeHref.startsWith('/zh');
+
+const resolvedLangSwitchHref =
+  langSwitchHref ??
+  (isZh
+    ? rawPathname === '/zh' || rawPathname === '/zh/'
+      ? '/'
+      : rawPathname.replace(/^\/zh(?=\/|$)/, '') || '/'
+    : rawPathname === '/'
+      ? '/zh/'
+      : `/zh${rawPathname}`);
 
 const navLinks = [
   { label: t.platforms, href: homeHref + '#platforms', external: false },
@@ -36,7 +48,6 @@ const isLinkActive = (href: string) => {
   return currentPath === normalized;
 };
 
-const isZh = homeHref.startsWith('/zh');
 const themeToggleLabel = isZh ? '切换浅色或深色主题' : 'Toggle light or dark theme';
 ---
 
@@ -104,7 +115,9 @@ const themeToggleLabel = isZh ? '切换浅色或深色主题' : 'Toggle light or
 
       <div class="flex items-center gap-1 sm:gap-2">
         <a
-          href={langSwitchHref}
+          id="ophel-lang-switch"
+          href={resolvedLangSwitchHref}
+          data-base-href={resolvedLangSwitchHref}
           class="inline-flex h-9 items-center whitespace-nowrap rounded-[8px] px-2 text-[14.5px] font-[450] text-[color:var(--muted)] transition-colors hover:bg-[color:var(--wash)] hover:text-[color:var(--title)] sm:px-2.5"
           aria-label={t.langSwitchAriaLabel}
         >
@@ -271,6 +284,23 @@ const themeToggleLabel = isZh ? '切换浅色或深色主题' : 'Toggle light or
       },
       { signal },
     );
+
+    const langLink = document.getElementById('ophel-lang-switch') as HTMLAnchorElement | null;
+    if (langLink) {
+      const baseHref = langLink.dataset.baseHref || langLink.getAttribute('href') || '/';
+      const syncLangHref = () => {
+        const nextSearch = !baseHref.includes('?') ? window.location.search : '';
+        const nextHash = !baseHref.includes('#') ? window.location.hash : '';
+        langLink.setAttribute('href', `${baseHref}${nextSearch}${nextHash}`);
+      };
+      syncLangHref();
+      window.addEventListener('hashchange', syncLangHref, { signal });
+      window.addEventListener('popstate', syncLangHref, { signal });
+      langLink.addEventListener('pointerenter', syncLangHref, { signal });
+      langLink.addEventListener('pointerdown', syncLangHref, { signal });
+      langLink.addEventListener('focus', syncLangHref, { signal });
+      langLink.addEventListener('click', syncLangHref, { signal });
+    }
 
     // Live dynamic GitHub stars via CDN-cached Shields JSON (zero GitHub 403 rate limits)
     const starsEl = document.getElementById('ophel-github-stars');

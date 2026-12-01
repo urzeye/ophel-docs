@@ -19,7 +19,7 @@ const breadcrumbJsonLd = buildBreadcrumbJsonLd('en', [
   zhPath="/zh/privacy/"
   extraJsonLd={breadcrumbJsonLd}
 >
-  <Navbar t={t.nav} />
+  <Navbar t={t.nav} langSwitchHref="/zh/privacy/" />
   <main id="main-content" class="prose-page">
     <div class="prose-inner">
       <h1>{p.h1}</h1>
@@ -135,16 +135,23 @@ const breadcrumbJsonLd = buildBreadcrumbJsonLd('en', [
     font-size: 0.85em;
     padding: 2px 6px;
     border-radius: 5px;
-    background: var(--surface-tint);
-    color: var(--accent-strong);
+    background: var(--bg-soft);
+    color: var(--title);
+    box-shadow: inset 0 0 0 0.5px var(--line-strong);
     font-family: var(--font-mono);
-    font-weight: 600;
+    font-weight: 500;
   }
 
   a {
-    color: var(--accent-strong);
-    font-weight: 600;
+    color: var(--title);
+    font-weight: 500;
     text-decoration: underline;
+    text-decoration-color: var(--line-strong);
     text-underline-offset: 3px;
+    transition: text-decoration-color 140ms var(--ease);
+  }
+
+  a:hover {
+    text-decoration-color: currentColor;
   }
 </style>

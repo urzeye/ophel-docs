@@ -319,7 +319,7 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
                 <span className="inline-flex items-center gap-2 text-[12.5px] font-medium text-[color:var(--muted)]">
                   <span
                     className={`h-2 w-2 rounded-full ${
-                      isPlaying ? 'bg-[color:var(--accent)]' : 'bg-[color:var(--faint)]'
+                      isPlaying ? 'bg-[color:var(--accent-vivid)]' : 'bg-[color:var(--faint)]'
                     }`}
                     aria-hidden="true"
                   />
@@ -433,7 +433,7 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
                     >
                       <div className="h-1 w-full overflow-hidden rounded-full bg-[color:var(--line)]">
                         <div
-                          className="h-full rounded-full bg-[color:var(--accent)] transition-[width] duration-150"
+                          className="h-full rounded-full bg-[color:var(--accent-vivid)] transition-[width] duration-150"
                           style={{ width: `${pct}%` }}
                         />
                       </div>
@@ -470,7 +470,7 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
                     <span
                       className={`mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] ${
                         selected
-                          ? 'bg-[color:var(--accent-tint)] text-[color:var(--accent)]'
+                          ? 'bg-[color:var(--solid)] text-[color:var(--on-solid)]'
                           : 'bg-[color:var(--chip)] text-[color:var(--muted)]'
                       }`}
                       aria-hidden="true"
@@ -516,7 +516,7 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
               <ul className="space-y-3 text-[14.5px] text-[color:var(--muted)]">
                 {ui.searchBullets.map((bullet) => (
                   <li key={bullet} className="flex items-start gap-2.5">
-                    <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[color:var(--accent-tint)] text-[color:var(--accent)]">
+                    <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[color:var(--chip)] text-[color:var(--title)]">
                       <Check className="h-3 w-3" aria-hidden="true" />
                     </span>
                     <span>{bullet}</span>

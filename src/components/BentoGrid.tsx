@@ -39,7 +39,7 @@ const COPY = {
             title: '全球多活容灾演练清单',
             folder: '架构',
             tag: 'P0',
-            color: 'var(--tag-teal)',
+            color: 'var(--accent-vivid)',
             time: '刚刚',
           },
           {
@@ -53,7 +53,7 @@ const COPY = {
             title: '产品发布说明中英文润色',
             folder: '文档',
             tag: '待审',
-            color: 'var(--tag-amber)',
+            color: 'var(--tag-violet)',
             time: '昨天',
           },
         ],
@@ -108,7 +108,7 @@ const COPY = {
             title: 'Multi-region failover game-day list',
             folder: 'Infra',
             tag: 'P0',
-            color: 'var(--tag-teal)',
+            color: 'var(--accent-vivid)',
             time: 'Now',
           },
           {
@@ -122,7 +122,7 @@ const COPY = {
             title: 'Bilingual release notes polish',
             folder: 'Docs',
             tag: 'Review',
-            color: 'var(--tag-amber)',
+            color: 'var(--tag-violet)',
             time: 'Yesterday',
           },
         ],
@@ -174,7 +174,7 @@ export function BentoGrid({ locale = 'en' }: BentoGridProps) {
           <article className="k-panel-card flex flex-col justify-between lg:col-span-2">
             <div className="k-panel-visual flex-1 p-5">
               <div className="flex items-center gap-1.5 text-[12.5px] font-medium text-[color:var(--title)]">
-                <FileImage className="h-3.5 w-3.5 text-[color:var(--accent)]" aria-hidden="true" />
+                <FileImage className="h-3.5 w-3.5 text-[color:var(--muted)]" aria-hidden="true" />
                 <span>{c.export.previewTitle}</span>
               </div>
               <div className="mt-3 space-y-1.5 text-[12.5px] leading-relaxed text-[color:var(--muted)]">
@@ -183,7 +183,7 @@ export function BentoGrid({ locale = 'en' }: BentoGridProps) {
               </div>
               <div className="mt-4 flex items-center justify-between border-t border-[color:var(--line)] pt-3 font-mono text-[12px] text-[color:var(--faint)]">
                 <span>{c.export.watermark}</span>
-                <span className="text-[color:var(--accent)]">PNG · MD · ZIP</span>
+                <span className="text-[color:var(--muted)]">PNG · MD · ZIP</span>
               </div>
             </div>
 
@@ -204,7 +204,7 @@ export function BentoGrid({ locale = 'en' }: BentoGridProps) {
                 <div className="flex items-center gap-2">
                   <span className="inline-flex items-center gap-1.5 rounded-[6px] bg-[color:var(--card)] px-2.5 py-1 text-[12px] font-medium text-[color:var(--title)]">
                     <FolderKanban
-                      className="h-3.5 w-3.5 text-[color:var(--accent)]"
+                      className="h-3.5 w-3.5 text-[color:var(--muted)]"
                       aria-hidden="true"
                     />
                     <span>{c.folders.wsTeam}</span>
@@ -260,7 +260,7 @@ export function BentoGrid({ locale = 'en' }: BentoGridProps) {
             <div className="k-panel-visual flex-1 p-5">
               <div className="flex items-center justify-between text-[13px] font-medium text-[color:var(--title)]">
                 <span className="inline-flex items-center gap-1.5">
-                  <Sparkles className="h-3.5 w-3.5 text-[color:var(--accent)]" aria-hidden="true" />
+                  <Sparkles className="h-3.5 w-3.5 text-[color:var(--muted)]" aria-hidden="true" />
                   <span>{c.prompts.templateName}</span>
                 </span>
                 <span className="font-mono text-[12px] text-[color:var(--faint)]">
@@ -279,10 +279,7 @@ export function BentoGrid({ locale = 'en' }: BentoGridProps) {
 
               <div className="mt-4 space-y-2 border-t border-[color:var(--line)] pt-3 text-[12.5px]">
                 <div className="flex items-center gap-2 text-[color:var(--muted)]">
-                  <CheckCircle2
-                    className="h-3.5 w-3.5 text-[color:var(--accent)]"
-                    aria-hidden="true"
-                  />
+                  <CheckCircle2 className="h-3.5 w-3.5 text-[color:var(--ok)]" aria-hidden="true" />
                   <span>{c.prompts.stepDone}</span>
                 </div>
                 <div className="flex items-center gap-2 text-[color:var(--faint)]">
@@ -307,10 +304,10 @@ export function BentoGrid({ locale = 'en' }: BentoGridProps) {
             <div className="k-panel-visual flex-1 space-y-2.5 p-5">
               <div className="flex items-center justify-between rounded-[8px] bg-[color:var(--card)] px-3 py-2 text-[12.5px]">
                 <span className="inline-flex items-center gap-1.5 font-medium text-[color:var(--title)]">
-                  <Lock className="h-3.5 w-3.5 text-[color:var(--accent)]" aria-hidden="true" />
+                  <Lock className="h-3.5 w-3.5 text-[color:var(--muted)]" aria-hidden="true" />
                   <span>{c.focus.lockLabel}</span>
                 </span>
-                <span className="font-mono text-[12px] text-[color:var(--accent)]">
+                <span className="font-mono text-[12px] text-[color:var(--muted)]">
                   {c.focus.lockOn}
                 </span>
               </div>
@@ -320,8 +317,11 @@ export function BentoGrid({ locale = 'en' }: BentoGridProps) {
                 <span className="truncate">{c.focus.tabRunning}</span>
               </div>
 
-              <div className="flex items-center gap-2 rounded-[8px] bg-[color:var(--accent-tint)] px-3 py-2 text-[12.5px] font-medium text-[color:var(--accent)]">
-                <BellRing className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <div className="flex items-center gap-2 rounded-[8px] bg-[color:var(--card)] px-3 py-2 text-[12.5px] font-medium text-[color:var(--title)] [box-shadow:inset_0_0_0_0.5px_var(--line)]">
+                <BellRing
+                  className="h-3.5 w-3.5 shrink-0 text-[color:var(--accent-vivid)]"
+                  aria-hidden="true"
+                />
                 <span className="truncate">{c.focus.tabDone}</span>
               </div>
             </div>
@@ -346,7 +346,7 @@ export function BentoGrid({ locale = 'en' }: BentoGridProps) {
                 >
                   <span className="inline-flex items-center gap-2 font-medium text-[color:var(--title)]">
                     <ShieldCheck
-                      className="h-3.5 w-3.5 shrink-0 text-[color:var(--accent)]"
+                      className="h-3.5 w-3.5 shrink-0 text-[color:var(--ok)]"
                       aria-hidden="true"
                     />
                     <span>{row.name}</span>

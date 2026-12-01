@@ -1,11 +1,17 @@
 ---
 name: Ophel Atlas Landing
-description: Calm, neutral desktop-instrument landing and subpage system with dual light/dark themes and a single restrained teal accent.
+description: Calm, neutral desktop-instrument landing and subpage system with dual light/dark themes, monochrome chrome, a single restrained burnt-orange accent, and a dedicated warm-rose sponsor token.
 colors:
-  accent-teal: '#0b6e69'
-  accent-teal-strong: '#085955'
-  accent-teal-dark: '#2dd4bf'
-  accent-teal-dark-strong: '#5eead4'
+  accent-orange: '#c2410c'
+  accent-orange-strong: '#9a3412'
+  accent-orange-vivid: '#f2581b'
+  accent-orange-dark: '#ff8c5a'
+  accent-orange-dark-strong: '#ffb08a'
+  accent-orange-dark-vivid: '#ff6728'
+  love-rose-light: '#be123c'
+  love-rose-dark: '#fb7185'
+  info-blue-light: '#2563eb'
+  info-blue-dark: '#60a5fa'
   solid-light: '#18181b'
   solid-dark: '#f4f4f5'
   canvas-light: '#ffffff'
@@ -148,35 +154,38 @@ Every surface rejects warm ambient aura washes, multi-color gradient headers, ey
 **Key Characteristics:**
 
 - Pure white (`#ffffff`) and deep charcoal (`#0e0f11`) dual themes toggled seamlessly with a `380ms` circular View Transitions reveal matching the extension's own theme switch.
-- Single restrained deep teal accent reserved strictly for active navigation markers, focus rings, latest release indicators, and interactive highlights.
+- Single restrained flame-orange accent (`#f2581b` graphic / `#c2410c` text in light mode; `#ff6728` graphic / `#ff8c5a` text in dark mode — 100% aligned with `/thanks/`) reserved strictly for search match highlights, focus rings, latest timeline dot, and sparse focal markers—keeping navigation, tabs, filters, and inline text links calm monochrome with subtle underlines.
+- Dedicated warm-rose emotion token (`#be123c` light / `#fb7185` dark) scoped exclusively to Sponsor Angel Support (`special love`) recognition.
 - Integrated single-level split panels with flat soft-surface visual bands rather than nested cards inside cards.
 - High-sharpness live interactive HTML/CSS product demonstrations paired with clean lazy-loaded video playback and consistent `.k-agent-card` platform directories across pages.
 
 ## Colors
 
-The palette commits to ultra-clean neutral grays anchored by a single calm teal accent, with restrained semantic tones used strictly for functional indicators.
+The palette commits to ultra-clean neutral grays anchored by a single restrained burnt-orange accent, with strict role separation across monochrome UI chrome, dedicated warm-rose sponsor appreciation, and collision-free semantic status tokens.
 
 ### Primary
 
-- **Deep Instrument Teal** (`accent-teal` / `accent-teal-strong`): Active outline rows, selected filter highlights, focus rings, latest changelog dot, recommended badges, and status links in light mode.
-- **Luminous Instrument Teal** (`accent-teal-dark` / `accent-teal-dark-strong`): High-contrast dark-mode counterpart for active states, links, and highlights.
+- **Flame Orange (Light)** (`accent-orange-vivid` `#f2581b` for dots, progress bars, and icons; `accent-orange` `#c2410c` / `accent-orange-strong` `#9a3412` for search match `<mark>` hits and small badges at ≥5.18:1 on white): Harmonized 1:1 with `/thanks/`.
+- **Flame Orange (Dark)** (`accent-orange-dark-vivid` `#ff6728` for graphic anchors; `accent-orange-dark` `#ff8c5a` / `accent-orange-dark-strong` `#ffb08a` for search match hits and badges at ≥8.0:1 on `#0e0f11`).
 
 ### Neutral
 
 - **Pure White Canvas** (`canvas-light`) & **Deep Charcoal Canvas** (`canvas-dark`): Primary page ground for light and dark modes.
-- **Quiet Soft Surface & Subtle Card** (`surface-soft-light`, `card-subtle-light`, `rim-light` / dark counterparts): Flat secondary sections, integrated Bento preview bands, notice callouts, and secondary channel cards.
+- **Quiet Soft Surface & Subtle Card** (`surface-soft-light`, `card-subtle-light`, `rim-light` / dark counterparts): Flat secondary sections, monochrome active sidebar/TOC/filter states, integrated Bento preview bands, notice callouts, and secondary channel cards.
 - **Solid Action Ink** (`solid-light`, `solid-dark`): Primary CTA button fills with inverted text (`--on-solid`).
 - **Carbon Title & Neutral Text Hierarchy** (`title-light`, `ink-light`, `muted-light`, `faint-light` / dark counterparts): Calibrated for ≥4.5:1 WCAG AA contrast across white and soft-gray surfaces.
 
 ### Semantic Accents
 
-- **Warm Amber** (`amber-light` / `amber-dark`): Authentic 5-star review icons, changelog Bug Fixes wrench icon & warning callouts, and experimental macOS Safari badges.
-- **Calibrated Violet & Blue** (`tag-violet-*`, `tag-blue-*`): Changelog Improvements sparkles icon and subtle interactive tags.
-- **Status Green & Danger Red** (`status-ok-*`, `danger-*`): Success indicators and breaking-change warning icons.
+- **Warm Rose** (`love-rose-light` `#be123c` / `love-rose-dark` `#fb7185`): Scoped strictly to `/sponsor/` featured Angel Support (`special love`) recognition—never mixed with links or warnings.
+- **Slate Info Blue** (`info-blue-light` `#2563eb` / `info-blue-dark` `#60a5fa`): Documentation `<Note>` callouts, changelog info notices, and changelog Bug Fixes wrench icon (decoupled from warm orange and amber).
+- **Warm Amber** (`amber-light` / `amber-dark`): Authentic 5-star review icons, documentation `<Warning>` callouts, and experimental macOS Safari badges.
+- **Calibrated Violet** (`tag-violet-*`): Changelog Improvements sparkles icon and subtle tags.
+- **Status Green & Danger Red** (`status-ok-*`, `danger-*`): Success indicators (copied confirmations, verified badges, `<Tip>` callouts) and breaking-change warning icons.
 
 ### Named Rules
 
-**The One-Accent Restraint Rule.** Teal appears only on interactive focus, active selection, and small functional indicators—never as full-bleed backgrounds, headline gradients, or decorative ambient blobs.
+**The Role-Separated Restraint Rule.** Over 95% of every viewport remains calm neutral monochrome—including inline text links (`--title` with `--line-strong` underline), docs sidebar active rows, TOC indicators, tabs, filter chips, section numbers, and secondary links. Flame orange appears only on search `<mark>` hits, focus rings, and sparse focal markers; warm rose appears only on Sponsor Angel Support.
 
 **The AA Neutral Floor Rule.** Secondary and faint metadata text never drop below `#5e5e68` on light surfaces or `#92929d` on dark surfaces, keeping all functional copy at ≥4.5:1 contrast.
 
@@ -278,7 +287,7 @@ Controls reject full-pill `999px` capsules in favor of crisp architectural recta
 
 ### Do:
 
-- **Do** keep ≥95% of each viewport neutral (`#ffffff` / `#f7f7f8` or `#0e0f11` / `#15171a`) and reserve teal for active interactive affordances.
+- **Do** keep ≥95% of each viewport neutral (`#ffffff` / `#f7f7f8` or `#0e0f11` / `#15171a`), use monochrome selection and underlined neutral text links, reserve flame orange for sparse focal markers and search match highlights, and scope warm rose strictly to Sponsor Angel Support.
 - **Do** separate preview graphics from card copy with flat tonal bands and `0.5px` dividers (`.k-panel-card`).
 - **Do** maintain full light/dark theme parity, apply `.icon-invert-on-dark` only to true alpha-transparent monochrome black icons, and keep all functional text ≥`12px` with ≥4.5:1 contrast.
 - **Do** preserve all real Chrome Web Store reviews in `ReviewsMarquee`, `#safari`/`#userscript` anchors on `/download/`, and the hidden `.footer-tooltivity-link` anchor in `Footer.astro`.

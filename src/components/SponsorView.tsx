@@ -715,8 +715,8 @@ export function SponsorView({ locale, featured, regular, totalCount }: SponsorVi
             >
               {copiedSite ? (
                 <>
-                  <Check size={13.5} strokeWidth={2.2} className="text-[color:var(--accent)]" />
-                  <span className="text-[color:var(--accent)]">
+                  <Check size={13.5} strokeWidth={2.2} className="text-[color:var(--ok)]" />
+                  <span className="text-[color:var(--ok)]">
                     {isZh ? '已复制链接' : 'Link copied'}
                   </span>
                 </>

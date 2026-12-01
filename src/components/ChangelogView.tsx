@@ -206,7 +206,7 @@ function SectionIcon({ category }: { category: ChangelogCategory }) {
       return (
         <svg
           viewBox="0 0 1024 1024"
-          className="h-3.5 w-3.5 shrink-0 text-[color:var(--accent)]"
+          className="h-3.5 w-3.5 shrink-0 text-[color:var(--accent-vivid)]"
           aria-hidden="true"
         >
           <use href="#cl-icon-added" />
@@ -226,7 +226,7 @@ function SectionIcon({ category }: { category: ChangelogCategory }) {
       return (
         <svg
           viewBox="0 0 1024 1024"
-          className="h-3.5 w-3.5 shrink-0 text-[color:var(--tag-amber)]"
+          className="h-3.5 w-3.5 shrink-0 text-[color:var(--tag-blue)]"
           aria-hidden="true"
         >
           <use href="#cl-icon-fixed" />
@@ -762,7 +762,7 @@ export function ChangelogView({
             <button
               type="button"
               onClick={resetAllFilters}
-              className="mt-6 cursor-pointer text-[13.5px] font-medium text-[color:var(--accent)] underline underline-offset-4 hover:text-[color:var(--accent-strong)]"
+              className="mt-6 cursor-pointer text-[13.5px] font-medium text-[color:var(--title)] underline decoration-[color:var(--line-strong)] underline-offset-4 transition-colors hover:decoration-current"
             >
               {ui.resetFilters}
             </button>
@@ -798,7 +798,7 @@ export function ChangelogView({
                       {isCopied ? (
                         <>
                           <Check
-                            className="h-3.5 w-3.5 shrink-0 text-[color:var(--accent)]"
+                            className="h-3.5 w-3.5 shrink-0 text-[color:var(--ok)]"
                             aria-hidden="true"
                           />
                           <span className="cl-copy-pill">{ui.copiedAnchor}</span>
@@ -865,7 +865,7 @@ export function ChangelogView({
                         {isCopied && (
                           <>
                             <Check
-                              className="h-3.5 w-3.5 shrink-0 text-[color:var(--accent)]"
+                              className="h-3.5 w-3.5 shrink-0 text-[color:var(--ok)]"
                               aria-hidden="true"
                             />
                             <span className="cl-copy-pill">{ui.copiedAnchor}</span>

@@ -125,7 +125,7 @@ export function FinalCta({ t, primaryLink, browserCtas, locale = 'en' }: FinalCt
             const Icon = PILLAR_ICONS[idx % PILLAR_ICONS.length] ?? HardDrive;
             return (
               <div key={pillar.title} className="k-surface p-5 sm:p-6">
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded-[9px] bg-[color:var(--accent-tint)] text-[color:var(--accent)]">
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-[9px] bg-[color:var(--bg-soft)] text-[color:var(--title)] [box-shadow:inset_0_0_0_0.5px_var(--line)]">
                   <Icon className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <h3 className="mt-3.5 text-[15px] font-semibold text-[color:var(--title)]">
@@ -228,7 +228,10 @@ export function FinalCta({ t, primaryLink, browserCtas, locale = 'en' }: FinalCt
                   <span>Ophel</span>
                 </span>
                 <span className="inline-flex items-center gap-1.5 font-mono text-[12px]">
-                  <BellRing className="h-3.5 w-3.5 text-[color:var(--accent)]" aria-hidden="true" />
+                  <BellRing
+                    className="h-3.5 w-3.5 text-[color:var(--accent-vivid)]"
+                    aria-hidden="true"
+                  />
                   <span>{notif.status}</span>
                 </span>
               </div>
@@ -241,10 +244,7 @@ export function FinalCta({ t, primaryLink, browserCtas, locale = 'en' }: FinalCt
               </p>
 
               <div className="mt-4 inline-flex items-center gap-1.5 rounded-[7px] bg-[color:var(--card)] px-2.5 py-1 text-[12px] text-[color:var(--muted)] [box-shadow:inset_0_0_0_0.5px_var(--line)]">
-                <Check
-                  className="h-3.5 w-3.5 shrink-0 text-[color:var(--accent)]"
-                  aria-hidden="true"
-                />
+                <Check className="h-3.5 w-3.5 shrink-0 text-[color:var(--ok)]" aria-hidden="true" />
                 <span>{notif.meta}</span>
               </div>
             </div>

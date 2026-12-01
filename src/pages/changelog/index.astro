@@ -25,7 +25,7 @@ const breadcrumbJsonLd = buildBreadcrumbJsonLd('en', [{ name: 'Changelog', path:
   zhPath="/zh/changelog/"
   extraJsonLd={breadcrumbJsonLd}
 >
-  <Navbar t={t.nav} />
+  <Navbar t={t.nav} langSwitchHref="/zh/changelog/" />
   <main id="main-content" class="min-h-screen bg-[color:var(--bg)] pb-12 sm:pb-16">
     <ChangelogView
       client:load
