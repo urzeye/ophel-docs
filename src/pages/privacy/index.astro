@@ -83,34 +83,40 @@ const breadcrumbJsonLd = buildBreadcrumbJsonLd('en', [
 
   h1 {
     font-family: var(--font-display);
-    font-size: clamp(2.25rem, 4vw, 3rem);
-    font-weight: 800;
-    color: var(--ink-strong);
-    letter-spacing: -0.025em;
-    margin-bottom: 8px;
+    font-size: clamp(2.125rem, 4vw, 2.875rem);
+    font-weight: 580;
+    line-height: 1.12;
+    color: var(--title);
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+    margin-bottom: 10px;
   }
 
   .updated {
     font-family: var(--font-mono);
     font-size: 13px;
-    color: var(--text-faint);
+    color: var(--faint);
     margin-bottom: 48px;
   }
 
   h2 {
     font-family: var(--font-display);
-    font-size: 1.35rem;
-    font-weight: 700;
-    color: var(--ink-strong);
+    font-size: 1.3rem;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.018em;
+    color: var(--title);
+    text-wrap: balance;
     margin: 40px 0 12px;
     padding-top: 32px;
-    border-top: 1px solid var(--line);
+    border-top: 0.5px solid var(--line);
   }
 
   p {
     font-size: 1rem;
-    color: var(--text-muted);
+    color: var(--muted);
     line-height: 1.75;
+    text-wrap: pretty;
     margin-bottom: 16px;
   }
 
@@ -121,14 +127,15 @@ const breadcrumbJsonLd = buildBreadcrumbJsonLd('en', [
 
   li {
     font-size: 1rem;
-    color: var(--text-muted);
+    color: var(--muted);
     line-height: 1.75;
+    text-wrap: pretty;
     margin-bottom: 8px;
   }
 
   strong {
-    color: var(--ink-strong);
-    font-weight: 700;
+    color: var(--title);
+    font-weight: 600;
   }
 
   code {

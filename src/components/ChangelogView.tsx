@@ -111,6 +111,8 @@ const COPY = {
     suggestions: ['DeepSeek', 'ChatGPT', 'WebDAV', 'Safari', '大纲', '导出'],
     loadMore: (remaining: number) => `加载更多历史版本（还剩 ${remaining} 个）`,
     loadingMore: '正在加载历史版本…',
+    archiveError: '历史版本归档加载失败，当前仅显示近期版本。',
+    retryLoad: '重试加载',
     showAll: '展开全部',
     allLoaded: (total: number) => `已展示全部 ${total} 个历史版本`,
     backToTop: '返回顶部',
@@ -157,6 +159,8 @@ const COPY = {
     suggestions: ['DeepSeek', 'ChatGPT', 'WebDAV', 'Safari', 'Outline', 'Export'],
     loadMore: (remaining: number) => `Load older releases (${remaining} remaining)`,
     loadingMore: 'Loading older releases…',
+    archiveError: 'Could not load older releases — showing recent versions only.',
+    retryLoad: 'Retry',
     showAll: 'Show all',
     allLoaded: (total: number) => `Showing all ${total} releases`,
     backToTop: 'Back to top',
@@ -342,6 +346,7 @@ export function ChangelogView({
     !releasesUrl || initialReleases.length >= (totalCount ?? initialReleases.length),
   );
   const [isLoadingArchive, setIsLoadingArchive] = useState(false);
+  const [archiveLoadFailed, setArchiveLoadFailed] = useState(false);
 
   const effectiveTotal = Math.max(releases.length, totalCount ?? releases.length);
   const latestVersion = releases[0]?.version ?? '';
@@ -389,17 +394,21 @@ export function ChangelogView({
     if (cached) {
       setReleases(cached);
       setHasFullArchive(true);
+      setArchiveLoadFailed(false);
       return cached;
     }
     setIsLoadingArchive(true);
+    setArchiveLoadFailed(false);
     const data = await fetchChangelogArchive(releasesUrl);
     if (mountedRef.current) {
       setIsLoadingArchive(false);
       if (data) {
         setReleases(data);
         setHasFullArchive(true);
+        setArchiveLoadFailed(false);
         return data;
       }
+      setArchiveLoadFailed(true);
     }
     return releases;
   }, [hasFullArchive, releases, releasesUrl]);
@@ -416,10 +425,10 @@ export function ChangelogView({
 
   // Automatically fetch full release archive whenever any filter/search is active
   useEffect(() => {
-    if (isFiltered && !hasFullArchive) {
+    if (isFiltered && !hasFullArchive && !archiveLoadFailed) {
       void ensureFullArchive();
     }
-  }, [isFiltered, hasFullArchive, ensureFullArchive]);
+  }, [isFiltered, hasFullArchive, archiveLoadFailed, ensureFullArchive]);
 
   // Filtered releases with per-release filtered sections
   const filteredReleases = useMemo(() => {
@@ -684,7 +693,7 @@ export function ChangelogView({
             }}
             placeholder={ui.searchPlaceholder}
             aria-label={ui.searchAria}
-            className="w-full min-w-0 bg-transparent text-[13px] text-[color:var(--title)] outline-none placeholder:text-[color:var(--faint)]"
+            className="w-full min-w-0 bg-transparent text-[16px] text-[color:var(--title)] outline-none placeholder:text-[color:var(--faint)] md:text-[13px]"
           />
           {query ? (
             <button
@@ -714,6 +723,30 @@ export function ChangelogView({
             ? ui.filterStatus(filteredReleases.length, totalMatchedItems)
             : ''}
       </div>
+
+      {/* Archive Load Failure Recovery Banner */}
+      {archiveLoadFailed && !hasFullArchive && (
+        <div
+          role="alert"
+          className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-[10px] bg-[color:var(--bg-soft)] px-4 py-3 text-[13.5px] text-[color:var(--muted)] [box-shadow:inset_0_0_0_0.5px_var(--line-strong)]"
+        >
+          <span className="inline-flex items-center gap-2">
+            <AlertTriangle
+              className="h-4 w-4 shrink-0 text-[color:var(--danger)]"
+              aria-hidden="true"
+            />
+            <span>{ui.archiveError}</span>
+          </span>
+          <button
+            type="button"
+            disabled={isLoadingArchive}
+            onClick={() => void ensureFullArchive()}
+            className="k-btn-secondary k-btn-sm shrink-0"
+          >
+            {isLoadingArchive ? ui.loadingMore : ui.retryLoad}
+          </button>
+        </div>
+      )}
 
       {/* Active filter summary line */}
       {isFiltered && filteredReleases.length > 0 && (
@@ -1122,7 +1155,7 @@ export function ChangelogView({
           type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           aria-label={ui.backToTop}
-          className="k-btn-secondary k-btn-sm fixed right-5 bottom-6 z-40 shadow-[var(--shadow)]"
+          className="k-btn-secondary k-btn-sm fixed right-5 bottom-[max(1.5rem,env(safe-area-inset-bottom))] z-40 shadow-[var(--shadow)]"
         >
           <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
           <span className="hidden sm:inline">{ui.backToTop}</span>

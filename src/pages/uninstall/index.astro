@@ -45,34 +45,39 @@ const langOptions: { value: UninstallSurveyLang; label: string }[] = [
 
     <div class="card">
       <section id="survey-view">
-        <p class="kicker" data-i18n="kicker">{en.kicker}</p>
         <h1 data-i18n="heading">{en.heading}</h1>
         <p class="sub" data-i18n="sub">{en.sub}</p>
 
         <form id="survey-form">
-          <h2 data-i18n="reasonTitle">{en.reasonTitle}</h2>
-          <div class="reasons" id="reasons">
-            {
-              reasonKeys.map((key) => (
-                <label class="reason">
-                  <input type="radio" name="reason" value={key} required />
-                  <span>{en.reasons[key]}</span>
-                </label>
-              ))
-            }
-          </div>
+          <fieldset class="reason-group">
+            <legend class="group-title" data-i18n="reasonTitle">{en.reasonTitle}</legend>
+            <div class="reasons" id="reasons">
+              {
+                reasonKeys.map((key) => (
+                  <label class="reason">
+                    <input type="radio" name="reason" value={key} required />
+                    <span>{en.reasons[key]}</span>
+                  </label>
+                ))
+              }
+            </div>
+          </fieldset>
 
-          <h2 data-i18n="detailTitle">{en.detailTitle}</h2>
+          <label for="detail" class="group-title detail-label" data-i18n="detailTitle">
+            {en.detailTitle}
+          </label>
           <textarea id="detail" rows="3" maxlength="1000" placeholder={en.detailPlaceholder}
           ></textarea>
 
           <button type="submit" class="submit-btn" id="submit-btn">{en.submit}</button>
-          <p class="form-error" id="form-error" hidden></p>
+          <p class="form-error" id="form-error" role="alert" aria-live="assertive" hidden></p>
         </form>
       </section>
 
       <section id="thanks-view" hidden>
-        <h2 class="thanks-title" data-i18n="thanksTitle">{en.thanksTitle}</h2>
+        <h2 class="thanks-title" id="thanks-heading" tabindex="-1" data-i18n="thanksTitle">
+          {en.thanksTitle}
+        </h2>
         <p class="sub" data-i18n="thanksBody">{en.thanksBody}</p>
         <a class="submit-btn" id="reinstall-link" href="/download/">{en.reinstall}</a>
       </section>
@@ -115,6 +120,27 @@ const langOptions: { value: UninstallSurveyLang; label: string }[] = [
 
       let lang = resolveLang(params.get('l') || navigator.language);
 
+      const LANG_ARIA_LABELS = {
+        'zh-CN': '语言',
+        'zh-TW': '語言',
+        en: 'Language',
+        ja: '言語',
+        ko: '언어',
+        it: 'Lingua',
+        de: 'Sprache',
+        es: 'Idioma',
+        fr: 'Langue',
+        pt: 'Idioma',
+        ru: 'Язык',
+      };
+
+      function createSurveyId() {
+        if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+          return `survey-${crypto.randomUUID()}`;
+        }
+        return `survey-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+      }
+
       const el = (id) => document.getElementById(id);
       const strings = () => surveyStrings[lang] || surveyStrings.en;
 
@@ -139,7 +165,9 @@ const langOptions: { value: UninstallSurveyLang; label: string }[] = [
         el('reinstall-link').textContent = s.reinstall;
         el('reinstall-link').href = lang.startsWith('zh') ? '/zh/download/' : '/download/';
         el('form-error').textContent = s.error;
-        el('lang-select').value = lang;
+        const selectEl = el('lang-select');
+        selectEl.value = lang;
+        selectEl.setAttribute('aria-label', LANG_ARIA_LABELS[lang] || 'Language');
         document.querySelector('[data-home-link]').href = lang.startsWith('zh') ? '/zh/' : '/';
 
         const nextParams = new URLSearchParams(window.location.search);
@@ -155,6 +183,7 @@ const langOptions: { value: UninstallSurveyLang; label: string }[] = [
         el('survey-view').hidden = true;
         el('thanks-view').hidden = false;
         el('skip-btn').hidden = true;
+        el('thanks-heading')?.focus();
       }
 
       el('lang-select').addEventListener('change', (event) => applyLang(event.target.value));
@@ -192,6 +221,9 @@ const langOptions: { value: UninstallSurveyLang; label: string }[] = [
           properties.days_since_install = fallbackDays;
         }
 
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timeoutId = controller ? window.setTimeout(() => controller.abort(), 12000) : null;
+
         try {
           if (!posthogApiKey || posthogApiKey.indexOf('REPLACE') !== -1) {
             throw new Error('PostHog API key is not configured');
@@ -199,10 +231,11 @@ const langOptions: { value: UninstallSurveyLang; label: string }[] = [
           const response = await fetch(`${posthogHost}/i/v0/e/`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
+            signal: controller?.signal,
             body: JSON.stringify({
               api_key: posthogApiKey,
               event: 'uninstall_survey_submitted',
-              distinct_id: `survey-${crypto.randomUUID()}`,
+              distinct_id: createSurveyId(),
               properties,
             }),
           });
@@ -213,6 +246,8 @@ const langOptions: { value: UninstallSurveyLang; label: string }[] = [
           errorEl.hidden = false;
           btn.disabled = false;
           btn.textContent = s.submit;
+        } finally {
+          if (timeoutId !== null) window.clearTimeout(timeoutId);
         }
       });
 
@@ -223,23 +258,30 @@ const langOptions: { value: UninstallSurveyLang; label: string }[] = [
 
 <style>
   .uninstall-page {
-    min-height: 100vh;
+    min-height: 100svh;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 48px 20px 64px;
+    padding: 48px 20px max(64px, env(safe-area-inset-bottom));
   }
 
   .brand {
     display: inline-flex;
     align-items: center;
     gap: 10px;
+    min-height: 40px;
     font-family: var(--font-display);
-    font-size: 20px;
-    font-weight: 800;
-    color: var(--ink-strong);
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--title);
     margin-bottom: 24px;
+    transition: opacity 150ms var(--ease);
+  }
+
+  .brand:hover {
+    opacity: 0.8;
   }
 
   .brand img {
@@ -249,41 +291,56 @@ const langOptions: { value: UninstallSurveyLang; label: string }[] = [
   .card {
     width: 100%;
     max-width: 560px;
-    background: var(--paper-strong);
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    box-shadow: var(--shadow-card);
-    padding: 32px 32px 20px;
+    background: var(--card);
+    border-radius: 16px;
+    box-shadow: var(--shadow-md);
+    padding: 32px 32px 22px;
   }
 
-  .kicker {
-    font-family: var(--font-mono);
-    font-size: 12px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--accent);
+  h1,
+  #thanks-view .thanks-title {
+    font-family: var(--font-display);
+    font-size: clamp(23px, 3vw, 27px);
+    font-weight: 600;
+    line-height: 1.22;
+    letter-spacing: -0.024em;
+    color: var(--title);
+    text-wrap: balance;
     margin: 0 0 8px;
+    outline: none;
   }
 
-  h1 {
-    font-size: 26px;
-    font-weight: 800;
-    color: var(--ink-strong);
-    margin: 0 0 8px;
+  :global(html[lang^='zh']) h1,
+  :global(html[lang^='zh']) #thanks-view .thanks-title {
+    font-weight: 650;
+    letter-spacing: -0.014em;
   }
 
   .sub {
-    color: var(--text-muted);
-    font-size: 14px;
-    line-height: 1.6;
+    color: var(--muted);
+    font-size: 14.5px;
+    line-height: 1.65;
+    text-wrap: pretty;
     margin: 0 0 8px;
   }
 
-  h2 {
-    font-size: 15px;
-    font-weight: 700;
-    color: var(--ink-strong);
-    margin: 22px 0 8px;
+  .reason-group {
+    border: 0;
+    margin: 22px 0 0;
+    padding: 0;
+  }
+
+  .group-title {
+    display: block;
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--title);
+    padding: 0;
+    margin: 0 0 8px;
+  }
+
+  .detail-label {
+    margin-top: 22px;
   }
 
   .reasons {
@@ -296,98 +353,111 @@ const langOptions: { value: UninstallSurveyLang; label: string }[] = [
     display: flex;
     align-items: center;
     gap: 10px;
+    min-height: 40px;
     padding: 7px 10px;
-    border-radius: 6px;
+    border-radius: 8px;
     font-size: 14px;
+    line-height: 1.45;
     color: var(--ink);
     cursor: pointer;
+    transition: background-color 140ms var(--ease);
   }
 
   .reason:hover {
-    background: var(--surface-hover);
+    background: var(--wash);
   }
 
   .reason input {
     width: 16px;
     height: 16px;
     flex: none;
-    accent-color: var(--accent);
+    accent-color: var(--accent-vivid);
     cursor: pointer;
   }
 
   textarea {
     width: 100%;
     box-sizing: border-box;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    background: var(--paper);
-    padding: 10px 12px;
+    border: 0;
+    border-radius: 9px;
+    background: var(--bg-soft);
+    box-shadow: inset 0 0 0 0.5px var(--line-strong);
+    padding: 11px 13px;
     font: inherit;
-    font-size: 14px;
-    color: var(--ink);
+    font-size: 16px;
+    line-height: 1.55;
+    color: var(--title);
     resize: vertical;
-    min-height: 72px;
+    min-height: 82px;
+    transition: box-shadow 150ms var(--ease);
+  }
+
+  textarea::placeholder {
+    color: var(--faint);
   }
 
   textarea:focus {
-    outline: 2px solid var(--accent);
-    border-color: transparent;
+    outline: none;
+    box-shadow: inset 0 0 0 1.5px var(--title);
   }
 
   .submit-btn {
-    display: block;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     width: 100%;
+    min-height: 44px;
     margin-top: 20px;
-    padding: 12px;
-    border: none;
-    border-radius: 8px;
-    background: var(--accent);
-    color: var(--on-accent);
+    padding: 10px 18px;
+    border: 0;
+    border-radius: 9px;
+    background: var(--title);
+    color: var(--bg);
     font: inherit;
-    font-weight: 700;
-    font-size: 15px;
+    font-weight: 500;
+    font-size: 14.5px;
     text-align: center;
     text-decoration: none;
     cursor: pointer;
-    transition: background 0.15s ease;
+    transition:
+      opacity 150ms var(--ease),
+      transform 140ms var(--ease);
   }
 
   .submit-btn:hover {
-    background: var(--accent-strong);
+    opacity: 0.88;
+  }
+
+  .submit-btn:active {
+    transform: translateY(0.5px);
   }
 
   .submit-btn:disabled {
-    opacity: 0.6;
+    opacity: 0.55;
     cursor: default;
   }
 
   .form-error {
     margin: 10px 0 0;
     color: var(--danger);
-    font-size: 13px;
-  }
-
-  #thanks-view .thanks-title {
-    font-size: 26px;
-    font-weight: 800;
-    color: var(--ink-strong);
-    margin: 0 0 10px;
+    font-size: 13.5px;
+    line-height: 1.5;
   }
 
   .card-footer {
     margin-top: 24px;
     padding-top: 16px;
-    border-top: 1px solid var(--line);
+    border-top: 0.5px solid var(--line);
     display: flex;
-    align-items: flex-end;
+    align-items: center;
     justify-content: space-between;
-    gap: 16px;
+    gap: 14px;
     flex-wrap: wrap;
   }
 
   .card-footer p {
     font-size: 13px;
-    color: var(--text-faint);
+    color: var(--faint);
     line-height: 1.6;
     max-width: 34ch;
     margin: 0;
@@ -396,38 +466,67 @@ const langOptions: { value: UninstallSurveyLang; label: string }[] = [
   .footer-actions {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
   }
 
   .skip-btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
     background: none;
-    border: none;
-    padding: 4px;
+    border: 0;
+    padding: 6px 8px;
+    border-radius: 7px;
     font: inherit;
-    font-size: 13px;
-    color: var(--text-faint);
+    font-size: 13.5px;
+    color: var(--faint);
     text-decoration: underline;
+    text-decoration-color: var(--line-strong);
     text-underline-offset: 3px;
     cursor: pointer;
+    transition: color 140ms var(--ease);
   }
 
   .skip-btn:hover {
-    color: var(--ink);
+    color: var(--title);
+    text-decoration-color: currentColor;
   }
 
   select {
     font: inherit;
-    font-size: 13px;
-    color: var(--ink);
-    border: 1px solid var(--line);
-    border-radius: 6px;
-    background: var(--paper);
-    padding: 6px 8px;
+    font-size: 16px;
+    min-height: 40px;
+    color: var(--title);
+    border: 0;
+    border-radius: 8px;
+    background: var(--bg-soft);
+    box-shadow: inset 0 0 0 0.5px var(--line-strong);
+    padding: 6px 10px;
+    cursor: pointer;
+  }
+
+  @media (min-width: 768px) {
+    textarea {
+      font-size: 14px;
+    }
+
+    select {
+      font-size: 13px;
+      min-height: 36px;
+    }
+  }
+
+  @media (pointer: coarse) {
+    .reason,
+    .skip-btn,
+    select {
+      min-height: 44px;
+    }
   }
 
   @media (max-width: 640px) {
     .card {
-      padding: 24px 20px 16px;
+      padding: 24px 20px 18px;
     }
   }
 </style>

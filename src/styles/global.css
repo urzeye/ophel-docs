@@ -1487,7 +1487,7 @@ section[id] {
 
 .cl-search-box {
   display: flex;
-  height: 32px;
+  height: 40px;
   width: 100%;
   align-items: center;
   gap: 8px;
@@ -1498,8 +1498,15 @@ section[id] {
   transition: box-shadow 150ms var(--ease);
 }
 
+@media (min-width: 768px) {
+  .cl-search-box {
+    height: 34px;
+  }
+}
+
 @media (min-width: 960px) {
   .cl-search-box {
+    height: 32px;
     width: 248px;
     flex-shrink: 0;
   }
@@ -1806,7 +1813,7 @@ section[id] {
 
 .cl-copy-pill {
   font-family: var(--font-sans);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--ok);
   letter-spacing: 0;
@@ -1996,7 +2003,7 @@ section[id] {
   color: var(--bg);
   padding: 3px 7px;
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.3;
   opacity: 0;
   transition:
@@ -2005,15 +2012,21 @@ section[id] {
   z-index: 10;
 }
 
-.cl-person:hover::after,
 .cl-person:focus-visible::after {
   opacity: 1;
   transform: translateX(-50%) translateY(0);
 }
 
+@media (hover: hover) {
+  .cl-person:hover::after {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
 .cl-person-fb {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   line-height: 1;
   color: var(--muted);
@@ -3236,7 +3249,8 @@ section[id] {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px;
+  padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right))
+    max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
   background: rgba(14, 15, 17, 0.72);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
@@ -4288,5 +4302,55 @@ section[id] {
   *::before,
   *::after {
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* ─── Touch Ergonomics & Coarse Pointer Targets ─── */
+@media (pointer: coarse) {
+  .cl-tab,
+  .cl-chip {
+    min-height: 40px;
+    padding-inline: 12px;
+  }
+
+  .cl-search-box {
+    min-height: 44px;
+  }
+
+  .cl-people {
+    gap: 8px;
+  }
+
+  .cl-person {
+    width: 32px;
+    height: 32px;
+  }
+
+  .sp-lightbox-close {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* ─── Clean Print Layout for Standalone Prose Pages ─── */
+@media print {
+  .k-head,
+  .skip-link,
+  footer {
+    display: none !important;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #141417 !important;
+  }
+
+  .prose-page {
+    padding: 0 !important;
+  }
+
+  .prose-inner {
+    max-width: none !important;
   }
 }

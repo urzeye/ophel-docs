@@ -270,7 +270,39 @@ html[data-docs-width='full'] {
 .docs-drawer-body {
   flex: 1;
   overflow-y: auto;
-  padding: 14px 12px 32px;
+  padding: 14px 12px 24px;
+}
+
+.docs-drawer-site-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding: 12px 12px max(16px, env(safe-area-inset-bottom));
+  border-top: 0.5px solid var(--line);
+  background: var(--bg-soft);
+}
+
+.docs-drawer-site-links a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--card);
+  box-shadow: var(--shadow-hairline);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  text-align: center;
+  transition:
+    background-color 140ms var(--ease),
+    color 140ms var(--ease);
+}
+
+.docs-drawer-site-links a:hover {
+  background: var(--wash);
+  color: var(--title);
 }
 
 /* ─── Three-Column Desktop Docs Shell ─── */
@@ -937,6 +969,12 @@ html[data-docs-width='full'] {
 .docs-prose h3:hover .docs-heading-anchor,
 .docs-heading-anchor:focus-visible {
   opacity: 1;
+}
+
+@media (hover: none) {
+  .docs-heading-anchor {
+    opacity: 0.45;
+  }
 }
 
 .docs-heading-anchor:hover {
@@ -1823,7 +1861,8 @@ html[data-docs-width='full'] {
   display: none;
   align-items: center;
   justify-content: center;
-  padding: 24px;
+  padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right))
+    max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
   background: rgba(10, 11, 13, 0.84);
   backdrop-filter: blur(6px);
   cursor: zoom-out;
@@ -1831,6 +1870,10 @@ html[data-docs-width='full'] {
 
 .docs-lightbox[data-open='true'] {
   display: flex;
+}
+
+.docs-lightbox-stage {
+  display: contents;
 }
 
 .docs-lightbox img {
@@ -1843,10 +1886,10 @@ html[data-docs-width='full'] {
 
 .docs-lightbox-close {
   position: fixed;
-  top: 18px;
-  right: 18px;
-  width: 38px;
-  height: 38px;
+  top: max(18px, env(safe-area-inset-top));
+  right: max(18px, env(safe-area-inset-right));
+  width: 40px;
+  height: 40px;
   border: 0;
   border-radius: 9px;
   background: rgba(255, 255, 255, 0.14);
@@ -1914,13 +1957,20 @@ html[data-docs-width='full'] {
 .docs-search-input {
   flex: 1;
   min-width: 0;
-  height: 28px;
+  height: 32px;
   border: 0;
   background: transparent;
   color: var(--title);
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.4;
   outline: none;
+}
+
+@media (min-width: 768px) {
+  .docs-search-input {
+    height: 28px;
+    font-size: 15px;
+  }
 }
 
 .docs-search-input::placeholder {
@@ -2070,6 +2120,43 @@ html[data-docs-width='full'] {
   font-weight: 600;
 }
 
+.docs-search-error {
+  padding: 24px 16px 20px;
+  text-align: center;
+}
+
+.docs-search-error[hidden] {
+  display: none;
+}
+
+.docs-search-error-text {
+  margin: 0;
+  font-size: 14px;
+  color: var(--danger);
+}
+
+.docs-search-retry-btn {
+  margin-top: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--bg-soft);
+  box-shadow: var(--shadow);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--title);
+  cursor: pointer;
+  transition: background-color 140ms var(--ease);
+}
+
+.docs-search-retry-btn:hover {
+  background: var(--wash);
+}
+
 .docs-search-empty {
   padding: 28px 16px 20px;
   text-align: center;
@@ -2151,4 +2238,78 @@ html[data-docs-width='full'] {
   font-size: 12px;
   font-weight: 500;
   color: var(--muted);
+}
+
+/* ─── Touch Ergonomics & Coarse Pointer Targets ─── */
+@media (pointer: coarse) {
+  .docs-mobile-menu-btn,
+  .docs-mobile-search-btn,
+  .docs-mobile-toc-trigger {
+    min-height: 40px;
+    padding: 0 12px;
+  }
+
+  .docs-drawer-close,
+  .docs-lightbox-close {
+    width: 44px;
+    height: 44px;
+  }
+
+  .docs-nav-toggle {
+    width: 38px;
+    height: 38px;
+  }
+
+  .docs-search-clear,
+  .docs-search-esc,
+  .docs-search-suggestion-chip,
+  .docs-search-retry-btn,
+  .docs-drawer-site-links a {
+    min-height: 40px;
+  }
+
+  .docs-search-clear {
+    width: 40px;
+  }
+}
+
+/* ─── Clean Print Layout for Docs ─── */
+@media print {
+  .k-head,
+  .docs-mobile-bar,
+  .docs-drawer,
+  .docs-sidebar,
+  .docs-toc,
+  .docs-width-picker,
+  .docs-article-meta,
+  .docs-pager,
+  .docs-search-modal,
+  .docs-lightbox,
+  .docs-code-copy,
+  .docs-heading-anchor,
+  footer {
+    display: none !important;
+  }
+
+  .docs-shell {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+  }
+
+  .docs-main {
+    padding: 0 !important;
+  }
+
+  .docs-main-inner {
+    max-width: none !important;
+  }
+
+  .docs-prose pre,
+  .docs-callout,
+  .docs-table-wrap {
+    break-inside: avoid;
+    box-shadow: none !important;
+    border: 1px solid #d4d4d8 !important;
+  }
 }

@@ -80,34 +80,39 @@ const breadcrumbJsonLd = buildBreadcrumbJsonLd('zh', [{ name: '隐私政策', pa
 
   h1 {
     font-family: var(--font-display);
-    font-size: clamp(2.25rem, 4vw, 3rem);
-    font-weight: 800;
-    color: var(--ink-strong);
-    letter-spacing: -0.025em;
-    margin-bottom: 8px;
+    font-size: clamp(2.125rem, 3.8vw, 2.75rem);
+    font-weight: 650;
+    line-height: 1.16;
+    color: var(--title);
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+    margin-bottom: 10px;
   }
 
   .updated {
     font-family: var(--font-mono);
     font-size: 13px;
-    color: var(--text-faint);
+    color: var(--faint);
     margin-bottom: 48px;
   }
 
   h2 {
     font-family: var(--font-display);
-    font-size: 1.35rem;
-    font-weight: 700;
-    color: var(--ink-strong);
+    font-size: 1.28rem;
+    font-weight: 620;
+    line-height: 1.35;
+    color: var(--title);
+    text-wrap: balance;
     margin: 40px 0 12px;
     padding-top: 32px;
-    border-top: 1px solid var(--line);
+    border-top: 0.5px solid var(--line);
   }
 
   p {
     font-size: 1rem;
-    color: var(--text-muted);
+    color: var(--muted);
     line-height: 1.8;
+    text-wrap: pretty;
     margin-bottom: 16px;
   }
 
@@ -118,14 +123,15 @@ const breadcrumbJsonLd = buildBreadcrumbJsonLd('zh', [{ name: '隐私政策', pa
 
   li {
     font-size: 1rem;
-    color: var(--text-muted);
+    color: var(--muted);
     line-height: 1.8;
+    text-wrap: pretty;
     margin-bottom: 8px;
   }
 
   strong {
-    color: var(--ink-strong);
-    font-weight: 700;
+    color: var(--title);
+    font-weight: 600;
   }
 
   code {

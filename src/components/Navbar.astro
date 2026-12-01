@@ -6,9 +6,11 @@ interface Props {
   t: T['nav'];
   homeHref?: string;
   langSwitchHref?: string;
+  /** Hide the secondary mobile navigation strip on docs pages (links live in the docs drawer instead) */
+  compactMobile?: boolean;
 }
 
-const { t, homeHref = '/', langSwitchHref } = Astro.props;
+const { t, homeHref = '/', langSwitchHref, compactMobile = false } = Astro.props;
 const initialStarLabel = (await getGitHubStarLabel()) ?? '';
 const rawPathname = Astro.url.pathname;
 const currentPath = rawPathname.replace(/\/+$/, '') || '/';
@@ -58,7 +60,7 @@ const themeToggleLabel = isZh ? '切换浅色或深色主题' : 'Toggle light or
         <a
           href={homeHref}
           data-astro-prefetch="viewport"
-          class="group inline-flex min-h-[38px] items-center gap-2 transition-opacity hover:opacity-80"
+          class="group inline-flex min-h-[44px] items-center gap-2 transition-opacity hover:opacity-80 lg:min-h-[38px]"
           aria-label={t.homeLabel}
         >
           <img
@@ -118,7 +120,7 @@ const themeToggleLabel = isZh ? '切换浅色或深色主题' : 'Toggle light or
           id="ophel-lang-switch"
           href={resolvedLangSwitchHref}
           data-base-href={resolvedLangSwitchHref}
-          class="inline-flex h-9 items-center whitespace-nowrap rounded-[8px] px-2 text-[14.5px] font-[450] text-[color:var(--muted)] transition-colors hover:bg-[color:var(--wash)] hover:text-[color:var(--title)] sm:px-2.5"
+          class="inline-flex h-11 items-center whitespace-nowrap rounded-[8px] px-2 text-[14.5px] font-[450] text-[color:var(--muted)] transition-colors hover:bg-[color:var(--wash)] hover:text-[color:var(--title)] sm:px-2.5 lg:h-9"
           aria-label={t.langSwitchAriaLabel}
         >
           {t.langSwitch}
@@ -127,7 +129,7 @@ const themeToggleLabel = isZh ? '切换浅色或深色主题' : 'Toggle light or
         <button
           type="button"
           id="ophel-theme-toggle"
-          class="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-[8px] text-[color:var(--muted)] transition-colors hover:bg-[color:var(--wash)] hover:text-[color:var(--title)]"
+          class="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-[8px] text-[color:var(--muted)] transition-colors hover:bg-[color:var(--wash)] hover:text-[color:var(--title)] lg:h-9 lg:w-9"
           aria-label={themeToggleLabel}
           title={themeToggleLabel}
         >
@@ -171,7 +173,7 @@ const themeToggleLabel = isZh ? '切换浅色或深色主题' : 'Toggle light or
           href={t.githubHref}
           target="_blank"
           rel="noopener noreferrer"
-          class="inline-flex h-9 items-center justify-center gap-1.5 rounded-[8px] px-2 text-[color:var(--muted)] transition-colors hover:bg-[color:var(--wash)] hover:text-[color:var(--title)] sm:px-2.5"
+          class="inline-flex h-11 min-w-[44px] items-center justify-center gap-1.5 rounded-[8px] px-2 text-[color:var(--muted)] transition-colors hover:bg-[color:var(--wash)] hover:text-[color:var(--title)] sm:px-2.5 lg:h-9 lg:min-w-0"
           aria-label={t.githubAriaLabel}
         >
           <svg
@@ -206,45 +208,47 @@ const themeToggleLabel = isZh ? '切换浅色或深色主题' : 'Toggle light or
       </div>
     </div>
 
-    <!-- Compact mobile & tablet navigation bar -->
-    <nav
-      class="flex items-center justify-between gap-1 overflow-x-auto border-t border-[color:var(--line)] py-0.5 no-scrollbar sm:justify-start sm:gap-2 lg:hidden"
-      aria-label={t.ariaLabel}
-    >
-      {
-        navLinks.map((link) => {
-          const active = isLinkActive(link.href);
-          return (
-            <a
-              href={link.href}
-              aria-current={active ? 'page' : undefined}
-              class={`group inline-flex min-h-[38px] shrink-0 items-center gap-1 rounded-[8px] px-2.5 text-[14px] transition-colors ${
-                active
-                  ? 'bg-[color:var(--wash)] font-medium text-[color:var(--title)]'
-                  : 'font-[450] text-[color:var(--muted)] hover:bg-[color:var(--wash)] hover:text-[color:var(--title)]'
-              }`}
-            >
-              <span>{link.label}</span>
-              {link.external && (
-                <svg
-                  class="h-[11.5px] w-[11.5px] shrink-0 opacity-55 transition-opacity group-hover:opacity-90"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M7 7h10v10" />
-                  <path d="M7 17 17 7" />
-                </svg>
-              )}
-            </a>
-          );
-        })
-      }
-    </nav>
+    <!-- Compact mobile & tablet navigation bar (omitted on docs pages where links live in the docs drawer) -->
+    {
+      !compactMobile && (
+        <nav
+          class="flex items-center justify-between gap-1 overflow-x-auto border-t border-[color:var(--line)] py-0.5 no-scrollbar sm:justify-start sm:gap-2 lg:hidden"
+          aria-label={t.ariaLabel}
+        >
+          {navLinks.map((link) => {
+            const active = isLinkActive(link.href);
+            return (
+              <a
+                href={link.href}
+                aria-current={active ? 'page' : undefined}
+                class={`group inline-flex min-h-[44px] shrink-0 items-center gap-1 rounded-[8px] px-2.5 text-[14px] transition-colors ${
+                  active
+                    ? 'bg-[color:var(--wash)] font-medium text-[color:var(--title)]'
+                    : 'font-[450] text-[color:var(--muted)] hover:bg-[color:var(--wash)] hover:text-[color:var(--title)]'
+                }`}
+              >
+                <span>{link.label}</span>
+                {link.external && (
+                  <svg
+                    class="h-[12px] w-[12px] shrink-0 opacity-55 transition-opacity group-hover:opacity-90"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M7 7h10v10" />
+                    <path d="M7 17 17 7" />
+                  </svg>
+                )}
+              </a>
+            );
+          })}
+        </nav>
+      )
+    }
   </div>
 </header>
 

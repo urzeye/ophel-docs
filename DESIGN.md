@@ -86,11 +86,26 @@ typography:
     fontSize: 'clamp(15.5px, 1.2vw, 17px)'
     fontWeight: 400
     lineHeight: 1.65
+  ui-md:
+    fontFamily: "'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system, 'PingFang SC', 'Segoe UI', sans-serif"
+    fontSize: '14.5px'
+    fontWeight: 450
+    lineHeight: 1.5
   ui:
     fontFamily: "'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system, 'PingFang SC', 'Segoe UI', sans-serif"
     fontSize: '14px'
     fontWeight: 450
     lineHeight: 1.5
+  ui-sm:
+    fontFamily: "'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system, 'PingFang SC', 'Segoe UI', sans-serif"
+    fontSize: '13px'
+    fontWeight: 450
+    lineHeight: 1.45
+  caption:
+    fontFamily: "'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system, 'PingFang SC', 'Segoe UI', sans-serif"
+    fontSize: '12.5px'
+    fontWeight: 450
+    lineHeight: 1.45
   label:
     fontFamily: "'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
     fontSize: '12px'
@@ -98,11 +113,14 @@ typography:
     lineHeight: 1.4
 rounded:
   xs: '6px'
+  sm-tight: '7px'
   sm: '8px'
   md: '9px'
+  md-lg: '10px'
   lg: '14px'
   xl: '16px'
   surface: '18px'
+  pill: '9999px'
 spacing:
   xs: '8px'
   sm: '12px'
