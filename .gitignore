@@ -28,3 +28,4 @@ pnpm-debug.log*
 # Playwright local artifacts
 .playwright-mcp/
 .playwright-cli/
+node_modules
