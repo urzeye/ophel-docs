@@ -460,10 +460,10 @@ function ThemePreview({ colors }: { colors: ThemeColors }) {
           <div className="docs-theme-preview-banner" style={{ background: colors.tertiary }} />
           <div className="docs-theme-preview-row">
             <span className="docs-theme-preview-avatar" style={{ background: colors.border }} />
-            <span>
+            <div>
               <div style={lineStyle('70%', colors.muted)} />
               <div style={{ ...lineStyle('48%', colors.text), marginTop: 6 }} />
-            </span>
+            </div>
           </div>
           <div className="docs-theme-preview-cta" style={{ background: colors.primary }} />
         </div>

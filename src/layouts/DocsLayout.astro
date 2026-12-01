@@ -249,7 +249,7 @@ if (faqJsonLd) extraSchemas.push(faqJsonLd);
                 <path d="m6 9 6 6 6-6" />
               </svg>
             </summary>
-            <div class="docs-mobile-toc-panel">
+            <nav class="docs-mobile-toc-panel" aria-label={isZh ? '本页目录' : 'On this page'}>
               <ul>
                 {tocItems.map((h) => (
                   <li
@@ -269,7 +269,7 @@ if (faqJsonLd) extraSchemas.push(faqJsonLd);
                   </li>
                 ))}
               </ul>
-            </div>
+            </nav>
           </details>
         )
       }
@@ -407,6 +407,7 @@ if (faqJsonLd) extraSchemas.push(faqJsonLd);
                 class="docs-width-trigger"
                 data-docs-width-trigger
                 aria-haspopup="menu"
+                aria-controls="docs-width-menu"
                 aria-expanded="false"
                 aria-label={isZh ? '调整正文宽度' : 'Adjust reading width'}
                 title={isZh ? '正文阅读宽度' : 'Content width'}
@@ -429,8 +430,13 @@ if (faqJsonLd) extraSchemas.push(faqJsonLd);
                   <line x1="6" y1="12" x2="18" y2="12"></line>
                 </svg>
               </button>
-              <div class="docs-width-menu" role="menu">
-                <div class="docs-width-menu-label">
+              <div
+                id="docs-width-menu"
+                class="docs-width-menu"
+                role="menu"
+                aria-labelledby="docs-width-menu-label"
+              >
+                <div id="docs-width-menu-label" class="docs-width-menu-label" role="presentation">
                   {isZh ? '页面内容宽度' : 'Content width'}
                 </div>
                 <button
@@ -438,6 +444,7 @@ if (faqJsonLd) extraSchemas.push(faqJsonLd);
                   class="docs-width-option"
                   role="menuitemradio"
                   aria-checked="true"
+                  tabindex="-1"
                   data-width-value="standard"
                 >
                   <span>{isZh ? '标准' : 'Standard'}</span>
@@ -448,6 +455,7 @@ if (faqJsonLd) extraSchemas.push(faqJsonLd);
                   class="docs-width-option"
                   role="menuitemradio"
                   aria-checked="false"
+                  tabindex="-1"
                   data-width-value="wide"
                 >
                   <span>{isZh ? '宽适' : 'Wide'}</span>
@@ -458,6 +466,7 @@ if (faqJsonLd) extraSchemas.push(faqJsonLd);
                   class="docs-width-option"
                   role="menuitemradio"
                   aria-checked="false"
+                  tabindex="-1"
                   data-width-value="full"
                 >
                   <span>{isZh ? '超宽' : 'Extra wide'}</span>
@@ -818,7 +827,10 @@ if (faqJsonLd) extraSchemas.push(faqJsonLd);
   const trapFocusInContainer = (e: KeyboardEvent, container: HTMLElement) => {
     if (e.key !== 'Tab') return;
     const items = Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
-      (el) => !el.hidden && el.offsetParent !== null,
+      (el) =>
+        !el.hidden &&
+        el.getClientRects().length > 0 &&
+        window.getComputedStyle(el).visibility !== 'hidden',
     );
     if (items.length === 0) return;
     const first = items[0];
@@ -946,13 +958,16 @@ if (faqJsonLd) extraSchemas.push(faqJsonLd);
     const mobileBar = document.querySelector<HTMLElement>('.docs-mobile-bar');
     let lastHeaderH = -1;
     let lastMobileBarH = -1;
+    let refreshScrollSpy: (() => void) | null = null;
 
     const syncStickyMetrics = () => {
+      let changed = false;
       if (siteHeader) {
         const h = Math.round(siteHeader.getBoundingClientRect().height * 100) / 100;
         if (h > 0 && h !== lastHeaderH) {
           lastHeaderH = h;
           document.documentElement.style.setProperty('--docs-header-h', `${h}px`);
+          changed = true;
         }
       }
       if (mobileBar) {
@@ -960,7 +975,11 @@ if (faqJsonLd) extraSchemas.push(faqJsonLd);
         if (bh !== lastMobileBarH) {
           lastMobileBarH = bh;
           document.documentElement.style.setProperty('--docs-mobile-bar-h', `${bh}px`);
+          changed = true;
         }
+      }
+      if (changed) {
+        refreshScrollSpy?.();
       }
     };
 
@@ -1041,15 +1060,17 @@ if (faqJsonLd) extraSchemas.push(faqJsonLd);
         lastLightboxTrigger = trigger;
         const figure = document.createElement('figure');
         figure.className = 'docs-lightbox-figure';
+        const trimmedAlt = alt.trim();
         const img = document.createElement('img');
         img.id = 'docs-lightbox-img';
         img.src = src;
-        img.alt = alt;
+        // When a visible <figcaption> describes the figure, keep img alt empty to avoid duplicate screen-reader announcements
+        img.alt = trimmedAlt ? '' : alt;
         figure.appendChild(img);
-        if (alt.trim()) {
+        if (trimmedAlt) {
           const caption = document.createElement('figcaption');
           caption.className = 'docs-lightbox-caption';
-          caption.textContent = alt.trim();
+          caption.textContent = trimmedAlt;
           figure.appendChild(caption);
         }
         lightboxStage.replaceChildren(figure);
@@ -1410,7 +1431,7 @@ if (faqJsonLd) extraSchemas.push(faqJsonLd);
           );
           if (regionLabel) {
             scroller.setAttribute('tabindex', '0');
-            scroller.setAttribute('role', 'region');
+            scroller.setAttribute('role', 'group');
             scroller.setAttribute('aria-label', regionLabel);
           }
         } else {
@@ -1440,6 +1461,11 @@ if (faqJsonLd) extraSchemas.push(faqJsonLd);
       overflowUpdaters.forEach((fn) => fn());
     };
     window.addEventListener('resize', refreshAllHorizontalHints, { passive: true, signal });
+    if (document.fonts?.ready) {
+      void document.fonts.ready.then(() => {
+        if (!signal.aborted) refreshAllHorizontalHints();
+      });
+    }
 
     // 2. Tabs switching (click + keyboard ArrowLeft/ArrowRight/Home/End + overflow fade hints)
     document.querySelectorAll<HTMLElement>('[data-docs-tabs]').forEach((container) => {
@@ -1522,9 +1548,10 @@ if (faqJsonLd) extraSchemas.push(faqJsonLd);
 
     const setWidthMenuOpen = (
       open: boolean,
-      focusMode: 'checked' | 'first' | 'last' | 'none' = 'none',
+      options: { focusMode?: 'checked' | 'first' | 'last' | 'none'; restoreFocus?: boolean } = {},
     ) => {
       if (!widthControl || !widthTrigger) return;
+      const { focusMode = 'none', restoreFocus = false } = options;
       const wasOpen = widthControl.getAttribute('data-open') === 'true';
       widthControl.setAttribute('data-open', open ? 'true' : 'false');
       widthTrigger.setAttribute('aria-expanded', open ? 'true' : 'false');
@@ -1537,12 +1564,7 @@ if (faqJsonLd) extraSchemas.push(faqJsonLd);
               : (widthOptions.find((btn) => btn.getAttribute('aria-checked') === 'true') ??
                 widthOptions[0]);
         target?.focus();
-      } else if (
-        !open &&
-        wasOpen &&
-        focusMode === 'none' &&
-        widthControl.contains(document.activeElement)
-      ) {
+      } else if (!open && wasOpen && restoreFocus && document.contains(widthTrigger)) {
         widthTrigger.focus();
       }
     };
@@ -1556,7 +1578,7 @@ if (faqJsonLd) extraSchemas.push(faqJsonLd);
         (e) => {
           e.stopPropagation();
           const isOpen = widthControl.getAttribute('data-open') === 'true';
-          setWidthMenuOpen(!isOpen, isOpen ? 'none' : 'checked');
+          setWidthMenuOpen(!isOpen, isOpen ? {} : { focusMode: 'checked' });
         },
         { signal },
       );
@@ -1566,10 +1588,10 @@ if (faqJsonLd) extraSchemas.push(faqJsonLd);
         (e) => {
           if (e.key === 'ArrowDown') {
             e.preventDefault();
-            setWidthMenuOpen(true, 'first');
+            setWidthMenuOpen(true, { focusMode: 'first' });
           } else if (e.key === 'ArrowUp') {
             e.preventDefault();
-            setWidthMenuOpen(true, 'last');
+            setWidthMenuOpen(true, { focusMode: 'last' });
           }
         },
         { signal },
@@ -1582,10 +1604,12 @@ if (faqJsonLd) extraSchemas.push(faqJsonLd);
           const idx = widthOptions.indexOf(document.activeElement as HTMLButtonElement);
           if (e.key === 'ArrowDown') {
             e.preventDefault();
-            widthOptions[(idx + 1 + widthOptions.length) % widthOptions.length]?.focus();
+            const nextIdx = idx < 0 ? 0 : (idx + 1) % widthOptions.length;
+            widthOptions[nextIdx]?.focus();
           } else if (e.key === 'ArrowUp') {
             e.preventDefault();
-            widthOptions[(idx - 1 + widthOptions.length) % widthOptions.length]?.focus();
+            const prevIdx = idx <= 0 ? widthOptions.length - 1 : idx - 1;
+            widthOptions[prevIdx]?.focus();
           } else if (e.key === 'Home') {
             e.preventDefault();
             widthOptions[0]?.focus();
@@ -1593,7 +1617,7 @@ if (faqJsonLd) extraSchemas.push(faqJsonLd);
             e.preventDefault();
             widthOptions[widthOptions.length - 1]?.focus();
           } else if (e.key === 'Tab') {
-            setWidthMenuOpen(false);
+            setWidthMenuOpen(false, { restoreFocus: false });
           }
         },
         { signal },
@@ -1609,8 +1633,7 @@ if (faqJsonLd) extraSchemas.push(faqJsonLd);
             try {
               localStorage.setItem(WIDTH_KEY, val);
             } catch {}
-            setWidthMenuOpen(false);
-            widthTrigger.focus();
+            setWidthMenuOpen(false, { restoreFocus: true });
           },
           { signal },
         );
@@ -1621,8 +1644,7 @@ if (faqJsonLd) extraSchemas.push(faqJsonLd);
         (e) => {
           if (widthControl.getAttribute('data-open') !== 'true') return;
           if (!widthControl.contains(e.target as Node)) {
-            widthControl.setAttribute('data-open', 'false');
-            widthTrigger.setAttribute('aria-expanded', 'false');
+            setWidthMenuOpen(false, { restoreFocus: false });
           }
         },
         { signal },
@@ -1663,10 +1685,15 @@ if (faqJsonLd) extraSchemas.push(faqJsonLd);
 
       if (headings.length > 0) {
         let ticking = false;
+        const getScrollSpyOffset = () => {
+          const headerH = lastHeaderH > 0 ? lastHeaderH : 64;
+          const barH = lastMobileBarH > 0 ? lastMobileBarH : 0;
+          return Math.max(112, headerH + barH + 32);
+        };
         const updateActiveHeading = () => {
           ticking = false;
           if (signal.aborted) return;
-          const offset = 112;
+          const offset = getScrollSpyOffset();
           let current = headings[0];
           for (const h of headings) {
             if (h.getBoundingClientRect().top - offset <= 0) {
@@ -1688,8 +1715,24 @@ if (faqJsonLd) extraSchemas.push(faqJsonLd);
           }
         };
 
+        refreshScrollSpy = updateActiveHeading;
         updateActiveHeading();
         window.addEventListener('scroll', onScroll, { passive: true, signal });
+        window.addEventListener('resize', onScroll, { passive: true, signal });
+        if (mobileToc) {
+          mobileToc.addEventListener(
+            'toggle',
+            () => {
+              if (!mobileToc.open) return;
+              updateActiveHeading();
+              const activeLink = mobileToc.querySelector<HTMLElement>(
+                '.docs-mobile-toc-link--active',
+              );
+              activeLink?.scrollIntoView({ block: 'nearest' });
+            },
+            { signal },
+          );
+        }
       }
     }
 
@@ -1792,45 +1835,21 @@ if (faqJsonLd) extraSchemas.push(faqJsonLd);
         bindHorizontalScrollHint(wrapper, frame, tableScrollLabel);
       });
 
-      // Refresh table/code scroll hints when collapsible accordions open
+      // Refresh table/code scroll hints and ScrollSpy when collapsible accordions toggle
       prose.querySelectorAll<HTMLDetailsElement>('.docs-accordion').forEach((details) => {
         details.addEventListener(
           'toggle',
           () => {
-            if (details.open) requestAnimationFrame(refreshAllHorizontalHints);
+            requestAnimationFrame(() => {
+              if (details.open) refreshAllHorizontalHints();
+              refreshScrollSpy?.();
+            });
           },
           { signal },
         );
       });
 
-      // Code block header bar (language label + copy button) so controls never overlap long lines
-      prose.querySelectorAll<HTMLPreElement>('pre.astro-code').forEach((pre) => {
-        if (pre.parentElement?.classList.contains('docs-code-wrap')) {
-          bindHorizontalScrollHint(pre, pre.parentElement, codeScrollLabel);
-          return;
-        }
-        const wrapper = document.createElement('div');
-        wrapper.className = 'docs-code-wrap';
-        pre.parentNode?.insertBefore(wrapper, pre);
-
-        const header = document.createElement('div');
-        header.className = 'docs-code-header';
-
-        const lang = pre.getAttribute('data-language');
-        const badge = document.createElement('span');
-        badge.className = 'docs-code-lang';
-        if (lang && lang !== 'plaintext' && lang !== 'text') {
-          badge.textContent = lang;
-        }
-        header.appendChild(badge);
-
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'docs-code-copy';
-        btn.setAttribute('aria-label', copyLabel);
-        btn.title = copyLabel;
-        btn.innerHTML = COPY_ICON_SVG;
-
+      const bindCodeCopyButton = (pre: HTMLPreElement, btn: HTMLButtonElement) => {
         let timer: number | undefined;
         btn.addEventListener(
           'click',
@@ -1855,11 +1874,48 @@ if (faqJsonLd) extraSchemas.push(faqJsonLd);
           },
           { signal },
         );
+      };
+
+      // Code block header bar (language label + copy button) so controls never overlap long lines
+      prose.querySelectorAll<HTMLPreElement>('pre.astro-code').forEach((pre) => {
+        const lang = pre.getAttribute('data-language');
+        const displayLang = lang && lang !== 'plaintext' && lang !== 'text' ? lang : '';
+        const preScrollLabel = displayLang
+          ? `${codeScrollLabel} (${displayLang})`
+          : codeScrollLabel;
+
+        if (pre.parentElement?.classList.contains('docs-code-wrap')) {
+          const existingBtn = pre.parentElement.querySelector<HTMLButtonElement>('.docs-code-copy');
+          if (existingBtn) bindCodeCopyButton(pre, existingBtn);
+          bindHorizontalScrollHint(pre, pre.parentElement, preScrollLabel);
+          return;
+        }
+        const wrapper = document.createElement('div');
+        wrapper.className = 'docs-code-wrap';
+        pre.parentNode?.insertBefore(wrapper, pre);
+
+        const header = document.createElement('div');
+        header.className = 'docs-code-header';
+
+        const badge = document.createElement('span');
+        badge.className = 'docs-code-lang';
+        if (displayLang) {
+          badge.textContent = displayLang;
+        }
+        header.appendChild(badge);
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'docs-code-copy';
+        btn.setAttribute('aria-label', copyLabel);
+        btn.title = copyLabel;
+        btn.innerHTML = COPY_ICON_SVG;
+        bindCodeCopyButton(pre, btn);
 
         header.appendChild(btn);
         wrapper.appendChild(header);
         wrapper.appendChild(pre);
-        bindHorizontalScrollHint(pre, wrapper, codeScrollLabel);
+        bindHorizontalScrollHint(pre, wrapper, preScrollLabel);
       });
 
       // Click/keyboard-to-zoom lightbox on standalone content screenshots (skip small inline/UI/linked icons)
@@ -1898,9 +1954,12 @@ if (faqJsonLd) extraSchemas.push(faqJsonLd);
       lightbox?.addEventListener(
         'click',
         (e) => {
+          const target = e.target as HTMLElement | null;
           if (
-            e.target === lightbox ||
-            (e.target as HTMLElement).closest('[data-docs-lightbox-close]')
+            target === lightbox ||
+            target === lightboxStage ||
+            Boolean(target?.classList.contains('docs-lightbox-figure')) ||
+            Boolean(target?.closest('[data-docs-lightbox-close]'))
           ) {
             setLightboxOpen(false);
           }
@@ -1953,7 +2012,9 @@ if (faqJsonLd) extraSchemas.push(faqJsonLd);
           if (isSearchOpen()) setSearchOpen(false);
           if (isLightboxOpen()) setLightboxOpen(false);
           if (isDrawerOpen()) setDrawerOpen(false);
-          if (widthControl?.getAttribute('data-open') === 'true') setWidthMenuOpen(false);
+          if (widthControl?.getAttribute('data-open') === 'true') {
+            setWidthMenuOpen(false, { restoreFocus: true });
+          }
           if (mobileToc?.open) {
             const shouldRestoreFocus = mobileToc.contains(document.activeElement);
             mobileToc.open = false;
