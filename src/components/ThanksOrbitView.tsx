@@ -1201,6 +1201,8 @@ export function ThanksOrbitView({ locale, data }: ThanksOrbitViewProps) {
 
     const onPointerDown = (e: PointerEvent) => {
       if (e.button !== 0 && e.pointerType === 'mouse') return;
+      // Keep canvas focus strictly for keyboard Tab navigation (avoid stray focus rings after mouse drag/click)
+      if (e.pointerType === 'mouse') e.preventDefault();
       isDragging = true;
       dragMoved = false;
       lastPx = e.clientX;
@@ -1243,6 +1245,9 @@ export function ThanksOrbitView({ locale, data }: ThanksOrbitViewProps) {
       isDragging = false;
       stage.releasePointerCapture?.(e.pointerId);
       stage.classList.remove('is-grabbing');
+      if (document.activeElement === canvas) {
+        canvas.blur();
+      }
 
       if (clickedPartner) {
         // Selecting a partner during auto-replay yields control immediately so the user can inspect

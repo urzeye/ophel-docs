@@ -3580,7 +3580,7 @@ section[id] {
   color: var(--title);
 }
 
-.th-band :is(a, button, [tabindex]):focus-visible {
+.th-band :is(a, button, [tabindex]:not(.th-canvas)):focus-visible {
   outline: 2px solid var(--th-flame);
   outline-offset: 2px;
 }
@@ -3681,9 +3681,10 @@ section[id] {
   height: 100%;
 }
 
-.th-canvas:focus-visible {
-  outline: 2px solid var(--th-flame);
-  outline-offset: -4px;
+.th-band .th-canvas:focus-visible {
+  outline: 1.5px solid color-mix(in srgb, var(--th-flame) 45%, transparent);
+  outline-offset: -6px;
+  border-radius: 12px;
 }
 
 /* Zero-Reflow Hover Pill Tooltip */
