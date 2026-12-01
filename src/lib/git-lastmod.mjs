@@ -29,11 +29,8 @@ export const REPO_ROOT = findRepoRoot();
 /** @type {boolean | null} */
 let shallowSingleCommitCache = null;
 
-/** @type {Map<string, string | undefined>} */
-const fileIsoCache = new Map();
-
-/** @type {Map<string, string | undefined>} */
-const filePublishedIsoCache = new Map();
+/** @type {Map<string, { lastModified: string | undefined; firstPublished: string | undefined }>} */
+const fileDatesCache = new Map();
 
 /**
  * Detects a single-commit shallow clone (e.g. default Cloudflare Pages `--depth=1` checkout)
@@ -69,39 +66,84 @@ export function isShallowSingleCommit() {
 }
 
 /**
- * Returns the real ISO 8601 last-modified timestamp for a repository file via `git log`.
- * Returns `undefined` when git history is unavailable or truncated to a 1-commit shallow clone,
- * preventing misleading deploy-time timestamps in `dateModified` / `<lastmod>`.
+ * Queries git history once (following renames) for a repository file and extracts:
+ * - `lastModified`: newest commit that actually changed file content (skipping pure `R100`/`C100` moves)
+ * - `firstPublished`: earliest commit that introduced the file
+ *
+ * Returns `undefined` dates when git history is unavailable or truncated to a 1-commit shallow clone,
+ * preventing misleading deploy-time or bulk-relocation timestamps in `dateModified` / `<lastmod>`.
  * @param {string} absPath
- * @returns {string | undefined}
+ * @returns {{ lastModified: string | undefined; firstPublished: string | undefined }}
  */
-export function getGitLastModifiedIso(absPath) {
-  if (fileIsoCache.has(absPath)) {
-    return fileIsoCache.get(absPath);
+function getGitFileDates(absPath) {
+  const cached = fileDatesCache.get(absPath);
+  if (cached) {
+    return cached;
   }
 
   if (isShallowSingleCommit() || !existsSync(absPath)) {
-    fileIsoCache.set(absPath, undefined);
-    return undefined;
+    const empty = { lastModified: undefined, firstPublished: undefined };
+    fileDatesCache.set(absPath, empty);
+    return empty;
   }
 
   /** @type {string | undefined} */
-  let iso;
+  let lastModified;
+  /** @type {string | undefined} */
+  let firstPublished;
+
   try {
-    const out = execFileSync('git', ['log', '-1', '--follow', '--format=%cI', '--', absPath], {
-      cwd: REPO_ROOT,
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'ignore'],
-    }).trim();
-    if (out && !Number.isNaN(Date.parse(out))) {
-      iso = out;
+    const out = execFileSync(
+      'git',
+      ['log', '--follow', '--format=COMMIT:%cI', '--name-status', '--', absPath],
+      {
+        cwd: REPO_ROOT,
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'ignore'],
+      },
+    );
+
+    /** @type {{ iso: string; statuses: string[] }[]} */
+    const commits = [];
+    /** @type {{ iso: string; statuses: string[] } | null} */
+    let current = null;
+
+    for (const rawLine of out.split(/\r?\n/)) {
+      if (rawLine.startsWith('COMMIT:')) {
+        const iso = rawLine.slice('COMMIT:'.length).trim();
+        current = iso && !Number.isNaN(Date.parse(iso)) ? { iso, statuses: [] } : null;
+        if (current) commits.push(current);
+      } else if (current && rawLine.trim()) {
+        const status = rawLine.split('\t')[0]?.trim();
+        if (status) current.statuses.push(status);
+      }
+    }
+
+    if (commits.length > 0) {
+      firstPublished = commits[commits.length - 1].iso;
+      const contentCommit = commits.find((commit) =>
+        commit.statuses.some((status) => !/^[RC]100$/.test(status)),
+      );
+      lastModified = contentCommit?.iso;
     }
   } catch {
     // Ignore git lookup errors
   }
 
-  fileIsoCache.set(absPath, iso);
-  return iso;
+  const result = { lastModified, firstPublished };
+  fileDatesCache.set(absPath, result);
+  return result;
+}
+
+/**
+ * Returns the real ISO 8601 last-modified timestamp for a repository file via `git log`,
+ * skipping pure 100%-similarity renames/moves (`R100`/`C100`) so bulk directory refactors
+ * do not bump `dateModified` / `<lastmod>` on unchanged content.
+ * @param {string} absPath
+ * @returns {string | undefined}
+ */
+export function getGitLastModifiedIso(absPath) {
+  return getGitFileDates(absPath).lastModified;
 }
 
 /**
@@ -111,34 +153,7 @@ export function getGitLastModifiedIso(absPath) {
  * @returns {string | undefined}
  */
 export function getGitFirstPublishedIso(absPath) {
-  if (filePublishedIsoCache.has(absPath)) {
-    return filePublishedIsoCache.get(absPath);
-  }
-
-  if (isShallowSingleCommit() || !existsSync(absPath)) {
-    filePublishedIsoCache.set(absPath, undefined);
-    return undefined;
-  }
-
-  /** @type {string | undefined} */
-  let iso;
-  try {
-    const out = execFileSync('git', ['log', '--follow', '--format=%cI', '--', absPath], {
-      cwd: REPO_ROOT,
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'ignore'],
-    }).trim();
-    const lines = out.split(/\r?\n/).filter(Boolean);
-    const oldest = lines[lines.length - 1];
-    if (oldest && !Number.isNaN(Date.parse(oldest))) {
-      iso = oldest;
-    }
-  } catch {
-    // Ignore git lookup errors
-  }
-
-  filePublishedIsoCache.set(absPath, iso);
-  return iso;
+  return getGitFileDates(absPath).firstPublished;
 }
 
 /**
