@@ -1611,6 +1611,125 @@ export function ThanksOrbitView({ locale, data }: ThanksOrbitViewProps) {
           ctx.globalAlpha = 0.95;
           ctx.fill();
         }
+
+        // Restrained slender warm-flame micro-comets gliding along the two tilted dashed rings
+        const drawTiltedMicroComet = (
+          radius: number,
+          tiltZ: number,
+          tiltX: number,
+          speed: number,
+          phase: number,
+          steps: number,
+          stepRad: number,
+          tailAlpha: number,
+          leadAlpha: number,
+          headAlpha: number,
+          tailWidth: number,
+          leadWidth: number,
+          headRadius: number,
+        ) => {
+          const dir = speed >= 0 ? 1 : -1;
+          const angle0 = now * speed + phase;
+          const cosTX = Math.cos(tiltX);
+          const sinTX = Math.sin(tiltX);
+          const cosTZ = Math.cos(tiltZ);
+          const sinTZ = Math.sin(tiltZ);
+          const pts: Array<{ x: number; y: number; z: number }> = [];
+          for (let step = 0; step <= steps; step += 1) {
+            const a = angle0 - dir * step * stepRad;
+            const cx0 = Math.cos(a);
+            const cz0 = Math.sin(a);
+            const cy1 = -cz0 * sinTX;
+            const cz1 = cz0 * cosTX;
+            const cx2 = cx0 * cosTZ - cy1 * sinTZ;
+            const cy2 = cx0 * sinTZ + cy1 * cosTZ;
+            pts.push(project(cx2, cy2, cz1, radius, fov));
+          }
+
+          const split = Math.floor(steps * 0.45);
+          ctx.strokeStyle = flame;
+          ctx.lineCap = 'round';
+
+          // Subtle trailing tail
+          ctx.beginPath();
+          let drawing = false;
+          for (let s = split; s < pts.length; s += 1) {
+            const pt = pts[s];
+            if (pt.z >= -0.15) {
+              if (drawing) ctx.lineTo(pt.x, pt.y);
+              else {
+                ctx.moveTo(pt.x, pt.y);
+                drawing = true;
+              }
+            } else {
+              drawing = false;
+            }
+          }
+          ctx.globalAlpha = tailAlpha;
+          ctx.lineWidth = tailWidth;
+          ctx.stroke();
+
+          // Slender leading glow
+          ctx.beginPath();
+          drawing = false;
+          for (let s = 0; s <= split; s += 1) {
+            const pt = pts[s];
+            if (pt.z >= -0.15) {
+              if (drawing) ctx.lineTo(pt.x, pt.y);
+              else {
+                ctx.moveTo(pt.x, pt.y);
+                drawing = true;
+              }
+            } else {
+              drawing = false;
+            }
+          }
+          ctx.globalAlpha = leadAlpha;
+          ctx.lineWidth = leadWidth;
+          ctx.stroke();
+
+          // Soft micro comet head
+          const tip = pts[0];
+          if (tip && tip.z >= -0.15) {
+            ctx.beginPath();
+            ctx.arc(tip.x, tip.y, headRadius, 0, Math.PI * 2);
+            ctx.fillStyle = flame;
+            ctx.globalAlpha = headAlpha;
+            ctx.fill();
+          }
+        };
+
+        drawTiltedMicroComet(
+          orbitR * 0.99,
+          0.56,
+          0.35,
+          0.00086,
+          1.9,
+          18,
+          0.026,
+          0.14,
+          0.36,
+          0.52,
+          0.7,
+          1.05,
+          1.45,
+        );
+        drawTiltedMicroComet(
+          orbitR * 0.99,
+          -0.52,
+          -0.31,
+          -0.00068,
+          4.3,
+          16,
+          0.025,
+          0.12,
+          0.32,
+          0.46,
+          0.65,
+          1.0,
+          1.35,
+        );
+
         ctx.globalAlpha = 1;
       }
 
