@@ -1,0 +1,70 @@
+---
+title: "WebDAV 同步与定时自动备份"
+sidebarTitle: "WebDAV 同步"
+description: "通过坚果云、InfiniCLOUD、Nextcloud、群晖 Synology、pCloud、Seafile 或自建 WebDAV 服务器实现跨设备备份、全量列表恢复与定时自动备份。"
+icon: "cloud"
+keywords:
+  ["WebDAV同步", "跨设备同步", "自建服务器同步", "数据同步", "WebDAV服务器",
+    "定时自动备份",
+    "自动备份",
+  ]
+---
+
+import { Icon } from "@docs/snippets/icon"
+
+WebDAV 同步让你把 Ophel 配置与整理数据直接备份到你自己掌控的网盘或 NAS，全程由浏览器直连你的服务器，不经过任何 Ophel 中转节点。
+
+## 支持的服务商预设
+
+在 **设置 → 数据与权限 → WebDAV 同步** 中内置了 **7 种预设**：
+
+| 服务商 | 常见 WebDAV 地址 | 配置要点 |
+| --- | --- | --- |
+| **坚果云（Nutstore）** | `https://dav.jianguoyun.com/dav/` | 在坚果云网页端「账户信息 → 安全选项 → 第三方应用管理」生成应用密码，不要填登录密码。 |
+| **InfiniCLOUD** | `https://connect.infini.cloud/dav` | 开启 Apps Connection 后使用生成的专用应用密码。 |
+| **pCloud** | `https://webdav.pcloud.com`（欧洲区为 `ewebdav.pcloud.com`） | 使用账号或应用密码连接。 |
+| **Nextcloud** | `https://你的域名/remote.php/dav/files/用户名/` | 建议在「个人设置 → 安全」中创建应用密码。 |
+| **群晖 Synology NAS** | `https://你的NAS地址/webdav/` | 在 DSM 套件中心启用 WebDAV Server。 |
+| **Seafile** | 你的 Seafile SeafDAV 地址 | 需在服务端启用 SeafDAV。 |
+| **自定义** | 任意 `https://` 或 `http://` WebDAV 地址 | 同时支持 `https://` 与 `http://`；公网服务强烈建议使用 `https://` 保护凭证，内网 NAS 可使用 `http://`。 |
+
+## 备份包含哪些数据
+
+- **手动备份**：固定上传一份**完整备份**（设置、提示词、链式提示词、文件夹、标签、对话元数据、阅读历史、Claude Session Keys、书签、用量统计历史，以及已安装的站点适配包与自定义地址绑定）。
+- **定时自动备份**：同样为完整备份，但默认**排除阅读历史**，避免频繁滚动导致文件膨胀。
+- AI 平台上的聊天正文不会被上传。
+- **默认备份目录**：`ophel`（首次备份时若目录不存在会自动创建）。
+- **恢复保护**：从 WebDAV 恢复数据时，Ophel 会**自动保留本机已保存的 WebDAV 服务器与账号密码**，不会把本机同步配置覆盖掉。
+
+## 首次配置与手动备份
+
+<Steps>
+  <Step title="打开 WebDAV 同步设置">
+    进入 **设置 → 数据与权限 → WebDAV 同步**。
+  </Step>
+  <Step title="填写服务器信息">
+    选择预设（或自定义），填入服务器地址（公网推荐 `https://`，内网可使用 `http://`）、用户名、应用密码以及备份目录（默认 `ophel`）。
+  </Step>
+  <Step title="测试连接并授权（扩展版）">
+    点击 <Icon src="/images/icons/link.svg" alt="测试连接图标" /> **测试连接**。Chrome、Edge 和 Firefox 扩展会按需申请主机访问权限（`<all_urls>`）；macOS Safari 会引导你在系统设置中允许访问该 WebDAV 域名；油猴脚本通过 `GM_xmlhttpRequest` 直连，无额外弹窗。
+  </Step>
+  <Step title="保存并立即备份">
+    <Icon src="/images/icons/save.svg" alt="保存图标" /> 保存配置后，点击 <Icon src="/images/icons/cloud-upload.svg" alt="立即备份图标" /> **立即备份** 上传第一份快照。
+  </Step>
+</Steps>
+
+## 定时自动备份
+
+在 **设置 → 数据与权限 → WebDAV 同步** 中开启 <Icon src="/images/icons/sync.svg" alt="定时自动备份图标" /> **定时自动备份** 后，无需每次手动上传：
+
+- **备份间隔**：可选 **每小时（60 分钟）**、**每 6 小时（360 分钟）** 或 **每天（1440 分钟，默认）**。开启或更改目标服务器后会立即调度首次备份。
+- **精简快照**：定时自动备份默认**排除阅读历史**。
+- **按设备保留最近 7 份**：自动备份文件名格式为 `ophel_backup_auto_{设备ID}_{时间戳}.json`，每台设备独立保留**最近 7 份**自动备份，多台设备同时开启也不会互相覆盖。
+- **仅手动恢复**：定时备份绝不会在后台静默覆盖你的本地数据。若某次定时上传失败（单次请求超时 25 秒），状态栏会显示上次同步失败状态；点击 <Icon src="/images/icons/link.svg" alt="测试连接图标" /> **测试连接** 或 <Icon src="/images/icons/cloud-upload.svg" alt="立即备份图标" /> **立即备份** 可查看具体报错详情。
+- **扩展与油猴调度差异**：Chrome、Edge 和 Firefox 扩展由后台 `chrome.alarms` 定时触发；油猴脚本通过多标签协作锁在页面内轮询触发，需要至少保持一个受支持的 AI 页面处于打开状态。
+
+## 在新设备上恢复
+
+1. 在新设备上填入相同的 WebDAV 服务器、账号密码与备份目录。
+2. 点击 <Icon src="/images/icons/file-restore.svg" alt="恢复图标" /> **恢复**，浏览远端目录中的**全部备份文件列表**（包含手动备份与各设备的自动备份）。
+3. 挑选目标备份确认恢复即可，本机 WebDAV 连接配置会原样保留。

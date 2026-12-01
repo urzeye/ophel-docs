@@ -1,0 +1,187 @@
+---
+import DocIcon from './DocIcon.astro';
+import {
+  groupContainsHref,
+  type DocsLocale,
+  type ResolvedNavGroup,
+  type ResolvedNavItem,
+} from '../../lib/docs-nav';
+
+interface Props {
+  items: ResolvedNavItem[];
+  currentHref: string;
+  locale?: DocsLocale;
+  idPrefix?: string;
+  depth?: number;
+}
+
+const {
+  items,
+  currentHref,
+  locale = currentHref.startsWith('/docs/zh/') ? 'zh' : 'en',
+  idPrefix = 'sidebar',
+  depth = 0,
+} = Astro.props;
+const isZh = locale === 'zh';
+---
+
+<ul class={`docs-nav-list ${depth > 0 ? 'docs-nav-list--nested' : ''}`}>
+  {
+    items.map((item) => {
+      if (item.type === 'page') {
+        const active = item.href === currentHref;
+        return (
+          <li class="docs-nav-item">
+            <a
+              href={item.href}
+              aria-current={active ? 'page' : undefined}
+              class={`docs-nav-link ${active ? 'docs-nav-link--active' : ''}`}
+            >
+              {item.icon && (
+                <span class="docs-nav-icon">
+                  <DocIcon name={item.icon} size={15} />
+                </span>
+              )}
+              <span class="docs-nav-text">{item.title}</span>
+            </a>
+          </li>
+        );
+      }
+
+      const group = item as ResolvedNavGroup;
+      const containsActive = groupContainsHref(group, currentHref);
+      const isRootActive = group.root?.href === currentHref;
+      const isOpen = group.expanded || containsActive;
+
+      // Top-level section group (e.g. Get Started, Core Features)
+      if (depth === 0) {
+        return (
+          <li class="docs-nav-section">
+            <div class="docs-nav-section-head">
+              {group.icon && (
+                <span class="docs-nav-section-icon">
+                  <DocIcon name={group.icon} size={14} />
+                </span>
+              )}
+              <span>{group.label}</span>
+            </div>
+            <Astro.self
+              items={group.items}
+              currentHref={currentHref}
+              locale={locale}
+              idPrefix={idPrefix}
+              depth={depth + 1}
+            />
+          </li>
+        );
+      }
+
+      // Nested group with a clickable root page (e.g. Chat Management -> features/conversations)
+      // Uses sibling <a> + <button aria-expanded> instead of nesting <a> inside <summary>.
+      if (group.root) {
+        const subListId = `${idPrefix}-group-${group.root.id.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
+        const toggleLabel = isZh ? `展开或收起${group.label}` : `Toggle ${group.label}`;
+        const rowStateClass = isRootActive
+          ? 'docs-nav-link--active'
+          : containsActive
+            ? 'docs-nav-sub-row--active'
+            : '';
+        return (
+          <li
+            class="docs-nav-sub docs-nav-sub--collapsible"
+            data-docs-nav-group
+            data-open={isOpen ? 'true' : 'false'}
+          >
+            <div class={`docs-nav-sub-row ${rowStateClass}`.trim()}>
+              <a
+                href={group.root.href}
+                aria-current={isRootActive ? 'page' : undefined}
+                class="docs-nav-sub-root-link"
+              >
+                {group.icon && (
+                  <span class="docs-nav-icon">
+                    <DocIcon name={group.icon} size={15} />
+                  </span>
+                )}
+                <span class="docs-nav-text">{group.label}</span>
+              </a>
+              <button
+                type="button"
+                class="docs-nav-toggle"
+                data-docs-nav-toggle
+                aria-expanded={isOpen ? 'true' : 'false'}
+                aria-controls={subListId}
+                aria-label={toggleLabel}
+              >
+                <span class="docs-nav-chevron" aria-hidden="true">
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="m9 18 6-6-6-6" />
+                  </svg>
+                </span>
+              </button>
+            </div>
+            <div id={subListId} class="docs-nav-sub-panel" hidden={!isOpen}>
+              <Astro.self
+                items={group.items}
+                currentHref={currentHref}
+                locale={locale}
+                idPrefix={idPrefix}
+                depth={depth + 1}
+              />
+            </div>
+          </li>
+        );
+      }
+
+      // Collapsible nested group without a separate root page (e.g. Site Packs, For Pack Authors)
+      return (
+        <li class="docs-nav-sub">
+          <details class="docs-nav-details" open={isOpen || undefined}>
+            <summary
+              class={`docs-nav-sub-trigger ${containsActive ? 'docs-nav-sub-trigger--active' : ''}`}
+            >
+              <span class="docs-nav-sub-label">
+                {group.icon && (
+                  <span class="docs-nav-icon">
+                    <DocIcon name={group.icon} size={15} />
+                  </span>
+                )}
+                <span class="docs-nav-text">{group.label}</span>
+              </span>
+              <span class="docs-nav-chevron" aria-hidden="true">
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="m9 18 6-6-6-6" />
+                </svg>
+              </span>
+            </summary>
+            <Astro.self
+              items={group.items}
+              currentHref={currentHref}
+              locale={locale}
+              idPrefix={idPrefix}
+              depth={depth + 1}
+            />
+          </details>
+        </li>
+      );
+    })
+  }
+</ul>

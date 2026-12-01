@@ -1,0 +1,56 @@
+# Legacy Mintlify sitemap & LLM endpoints -> unified Astro endpoints
+/docs/sitemap.xml /sitemap-index.xml 301
+/docs/llms.txt /llms.txt 301
+/docs/llms-full.txt /llms-full.txt 301
+
+# Legacy Mintlify changelog doc routes -> unified landing changelog
+/docs/changelog /changelog/ 301
+/docs/changelog/ /changelog/ 301
+/docs/zh/changelog /zh/changelog/ 301
+/docs/zh/changelog/ /zh/changelog/ 301
+
+# Legacy index & introduction routes
+/docs/index /docs/ 301
+/docs/index/ /docs/ 301
+/docs/zh/index /docs/zh/ 301
+/docs/zh/index/ /docs/zh/ 301
+/docs/introduction /docs/ 301
+/docs/introduction/ /docs/ 301
+/docs/zh/introduction /docs/zh/ 301
+/docs/zh/introduction/ /docs/zh/ 301
+/docs/enhancements/site-extensions/index /docs/enhancements/site-extensions/ 301
+/docs/enhancements/site-extensions/index/ /docs/enhancements/site-extensions/ 301
+/docs/zh/enhancements/site-extensions/index /docs/zh/enhancements/site-extensions/ 301
+/docs/zh/enhancements/site-extensions/index/ /docs/zh/enhancements/site-extensions/ 301
+
+# Legacy data migration routes
+/docs/data/migration /docs/data/backup-sync/ 301
+/docs/data/migration/ /docs/data/backup-sync/ 301
+/docs/zh/data/migration /docs/zh/data/backup-sync/ 301
+/docs/zh/data/migration/ /docs/zh/data/backup-sync/ 301
+
+# Legacy site-packs shortcut routes
+/docs/site-packs /docs/enhancements/site-extensions/ 301
+/docs/site-packs/ /docs/enhancements/site-extensions/ 301
+/docs/site-packs/installation /docs/enhancements/site-extensions/installation/ 301
+/docs/site-packs/installation/ /docs/enhancements/site-extensions/installation/ 301
+/docs/site-packs/capabilities /docs/enhancements/site-extensions/capabilities/ 301
+/docs/site-packs/capabilities/ /docs/enhancements/site-extensions/capabilities/ 301
+/docs/site-packs/authoring /docs/enhancements/site-extensions/authoring/ 301
+/docs/site-packs/authoring/ /docs/enhancements/site-extensions/authoring/ 301
+/docs/site-packs/faq /docs/enhancements/site-extensions/faq/ 301
+/docs/site-packs/faq/ /docs/enhancements/site-extensions/faq/ 301
+
+/docs/zh/site-packs /docs/zh/enhancements/site-extensions/ 301
+/docs/zh/site-packs/ /docs/zh/enhancements/site-extensions/ 301
+/docs/zh/site-packs/installation /docs/zh/enhancements/site-extensions/installation/ 301
+/docs/zh/site-packs/installation/ /docs/zh/enhancements/site-extensions/installation/ 301
+/docs/zh/site-packs/capabilities /docs/zh/enhancements/site-extensions/capabilities/ 301
+/docs/zh/site-packs/capabilities/ /docs/zh/enhancements/site-extensions/capabilities/ 301
+/docs/zh/site-packs/authoring /docs/zh/enhancements/site-extensions/authoring/ 301
+/docs/zh/site-packs/authoring/ /docs/zh/enhancements/site-extensions/authoring/ 301
+/docs/zh/site-packs/faq /docs/zh/enhancements/site-extensions/faq/ 301
+/docs/zh/site-packs/faq/ /docs/zh/enhancements/site-extensions/faq/ 301
+
+# Legacy /docs/images/* asset paths -> serve /images/* cleanly (200 rewrite avoids 308<->301 cache loop)
+/docs/images/* /images/:splat 200

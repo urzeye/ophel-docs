@@ -1,10 +1,10 @@
-# Ophel Atlas Documentation
+# Ophel Atlas Documentation & Website
 
-This repository contains the public documentation, marketing landing site, and routing worker for [Ophel Atlas](https://github.com/urzeye/ophel).
+This repository contains the unified Astro marketing site, documentation site, and data sync scripts for [Ophel Atlas](https://github.com/urzeye/ophel).
 
 - Website: <https://ophel.app>
-- Documentation (English): <https://ophel.app/docs>
-- Documentation (中文): <https://ophel.app/docs/zh>
+- Documentation (English): <https://ophel.app/docs/>
+- Documentation (中文): <https://ophel.app/docs/zh/>
 
 Ophel Atlas is a browser extension and userscript that adds a real-time outline, chat folders and tags, prompt templates, multi-format export, and global search to 16 built-in AI chat platforms plus community Site Packs.
 
@@ -12,55 +12,35 @@ Ophel Atlas is a browser extension and userscript that adds a real-time outline,
 
 ```text
 .
-├── docs.json                  # Mintlify navigation, theme, redirects, and i18n config
-├── custom.css                 # Custom Mintlify layout, card, and width-switcher styles
-├── content-width.js           # Client-side content width switcher & single-page sidebar layout
-├── index.mdx / *.mdx          # English Mintlify documentation pages
-├── zh/                        # Chinese Mintlify documentation pages (mirrored structure)
-├── snippets/                  # Shared MDX components (icon, shortcut, docs-video, theme-preset-grid)
-├── images/                    # Screenshots, icons (synced with ophel), and panel media
-├── scripts/
-│   ├── sync.mjs               # Runs all sync scripts in order (`pnpm sync` / `pnpm sync:local`)
-│   ├── sync-changelog.mjs     # Generates changelog.mdx and zh/changelog.mdx from the ophel repo
-│   ├── sync-supporters.mjs    # Syncs supporters.json and sponsor QR assets from the ophel repo
-│   └── sync-contributors.mjs  # Syncs .all-contributorsrc and first-contribution dates from the ophel repo
-├── landing/                   # Astro landing site for ophel.app
-└── worker/                    # Cloudflare Worker router for /docs and landing traffic
+├── changelog.mdx / zh/changelog.mdx     # Synced release data parsed by landing/src/lib/changelog.ts
+├── landing/                             # Unified Astro site (marketing pages + /docs/* + /docs/zh/*)
+│   ├── src/content/docs/en/             # English MDX documentation pages
+│   ├── src/content/docs/zh/             # Chinese MDX documentation pages (mirrored structure)
+│   ├── src/components/docs/             # Docs layout, sidebar, TOC, callouts, tabs, snippets
+│   ├── src/lib/docs-nav.ts              # Bilingual docs sidebar tree, breadcrumbs & pagination
+│   ├── src/pages/docs/                  # Static route generators for /docs/* and /docs/zh/*
+│   └── public/images/                   # Screenshots, icons (synced with ophel), and panel media
+└── scripts/
+    ├── sync.mjs                         # Runs all sync scripts in order (`pnpm sync` / `pnpm sync:local`)
+    ├── sync-changelog.mjs               # Generates changelog.mdx and zh/changelog.mdx from the ophel repo
+    ├── sync-supporters.mjs              # Syncs supporters.json and sponsor QR assets from the ophel repo
+    └── sync-contributors.mjs            # Syncs .all-contributorsrc and first-contribution dates
 ```
 
-## Documentation site (Mintlify)
+## Unified Astro site (`landing/`)
 
-The repository root is a [Mintlify](https://mintlify.com) project.
+The `landing/` directory builds the entire `ophel.app` site statically—including `/`, `/zh/`, `/download/`, `/zh/download/`, `/changelog/`, `/zh/changelog/`, `/sponsor/`, `/zh/sponsor/`, `/thanks/`, `/zh/thanks/`, `/privacy/`, `/zh/privacy/`, `/uninstall/`, `/docs/*`, and `/docs/zh/*`:
 
-Key files:
+- Documentation pages use `@astrojs/mdx` + Astro Content Collections (`landing/src/content.config.ts`) and share `BaseLayout.astro`, `Navbar.astro`, `Footer.astro`, `DESIGN.md`, and the circular light/dark theme switcher.
+- Shared MDX components (`Note`, `Tip`, `Warning`, `Card`, `CardGroup`, `Steps`, `Step`, `Tabs`, `Tab`, `Accordion`, `AccordionGroup`) are registered globally via `DocsMdxContent.astro`.
+- Reusable snippets live in `landing/src/components/docs/snippets/` (`@docs/snippets/*`):
+  - `icon` — inline `/images/icons/*` SVG/PNG icons with dark-mode adaptation.
+  - `shortcut` — cross-platform Windows/Linux & macOS keyboard shortcut badges and legend.
+  - `docs-video` — MP4 video wrapper.
+  - `theme-preset-grid` — visual grid of all 24 built-in theme presets.
+- Legacy redirects (including `/docs/changelog` → `/changelog/`, `/docs/site-packs/*`, `/docs/data/migration`, and `/docs/images/*` → `/images/*`) are configured in `landing/astro.config.mjs` and `landing/public/_redirects`.
 
-- `docs.json` defines navigation, theme, search, redirects, footer links, and `en` / `zh` language trees.
-- `index.mdx` (`Introduction`), `installation.mdx`, `panel-overview.mdx`, `features/`, `enhancements/`, `customization/`, `data/`, `faq.mdx`, and `troubleshooting.mdx` hold the English docs.
-- `zh/` mirrors the same pages in Chinese (internal links in `zh/*.mdx` must start with `/zh/`).
-- `snippets/` provides reusable MDX components:
-  - `icon.jsx` — inline `/images/icons/*` SVG/PNG icons with `/docs` subpath handling.
-  - `shortcut.jsx` — cross-platform Windows/Linux & macOS keyboard shortcut badges.
-  - `docs-video.jsx` — MP4 video wrapper with `/docs` subpath handling.
-  - `theme-preset-grid.jsx` — visual grid of all 24 built-in theme presets.
-- `changelog.mdx` and `zh/changelog.mdx` are generated from the main `ophel` repository.
-
-Preview locally from the repository root:
-
-```bash
-mint dev
-```
-
-Validate build, links (including anchors), and accessibility:
-
-```bash
-mint validate
-mint broken-links --check-anchors
-mint a11y
-```
-
-## Landing site (Astro)
-
-The `landing/` directory contains the Astro site serving the non-docs pages on `ophel.app` (including `/`, `/zh/`, `/download/`, `/zh/download/`, `/changelog/`, `/zh/changelog/`, `/sponsor/`, `/zh/sponsor/`, `/thanks/`, `/zh/thanks/`, and `/uninstall/`).
+Run locally:
 
 ```bash
 pnpm --dir landing install
@@ -90,21 +70,9 @@ You can also run individual scripts:
 - `pnpm sync:supporters` / `node scripts/sync-supporters.mjs --local` — syncs `landing/src/data/supporters.json` and `landing/public/media/sponsor/` (also runs daily via `.github/workflows/sync-supporters.yml`).
 - `pnpm sync:contributors` / `node scripts/sync-contributors.mjs --local` — syncs `landing/src/data/contributors.json` from `.all-contributorsrc` (also runs daily via `.github/workflows/sync-supporters.yml`).
 
-## Cloudflare Worker
+## Deployment
 
-The `worker/` directory routes production traffic on `ophel.app`:
-
-- `/docs` and `/docs/*` are proxied to Mintlify, with HTML rewriting for `/images/icons/*` and `/images/panel/*` on `<img>`, `<video>`, and `<source>` elements.
-- Root requests to `/images/icons/*` and `/images/panel/*` redirect (`308`) under `/docs`.
-- `/.well-known/*` passes through directly.
-- All other paths are proxied to the Cloudflare Pages landing deployment.
-
-```bash
-pnpm --dir worker install
-pnpm --dir worker dev
-pnpm --dir worker typecheck
-pnpm --dir worker deploy
-```
+The entire `ophel.app` site (marketing pages, `/docs/*`, `/docs/zh/*`, `/llms.txt`, and `/404.html`) builds statically from `landing/` and deploys directly to Cloudflare Pages with `ophel.app` bound as a Custom Domain. Legacy URL redirects are handled natively via `landing/public/_redirects`.
 
 ## Uninstall survey
 
@@ -112,38 +80,6 @@ When a user uninstalls the extension, the browser opens `https://ophel.app/unins
 
 - Page source: `landing/src/pages/uninstall/index.astro` (supports all 11 UI languages).
 - Submissions go directly to PostHog (`POSTHOG_API_KEY` / `POSTHOG_HOST` at the top of that file) as `uninstall_survey_submitted` events with a random `distinct_id` and no personal identifiers.
-
-## Recommended verification workflow
-
-For documentation edits:
-
-```bash
-mint validate
-mint broken-links --check-anchors
-mint a11y
-```
-
-For landing page edits:
-
-```bash
-pnpm --dir landing typecheck
-pnpm --dir landing format:check
-pnpm --dir landing build
-```
-
-For changelog updates:
-
-```bash
-node scripts/sync-changelog.mjs --local
-mint validate
-pnpm --dir landing build
-```
-
-For worker edits:
-
-```bash
-pnpm --dir worker typecheck
-```
 
 ## Contributing & style
 

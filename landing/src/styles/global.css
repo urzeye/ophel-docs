@@ -147,6 +147,7 @@
     background: var(--bg);
     color: var(--ink);
     scroll-behavior: smooth;
+    scrollbar-gutter: stable;
     caret-color: var(--accent);
     scrollbar-color: var(--line-strong) transparent;
     -webkit-font-smoothing: antialiased;

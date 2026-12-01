@@ -665,183 +665,183 @@ export function GlobalSearchDemo({ locale = 'en' }: { locale?: Locale }) {
           data-testid="global-search-results"
           className="ophel-chat-scroll h-[384px] overflow-y-auto px-3 pt-2.5 pb-4"
         >
-        {visibleItems.length === 0 ? (
-          <div className="flex h-full flex-col items-center justify-center gap-3 px-4 text-center">
-            <div className="text-[13.5px] font-medium [color:var(--gh-text)]">
-              {labels.emptyTitle(query)}
-            </div>
-            <p className="m-0 text-[12px] [color:var(--gh-text-tertiary)]">{labels.emptyHint}</p>
-            <div className="flex flex-wrap items-center justify-center gap-1.5 pt-1">
-              {labels.quickTries.map((tok) => (
-                <button
-                  key={tok}
-                  type="button"
-                  onClick={() => {
-                    setQuery(tok);
-                    setActiveCat('all');
-                  }}
-                  className="cursor-pointer rounded-full border px-2.5 py-1 text-[12px] font-medium transition-colors [border-color:var(--gh-border)] [background:var(--gh-bg-secondary)] [color:var(--gh-text-secondary)] hover:[border-color:var(--gh-primary)] hover:[color:var(--gh-primary-text)]"
-                >
-                  {tok}
-                </button>
-              ))}
-            </div>
-          </div>
-        ) : (
-          <div role="listbox" className="space-y-1">
-            {visibleItems.map((item, idx) => {
-              const isSelected = idx === activeIdx;
-
-              if (item.category === 'outline') {
-                const isQueryRole = item.outlineRole === 'query';
-                return (
+          {visibleItems.length === 0 ? (
+            <div className="flex h-full flex-col items-center justify-center gap-3 px-4 text-center">
+              <div className="text-[13.5px] font-medium [color:var(--gh-text)]">
+                {labels.emptyTitle(query)}
+              </div>
+              <p className="m-0 text-[12px] [color:var(--gh-text-tertiary)]">{labels.emptyHint}</p>
+              <div className="flex flex-wrap items-center justify-center gap-1.5 pt-1">
+                {labels.quickTries.map((tok) => (
                   <button
-                    key={item.id}
+                    key={tok}
                     type="button"
-                    role="option"
-                    aria-selected={isSelected}
-                    onMouseEnter={() => setActiveIdx(idx)}
-                    onClick={() => triggerJump(idx)}
-                    className={`relative flex w-full cursor-pointer items-center gap-2 rounded-[9px] py-2 pr-3 pl-3.5 text-left transition-colors ${
-                      isSelected
-                        ? '[background:var(--gh-hover)]'
-                        : 'hover:[background:var(--gh-hover)]'
-                    }`}
+                    onClick={() => {
+                      setQuery(tok);
+                      setActiveCat('all');
+                    }}
+                    className="cursor-pointer rounded-full border px-2.5 py-1 text-[12px] font-medium transition-colors [border-color:var(--gh-border)] [background:var(--gh-bg-secondary)] [color:var(--gh-text-secondary)] hover:[border-color:var(--gh-primary)] hover:[color:var(--gh-primary-text)]"
                   >
-                    {/* Thin authentic Ophel query (blue) / reply (purple) left pill mark */}
-                    <span
-                      aria-hidden="true"
-                      className="absolute top-2 bottom-2 left-1 w-[2.5px] rounded-full"
-                      style={{ background: isQueryRole ? '#3b82f6' : '#8b5cf6' }}
-                    />
-                    <span
-                      className="inline-flex h-5 shrink-0 items-center rounded-full border px-2 text-[11px] font-medium"
-                      style={
-                        isQueryRole
-                          ? {
-                              color: 'var(--gh-gs-query-text)',
-                              background: 'rgba(59, 130, 246, 0.14)',
-                              borderColor: 'rgba(59, 130, 246, 0.3)',
-                            }
-                          : {
-                              color: 'var(--gh-gs-reply-text)',
-                              background: 'rgba(139, 92, 246, 0.14)',
-                              borderColor: 'rgba(139, 92, 246, 0.3)',
-                            }
-                      }
-                    >
-                      {isQueryRole ? labels.queryRole : labels.replyRole}
-                    </span>
-                    {item.outlineCode && (
-                      <span className="inline-flex h-5 shrink-0 items-center rounded-full border px-1.5 font-mono text-[10.5px] font-semibold [border-color:var(--gh-border)] [background:var(--gh-bg)] [color:var(--gh-text-secondary)]">
-                        {item.outlineCode}
-                      </span>
-                    )}
-                    <span className="min-w-0 flex-1 truncate text-[13px] font-medium [color:var(--gh-text)]">
-                      <HighlightedText text={item.title} query={query} fuzzy={fuzzy} />
-                    </span>
+                    {tok}
                   </button>
-                );
-              }
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div role="listbox" className="space-y-1">
+              {visibleItems.map((item, idx) => {
+                const isSelected = idx === activeIdx;
 
-              if (item.category === 'chats') {
-                const iconMeta = item.platformId ? PLATFORM_ICON_SRC[item.platformId] : null;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    role="option"
-                    aria-selected={isSelected}
-                    onMouseEnter={() => setActiveIdx(idx)}
-                    onClick={() => triggerJump(idx)}
-                    className={`flex w-full cursor-pointer flex-col gap-1 rounded-[9px] px-3 py-2 text-left transition-colors ${
-                      isSelected
-                        ? '[background:var(--gh-hover)]'
-                        : 'hover:[background:var(--gh-hover)]'
-                    }`}
-                  >
-                    <div className="flex w-full items-center gap-2">
-                      {iconMeta && (
-                        <img
-                          src={iconMeta.src}
-                          alt=""
-                          width="15"
-                          height="15"
-                          className={`h-[15px] w-[15px] shrink-0 object-contain ${
-                            iconMeta.invertDark ? 'icon-invert-on-dark' : ''
-                          }`}
-                        />
+                if (item.category === 'outline') {
+                  const isQueryRole = item.outlineRole === 'query';
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      role="option"
+                      aria-selected={isSelected}
+                      onMouseEnter={() => setActiveIdx(idx)}
+                      onClick={() => triggerJump(idx)}
+                      className={`relative flex w-full cursor-pointer items-center gap-2 rounded-[9px] py-2 pr-3 pl-3.5 text-left transition-colors ${
+                        isSelected
+                          ? '[background:var(--gh-hover)]'
+                          : 'hover:[background:var(--gh-hover)]'
+                      }`}
+                    >
+                      {/* Thin authentic Ophel query (blue) / reply (purple) left pill mark */}
+                      <span
+                        aria-hidden="true"
+                        className="absolute top-2 bottom-2 left-1 w-[2.5px] rounded-full"
+                        style={{ background: isQueryRole ? '#3b82f6' : '#8b5cf6' }}
+                      />
+                      <span
+                        className="inline-flex h-5 shrink-0 items-center rounded-full border px-2 text-[11px] font-medium"
+                        style={
+                          isQueryRole
+                            ? {
+                                color: 'var(--gh-gs-query-text)',
+                                background: 'rgba(59, 130, 246, 0.14)',
+                                borderColor: 'rgba(59, 130, 246, 0.3)',
+                              }
+                            : {
+                                color: 'var(--gh-gs-reply-text)',
+                                background: 'rgba(139, 92, 246, 0.14)',
+                                borderColor: 'rgba(139, 92, 246, 0.3)',
+                              }
+                        }
+                      >
+                        {isQueryRole ? labels.queryRole : labels.replyRole}
+                      </span>
+                      {item.outlineCode && (
+                        <span className="inline-flex h-5 shrink-0 items-center rounded-full border px-1.5 font-mono text-[10.5px] font-semibold [border-color:var(--gh-border)] [background:var(--gh-bg)] [color:var(--gh-text-secondary)]">
+                          {item.outlineCode}
+                        </span>
                       )}
-                      <span className="min-w-0 flex-1 truncate text-[13px] font-semibold [color:var(--gh-text)]">
+                      <span className="min-w-0 flex-1 truncate text-[13px] font-medium [color:var(--gh-text)]">
                         <HighlightedText text={item.title} query={query} fuzzy={fuzzy} />
                       </span>
-                      {item.isOffsite && (
-                        <span className="inline-flex shrink-0 items-center rounded-full border px-2 py-[1px] text-[10.5px] font-medium [border-color:var(--gh-border)] [background:var(--gh-bg)] [color:var(--gh-text-secondary)]">
-                          {labels.offsite}
+                    </button>
+                  );
+                }
+
+                if (item.category === 'chats') {
+                  const iconMeta = item.platformId ? PLATFORM_ICON_SRC[item.platformId] : null;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      role="option"
+                      aria-selected={isSelected}
+                      onMouseEnter={() => setActiveIdx(idx)}
+                      onClick={() => triggerJump(idx)}
+                      className={`flex w-full cursor-pointer flex-col gap-1 rounded-[9px] px-3 py-2 text-left transition-colors ${
+                        isSelected
+                          ? '[background:var(--gh-hover)]'
+                          : 'hover:[background:var(--gh-hover)]'
+                      }`}
+                    >
+                      <div className="flex w-full items-center gap-2">
+                        {iconMeta && (
+                          <img
+                            src={iconMeta.src}
+                            alt=""
+                            width="15"
+                            height="15"
+                            className={`h-[15px] w-[15px] shrink-0 object-contain ${
+                              iconMeta.invertDark ? 'icon-invert-on-dark' : ''
+                            }`}
+                          />
+                        )}
+                        <span className="min-w-0 flex-1 truncate text-[13px] font-semibold [color:var(--gh-text)]">
+                          <HighlightedText text={item.title} query={query} fuzzy={fuzzy} />
                         </span>
-                      )}
+                        {item.isOffsite && (
+                          <span className="inline-flex shrink-0 items-center rounded-full border px-2 py-[1px] text-[10.5px] font-medium [border-color:var(--gh-border)] [background:var(--gh-bg)] [color:var(--gh-text-secondary)]">
+                            {labels.offsite}
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-2 pl-[23px] text-[11.5px] [color:var(--gh-text-secondary)]">
+                        {item.isOffsite && item.platformName && (
+                          <>
+                            <span>{item.platformName}</span>
+                            <span aria-hidden="true">·</span>
+                          </>
+                        )}
+                        <span>{item.folderLabel}</span>
+                        {hasQuery && (
+                          <span className="rounded-full border px-1.5 py-[0.5px] text-[10.5px] [border-color:var(--gh-border)] [background:var(--gh-bg)] [color:var(--gh-text-tertiary)]">
+                            {labels.titleHit}
+                          </span>
+                        )}
+                      </div>
+                    </button>
+                  );
+                }
+
+                // Prompts or Settings row
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    role="option"
+                    aria-selected={isSelected}
+                    onMouseEnter={() => setActiveIdx(idx)}
+                    onClick={() => triggerJump(idx)}
+                    className={`flex w-full cursor-pointer flex-col gap-0.5 rounded-[9px] px-3 py-2 text-left transition-colors ${
+                      isSelected
+                        ? '[background:var(--gh-hover)]'
+                        : 'hover:[background:var(--gh-hover)]'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2">
+                      <span className="inline-flex h-5 shrink-0 items-center rounded-full border px-2 text-[10.5px] font-medium [border-color:var(--gh-border)] [background:var(--gh-bg-secondary)] [color:var(--gh-text-secondary)]">
+                        {item.category === 'prompts'
+                          ? isZh
+                            ? '提示词'
+                            : 'Prompt'
+                          : isZh
+                            ? '设置'
+                            : 'Settings'}
+                      </span>
+                      <span className="min-w-0 flex-1 truncate text-[13px] font-medium [color:var(--gh-text)]">
+                        <HighlightedText text={item.title} query={query} fuzzy={fuzzy} />
+                      </span>
                     </div>
-                    <div className="flex items-center gap-2 pl-[23px] text-[11.5px] [color:var(--gh-text-secondary)]">
-                      {item.isOffsite && item.platformName && (
-                        <>
-                          <span>{item.platformName}</span>
-                          <span aria-hidden="true">·</span>
-                        </>
-                      )}
-                      <span>{item.folderLabel}</span>
-                      {hasQuery && (
-                        <span className="rounded-full border px-1.5 py-[0.5px] text-[10.5px] [border-color:var(--gh-border)] [background:var(--gh-bg)] [color:var(--gh-text-tertiary)]">
-                          {labels.titleHit}
-                        </span>
-                      )}
-                    </div>
+                    {(item.snippet || item.meta) && (
+                      <div className="truncate pl-1 text-[11.5px] [color:var(--gh-text-secondary)]">
+                        <HighlightedText
+                          text={item.snippet ?? item.meta ?? ''}
+                          query={query}
+                          fuzzy={fuzzy}
+                        />
+                      </div>
+                    )}
                   </button>
                 );
-              }
-
-              // Prompts or Settings row
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  role="option"
-                  aria-selected={isSelected}
-                  onMouseEnter={() => setActiveIdx(idx)}
-                  onClick={() => triggerJump(idx)}
-                  className={`flex w-full cursor-pointer flex-col gap-0.5 rounded-[9px] px-3 py-2 text-left transition-colors ${
-                    isSelected
-                      ? '[background:var(--gh-hover)]'
-                      : 'hover:[background:var(--gh-hover)]'
-                  }`}
-                >
-                  <div className="flex items-center gap-2">
-                    <span className="inline-flex h-5 shrink-0 items-center rounded-full border px-2 text-[10.5px] font-medium [border-color:var(--gh-border)] [background:var(--gh-bg-secondary)] [color:var(--gh-text-secondary)]">
-                      {item.category === 'prompts'
-                        ? isZh
-                          ? '提示词'
-                          : 'Prompt'
-                        : isZh
-                          ? '设置'
-                          : 'Settings'}
-                    </span>
-                    <span className="min-w-0 flex-1 truncate text-[13px] font-medium [color:var(--gh-text)]">
-                      <HighlightedText text={item.title} query={query} fuzzy={fuzzy} />
-                    </span>
-                  </div>
-                  {(item.snippet || item.meta) && (
-                    <div className="truncate pl-1 text-[11.5px] [color:var(--gh-text-secondary)]">
-                      <HighlightedText
-                        text={item.snippet ?? item.meta ?? ''}
-                        query={query}
-                        fuzzy={fuzzy}
-                      />
-                    </div>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        )}
+              })}
+            </div>
+          )}
         </div>
         <div
           aria-hidden="true"

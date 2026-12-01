@@ -241,7 +241,10 @@ export function FinalCta({ t, primaryLink, browserCtas, locale = 'en' }: FinalCt
               </p>
 
               <div className="mt-4 inline-flex items-center gap-1.5 rounded-[7px] bg-[color:var(--card)] px-2.5 py-1 text-[12px] text-[color:var(--muted)] [box-shadow:inset_0_0_0_0.5px_var(--line)]">
-                <Check className="h-3.5 w-3.5 shrink-0 text-[color:var(--accent)]" aria-hidden="true" />
+                <Check
+                  className="h-3.5 w-3.5 shrink-0 text-[color:var(--accent)]"
+                  aria-hidden="true"
+                />
                 <span>{notif.meta}</span>
               </div>
             </div>

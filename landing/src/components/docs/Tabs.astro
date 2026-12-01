@@ -1,0 +1,68 @@
+---
+import { createHash } from 'node:crypto';
+
+function decodeHtmlAttr(raw: string): string {
+  return raw
+    .replace(/&quot;/g, '"')
+    .replace(/&#34;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&apos;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&');
+}
+
+const rendered = await Astro.slots.render('default');
+const titles: string[] = [];
+
+const TABS_COUNTER_KEY = Symbol.for('ophel.docs.tabsCounter');
+const locals = Astro.locals as Record<PropertyKey, unknown>;
+let seen = locals[TABS_COUNTER_KEY] as Map<string, number> | undefined;
+if (!seen) {
+  seen = new Map<string, number>();
+  locals[TABS_COUNTER_KEY] = seen;
+}
+const baseHash = createHash('sha256').update(rendered).digest('hex').slice(0, 8);
+const occurrence = (seen.get(baseHash) ?? 0) + 1;
+seen.set(baseHash, occurrence);
+const groupId = occurrence === 1 ? `docs-tabs-${baseHash}` : `docs-tabs-${baseHash}-${occurrence}`;
+
+let panelIdx = 0;
+const processedHtml = rendered.replace(
+  /<div\b([^>]*\bdata-docs-tab-marker="1"[^>]*)>/g,
+  (fullMatch, attrs: string) => {
+    const titleMatch = attrs.match(/\bdata-tab-title="([^"]*)"/);
+    if (!titleMatch) return fullMatch;
+    const idx = panelIdx++;
+    titles.push(decodeHtmlAttr(titleMatch[1]));
+    const tabId = `${groupId}-tab-${idx}`;
+    const panelId = `${groupId}-panel-${idx}`;
+    const hiddenAttr = idx === 0 ? '' : ' hidden';
+    return `<div id="${panelId}" class="docs-tab-panel" role="tabpanel" aria-labelledby="${tabId}" data-tab-index="${idx}"${hiddenAttr}>`;
+  },
+);
+---
+
+<div class="docs-tabs" data-docs-tabs>
+  {
+    titles.length > 0 && (
+      <div class="docs-tabs-bar" role="tablist">
+        {titles.map((label, idx) => (
+          <button
+            id={`${groupId}-tab-${idx}`}
+            type="button"
+            role="tab"
+            aria-selected={idx === 0 ? 'true' : 'false'}
+            aria-controls={`${groupId}-panel-${idx}`}
+            tabindex={idx === 0 ? 0 : -1}
+            data-tab-index={idx}
+            class="docs-tab-btn"
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+    )
+  }
+  <div class="docs-tabs-panels" set:html={processedHtml} />
+</div>
