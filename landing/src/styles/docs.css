@@ -767,6 +767,23 @@ html[data-docs-width='full'] {
   color: var(--title);
 }
 
+.docs-toc-action[data-copied='true'],
+.docs-meta-action[data-copied='true'] {
+  color: var(--ok);
+}
+
+.docs-copy-md-icon-check {
+  display: none;
+}
+
+[data-docs-copy-md][data-copied='true'] .docs-copy-md-icon-copy {
+  display: none;
+}
+
+[data-docs-copy-md][data-copied='true'] .docs-copy-md-icon-check {
+  display: inline-block;
+}
+
 /* ─── Article Prose Typography ─── */
 .docs-prose {
   font-size: 15.5px;
@@ -1579,9 +1596,55 @@ html[data-docs-width='full'] {
   color: var(--muted);
 }
 
+/* ─── Article Footer Meta (Last updated + Compact Copy Markdown) ─── */
+.docs-article-meta {
+  margin-top: 40px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  font-size: 12.5px;
+  color: var(--faint);
+}
+
+.docs-last-updated {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.docs-meta-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  font-size: 12.5px;
+  color: var(--faint);
+  cursor: pointer;
+  transition:
+    background-color 140ms var(--ease),
+    color 140ms var(--ease);
+}
+
+.docs-meta-action:hover {
+  background: var(--wash);
+  color: var(--title);
+}
+
+@media (min-width: 1280px) {
+  .docs-meta-action {
+    display: none;
+  }
+}
+
 /* ─── Prev / Next Pagination ─── */
 .docs-pager {
-  margin-top: 44px;
+  margin-top: 20px;
   padding-top: 24px;
   border-top: 0.5px solid var(--line);
   display: grid;

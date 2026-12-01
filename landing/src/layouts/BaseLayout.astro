@@ -8,24 +8,39 @@ import { SCRIPTCAT_URL } from '../i18n';
 interface Props {
   title?: string;
   description?: string;
+  keywords?: string[];
   ogImage?: string;
+  ogType?: 'website' | 'article';
+  modifiedTime?: string;
   lang?: string;
   enPath?: string;
   zhPath?: string;
   withJsonLd?: boolean;
+  extraJsonLd?: Record<string, unknown> | Record<string, unknown>[];
   robots?: string;
 }
 
 const {
   title = 'Ophel · Nothing gets lost',
   description = 'Ophel transforms AI chats into readable, navigable knowledge. Real-time outlines, chat folders & prompt library across major built-in AI platforms and extensible Site Packs.',
+  keywords,
   ogImage = '/og-image.png',
+  ogType = 'website',
+  modifiedTime,
   lang = 'en',
   enPath,
   zhPath,
   withJsonLd = false,
+  extraJsonLd,
   robots,
 } = Astro.props;
+
+const keywordsContent = keywords?.filter(Boolean).join(', ');
+const extraJsonLdItems = extraJsonLd
+  ? Array.isArray(extraJsonLd)
+    ? extraJsonLd
+    : [extraJsonLd]
+  : [];
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 
@@ -100,6 +115,7 @@ const jsonLd = {
 
     <title>{title}</title>
     <meta name="description" content={description} />
+    {keywordsContent && <meta name="keywords" content={keywordsContent} />}
     <meta name="google-site-verification" content="qlpmLkZCADw3RM8CMlxMIe_4xXFMX3GVT-1WGf2vpX8" />
     <link rel="canonical" href={canonicalURL} />
     {robots && <meta name="robots" content={robots} />}
@@ -109,11 +125,16 @@ const jsonLd = {
     <link rel="alternate" hreflang="zh-CN" href={zhURL} />
 
     <!-- Open Graph -->
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content="Ophel" />
     <meta property="og:url" content={canonicalURL} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
+    {
+      ogType === 'article' && modifiedTime && (
+        <meta property="article:modified_time" content={modifiedTime} />
+      )
+    }
     <meta property="og:image" content={new URL(ogImage, Astro.site)} />
     <meta property="og:image:width" content="1280" />
     <meta property="og:image:height" content="640" />
@@ -140,6 +161,14 @@ const jsonLd = {
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 
     {withJsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    {
+      extraJsonLdItems.map((schema) => (
+        <script
+          type="application/ld+json"
+          set:html={JSON.stringify(schema).replace(/</g, '\\u003c')}
+        />
+      ))
+    }
   </head>
   <body>
     <a href="#main-content" class="skip-link">

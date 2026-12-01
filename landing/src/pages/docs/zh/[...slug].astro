@@ -4,6 +4,11 @@ import DocsLayout from '../../../layouts/DocsLayout.astro';
 import DocsMdxContent from '../../../components/docs/DocsMdxContent.astro';
 import { docIdToHref, docIdToSlug } from '../../../lib/docs-links';
 import {
+  getDocLastUpdatedIso,
+  getDocMarkdownSource,
+  resolveDocFilePath,
+} from '../../../lib/docs-meta';
+import {
   getBreadcrumbs,
   getPrevNextLinks,
   resolveDocsNav,
@@ -41,16 +46,22 @@ const prevNext = getPrevNextLinks(navGroups, currentHref);
 const sourceRelPath = entry.filePath
   ? entry.filePath.replace(/^.*src\/content\/docs\//, '')
   : `${entry.id}.mdx`;
+const absFilePath = resolveDocFilePath(entry.filePath, entry.id);
+const lastUpdatedIso = getDocLastUpdatedIso(absFilePath);
+const markdownSource = getDocMarkdownSource(absFilePath, entry.data.title, entry.data.description);
 ---
 
 <DocsLayout
   title={entry.data.title}
   description={entry.data.description}
+  keywords={entry.data.keywords}
   locale="zh"
   currentHref={currentHref}
   enHref={enHref}
   zhHref={zhHref}
   sourceRelPath={sourceRelPath}
+  lastUpdatedIso={lastUpdatedIso}
+  markdownSource={markdownSource}
   navGroups={navGroups}
   breadcrumbs={breadcrumbs}
   headings={headings}

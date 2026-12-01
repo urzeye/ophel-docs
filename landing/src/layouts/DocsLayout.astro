@@ -7,16 +7,20 @@ import DocsSidebarTree from '../components/docs/DocsSidebarTree.astro';
 import DocsToc from '../components/docs/DocsToc.astro';
 import '../styles/docs.css';
 import { translations } from '../i18n';
+import { formatDocLastUpdated } from '../lib/docs-meta';
 import type { BreadcrumbItem, DocsLocale, PrevNextLinks, ResolvedNavGroup } from '../lib/docs-nav';
 
 interface Props {
   title: string;
   description: string;
+  keywords?: string[];
   locale: DocsLocale;
   currentHref: string;
   enHref: string;
   zhHref: string;
   sourceRelPath: string;
+  lastUpdatedIso?: string;
+  markdownSource: string;
   navGroups: ResolvedNavGroup[];
   breadcrumbs: BreadcrumbItem[];
   headings: MarkdownHeading[];
@@ -26,11 +30,14 @@ interface Props {
 const {
   title,
   description,
+  keywords,
   locale,
   currentHref,
   enHref,
   zhHref,
   sourceRelPath,
+  lastUpdatedIso,
+  markdownSource,
   navGroups,
   breadcrumbs,
   headings,
@@ -40,19 +47,98 @@ const {
 const isZh = locale === 'zh';
 const t = translations[locale];
 const homeHref = isZh ? '/zh/' : '/';
+const docsRootHref = isZh ? '/docs/zh/' : '/docs/';
 const langSwitchHref = isZh ? enHref : zhHref;
 const pageTitle = isZh ? `${title} · Ophel 文档` : `${title} · Ophel Docs`;
 const tocItems = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
 const editUrl = `https://github.com/urzeye/ophel-docs/edit/main/landing/src/content/docs/${sourceRelPath}`;
+const lastUpdatedLabel = lastUpdatedIso ? formatDocLastUpdated(lastUpdatedIso, locale) : '';
+
+const siteOrigin = Astro.site?.toString().replace(/\/+$/, '') || 'https://ophel.app';
+const canonicalUrl = `${siteOrigin}${currentHref}`;
+
+const techArticleJsonLd: Record<string, unknown> = {
+  '@context': 'https://schema.org',
+  '@type': 'TechArticle',
+  headline: title,
+  description,
+  inLanguage: isZh ? 'zh-CN' : 'en-US',
+  url: canonicalUrl,
+  mainEntityOfPage: {
+    '@type': 'WebPage',
+    '@id': canonicalUrl,
+  },
+  image: `${siteOrigin}/images/og-cover.png`,
+  author: {
+    '@type': 'Organization',
+    name: 'Ophel',
+    url: siteOrigin,
+  },
+  publisher: {
+    '@type': 'Organization',
+    name: 'Ophel',
+    url: siteOrigin,
+    logo: {
+      '@type': 'ImageObject',
+      url: `${siteOrigin}/logo.png`,
+    },
+  },
+  ...(lastUpdatedIso ? { dateModified: lastUpdatedIso } : {}),
+  ...(keywords && keywords.length > 0 ? { keywords: keywords.join(', ') } : {}),
+};
+
+const breadcrumbListItems: Array<Record<string, unknown>> = [
+  {
+    '@type': 'ListItem',
+    position: 1,
+    name: isZh ? '首页' : 'Home',
+    item: `${siteOrigin}${homeHref}`,
+  },
+  {
+    '@type': 'ListItem',
+    position: 2,
+    name: isZh ? '文档' : 'Docs',
+    item: `${siteOrigin}${docsRootHref}`,
+  },
+];
+
+let crumbPosition = 3;
+for (const crumb of breadcrumbs) {
+  breadcrumbListItems.push({
+    '@type': 'ListItem',
+    position: crumbPosition++,
+    name: crumb.label,
+    ...(crumb.href ? { item: `${siteOrigin}${crumb.href}` } : {}),
+  });
+}
+
+if (currentHref !== docsRootHref) {
+  breadcrumbListItems.push({
+    '@type': 'ListItem',
+    position: crumbPosition,
+    name: title,
+    item: canonicalUrl,
+  });
+}
+
+const breadcrumbJsonLd: Record<string, unknown> = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: breadcrumbListItems,
+};
 ---
 
 <BaseLayout
   title={pageTitle}
   description={description}
+  keywords={keywords}
   ogImage="/images/og-cover.png"
+  ogType="article"
+  modifiedTime={lastUpdatedIso}
   lang={isZh ? 'zh-CN' : 'en'}
   enPath={enHref}
   zhPath={zhHref}
+  extraJsonLd={[techArticleJsonLd, breadcrumbJsonLd]}
 >
   <script is:inline>
     (function () {
@@ -301,6 +387,63 @@ const editUrl = `https://github.com/urzeye/ophel-docs/edit/main/landing/src/cont
         >
           <slot />
         </article>
+
+        <div class="docs-article-meta">
+          {
+            lastUpdatedIso && lastUpdatedLabel ? (
+              <p class="docs-last-updated">
+                <span>{isZh ? '最后更新于' : 'Last updated'}</span>
+                <time datetime={lastUpdatedIso}>{lastUpdatedLabel}</time>
+              </p>
+            ) : (
+              <div />
+            )
+          }
+          <button
+            type="button"
+            class="docs-meta-action"
+            data-docs-copy-md
+            data-label={isZh ? '复制 Markdown' : 'Copy Markdown'}
+            data-copied-label={isZh ? '已复制 Markdown' : 'Copied Markdown'}
+          >
+            <svg
+              class="docs-copy-md-icon-copy"
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+              <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+            </svg>
+            <svg
+              class="docs-copy-md-icon-check"
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <span data-docs-copy-md-label>{isZh ? '复制 Markdown' : 'Copy Markdown'}</span>
+          </button>
+        </div>
+
+        <script
+          type="application/json"
+          id="docs-markdown-source"
+          set:html={JSON.stringify(markdownSource).replace(/</g, '\\u003c')}
+        />
 
         {
           (prevNext.prev || prevNext.next) && (
@@ -632,39 +775,78 @@ const editUrl = `https://github.com/urzeye/ophel-docs/edit/main/landing/src/cont
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 
+  const copyTextToClipboard = async (text: string): Promise<boolean> => {
+    if (navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {
+        // Fall back to execCommand when clipboard API is blocked or unavailable
+      }
+    }
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '0';
+      ta.style.left = '-9999px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      return ok;
+    } catch {
+      return false;
+    }
+  };
+
+  // Copy page Markdown action (desktop TOC footer & compact article meta footer)
+  const markdownSourceEl = document.getElementById('docs-markdown-source');
+  let cachedMarkdownSource: string | null = null;
+  const getPageMarkdown = (): string => {
+    if (cachedMarkdownSource !== null) return cachedMarkdownSource;
+    try {
+      const parsed = JSON.parse(markdownSourceEl?.textContent || '""');
+      cachedMarkdownSource = typeof parsed === 'string' ? parsed : '';
+    } catch {
+      cachedMarkdownSource = '';
+    }
+    return cachedMarkdownSource;
+  };
+
+  document.querySelectorAll<HTMLButtonElement>('[data-docs-copy-md]').forEach((btn) => {
+    let timer: number | undefined;
+    const defaultLabel = btn.dataset.label || 'Copy Markdown';
+    const copiedLabelText = btn.dataset.copiedLabel || 'Copied Markdown';
+    const labelEl = btn.querySelector<HTMLElement>('[data-docs-copy-md-label]');
+
+    btn.addEventListener('click', async () => {
+      const text = getPageMarkdown();
+      if (!text) return;
+      const ok = await copyTextToClipboard(text);
+      if (!ok) return;
+      btn.setAttribute('data-copied', 'true');
+      btn.setAttribute('aria-label', copiedLabelText);
+      btn.title = copiedLabelText;
+      if (labelEl) labelEl.textContent = copiedLabelText;
+      if (timer) window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        btn.removeAttribute('data-copied');
+        btn.setAttribute('aria-label', defaultLabel);
+        btn.title = defaultLabel;
+        if (labelEl) labelEl.textContent = defaultLabel;
+      }, 1800);
+    });
+  });
+
   // 5. Enhance prose: heading anchor links, table scroll wrappers, code copy buttons, image lightbox
   const prose = document.querySelector<HTMLElement>('.docs-prose');
   if (prose) {
     const copyLabel = prose.dataset.copyLabel || 'Copy code';
     const copiedLabel = prose.dataset.copiedLabel || 'Copied';
     const zoomLabel = prose.dataset.zoomLabel || 'Zoom image';
-
-    const copyCodeText = async (text: string): Promise<boolean> => {
-      if (navigator.clipboard?.writeText) {
-        try {
-          await navigator.clipboard.writeText(text);
-          return true;
-        } catch {
-          // Fall back to execCommand when clipboard API is blocked or unavailable
-        }
-      }
-      try {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.setAttribute('readonly', '');
-        ta.style.position = 'fixed';
-        ta.style.top = '0';
-        ta.style.left = '-9999px';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        const ok = document.execCommand('copy');
-        ta.remove();
-        return ok;
-      } catch {
-        return false;
-      }
-    };
 
     // Heading anchors
     prose.querySelectorAll<HTMLElement>('h2[id], h3[id]').forEach((heading) => {
@@ -719,7 +901,7 @@ const editUrl = `https://github.com/urzeye/ophel-docs/edit/main/landing/src/cont
       let timer: number | undefined;
       btn.addEventListener('click', async () => {
         const code = pre.querySelector('code')?.textContent ?? pre.textContent ?? '';
-        const copied = await copyCodeText(code);
+        const copied = await copyTextToClipboard(code);
         if (!copied) return;
         btn.setAttribute('data-copied', 'true');
         btn.setAttribute('aria-label', copiedLabel);
