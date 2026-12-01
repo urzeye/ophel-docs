@@ -5,19 +5,17 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 /**
- * Reliably locates the `landing/` project root both when imported directly from source
+ * Reliably locates the repository root both when imported directly from source
  * (`astro.config.mjs` / `astro dev`) and when bundled into Vite/Astro server build chunks (`dist/`).
  * @returns {string}
  */
-function findLandingRoot() {
+function findRepoRoot() {
   const cwd = process.cwd();
   if (existsSync(resolve(cwd, 'src/content/docs'))) return cwd;
-  if (existsSync(resolve(cwd, 'landing/src/content/docs'))) return resolve(cwd, 'landing');
 
   let dir = dirname(fileURLToPath(import.meta.url));
   for (let i = 0; i < 8; i += 1) {
     if (existsSync(resolve(dir, 'src/content/docs'))) return dir;
-    if (existsSync(resolve(dir, 'landing/src/content/docs'))) return resolve(dir, 'landing');
     const parent = dirname(dir);
     if (parent === dir) break;
     dir = parent;
@@ -26,8 +24,7 @@ function findLandingRoot() {
   return cwd;
 }
 
-export const LANDING_ROOT = findLandingRoot();
-export const REPO_ROOT = resolve(LANDING_ROOT, '..');
+export const REPO_ROOT = findRepoRoot();
 
 /** @type {boolean | null} */
 let shallowSingleCommitCache = null;
@@ -175,76 +172,73 @@ export function getRouteLastModifiedIso(pathname) {
   const clean = pathname.replace(/\/+$/, '') || '/';
 
   if (clean === '/docs') {
-    return getGitLastModifiedIso(resolve(LANDING_ROOT, 'src/content/docs/en/index.mdx'));
+    return getGitLastModifiedIso(resolve(REPO_ROOT, 'src/content/docs/en/index.mdx'));
   }
   if (clean === '/docs/zh') {
-    return getGitLastModifiedIso(resolve(LANDING_ROOT, 'src/content/docs/zh/index.mdx'));
+    return getGitLastModifiedIso(resolve(REPO_ROOT, 'src/content/docs/zh/index.mdx'));
   }
   if (clean.startsWith('/docs/zh/')) {
     const slug = clean.slice('/docs/zh/'.length);
-    const direct = resolve(LANDING_ROOT, 'src/content/docs/zh', `${slug}.mdx`);
+    const direct = resolve(REPO_ROOT, 'src/content/docs/zh', `${slug}.mdx`);
     if (existsSync(direct)) return getGitLastModifiedIso(direct);
-    const indexFile = resolve(LANDING_ROOT, 'src/content/docs/zh', slug, 'index.mdx');
+    const indexFile = resolve(REPO_ROOT, 'src/content/docs/zh', slug, 'index.mdx');
     if (existsSync(indexFile)) return getGitLastModifiedIso(indexFile);
     return undefined;
   }
   if (clean.startsWith('/docs/')) {
     const slug = clean.slice('/docs/'.length);
-    const direct = resolve(LANDING_ROOT, 'src/content/docs/en', `${slug}.mdx`);
+    const direct = resolve(REPO_ROOT, 'src/content/docs/en', `${slug}.mdx`);
     if (existsSync(direct)) return getGitLastModifiedIso(direct);
-    const indexFile = resolve(LANDING_ROOT, 'src/content/docs/en', slug, 'index.mdx');
+    const indexFile = resolve(REPO_ROOT, 'src/content/docs/en', slug, 'index.mdx');
     if (existsSync(indexFile)) return getGitLastModifiedIso(indexFile);
     return undefined;
   }
 
   /** @type {Record<string, string[]>} */
   const landingSourceMap = {
-    '/': [resolve(LANDING_ROOT, 'src/pages/index.astro'), resolve(LANDING_ROOT, 'src/i18n.ts')],
-    '/zh': [
-      resolve(LANDING_ROOT, 'src/pages/zh/index.astro'),
-      resolve(LANDING_ROOT, 'src/i18n.ts'),
-    ],
+    '/': [resolve(REPO_ROOT, 'src/pages/index.astro'), resolve(REPO_ROOT, 'src/i18n.ts')],
+    '/zh': [resolve(REPO_ROOT, 'src/pages/zh/index.astro'), resolve(REPO_ROOT, 'src/i18n.ts')],
     '/changelog': [
-      resolve(REPO_ROOT, 'changelog.mdx'),
-      resolve(LANDING_ROOT, 'src/pages/changelog/index.astro'),
+      resolve(REPO_ROOT, 'src/data/changelog-en.mdx'),
+      resolve(REPO_ROOT, 'src/pages/changelog/index.astro'),
     ],
     '/zh/changelog': [
-      resolve(REPO_ROOT, 'zh/changelog.mdx'),
-      resolve(LANDING_ROOT, 'src/pages/zh/changelog/index.astro'),
+      resolve(REPO_ROOT, 'src/data/changelog-zh.mdx'),
+      resolve(REPO_ROOT, 'src/pages/zh/changelog/index.astro'),
     ],
     '/download': [
-      resolve(LANDING_ROOT, 'src/pages/download/index.astro'),
-      resolve(LANDING_ROOT, 'src/components/DownloadPage.astro'),
+      resolve(REPO_ROOT, 'src/pages/download/index.astro'),
+      resolve(REPO_ROOT, 'src/components/DownloadPage.astro'),
     ],
     '/zh/download': [
-      resolve(LANDING_ROOT, 'src/pages/zh/download/index.astro'),
-      resolve(LANDING_ROOT, 'src/components/DownloadPage.astro'),
+      resolve(REPO_ROOT, 'src/pages/zh/download/index.astro'),
+      resolve(REPO_ROOT, 'src/components/DownloadPage.astro'),
     ],
     '/sponsor': [
-      resolve(LANDING_ROOT, 'src/pages/sponsor/index.astro'),
-      resolve(LANDING_ROOT, 'src/data/supporters.json'),
+      resolve(REPO_ROOT, 'src/pages/sponsor/index.astro'),
+      resolve(REPO_ROOT, 'src/data/supporters.json'),
     ],
     '/zh/sponsor': [
-      resolve(LANDING_ROOT, 'src/pages/zh/sponsor/index.astro'),
-      resolve(LANDING_ROOT, 'src/data/supporters.json'),
+      resolve(REPO_ROOT, 'src/pages/zh/sponsor/index.astro'),
+      resolve(REPO_ROOT, 'src/data/supporters.json'),
     ],
     '/thanks': [
-      resolve(LANDING_ROOT, 'src/pages/thanks/index.astro'),
-      resolve(LANDING_ROOT, 'src/data/contributors.json'),
-      resolve(LANDING_ROOT, 'src/data/supporters.json'),
+      resolve(REPO_ROOT, 'src/pages/thanks/index.astro'),
+      resolve(REPO_ROOT, 'src/data/contributors.json'),
+      resolve(REPO_ROOT, 'src/data/supporters.json'),
     ],
     '/zh/thanks': [
-      resolve(LANDING_ROOT, 'src/pages/zh/thanks/index.astro'),
-      resolve(LANDING_ROOT, 'src/data/contributors.json'),
-      resolve(LANDING_ROOT, 'src/data/supporters.json'),
+      resolve(REPO_ROOT, 'src/pages/zh/thanks/index.astro'),
+      resolve(REPO_ROOT, 'src/data/contributors.json'),
+      resolve(REPO_ROOT, 'src/data/supporters.json'),
     ],
     '/privacy': [
-      resolve(LANDING_ROOT, 'src/pages/privacy/index.astro'),
-      resolve(LANDING_ROOT, 'src/i18n.ts'),
+      resolve(REPO_ROOT, 'src/pages/privacy/index.astro'),
+      resolve(REPO_ROOT, 'src/i18n.ts'),
     ],
     '/zh/privacy': [
-      resolve(LANDING_ROOT, 'src/pages/zh/privacy/index.astro'),
-      resolve(LANDING_ROOT, 'src/i18n.ts'),
+      resolve(REPO_ROOT, 'src/pages/zh/privacy/index.astro'),
+      resolve(REPO_ROOT, 'src/i18n.ts'),
     ],
   };
 

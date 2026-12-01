@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * sync-contributors.mjs
- * Syncs .all-contributorsrc from the main ophel repo into landing/src/data/contributors.json,
+ * Syncs .all-contributorsrc from the main ophel repo into src/data/contributors.json,
  * enriching each contributor with their verified first-contribution date (`since`).
  *
  * Usage:
@@ -17,7 +17,7 @@ import { fileURLToPath } from "node:url";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, "..");
 const OPHEL_LOCAL = resolve(__dirname, "../../ophel");
-const OUT_PATH = resolve(ROOT, "landing/src/data/contributors.json");
+const OUT_PATH = resolve(ROOT, "src/data/contributors.json");
 const RAW_RC_URL = "https://raw.githubusercontent.com/urzeye/ophel/main/.all-contributorsrc";
 
 const isLocal = process.argv.includes("--local");
@@ -40,7 +40,7 @@ function loadExistingSinceMap() {
 
 function loadChangelogMentionDates() {
   const map = new Map();
-  const changelogPath = resolve(ROOT, "changelog.mdx");
+  const changelogPath = resolve(ROOT, "src/data/changelog-en.mdx");
   if (!existsSync(changelogPath)) return map;
   const raw = readFileSync(changelogPath, "utf8");
   const updates = [
@@ -203,7 +203,7 @@ async function main() {
 
   mkdirSync(dirname(OUT_PATH), { recursive: true });
   writeFileSync(OUT_PATH, `${JSON.stringify(normalized, null, 2)}\n`, "utf8");
-  console.log(`Synced ${normalized.length} contributors -> landing/src/data/contributors.json`);
+  console.log(`Synced ${normalized.length} contributors -> src/data/contributors.json`);
 }
 
 main().catch((err) => {

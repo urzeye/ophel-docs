@@ -22,7 +22,7 @@ A local-first, zero-account, open-source workbench that sits natively beside AI 
 
 - Desktop browsers: Chrome (and Chromium-based browsers), Microsoft Edge, Firefox, Safari (macOS experimental 24-hour temporary extension), plus Tampermonkey / Violentmonkey / ScriptCat userscripts and offline GitHub Releases.
 - Real usage occurs inside long AI chat pages where the Ophel side panel overlays or docks beside the conversation without disrupting native chat behavior.
-- Unified website and documentation live in `landing/` (Astro 6 + React 19 + `@astrojs/mdx` + Tailwind CSS v4) serving English (`/`, `/docs/*`) and Simplified Chinese (`/zh/`, `/docs/zh/*`), alongside subpages `/download/`, `/changelog/`, `/sponsor/`, `/thanks/`, `/privacy/`, and `/uninstall/`.
+- Unified website and documentation live at the repository root (Astro 6 + React 19 + `@astrojs/mdx` + Tailwind CSS v4) serving English (`/`, `/docs/*`) and Simplified Chinese (`/zh/`, `/docs/zh/*`), alongside subpages `/download/`, `/changelog/`, `/sponsor/`, `/thanks/`, `/privacy/`, and `/uninstall/`.
 
 ## Capabilities and Constraints
 

@@ -1,9 +1,9 @@
 // @ts-check
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { LANDING_ROOT } from './git-lastmod.mjs';
+import { REPO_ROOT } from './git-lastmod.mjs';
 
-const PUBLIC_DIR = resolve(LANDING_ROOT, 'public');
+const PUBLIC_DIR = resolve(REPO_ROOT, 'public');
 
 /** @type {Map<string, { width: number; height: number } | null>} */
 const dimCache = new Map();
@@ -103,7 +103,7 @@ function getPublicImageDimensions(src) {
 
 /**
  * Rehype plugin that attaches intrinsic `width`, `height`, `loading="lazy"`,
- * and `decoding="async"` to Markdown images served from `landing/public/`,
+ * and `decoding="async"` to Markdown images served from `public/`,
  * eliminating Cumulative Layout Shift (CLS) on screenshot-heavy docs pages.
  */
 export function rehypeDocsImages() {

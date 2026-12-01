@@ -12,47 +12,51 @@ Ophel Atlas is a browser extension and userscript that adds a real-time outline,
 
 ```text
 .
-├── changelog.mdx / zh/changelog.mdx     # Synced release data parsed by landing/src/lib/changelog.ts
-├── landing/                             # Unified Astro site (marketing pages + /docs/* + /docs/zh/*)
-│   ├── src/content/docs/en/             # English MDX documentation pages
-│   ├── src/content/docs/zh/             # Chinese MDX documentation pages (mirrored structure)
-│   ├── src/components/docs/             # Docs layout, sidebar, TOC, callouts, tabs, snippets
-│   ├── src/lib/docs-nav.ts              # Bilingual docs sidebar tree, breadcrumbs & pagination
-│   ├── src/pages/docs/                  # Static route generators for /docs/* and /docs/zh/*
-│   └── public/images/                   # Screenshots, icons (synced with ophel), and panel media
+├── astro.config.mjs                     # Unified Astro site config, redirects, sitemap & prefetch
+├── src/
+│   ├── content/docs/en/                 # English MDX documentation pages
+│   ├── content/docs/zh/                 # Chinese MDX documentation pages (mirrored structure)
+│   ├── components/docs/                 # Docs layout, sidebar, TOC, callouts, tabs, snippets
+│   ├── data/                            # Synced changelog MDX, supporters.json & contributors.json
+│   ├── lib/docs-nav.ts                  # Bilingual docs sidebar tree, breadcrumbs & pagination
+│   └── pages/                           # Static route generators for marketing pages, /docs/* & /docs/zh/*
+├── public/
+│   ├── images/                          # Screenshots, icons (synced with ophel), and panel media
+│   ├── _redirects                       # Cloudflare Pages legacy redirects & /docs/images/* rewrite
+│   └── _headers                         # Cloudflare Pages caching, canonical & security headers
 └── scripts/
     ├── sync.mjs                         # Runs all sync scripts in order (`pnpm sync` / `pnpm sync:local`)
-    ├── sync-changelog.mjs               # Generates changelog.mdx and zh/changelog.mdx from the ophel repo
-    ├── sync-supporters.mjs              # Syncs supporters.json and sponsor QR assets from the ophel repo
+    ├── sync-changelog.mjs               # Generates src/data/changelog-{en,zh}.mdx from the ophel repo
+    ├── sync-supporters.mjs              # Syncs src/data/supporters.json and sponsor QR assets
     └── sync-contributors.mjs            # Syncs .all-contributorsrc and first-contribution dates
 ```
 
-## Unified Astro site (`landing/`)
+## Unified Astro site
 
-The `landing/` directory builds the entire `ophel.app` site statically—including `/`, `/zh/`, `/download/`, `/zh/download/`, `/changelog/`, `/zh/changelog/`, `/sponsor/`, `/zh/sponsor/`, `/thanks/`, `/zh/thanks/`, `/privacy/`, `/zh/privacy/`, `/uninstall/`, `/docs/*`, and `/docs/zh/*`:
+The repository root builds the entire `ophel.app` site statically—including `/`, `/zh/`, `/download/`, `/zh/download/`, `/changelog/`, `/zh/changelog/`, `/sponsor/`, `/zh/sponsor/`, `/thanks/`, `/zh/thanks/`, `/privacy/`, `/zh/privacy/`, `/uninstall/`, `/docs/*`, and `/docs/zh/*`:
 
-- Documentation pages use `@astrojs/mdx` + Astro Content Collections (`landing/src/content.config.ts`) and share `BaseLayout.astro`, `Navbar.astro`, `Footer.astro`, `DESIGN.md`, and the circular light/dark theme switcher.
+- Documentation pages use `@astrojs/mdx` + Astro Content Collections (`src/content.config.ts`) and share `BaseLayout.astro`, `Navbar.astro`, `Footer.astro`, `DESIGN.md`, and the circular light/dark theme switcher.
 - Shared MDX components (`Note`, `Tip`, `Warning`, `Card`, `CardGroup`, `Steps`, `Step`, `Tabs`, `Tab`, `Accordion`, `AccordionGroup`) are registered globally via `DocsMdxContent.astro`.
-- Reusable snippets live in `landing/src/components/docs/snippets/` (`@docs/snippets/*`):
+- Reusable snippets live in `src/components/docs/snippets/` (`@docs/snippets/*`):
   - `icon` — inline `/images/icons/*` SVG/PNG icons with dark-mode adaptation.
   - `shortcut` — cross-platform Windows/Linux & macOS keyboard shortcut badges and legend.
   - `docs-video` — MP4 video wrapper.
   - `theme-preset-grid` — visual grid of all 24 built-in theme presets.
-- Legacy redirects (including `/docs/changelog` → `/changelog/`, `/docs/site-packs/*`, `/docs/data/migration`, and `/docs/images/*` → `/images/*`) are configured in `landing/astro.config.mjs` and `landing/public/_redirects`.
+- Legacy redirects (including `/docs/changelog` → `/changelog/`, `/docs/site-packs/*`, `/docs/data/migration`, and `/docs/images/*` → `/images/*`) are configured in `astro.config.mjs` and `public/_redirects`.
 
 Run locally:
 
 ```bash
-pnpm --dir landing install
-pnpm --dir landing dev
+pnpm install
+pnpm dev
 ```
 
 Run checks and build:
 
 ```bash
-pnpm --dir landing typecheck
-pnpm --dir landing format:check
-pnpm --dir landing build
+pnpm typecheck
+pnpm format:check
+pnpm build
 ```
 
 ## Syncing data from `ophel`
@@ -66,19 +70,19 @@ pnpm sync:local      # read all from a local ../ophel checkout
 
 You can also run individual scripts:
 
-- `pnpm sync:changelog` / `node scripts/sync-changelog.mjs --local` — generates `changelog.mdx` and `zh/changelog.mdx` from `../ophel/CHANGELOG*.md` (also runs weekly via `.github/workflows/sync-changelog.yml`). Do not manually edit generated changelog MDX files.
-- `pnpm sync:supporters` / `node scripts/sync-supporters.mjs --local` — syncs `landing/src/data/supporters.json` and `landing/public/media/sponsor/` (also runs daily via `.github/workflows/sync-supporters.yml`).
-- `pnpm sync:contributors` / `node scripts/sync-contributors.mjs --local` — syncs `landing/src/data/contributors.json` from `.all-contributorsrc` (also runs daily via `.github/workflows/sync-supporters.yml`).
+- `pnpm sync:changelog` / `node scripts/sync-changelog.mjs --local` — generates `src/data/changelog-en.mdx` and `src/data/changelog-zh.mdx` from `../ophel/CHANGELOG*.md` (also runs weekly via `.github/workflows/sync-changelog.yml`). Do not manually edit generated changelog MDX files.
+- `pnpm sync:supporters` / `node scripts/sync-supporters.mjs --local` — syncs `src/data/supporters.json` and `public/media/sponsor/` (also runs daily via `.github/workflows/sync-supporters.yml`).
+- `pnpm sync:contributors` / `node scripts/sync-contributors.mjs --local` — syncs `src/data/contributors.json` from `.all-contributorsrc` (also runs daily via `.github/workflows/sync-supporters.yml`).
 
 ## Deployment
 
-The entire `ophel.app` site (marketing pages, `/docs/*`, `/docs/zh/*`, `/llms.txt`, and `/404.html`) builds statically from `landing/` and deploys directly to Cloudflare Pages with `ophel.app` bound as a Custom Domain. Legacy URL redirects are handled natively via `landing/public/_redirects`.
+The entire `ophel.app` site (marketing pages, `/docs/*`, `/docs/zh/*`, `/llms.txt`, and `/404.html`) builds statically from the repository root (`pnpm build` → `dist/`) and deploys directly to Cloudflare Pages with `ophel.app` bound as a Custom Domain. Legacy URL redirects and caching/security headers are handled natively via `public/_redirects` and `public/_headers`.
 
 ## Uninstall survey
 
 When a user uninstalls the extension, the browser opens `https://ophel.app/uninstall/` (configured via `chrome.runtime.setUninstallURL` in the `ophel` repo with version, browser, language, and install-age query parameters).
 
-- Page source: `landing/src/pages/uninstall/index.astro` (supports all 11 UI languages).
+- Page source: `src/pages/uninstall/index.astro` (supports all 11 UI languages).
 - Submissions go directly to PostHog (`POSTHOG_API_KEY` / `POSTHOG_HOST` at the top of that file) as `uninstall_survey_submitted` events with a random `distinct_id` and no personal identifiers.
 
 ## Contributing & style

@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { REPO_ROOT } from './git-lastmod.mjs';
 
 export type ChangelogCategory = 'added' | 'improved' | 'fixed' | 'breaking' | 'note' | 'other';
 
@@ -58,7 +59,7 @@ const GITHUB_PROFILE_PREFIX = 'https://github.com/';
 const MENTION_RE = /(^|[^\w/.-])@([A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?)(?![\w./-])/g;
 
 /**
- * Reads the first released version from changelog.mdx at build time.
+ * Reads the first released version from src/data/changelog-en.mdx at build time.
  * Only matches semantic version numbers (e.g. "1.0.52"), skipping non-version
  * entries like weekly summaries ("Week of ...").
  * Returns the version string without a leading "v", e.g. "1.0.50".
@@ -66,7 +67,7 @@ const MENTION_RE = /(^|[^\w/.-])@([A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?)
  */
 export function getLatestVersion(): string {
   try {
-    const changelogPath = resolve(process.cwd(), '../changelog.mdx');
+    const changelogPath = resolve(REPO_ROOT, 'src/data/changelog-en.mdx');
     const raw = readFileSync(changelogPath, 'utf-8');
     const match = raw.match(/<Update label="v(\d+\.\d+\.\d+)"/);
     return match?.[1] ?? '';
@@ -332,8 +333,8 @@ export function getChangelogSeriesList(releases: ChangelogRelease[]): string[] {
 }
 
 export function getChangelogReleases(locale: 'en' | 'zh'): ChangelogRelease[] {
-  const relPath = locale === 'zh' ? '../zh/changelog.mdx' : '../changelog.mdx';
-  const changelogPath = resolve(process.cwd(), relPath);
+  const relPath = locale === 'zh' ? 'src/data/changelog-zh.mdx' : 'src/data/changelog-en.mdx';
+  const changelogPath = resolve(REPO_ROOT, relPath);
 
   let rawContent = '';
   try {

@@ -2,9 +2,9 @@
 /**
  * sync.mjs
  * Runs all ophel -> ophel-docs data sync scripts in order:
- *   1. sync-changelog.mjs    (changelog.mdx & zh/changelog.mdx)
- *   2. sync-supporters.mjs   (landing/src/data/supporters.json & sponsor QR images)
- *   3. sync-contributors.mjs (landing/src/data/contributors.json, reading updated changelog.mdx)
+ *   1. sync-changelog.mjs    (src/data/changelog-en.mdx & src/data/changelog-zh.mdx)
+ *   2. sync-supporters.mjs   (src/data/supporters.json & sponsor QR images)
+ *   3. sync-contributors.mjs (src/data/contributors.json, reading updated src/data/changelog-en.mdx)
  *
  * Usage:
  *   pnpm sync                # fetch all from GitHub
