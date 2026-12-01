@@ -596,20 +596,20 @@ export function ChangelogView({
               href="https://github.com/urzeye/ophel/releases"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-0.5 text-[color:var(--muted)] transition-colors hover:text-[color:var(--title)]"
+              className="cl-masthead-link group"
             >
               <span>{ui.githubReleases}</span>
-              <ArrowUpRight className="h-3.5 w-3.5 opacity-70" aria-hidden="true" />
+              <ArrowUpRight className="cl-ext-arrow h-3.5 w-3.5 opacity-70" aria-hidden="true" />
             </a>
             <span aria-hidden="true">·</span>
             <a
               href={ui.sourceHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-0.5 text-[color:var(--muted)] transition-colors hover:text-[color:var(--title)]"
+              className="cl-masthead-link group"
             >
               <span>{ui.githubSource}</span>
-              <ArrowUpRight className="h-3.5 w-3.5 opacity-70" aria-hidden="true" />
+              <ArrowUpRight className="cl-ext-arrow h-3.5 w-3.5 opacity-70" aria-hidden="true" />
             </a>
           </span>
         </div>
@@ -645,7 +645,10 @@ export function ChangelogView({
                   key={series}
                   type="button"
                   aria-pressed={active}
-                  onClick={() => setSelectedSeries(series)}
+                  onClick={() => {
+                    setSelectedSeries(series);
+                    if (!hasFullArchive) void ensureFullArchive();
+                  }}
                   className={`cl-tab font-mono ${active ? 'cl-tab--active' : ''}`}
                 >
                   v{series}
@@ -653,6 +656,8 @@ export function ChangelogView({
               );
             })}
           </div>
+
+          <span className="cl-toolbar-divider" aria-hidden="true" />
 
           {/* Middle/Right: Category filter chips */}
           <div
@@ -667,7 +672,10 @@ export function ChangelogView({
                   key={cat.id}
                   type="button"
                   aria-pressed={active}
-                  onClick={() => setSelectedCategory(cat.id)}
+                  onClick={() => {
+                    setSelectedCategory(cat.id);
+                    if (cat.id !== 'all' && !hasFullArchive) void ensureFullArchive();
+                  }}
                   className={`cl-chip ${active ? 'cl-chip--active' : ''}`}
                 >
                   {cat.label}
@@ -684,7 +692,11 @@ export function ChangelogView({
             ref={searchInputRef}
             type="text"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              const nextVal = e.target.value;
+              setQuery(nextVal);
+              if (nextVal.trim() && !hasFullArchive) void ensureFullArchive();
+            }}
             onKeyDown={(e) => {
               if (e.key === 'Escape') {
                 if (query) setQuery('');
@@ -698,17 +710,17 @@ export function ChangelogView({
           {query ? (
             <button
               type="button"
-              onClick={() => setQuery('')}
+              onClick={() => {
+                setQuery('');
+                searchInputRef.current?.focus();
+              }}
               aria-label={ui.clearSearch}
-              className="inline-flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded text-[color:var(--faint)] transition-colors hover:text-[color:var(--title)]"
+              className="inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-[color:var(--faint)] transition-colors hover:bg-[color:var(--wash)] hover:text-[color:var(--title)]"
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           ) : (
-            <kbd
-              aria-hidden="true"
-              className="hidden h-[19px] min-w-[19px] shrink-0 items-center justify-center rounded border border-[color:var(--line-strong)] px-1 font-mono text-[12px] leading-none text-[color:var(--faint)] sm:inline-flex"
-            >
+            <kbd aria-hidden="true" className="cl-search-kbd">
               /
             </kbd>
           )}
@@ -764,9 +776,9 @@ export function ChangelogView({
         </div>
       )}
 
-      {/* Empty Search / Filter State (wait if archive is still loading) */}
+      {/* Empty Search / Filter State (wait if archive is still loading or about to load) */}
       {displayedReleases.length === 0 ? (
-        isLoadingArchive ? (
+        isLoadingArchive || (isFiltered && !hasFullArchive && !archiveLoadFailed) ? (
           <div className="k-surface my-8 flex flex-col items-center px-6 py-14 text-center">
             <p className="m-0 text-[14px] text-[color:var(--muted)]">{ui.loadingMore}</p>
           </div>
@@ -1087,7 +1099,7 @@ export function ChangelogView({
                       <>
                         <a href={ui.downloadHref} className="cl-foot-link cl-foot-link--primary">
                           <span>{ui.downloadLatest(rel.version)}</span>
-                          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                          <ArrowRight className="cl-dir-arrow h-3.5 w-3.5" aria-hidden="true" />
                         </a>
                         <span className="text-[color:var(--line-strong)]" aria-hidden="true">
                           ·
@@ -1101,7 +1113,10 @@ export function ChangelogView({
                       className="cl-foot-link"
                     >
                       <span>{ui.releaseLink}</span>
-                      <ArrowUpRight className="h-3.5 w-3.5 opacity-70" aria-hidden="true" />
+                      <ArrowUpRight
+                        className="cl-ext-arrow h-3.5 w-3.5 opacity-70"
+                        aria-hidden="true"
+                      />
                     </a>
                   </div>
                 </div>
@@ -1155,7 +1170,7 @@ export function ChangelogView({
           type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           aria-label={ui.backToTop}
-          className="k-btn-secondary k-btn-sm fixed right-5 bottom-[max(1.5rem,env(safe-area-inset-bottom))] z-40 shadow-[var(--shadow)]"
+          className="k-btn-secondary k-btn-sm cl-back-top"
         >
           <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
           <span className="hidden sm:inline">{ui.backToTop}</span>

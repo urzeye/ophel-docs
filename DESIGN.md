@@ -1,6 +1,6 @@
 ---
-name: Ophel Atlas Landing
-description: Calm, neutral desktop-instrument landing and subpage system with dual light/dark themes, monochrome chrome, a single restrained burnt-orange accent, and a dedicated warm-rose sponsor token.
+name: Ophel Atlas
+description: Calm, neutral desktop-instrument web and documentation system with dual light/dark themes, monochrome chrome, a single restrained flame-orange accent, and a dedicated warm-rose sponsor token.
 colors:
   accent-orange: '#c2410c'
   accent-orange-strong: '#9a3412'
@@ -23,6 +23,7 @@ colors:
   callout-caution-light: '#cf222e'
   callout-caution-dark: '#f85149'
   solid-light: '#18181b'
+  solid-hover-light: '#2c2c31'
   solid-dark: '#f4f4f5'
   canvas-light: '#ffffff'
   surface-soft-light: '#f7f7f8'
@@ -70,6 +71,12 @@ typography:
     fontWeight: 550
     lineHeight: 1.12
     letterSpacing: '-0.03em'
+  docs-title:
+    fontFamily: "'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system, 'PingFang SC', 'Segoe UI', sans-serif"
+    fontSize: 'clamp(28px, 3vw, 36px)'
+    fontWeight: 600
+    lineHeight: 1.18
+    letterSpacing: '-0.025em'
   title:
     fontFamily: "'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system, 'PingFang SC', 'Segoe UI', sans-serif"
     fontSize: '15px'
@@ -81,6 +88,11 @@ typography:
     fontSize: '16px'
     fontWeight: 400
     lineHeight: 1.55
+  docs-prose:
+    fontFamily: "'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system, 'PingFang SC', 'Segoe UI', sans-serif"
+    fontSize: '15.5px'
+    fontWeight: 400
+    lineHeight: 1.72
   lede:
     fontFamily: "'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system, 'PingFang SC', 'Segoe UI', sans-serif"
     fontSize: 'clamp(15.5px, 1.2vw, 17px)'
@@ -117,6 +129,7 @@ rounded:
   sm: '8px'
   md: '9px'
   md-lg: '10px'
+  card-sm: '12px'
   lg: '14px'
   xl: '16px'
   surface: '18px'
@@ -146,6 +159,17 @@ components:
     rounded: '{rounded.sm}'
     height: '35px'
     padding: '0 14px'
+  nav-header:
+    backgroundColor: '{colors.canvas-light}'
+    textColor: '{colors.muted-light}'
+    height: '64px'
+    padding: '0 24px'
+  search-input:
+    backgroundColor: '{colors.surface-soft-light}'
+    textColor: '{colors.faint-light}'
+    rounded: '{rounded.sm}'
+    height: '36px'
+    padding: '0 10px'
   panel-card:
     backgroundColor: '{colors.canvas-light}'
     textColor: '{colors.ink-light}'
@@ -154,13 +178,19 @@ components:
   directory-tile:
     backgroundColor: '{colors.canvas-light}'
     textColor: '{colors.ink-light}'
-    rounded: '{rounded.md}'
-    padding: '9px 11px'
+    rounded: '{rounded.md-lg}'
+    height: '44px'
+    padding: '0 12px'
   status-badge:
     backgroundColor: '{colors.surface-soft-light}'
-    textColor: '{colors.accent-teal}'
+    textColor: '{colors.accent-orange}'
     rounded: '{rounded.xs}'
     padding: '2.5px 8px'
+  docs-callout:
+    backgroundColor: '{colors.canvas-light}'
+    textColor: '{colors.ink-light}'
+    rounded: '{rounded.md-lg}'
+    padding: '12px 15px'
   review-card:
     backgroundColor: '{colors.canvas-light}'
     textColor: '{colors.muted-light}'
@@ -169,47 +199,48 @@ components:
     padding: '18px 20px'
 ---
 
-# Design System: Ophel Atlas Landing
+# Design System: Ophel Atlas
 
 ## Overview
 
 **Creative North Star: "The Precision Reading Instrument"**
 
-Ophel Atlas's web presence treats the browser extension like a finely tuned desktop reading instrument rather than a loud SaaS campaign. Across the marketing homepage, editorial changelog ledger, and installation directory, over 95% of every viewport stays calm pure white in light mode or deep charcoal in dark mode so that crisp interactive UI demonstrations—live outlines, light/dark theme comparisons, `⌘K` Global Search, structured release notes, and real user voices—carry the visual authority.
+Ophel Atlas's unified website and documentation system treats the browser extension like a finely tuned desktop reading instrument rather than a loud SaaS campaign. Across the marketing homepage, three-column documentation portal, editorial changelog ledger, installation directory, sponsor page, and credits orbit, over 95% of every viewport stays calm pure white in light mode or deep charcoal in dark mode so that crisp interactive UI demonstrations—live outlines, light/dark theme comparisons, `⌘K` Global Search, structured release notes, technical guides, and real user voices—carry the visual authority.
 
 Every surface rejects warm ambient aura washes, multi-color gradient headers, eyebrow kickers, and pill-badge clutter. Instead, optical `0.5px` hairline rings, calibrated Latin/CJK display weights, and generous vertical rhythm create an effortless studio cadence across English and Simplified Chinese.
 
 **Key Characteristics:**
 
-- Pure white (`#ffffff`) and deep charcoal (`#0e0f11`) dual themes toggled seamlessly with a `380ms` circular View Transitions reveal matching the extension's own theme switch.
-- Single restrained flame-orange accent (`#f2581b` graphic / `#c2410c` text in light mode; `#ff6728` graphic / `#ff8c5a` text in dark mode — 100% aligned with `/thanks/`) reserved strictly for search match highlights, focus rings, latest timeline dot, and sparse focal markers—keeping navigation, tabs, filters, and inline text links calm monochrome with subtle underlines.
+- Pure white (`#ffffff`) and deep charcoal (`#0e0f11`) dual themes toggled seamlessly with a `380ms` circular View Transitions reveal (`cubic-bezier(0.22, 1, 0.36, 1)`) matching the extension's own theme switch.
+- Single restrained flame-orange accent (`#f2581b` graphic / `#c2410c` text in light mode; `#ff6728` graphic / `#ff8c5a` text in dark mode — aligned 1:1 with `/thanks/`) reserved strictly for search match highlights, focus rings, latest timeline dot, and sparse focal markers—keeping navigation, tabs, filters, and inline text links calm monochrome with subtle underlines.
 - Dedicated warm-rose emotion token (`#be123c` light / `#fb7185` dark) scoped exclusively to Sponsor Angel Support (`special love`) recognition.
 - Integrated single-level split panels with flat soft-surface visual bands rather than nested cards inside cards.
-- High-sharpness live interactive HTML/CSS product demonstrations paired with clean lazy-loaded video playback and consistent `.k-agent-card` platform directories across pages.
+- High-sharpness live interactive HTML/CSS product demonstrations paired with clean lazy-loaded video playback, a width-adjustable three-column documentation shell, and shared `.k-agent-card` platform directories across pages.
 
 ## Colors
 
-The palette commits to ultra-clean neutral grays anchored by a single restrained burnt-orange accent, with strict role separation across monochrome UI chrome, dedicated warm-rose sponsor appreciation, and collision-free semantic status tokens.
+The palette commits to ultra-clean neutral grays anchored by a single restrained flame-orange accent, with strict role separation across monochrome UI chrome, dedicated warm-rose sponsor appreciation, GitHub/Obsidian-aligned documentation callouts, and collision-free semantic status tokens.
 
 ### Primary
 
-- **Flame Orange (Light)** (`accent-orange-vivid` `#f2581b` for dots, progress bars, and icons; `accent-orange` `#c2410c` / `accent-orange-strong` `#9a3412` for search match `<mark>` hits and small badges at ≥5.18:1 on white): Harmonized 1:1 with `/thanks/`.
-- **Flame Orange (Dark)** (`accent-orange-dark-vivid` `#ff6728` for graphic anchors; `accent-orange-dark` `#ff8c5a` / `accent-orange-dark-strong` `#ffb08a` for search match hits and badges at ≥8.0:1 on `#0e0f11`).
+- **Flame Orange (Light)** (`accent-orange-vivid` `#f2581b` for timeline dots, focal anchors, and icons; `accent-orange` `#c2410c` / `accent-orange-strong` `#9a3412` for search `<mark>` hits, focus outlines, and small badges at ≥5.18:1 on white): Harmonized 1:1 with the `/thanks/` credits orbit palette.
+- **Flame Orange (Dark)** (`accent-orange-dark-vivid` `#ff6728` for graphic anchors; `accent-orange-dark` `#ff8c5a` / `accent-orange-dark-strong` `#ffb08a` for search match hits, focus outlines, and badges at ≥8.0:1 on `#0e0f11`).
 
 ### Neutral
 
-- **Pure White Canvas** (`canvas-light`) & **Deep Charcoal Canvas** (`canvas-dark`): Primary page ground for light and dark modes.
-- **Quiet Soft Surface & Subtle Card** (`surface-soft-light`, `card-subtle-light`, `rim-light` / dark counterparts): Flat secondary sections, monochrome active sidebar/TOC/filter states, integrated Bento preview bands, notice callouts, and secondary channel cards.
-- **Solid Action Ink** (`solid-light`, `solid-dark`): Primary CTA button fills with inverted text (`--on-solid`).
-- **Carbon Title & Neutral Text Hierarchy** (`title-light`, `ink-light`, `muted-light`, `faint-light` / dark counterparts): Calibrated for ≥4.5:1 WCAG AA contrast across white and soft-gray surfaces.
+- **Pure White Canvas** (`canvas-light` `#ffffff`) & **Deep Charcoal Canvas** (`canvas-dark` `#0e0f11`): Primary page ground for light and dark modes.
+- **Quiet Soft Surface & Subtle Card** (`surface-soft-light` `#f7f7f8`, `card-subtle-light` `#fafafa`, `rim-light` `#f1f1f3` / dark counterparts `#15171a`, `#141619`, `#181a1e`, `#1d2024`): Flat secondary sections, monochrome active sidebar/TOC/filter states, integrated Bento preview bands, search controls, notice callouts, and secondary channel cards.
+- **Solid Action Ink** (`solid-light` `#18181b`, `solid-hover-light` `#2c2c31`, `solid-dark` `#f4f4f5`): Primary CTA button fills with inverted text (`--on-solid`).
+- **Carbon Title & Neutral Text Hierarchy** (`title-light` `#141417`, `ink-light` `#27272a`, `muted-light` `#52525b`, `faint-light` `#5e5e68` / dark counterparts `#f5f5f7`, `#e4e4e7`, `#a1a1aa`, `#92929d`): Calibrated for ≥4.5:1 WCAG AA contrast across white and soft-gray surfaces.
 
 ### Semantic Accents
 
 - **Warm Rose** (`love-rose-light` `#be123c` / `love-rose-dark` `#fb7185`): Scoped strictly to `/sponsor/` featured Angel Support (`special love`) recognition—never mixed with links or warnings.
-- **Slate Info Blue** (`info-blue-light` `#2563eb` / `info-blue-dark` `#60a5fa`): Documentation `<Note>` callouts, changelog info notices, and changelog Bug Fixes wrench icon (decoupled from warm orange and amber).
-- **Warm Amber** (`amber-light` / `amber-dark`): Authentic 5-star review icons, documentation `<Warning>` callouts, and experimental macOS Safari badges.
-- **Calibrated Violet** (`tag-violet-*`): Changelog Improvements sparkles icon and subtle tags.
-- **Status Green & Danger Red** (`status-ok-*`, `danger-*`): Success indicators (copied confirmations, verified badges, `<Tip>` callouts) and breaking-change warning icons.
+- **Slate Info Blue** (`info-blue-light` `#2563eb` / `info-blue-dark` `#60a5fa`): Changelog info notices and Bug Fixes wrench icon (decoupled from warm orange and amber).
+- **Documentation Callout Spectrum** (`callout-note-*`, `callout-tip-*`, `callout-important-*`, `callout-warning-*`, `callout-caution-*`): Dedicated 5-tone GitHub Alerts / Obsidian callout palette (`#0969da`, `#1a7f37`, `#8250df`, `#9a6700`, `#cf222e` in light mode at ≥5.0:1; `#4493f8`, `#3fb950`, `#ab7df8`, `#d29922`, `#f85149` in dark mode at ≥5.4:1) used for `<Note>`, `<Tip>`, `<Important>`, `<Warning>`, and `<Caution>` callouts in `/docs/`.
+- **Warm Amber** (`amber-light` `#b45309` / `amber-dark` `#fbbf24`): Authentic 5-star review icons, changelog warning notices, and experimental macOS Safari badges.
+- **Calibrated Violet** (`tag-violet-light` `#7c3aed` / `tag-violet-dark` `#a78bfa`): Changelog Improvements sparkles icon and subtle tags.
+- **Status Green & Danger Red** (`status-ok-light` `#15803d` / `status-ok-dark` `#4ade80`; `danger-light` `#b42318` / `danger-dark` `#f87171`): Success confirmations (copied states, verified badges) and breaking-change warning indicators.
 
 ### Named Rules
 
@@ -219,19 +250,20 @@ The palette commits to ultra-clean neutral grays anchored by a single restrained
 
 ## Typography
 
-**Display & Body Font:** Self-hosted `Inter Variable` (`@fontsource-variable/inter`) paired with `ui-sans-serif, system-ui, -apple-system, 'PingFang SC', 'Segoe UI', sans-serif` (zero third-party font network blocking; Windows resolves CJK cleanly to `Microsoft YaHei UI` and macOS to `PingFang SC`).
-**Label/Mono Font:** Self-hosted `JetBrains Mono Variable` (`@fontsource-variable/jetbrains-mono`) with `ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`.
+**Display & Body Font:** Self-hosted `Inter Variable` (loaded from Fontsource in `src/layouts/BaseLayout.astro`) paired with `ui-sans-serif, system-ui, -apple-system, 'PingFang SC', 'Segoe UI', sans-serif` (zero third-party font network blocking; Windows resolves CJK cleanly to `Microsoft YaHei UI` and macOS to `PingFang SC`).
+**Label/Mono Font:** Self-hosted `JetBrains Mono Variable` (loaded from Fontsource in `src/layouts/BaseLayout.astro`) with `ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`.
 
 **Character:** Neutral grotesque Latin lettering (`cv02`, `cv03`, `cv04`, `cv11`) paired with crisp native UI CJK rendering. English display headlines use tight tracking (`-0.032em`) at `580` weight, while `:lang(zh)` headlines step to `650` weight with `-0.015em` tracking and `1.14` line-height so CJK glyphs maintain authority without crowding.
 
 ### Hierarchy
 
 - **Display (EN / ZH)** (`580` EN `clamp(36px, 4.8vw, 64px)` / `1.08`; `650` ZH `clamp(36px, 4.3vw, 58px)` / `1.14`): Page hero and masthead `h1` titles only, never paired with an eyebrow kicker.
-- **Headline** (`550`, `clamp(30px, 4.1vw, 50px)`, `1.12` line-height, `-0.03em` EN / `-0.015em` ZH): Major section headings (with compact CTA variant `clamp(26px, 3.2vw, 38px)`).
-- **Title** (`600`, `15px–17px`, `1.4` line-height): Bento cards, install channel headings, changelog categories, and panel headers.
+- **Headline** (`550`, `clamp(30px, 4.1vw, 50px)`, `1.12` line-height, `-0.03em` EN / `-0.015em` ZH): Major landing section headings (with compact CTA variant `clamp(26px, 3.2vw, 38px)`).
+- **Docs Article Title** (`600` EN / `650` ZH, `clamp(28px, 3vw, 36px)`, `1.18` EN / `1.24` ZH line-height, `-0.025em` EN / `-0.015em` ZH): Documentation page `h1` headings above a `0.5px` bottom hairline rule.
+- **Title** (`600`, `15px–17.5px`, `1.4` line-height): Bento cards, install channel headings, sponsor sections, changelog categories, and panel headers.
 - **Lede** (`400`, `clamp(15.5px, 1.2vw, 17px)`, `1.65` light / `1.66` dark line-height): Single-sentence section introductions capped at `68ch` (`38em` ZH).
-- **Body** (`400`, `15px–16px`, `1.55–1.72` line-height): Standard UI copy (`16px` / `1.55`) and long-form editorial changelog prose (`15px` / `1.72`).
-- **UI & Metadata** (`450`, `13px–15px`, `tabular-nums`): Navigation links, filter tabs, release counts, and directory tiles.
+- **Body & Docs Prose** (`400`, `15px–16px`, `1.55–1.72` line-height): Standard UI copy (`16px` / `1.55`), long-form documentation prose (`15.5px` / `1.72`), and editorial changelog notes (`15px` / `1.72`).
+- **UI & Metadata** (`450`, `12.5px–15.5px`, `tabular-nums`): Navigation links, filter tabs, release counts, breadcrumbs, and directory tiles.
 - **Label / Mono** (`500`, `12px` floor, `tabular-nums`): Version numbers, release dates, keyboard shortcuts (`<kbd>`), issue IDs, and badges—never below `12px`.
 
 ### Named Rules
@@ -242,28 +274,35 @@ The palette commits to ultra-clean neutral grays anchored by a single restrained
 
 ## Layout
 
-Primary marketing sections align to a `1200px` centered container (`.k-wrap`), while focused Read/Operate subpages narrow intentionally for reading comfort (`960px` on `/changelog/`, `1040px` on `/download/`), all using `16px` mobile and `24px` desktop (`>= 640px`) horizontal gutters.
+Primary marketing sections and the shared sticky Navbar / Footer stay locked to a `1200px` centered container (`.k-wrap`) so switching routes never triggers horizontal shell shifts, while focused Read/Operate subpages narrow intentionally for reading comfort:
 
-Homepage sections open with `112px` top spacing (`76px` at `<= 768px`) in this exact cadence:
+- **Homepage (`/`, `/zh/`):** `1200px` `.k-wrap` container with `112px` section top spacing (`76px` at `<= 768px`) in this cadence:
+  1. Centered Hero & full-width (`1200px`) interactive workspace stage + continuous platform marquee (`Hero`)
+  2. Interactive feature stages: light/dark theme comparison slider, live outline & anchor explorer, and `⌘K` Global Search + DeepSeek demo recording (`Features`)
+  3. Asymmetric 5-card visual capability overview (`BentoGrid`, including one dark featured focal tile)
+  4. Dual-orbit platform constellation + expandable 6-column directory (`Platforms`)
+  5. Full-bleed dual-row Chrome Web Store user reviews marquee (`ReviewsMarquee`)
+  6. Three-column privacy guarantees + split closing CTA panel (`FinalCta`)
+  7. Seamless four-column footer (`Footer`)
+- **Documentation (`/docs/*`, `/docs/zh/*`):** Responsive three-column shell (`.docs-shell`): `244px` sticky left sidebar (`>= 1024px`) | centered article column with user-switchable width (`standard` `720px` article / `1200px` shell, `wide` `920px` / `1440px`, `full` `1160px` / `1680px`) | `204px` sticky right TOC (`>= 1280px`). Below `1024px`, a sticky `49px` mobile docs sub-bar opens the slide-over navigation drawer, search modal, and dropdown TOC.
+- **Download Directory (`/download/`, `/zh/download/`):** `1040px` centered container (`.dl-wrap`).
+- **Editorial Changelog (`/changelog/`, `/zh/changelog/`):** `960px` centered container (`.cl-wrap`).
+- **Sponsor & Privacy (`/sponsor/`, `/privacy/` and `/zh/*`):** `880px` centered container (`.sp-wrap` / privacy prose column).
+- **Uninstall Survey (`/uninstall/`):** `560px` focused single-column form container.
+- **Credits Orbit (`/thanks/`, `/zh/thanks/`):** Full-width interactive orbital canvas (`.th-band`) paired with timeline scrubber bar.
 
-1. Centered Hero & full-width (`1200px`) interactive workspace stage + continuous platform marquee (`Hero`)
-2. Interactive feature stages: light/dark theme comparison slider, live outline & anchor explorer, and `⌘K` Global Search + 24s DeepSeek demo recording (`Features`)
-3. Asymmetric 5-card visual capability overview (`BentoGrid`)
-4. Dual-orbit platform constellation + expandable 6-column directory (`Platforms`)
-5. Full-bleed dual-row Chrome Web Store user reviews marquee (`ReviewsMarquee`)
-6. Three-column privacy guarantees + split closing CTA panel (`FinalCta`)
-7. Seamless four-column footer (`Footer`)
-
-Responsive breakpoints: `640px` (`sm`), `768px` (`md`), `960px` (single-row changelog toolbar), and `1024px` (`lg`, desktop vs compact mobile/tablet sub-navbar switch).
+Horizontal gutters stay consistent at `16px` mobile (`< 640px`) and `24px` desktop (`>= 640px`). Responsive breakpoints: `640px` (`sm`), `768px` (`md`), `960px` (single-row changelog toolbar & 3/4-col docs card groups), `1024px` (`lg`, desktop navbar & docs sidebar switch), and `1280px` (`xl`, docs right TOC column).
 
 ## Elevation & Depth
 
-Depth relies on razor-thin `0.5px` optical hairline rings (`box-shadow: 0 0 0 0.5px ...`) combined with soft tonal layering (`--bg-soft`) and diffuse ambient shadows reserved strictly for hero/comparison stages and floating controls. Resting content cards stay flat against the canvas.
+Depth relies on razor-thin `0.5px` optical hairline rings (`box-shadow: 0 0 0 0.5px ...`) combined with soft tonal layering (`--bg-soft`) and diffuse ambient shadows reserved strictly for hero/comparison stages, modals, and floating controls. Resting content cards stay flat against the canvas.
 
 ### Shadow Vocabulary
 
-- **Hairline Card (`--shadow`)** (`0 0 0 0.5px rgba(24, 24, 27, 0.08), 0 1px 2px 0 rgba(24, 24, 27, 0.04)`): Default optical edge for cards, secondary buttons, directory tiles, and split panels.
-- **Floating Control (`--shadow-md`)** (`0 0 0 0.5px rgba(24, 24, 27, 0.09), 0 12px 28px -12px rgba(24, 24, 27, 0.12), 0 2px 6px -1px rgba(24, 24, 27, 0.05)`): Skip links, popovers, and elevated hover states.
+- **Optical Hairline (`--shadow-hairline`)** (`0 0 0 0.5px rgba(24, 24, 27, 0.09)` light / `0 0 0 0.5px rgba(255, 255, 255, 0.1)` dark): Flat controls, mobile docs buttons, and compact inset badges.
+- **Hairline Card (`--shadow`)** (`0 0 0 0.5px rgba(24, 24, 27, 0.08), 0 1px 2px 0 rgba(24, 24, 27, 0.04)`): Default optical edge for cards, secondary buttons, directory tiles, search triggers, and split panels.
+- **Floating Control (`--shadow-md`)** (`0 0 0 0.5px rgba(24, 24, 27, 0.09), 0 12px 28px -12px rgba(24, 24, 27, 0.12), 0 2px 6px -1px rgba(24, 24, 27, 0.05)`): Skip links, popovers, docs width menu, mobile TOC dropdowns, and elevated hover states.
+- **Modal & Drawer (`--shadow-lg`)** (`0 0 0 0.5px rgba(24, 24, 27, 0.1), 0 30px 64px -28px rgba(24, 24, 27, 0.2), 0 10px 24px -12px rgba(24, 24, 27, 0.08)`): Slide-over mobile docs drawer, full-text search modal, and QR lightbox.
 - **Workspace Stage Frame (`.k-stage-frame`)** (`0 0 0 1px rgba(24, 24, 27, 0.075), 0 24px 60px -22px rgba(24, 24, 27, 0.14), 0 4px 14px -4px rgba(24, 24, 27, 0.05)`): Full-width interactive Hero and Theme Comparison windows (deepens cleanly in dark mode).
 
 ### Named Rules
@@ -272,39 +311,55 @@ Depth relies on razor-thin `0.5px` optical hairline rings (`box-shadow: 0 0 0 0.
 
 ## Shapes
 
-Controls reject full-pill `999px` capsules in favor of crisp architectural rectangles: `6px` for micro-badges and `<kbd>` chips, `8px–9px` for buttons, filter tabs, and directory tiles, `10px` for icon plates and notice callouts, `14px` for review and install channel cards, `16px` for integrated split panels and Hero windows, and `18px` for flat soft-surface pillar blocks. Circular geometry is reserved solely for user/contributor avatars, timeline dots, the theme-slider drag knob, and the orbital platform constellation.
+Controls reject full-pill `9999px` capsules in favor of crisp architectural rectangles: `6px` for micro-badges and `<kbd>` chips, `7px` for compact filter tabs and mobile docs triggers, `8px–9px` for buttons, navbar links, and search inputs, `10px` for directory tiles (`.k-agent-card`), icon plates, and documentation callouts, `12px` for documentation navigation cards (`.docs-card`), `14px` for review, sponsor, and install channel cards, `16px` for integrated split panels and Hero windows, and `18px` for flat soft-surface pillar blocks. Circular geometry is reserved solely for user/contributor avatars, timeline dots, the theme-slider drag knob, and orbital platform/credits constellations.
 
 ## Components
 
 ### Buttons
 
 - **Shape:** Micro-rounded rectangle (`9px` default `41px` tall, `8px` compact `.k-btn-sm` `35px` tall).
-- **Primary (`.k-btn-primary`):** Solid action ink (`#18181b` light / `#f4f4f5` dark) with inverted text, `0 18px` padding, subtle `0.5px` upward hover lift.
-- **Secondary (`.k-btn-secondary`):** Card background with `--shadow` hairline ring, shifting to `--bg-soft` on hover.
+- **Primary (`.k-btn-primary`):** Solid action ink (`#18181b` light / `#f4f4f5` dark) with inverted text, `0 18px` padding, subtle `0.5px` upward hover lift (`150ms cubic-bezier(0.2, 0.8, 0.2, 1)`), and `scale(0.99)` active press.
+- **Secondary (`.k-btn-secondary`):** Card background with `--shadow` hairline ring, shifting to `--bg-soft` with `--line-strong` ring on hover.
 - **Focus:** Universal `2px solid var(--accent)` focus ring with `2px` offset.
 
-### Navigation (`.k-head`)
+### Navigation & Footer (`.k-head`, `.k-foot`)
 
-- **Style:** Sticky translucent canvas (`54px` mobile / `64px` `>= 768px`) with zero border at scroll top and a `0.5px` bottom hairline once scrolled (`data-scrolled="true"`).
-- **Responsive & Active State:** Desktop single-row links switch at `lg` (`1024px`) to a compact single-row scrollable sub-bar below `1024px` so labels never wrap to two lines on tablets. Current routes and the compact `k-btn-secondary k-btn-sm` Install button carry `aria-current="page"` with a subtle `--wash` highlight, alongside the radial light/dark toggle, language switcher, and CDN-cached GitHub star count.
+- **Sticky Header (`.k-head`):** Translucent canvas (`color-mix` 90% opacity + `14px` blur, `54px` mobile / `64px` `>= 768px`) with zero border at scroll top on landing pages and a `0.5px` bottom hairline once scrolled (`data-scrolled="true"`; docs pages keep a continuous inset `0.5px` bottom hairline).
+- **Responsive & Active State:** Desktop links (`Sites`, `Docs`, `Changelog`, `Sponsor`) switch at `1024px` (`lg`) to a compact single-row scrollable sub-bar on non-docs pages (hidden on docs via `compactMobile`, where site links move into the docs drawer). Active routes carry `aria-current="page"` with a monochrome `--wash` highlight alongside the language switcher, `380ms` radial theme toggle, CDN-cached GitHub star count, and compact Install button.
+- **Minimal Footer (`.k-foot`):** Four-column grid (`96px` top margin, `0.5px` top hairline). The left brand column contains only the Ophel mark, concise product description, and 6 social/community icon links—keeping visual height aligned with the three 3-link columns (`Product`, `Community & Support`, `Legal`) without non-clickable browser text lists.
 
-### Integrated Split Panels (`.k-panel-card`)
+### Search & Filter Controls (`.cl-search-box`, `.docs-sidebar-search`, `.docs-search-modal`)
+
+- **Style:** `8px` rounded `--bg-soft` field (`36px` tall in docs sidebar, `32px–40px` in changelog toolbar) with an inset `0.5px` `--line-strong` or `--shadow` edge and a `6px` monospace `<kbd>` shortcut chip.
+- **Focus & Match State:** Input wrapper shifts to `1px` `--accent` ring on `:focus-within`; inline search matches highlight with `--accent-tint` background and `--accent` text (`<mark>`).
+
+### Integrated Split Panels (`.k-panel-card`, `.k-panel-card--featured`)
 
 - **Corner Style:** `16px` outer radius with `overflow: hidden`.
-- **Background:** Flat `--bg-soft` visual band separated by a `0.5px` divider from the `--card` copy area under a single `--shadow` hairline.
+- **Background:** Flat `--bg-soft` visual band separated by a `0.5px` divider from the `--card` copy area under a single `--shadow` hairline (elevating to `--shadow-md` on pointer hover). One dark featured focal tile (`#141518` light / `#1a1d22` dark) anchors `BentoGrid`.
 
 ### Platform Directory Tiles (`.k-agent-card`)
 
-- **Role:** Shared rectangular tile pattern used across both the homepage expandable directory (6 columns) and `/download/` supported platform lists (4 columns).
+- **Role:** Shared `44px`-tall, `10px`-radius rectangular tile (`0 12px` padding) used across both the homepage expandable directory (6 columns) and `/download/` supported platform lists (4 columns).
 - **Dark-Mode Icon Parity:** True monochrome black icons (`ChatGPT`, `Tampermonkey`, `GitHub`, `DeepSeek Harness`) apply `.icon-invert-on-dark`; icons with opaque or colored fills remain un-inverted.
+
+### Documentation Reading Surface (`.docs-*`)
+
+- **Callouts (`.docs-callout`):** `10px` radius, `1px` color-mixed border, tinted header bar (`9px 15px`) and calm `14.5px` prose body (`12px 15px 13px`) mapped to the 5 semantic `--docs-callout-*` tokens.
+- **Navigation & Reading Controls:** Monochrome active sidebar rows and right-TOC `1.5px` left bar (`--title`), `12px`-radius `.docs-card` grid tiles, desktop article-width switcher (`standard / wide / full`), copy-Markdown action with `--ok` confirmation, and full-text `⌘K` search dialog.
 
 ### Editorial Changelog Timeline (`.cl-*`)
 
-- **Structure:** Centered `960px` masthead, responsive filter/search toolbar (`role="group"` series & category chips + `/` keyword search, two rows below `960px`, single row `>= 960px`), and a 3-column sticky timeline (`168px` sticky version, ISO release date, badge & counts | `28px` hairline rail & dot | calm `15px` reading column with calibrated category SVGs, hairline `.cl-notice` callouts, and `@username` circular GitHub contributor avatars).
+- **Structure:** Centered `960px` masthead, responsive filter/search toolbar (`role="group"` series & category chips + `/` keyword search, two rows below `960px`, single row `>= 960px`), and a 3-column sticky timeline (`168px` sticky version, ISO release date, badge & counts | `28px` hairline rail & flame-orange latest dot | calm `15px` reading column with calibrated category SVGs, hairline `.cl-notice` callouts, and `@username` circular GitHub contributor avatars).
 
 ### Download & Install Channels (`.dl-*`)
 
 - **Structure:** Centered `1040px` masthead with synced release version, 3-column Official Browser Stores tier (with progressive Edge/Firefox browser detection), 3-column Userscripts & Safari Experimental tier (preserving `#userscript` and `#safari` anchors), unified GitHub Releases & store-rollout horizontal band, shared `.k-agent-card` platform directory, and 3-column Quick Start panel with `<kbd>` keycaps.
+
+### Sponsor & Credits Surfaces (`.sp-*`, `.th-*`)
+
+- **Sponsor (`/sponsor/`):** Centered `880px` layout featuring a 2-column QR + online channels stage (`14px` cards with zoomable light-framed QR plate), monochrome supporter ledger, and dedicated `--love` warm-rose badge/tint scoped exclusively to Angel Support rows.
+- **Credits Orbit (`/thanks/`):** Interactive 60fps Canvas orbital contributor visualization with histogram timeline scrubber sharing the same flame-orange palette (`#f2581b` / `#ff6728`) and `--shadow` hairline detail cards.
 
 ### Signature Components
 

@@ -215,13 +215,29 @@ export function SponsorView({ locale, featured, regular, totalCount }: SponsorVi
   }, []);
 
   const handleCopySiteUrl = async () => {
+    let copied = false;
     try {
       await navigator.clipboard.writeText(SITE_URL);
+      copied = true;
+    } catch {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = SITE_URL;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        copied = document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch {
+        copied = false;
+      }
+    }
+    if (copied) {
       setCopiedSite(true);
       if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
       copyTimerRef.current = window.setTimeout(() => setCopiedSite(false), 2000);
-    } catch {
-      // Clipboard API unavailable in restricted context
     }
   };
 
@@ -443,16 +459,25 @@ export function SponsorView({ locale, featured, regular, totalCount }: SponsorVi
         >
           {(['wechat', 'alipay'] as QrChannel[]).map((channel) => {
             const active = activeQr === channel;
+            const otherChannel: QrChannel = channel === 'wechat' ? 'alipay' : 'wechat';
             return (
               <button
                 key={channel}
                 type="button"
                 role="tab"
                 id={`${tabBaseId}-tab-${channel}`}
+                tabIndex={active ? 0 : -1}
                 aria-selected={active}
                 aria-controls={`${tabBaseId}-panel`}
                 className={`sp-seg-btn${active ? ' is-active' : ''}`}
                 onClick={() => setActiveQr(channel)}
+                onKeyDown={(e) => {
+                  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+                    e.preventDefault();
+                    setActiveQr(otherChannel);
+                    document.getElementById(`${tabBaseId}-tab-${otherChannel}`)?.focus();
+                  }
+                }}
               >
                 <span className={`sp-seg-icon sp-seg-icon--${channel}`}>
                   {channel === 'wechat' ? <WeChatIcon size={15} /> : <AlipayIcon size={15} />}
@@ -600,14 +625,16 @@ export function SponsorView({ locale, featured, regular, totalCount }: SponsorVi
             </div>
             <div className="sp-row-meta">
               <span className="sp-row-date">{person.date}</span>
-              <span aria-hidden="true">·</span>
-              <span>{channelLabel}</span>
+              <span className="sp-row-channel">
+                <span aria-hidden="true">·</span>
+                <span>{channelLabel}</span>
+              </span>
               {person.githubLogin &&
               person.githubLogin.toLowerCase() !== displayName.toLowerCase() ? (
-                <>
+                <span className="sp-row-handle">
                   <span aria-hidden="true">·</span>
                   <span className="font-mono text-[12px]">@{person.githubLogin}</span>
-                </>
+                </span>
               ) : null}
             </div>
           </div>
