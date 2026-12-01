@@ -249,7 +249,7 @@ export function WorkspaceCodeBlock({
       className="overflow-hidden rounded-[10px] border [border-color:var(--gh-border)]"
       style={{ background: isPassOutput ? 'var(--syn-ok-bg)' : 'var(--gh-code-bg)' }}
     >
-      <div className="flex items-center justify-between border-b px-3 py-1 font-mono text-[11px] [border-color:var(--gh-border)] [background:var(--gh-code-header)] [color:var(--gh-text-secondary)]">
+      <div className="flex items-center justify-between border-b px-3.5 py-1.5 font-mono text-[11.5px] [border-color:var(--gh-border)] [background:var(--gh-code-header)] [color:var(--gh-text-secondary)]">
         <span className="font-medium tracking-[0.01em]">{lang}</span>
         {interactive ? (
           <button
@@ -257,49 +257,43 @@ export function WorkspaceCodeBlock({
             onClick={onCopy}
             title={copied ? copiedLabel : copyLabel}
             aria-label={copied ? copiedLabel : copyLabel}
-            className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md transition-colors [color:var(--gh-text-secondary)] hover:[background:var(--gh-hover)] hover:[color:var(--gh-text)]"
+            className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-md px-1.5 font-sans text-[11.5px] font-normal transition-colors [color:var(--gh-text-secondary)] hover:[background:var(--gh-hover)] hover:[color:var(--gh-text)]"
           >
-            {copied ? <CheckIcon size={13} color="var(--gh-secondary)" /> : <CopyIcon size={13} />}
+            {copied ? <CheckIcon size={12} color="var(--gh-secondary)" /> : <CopyIcon size={12} />}
+            <span>{copied ? copiedLabel : copyLabel}</span>
           </button>
         ) : (
           <span
             aria-hidden="true"
-            className="inline-flex h-6 w-6 items-center justify-center [color:var(--gh-text-secondary)]"
+            className="inline-flex h-6 items-center gap-1 px-1.5 font-sans text-[11.5px] font-normal [color:var(--gh-text-secondary)]"
           >
-            <CopyIcon size={13} />
+            <CopyIcon size={12} />
+            <span>{copyLabel}</span>
           </span>
         )}
       </div>
 
-      <pre className="m-0 overflow-x-auto py-2.5 pr-3.5 pl-0 font-mono text-[12px] leading-[1.6] [color:var(--gh-text)]">
+      <pre className="m-0 overflow-x-auto px-3.5 py-2.5 font-mono text-[12px] leading-[1.62] [color:var(--gh-text)]">
         <code>
           {lines.map((line, lineIdx) => {
             const tokens = tokenizeLine(line, lang);
             return (
-              <span key={lineIdx} className="flex">
-                <span
-                  aria-hidden="true"
-                  className="w-8 shrink-0 pr-3 text-right select-none tabular-nums opacity-45 [color:var(--gh-text-tertiary)]"
-                >
-                  {lineIdx + 1}
-                </span>
-                <span className="min-w-0 flex-1 whitespace-pre">
-                  {tokens.map((tok, tokIdx) => (
-                    <span
-                      key={tokIdx}
-                      style={
-                        tok.kind === 'ok'
-                          ? { color: TOKEN_COLORS.ok, fontWeight: 600 }
-                          : TOKEN_COLORS[tok.kind]
-                            ? { color: TOKEN_COLORS[tok.kind] }
-                            : undefined
-                      }
-                    >
-                      {tok.text}
-                    </span>
-                  ))}
-                  {lineIdx < lines.length - 1 ? '\n' : ''}
-                </span>
+              <span key={lineIdx} className="block whitespace-pre">
+                {tokens.map((tok, tokIdx) => (
+                  <span
+                    key={tokIdx}
+                    style={
+                      tok.kind === 'ok'
+                        ? { color: TOKEN_COLORS.ok, fontWeight: 600 }
+                        : TOKEN_COLORS[tok.kind]
+                          ? { color: TOKEN_COLORS[tok.kind] }
+                          : undefined
+                    }
+                  >
+                    {tok.text}
+                  </span>
+                ))}
+                {lineIdx < lines.length - 1 ? '\n' : ''}
               </span>
             );
           })}

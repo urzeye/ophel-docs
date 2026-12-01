@@ -44,7 +44,6 @@ import {
 } from './OphelPanelIcons';
 import { WorkspaceExportModal, type ExportModalMode } from './WorkspaceExportModal';
 import { WorkspaceCodeBlock } from './WorkspaceCodeBlock';
-import { getShortcuts, useIsMac } from '../lib/platform';
 
 export type WorkspaceTab = 'outline' | 'chats' | 'prompts';
 
@@ -183,7 +182,7 @@ const OUTLINE_DATA: Record<'en' | 'zh', OutlineNode[]> = {
       level: 0,
       turn: 1,
       hasChildren: true,
-      title: '从 0 到 1 设计全球多活多租户知识引擎，要求 RPO = 0',
+      title: '从 0 到 1 设计全球多活、多租户实时知识引擎架构，要求 RPO = 0 且支持大客户独立分片。',
     },
     {
       id: 'overview',
@@ -225,7 +224,7 @@ const OUTLINE_DATA: Record<'en' | 'zh', OutlineNode[]> = {
       level: 0,
       turn: 2,
       hasChildren: true,
-      title: '补充跨可用区脑裂防护与灰度演练检查清单',
+      title: '补充跨可用区脑裂防护方案与月度灰度演练检查清单。',
     },
     {
       id: 'failover',
@@ -250,7 +249,7 @@ const OUTLINE_DATA: Record<'en' | 'zh', OutlineNode[]> = {
       level: 0,
       turn: 3,
       hasChildren: true,
-      title: '给出生产级可观测性告警阈值与 10 万 QPS 压测基线',
+      title: '给出生产级可观测性告警阈值、Trace 采样策略与 10 万 QPS 压测基线。',
     },
     {
       id: 'metrics',
@@ -268,7 +267,7 @@ const OUTLINE_DATA: Record<'en' | 'zh', OutlineNode[]> = {
       level: 0,
       turn: 4,
       hasChildren: true,
-      title: '混合检索管道怎么兼顾向量语义召回与租户 ACL 实时生效？',
+      title: '混合检索管道怎么同时兼顾向量语义召回与租户 ACL 实时生效？',
     },
     {
       id: 'rag-pipeline',
@@ -334,7 +333,7 @@ const OUTLINE_DATA: Record<'en' | 'zh', OutlineNode[]> = {
       level: 0,
       turn: 6,
       hasChildren: true,
-      title: '百万级文档规模下，如何系统压降存储与推理成本？',
+      title: '最后算一笔账：百万级文档规模下如何系统压降存储与推理成本？',
     },
     {
       id: 'finops',
@@ -369,7 +368,8 @@ const OUTLINE_DATA: Record<'en' | 'zh', OutlineNode[]> = {
       level: 0,
       turn: 1,
       hasChildren: true,
-      title: 'Design a multi-region, multi-tenant engine (RPO = 0)',
+      title:
+        'Design a global multi-region, multi-tenant knowledge engine with RPO = 0 and seamless shard promotion.',
     },
     {
       id: 'overview',
@@ -418,7 +418,7 @@ const OUTLINE_DATA: Record<'en' | 'zh', OutlineNode[]> = {
       level: 0,
       turn: 2,
       hasChildren: true,
-      title: 'Add cross-AZ split-brain fencing & canary checklist',
+      title: 'Add cross-AZ split-brain fencing mechanics and a monthly canary game-day checklist.',
     },
     {
       id: 'failover',
@@ -443,7 +443,8 @@ const OUTLINE_DATA: Record<'en' | 'zh', OutlineNode[]> = {
       level: 0,
       turn: 3,
       hasChildren: true,
-      title: 'Define observability alert thresholds & 100k QPS load baseline',
+      title:
+        'Define production observability alert thresholds, trace sampling, and a 100k QPS load baseline.',
     },
     {
       id: 'metrics',
@@ -461,7 +462,8 @@ const OUTLINE_DATA: Record<'en' | 'zh', OutlineNode[]> = {
       level: 0,
       turn: 4,
       hasChildren: true,
-      title: 'How should hybrid retrieval enforce real-time tenant ACLs?',
+      title:
+        'How should the hybrid retrieval pipeline combine vector recall with real-time tenant ACL enforcement?',
     },
     {
       id: 'rag-pipeline',
@@ -494,7 +496,8 @@ const OUTLINE_DATA: Record<'en' | 'zh', OutlineNode[]> = {
       level: 0,
       turn: 5,
       hasChildren: true,
-      title: 'How do we prevent write amplification and CDC overwrites?',
+      title:
+        'How do we avoid write amplification and out-of-order overwrites in the incremental CDC indexing pipeline?',
     },
     {
       id: 'cdc-stream',
@@ -527,7 +530,8 @@ const OUTLINE_DATA: Record<'en' | 'zh', OutlineNode[]> = {
       level: 0,
       turn: 6,
       hasChildren: true,
-      title: 'How do we curb storage and inference spend at 10M+ docs?',
+      title:
+        'Finally, break down unit economics and how to curb storage and inference spend at 10M+ documents.',
     },
     {
       id: 'finops',
@@ -1876,8 +1880,6 @@ export function WorkspaceWindow({
   defaultTab = 'outline',
   compact = false,
 }: WorkspaceWindowProps) {
-  const isMac = useIsMac();
-  const shortcuts = getShortcuts(isMac);
   const [activeTab, setActiveTab] = useState<WorkspaceTab>(defaultTab);
   const [activeId, setActiveId] = useState<string>('overview');
   const [prevId, setPrevId] = useState<string>('isolation');
@@ -1995,7 +1997,7 @@ export function WorkspaceWindow({
           } as Record<number, { seconds: number; summary: string }>,
           altThoughtSummary: (title: string) =>
             `先梳理「${title}」的核心边界与关键约束，再整理可直接落地的实施要点与最小可运行示例。`,
-          composerPlaceholder: '给 DeepSeek 发消息，或滚动对话体验大纲同步…',
+          composerPlaceholder: '给 DeepSeek 发送消息',
           turns: '6 轮长对话 · 11,640 字',
           tabs: { outline: '大纲', chats: '对话', prompts: '提示词' },
           outlineSearch: '搜索大纲...',
@@ -2062,7 +2064,7 @@ export function WorkspaceWindow({
           top: '顶部',
           bottom: '底部',
           anchorTitle: '返回锚点',
-          copyCodeLabel: '复制代码',
+          copyCodeLabel: '复制',
           copiedCodeLabel: '已复制',
           codeCopiedToast: (lang: string) => `已复制 ${lang} 代码`,
           toggleTheme: '切换并同步深浅主题',
@@ -2125,7 +2127,7 @@ export function WorkspaceWindow({
           } as Record<number, { seconds: number; summary: string }>,
           altThoughtSummary: (title: string) =>
             `Outline the core architectural constraints for “${title}” first, then distill actionable takeaways and a minimal runnable snippet.`,
-          composerPlaceholder: 'Message DeepSeek, or scroll to watch live outline sync…',
+          composerPlaceholder: 'Message DeepSeek',
           turns: '6 turns · 11,640 words',
           tabs: { outline: 'Outline', chats: 'Chats', prompts: 'Prompts' },
           outlineSearch: 'Search outline...',
@@ -2192,7 +2194,7 @@ export function WorkspaceWindow({
           top: 'Top',
           bottom: 'Bottom',
           anchorTitle: 'Return to Anchor',
-          copyCodeLabel: 'Copy code',
+          copyCodeLabel: 'Copy',
           copiedCodeLabel: 'Copied',
           codeCopiedToast: (lang: string) => `Copied ${lang} code`,
           toggleTheme: 'Toggle & sync theme',
@@ -2787,7 +2789,21 @@ export function WorkspaceWindow({
         </div>
 
         <div className="flex max-w-[360px] items-center gap-1.5 truncate rounded-[7px] border px-3 py-[3px] font-mono text-[11.5px] [border-color:var(--gh-border)] [background:var(--gh-bg)] [color:var(--gh-text-secondary)]">
-          <span className="h-1.5 w-1.5 shrink-0 rounded-full [background:var(--gh-secondary)]" />
+          <svg
+            width="11"
+            height="11"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.1"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+            className="shrink-0 opacity-55"
+          >
+            <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+          </svg>
           <span className="truncate">{currentAddress}</span>
         </div>
 
@@ -2808,13 +2824,13 @@ export function WorkspaceWindow({
           className="hidden w-[42px] shrink-0 flex-col items-center justify-between py-2.5 lg:flex [color:var(--gh-text-secondary)]"
         >
           <div className="flex flex-col items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg [background:var(--gh-bg)] [box-shadow:inset_0_0_0_0.5px_var(--gh-border)]">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg">
               <img
                 src="/icons/deepseek.svg"
                 alt=""
-                width="18"
-                height="18"
-                className="h-[18px] w-[18px]"
+                width="20"
+                height="20"
+                className="h-[20px] w-[20px]"
               />
             </span>
             <span className="flex h-7 w-7 items-center justify-center rounded-lg opacity-75">
@@ -2869,7 +2885,7 @@ export function WorkspaceWindow({
             {!isMainThread && activeChatItem && altDocSection ? (
               <div data-testid="switched-chat-view" className="space-y-4 pb-8">
                 <div className="flex justify-end">
-                  <div className="max-w-[84%] rounded-2xl rounded-br-[6px] px-4 py-2.5 text-[13.5px] leading-relaxed [background:var(--gh-chat-bubble-bg)] [color:var(--gh-text)]">
+                  <div className="max-w-[84%] rounded-2xl px-4 py-2.5 text-[13.5px] leading-relaxed [background:var(--gh-chat-bubble-bg)] [color:var(--gh-text)]">
                     {locale === 'zh'
                       ? `围绕「${activeChatItem.title}」，给出核心落地要点与可执行示例。`
                       : `Summarize the core design and runnable snippet for “${activeChatItem.title}”.`}
@@ -2934,9 +2950,9 @@ export function WorkspaceWindow({
 
                   <ul className="m-0 space-y-1.5 pl-0 text-[13px] leading-relaxed [color:var(--gh-text-secondary)]">
                     {altDocSection.bullets.map((b) => (
-                      <li key={b} className="flex items-start gap-2">
+                      <li key={b} className="flex items-start gap-2.5">
                         <span
-                          className="mt-[8px] h-1.5 w-1.5 shrink-0 rounded-full [background:var(--gh-primary)]"
+                          className="mt-[9px] h-[5px] w-[5px] shrink-0 rounded-full [background:var(--gh-text-tertiary)]"
                           aria-hidden="true"
                         />
                         <span>{b}</span>
@@ -3034,7 +3050,7 @@ export function WorkspaceWindow({
                           isQueryFocused ? 'ophel-chat-target-highlight px-2' : ''
                         }`}
                       >
-                        <div className="max-w-[84%] rounded-2xl rounded-br-[6px] px-4 py-2.5 text-[13.5px] leading-relaxed [background:var(--gh-chat-bubble-bg)] [color:var(--gh-text)]">
+                        <div className="max-w-[84%] rounded-2xl px-4 py-2.5 text-[13.5px] leading-relaxed [background:var(--gh-chat-bubble-bg)] [color:var(--gh-text)]">
                           {promptText}
                         </div>
                       </div>
@@ -3129,9 +3145,9 @@ export function WorkspaceWindow({
 
                               <ul className="m-0 space-y-1.5 pl-0 text-[13px] leading-relaxed [color:var(--gh-text-secondary)]">
                                 {sec.bullets.map((b) => (
-                                  <li key={b} className="flex items-start gap-2">
+                                  <li key={b} className="flex items-start gap-2.5">
                                     <span
-                                      className="mt-[8px] h-1.5 w-1.5 shrink-0 rounded-full [background:var(--gh-primary)]"
+                                      className="mt-[9px] h-[5px] w-[5px] shrink-0 rounded-full [background:var(--gh-text-tertiary)]"
                                       aria-hidden="true"
                                     />
                                     <span>{b}</span>
@@ -3277,9 +3293,9 @@ export function WorkspaceWindow({
             </div>
           )}
 
-          {/* Grounded authentic bottom AI composer bar with live toast feedback & shortcut keycaps */}
+          {/* Grounded authentic bottom AI composer bar with live toast feedback */}
           <div className="shrink-0 border-t px-4 py-2.5 [border-color:var(--gh-border)] [background:var(--gh-bg)]">
-            <div className="flex items-center justify-between gap-3 rounded-[11px] border px-3.5 py-2 text-[12.5px] [border-color:var(--gh-border)] [background:var(--gh-bg-secondary)] [color:var(--gh-text-tertiary)]">
+            <div className="flex items-center justify-between gap-3 rounded-[14px] border px-3.5 py-2 text-[12.5px] [border-color:var(--gh-border)] [background:var(--gh-bg-secondary)] [color:var(--gh-text-tertiary)]">
               {toastMsg ? (
                 <span className="inline-flex min-w-0 items-center gap-1.5 font-medium [color:var(--gh-primary-text)]">
                   <CheckIcon size={14} color="var(--gh-secondary)" />
@@ -3292,17 +3308,12 @@ export function WorkspaceWindow({
                     : labels.footerHints[activeTab]}
                 </span>
               )}
-              <div className="flex shrink-0 items-center gap-1.5" aria-hidden="true">
-                <span className="rounded border px-1.5 py-[1px] font-mono text-[10.5px] [border-color:var(--gh-border)] [background:var(--gh-bg)] [color:var(--gh-text-secondary)]">
-                  {shortcuts.search}
-                </span>
-                <span className="rounded border px-1.5 py-[1px] font-mono text-[10.5px] [border-color:var(--gh-border)] [background:var(--gh-bg)] [color:var(--gh-text-secondary)]">
-                  {shortcuts.theme}
-                </span>
-                <span className="ml-0.5 inline-flex h-6 w-6 items-center justify-center rounded-full [background:var(--gh-primary)] [color:var(--gh-text-on-primary)]">
-                  <ScrollTopIcon size={12} color="currentColor" />
-                </span>
-              </div>
+              <span
+                aria-hidden="true"
+                className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full [background:var(--gh-primary)] [color:var(--gh-text-on-primary)]"
+              >
+                <ScrollTopIcon size={12} color="currentColor" />
+              </span>
             </div>
           </div>
         </div>
