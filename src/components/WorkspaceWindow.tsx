@@ -44,9 +44,34 @@ import {
 } from './OphelPanelIcons';
 import { WorkspaceExportModal, type ExportModalMode } from './WorkspaceExportModal';
 import { WorkspaceCodeBlock } from './WorkspaceCodeBlock';
-import { getShortcuts, useIsMac } from '../lib/platform';
 
 export type WorkspaceTab = 'outline' | 'chats' | 'prompts';
+
+/** Official DeepSeek DeepThink / thinking-chain atom glyph */
+function DeepSeekThinkIcon({ size = 16 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 16 16"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+      className="shrink-0"
+    >
+      <path
+        d="M8.00192 6.64454C8.75026 6.64454 9.35732 7.25169 9.35739 8.00001C9.35739 8.74838 8.7503 9.35548 8.00192 9.35548C7.25367 9.35533 6.64743 8.74829 6.64743 8.00001C6.6475 7.25178 7.25371 6.64468 8.00192 6.64454Z"
+        fill="currentColor"
+      />
+      <path
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M9.97165 1.29981C11.5853 0.718916 13.271 0.642197 14.3144 1.68555C15.3577 2.72902 15.2811 4.41466 14.7002 6.02833C14.4707 6.66561 14.1504 7.32937 13.75 8.00001C14.1504 8.67062 14.4707 9.33444 14.7002 9.97169C15.2811 11.5854 15.3578 13.271 14.3144 14.3145C13.271 15.3579 11.5854 15.2811 9.97165 14.7002C9.3344 14.4708 8.67059 14.1505 7.99997 13.75C7.32933 14.1505 6.66558 14.4708 6.02829 14.7002C4.41461 15.2811 2.72899 15.3578 1.68552 14.3145C0.642155 13.271 0.71887 11.5854 1.29977 9.97169C1.52915 9.33454 1.84865 8.67049 2.24899 8.00001C1.84866 7.32953 1.52915 6.66544 1.29977 6.02833C0.718852 4.41459 0.64207 2.729 1.68552 1.68555C2.72897 0.642112 4.41456 0.718887 6.02829 1.29981C6.66541 1.52918 7.32949 1.8487 7.99997 2.24903C8.67045 1.84869 9.33451 1.52919 9.97165 1.29981ZM12.9404 9.2129C12.4391 9.893 11.8616 10.5681 11.2148 11.2149C10.568 11.8616 9.89296 12.4391 9.21286 12.9404C9.62532 13.1579 10.0271 13.338 10.4121 13.4766C11.9146 14.0174 12.9172 13.8738 13.3955 13.3955C13.8737 12.9173 14.0174 11.9146 13.4765 10.4121C13.3379 10.0271 13.1578 9.62535 12.9404 9.2129ZM3.05856 9.2129C2.84121 9.62523 2.66197 10.0272 2.52341 10.4121C1.98252 11.9146 2.12627 12.9172 2.60446 13.3955C3.08278 13.8737 4.08544 14.0174 5.58786 13.4766C5.97264 13.338 6.37389 13.1577 6.7861 12.9404C6.10624 12.4393 5.43168 11.8614 4.78513 11.2149C4.13823 10.5679 3.55992 9.89313 3.05856 9.2129ZM7.99899 3.792C7.23179 4.31419 6.45306 4.95512 5.70407 5.70411C4.95509 6.45309 4.31415 7.23184 3.79196 7.99903C4.3143 8.76666 4.95471 9.54653 5.70407 10.2959C6.45309 11.0449 7.23271 11.6848 7.99997 12.207C8.76725 11.6848 9.54683 11.0449 10.2959 10.2959C11.0449 9.54686 11.6848 8.76729 12.207 8.00001C11.6848 7.23275 11.0449 6.45312 10.2959 5.70411C9.5465 4.95475 8.76662 4.31434 7.99899 3.792ZM5.58786 2.52344C4.08533 1.98255 3.08272 2.12625 2.60446 2.6045C2.12621 3.08275 1.98252 4.08536 2.52341 5.5879C2.66189 5.97253 2.8414 6.37409 3.05856 6.78614C3.55983 6.10611 4.1384 5.43189 4.78513 4.78516C5.43186 4.13843 6.10606 3.55987 6.7861 3.0586C6.37405 2.84144 5.97249 2.66192 5.58786 2.52344ZM13.3955 2.6045C12.9172 2.12631 11.9146 1.98257 10.4121 2.52344C10.0272 2.66201 9.62519 2.84125 9.21286 3.0586C9.8931 3.55996 10.5679 4.13827 11.2148 4.78516C11.8614 5.43172 12.4392 6.10627 12.9404 6.78614C13.1577 6.37393 13.338 5.97267 13.4765 5.5879C14.0174 4.08549 13.8736 3.08281 13.3955 2.6045Z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
 
 interface WorkspaceWindowProps {
   locale?: 'en' | 'zh';
@@ -157,7 +182,7 @@ const OUTLINE_DATA: Record<'en' | 'zh', OutlineNode[]> = {
       level: 0,
       turn: 1,
       hasChildren: true,
-      title: '从 0 到 1 设计全球多活多租户知识引擎，要求 RPO = 0',
+      title: '从 0 到 1 设计全球多活、多租户实时知识引擎架构，要求 RPO = 0 且支持大客户独立分片。',
     },
     {
       id: 'overview',
@@ -199,7 +224,7 @@ const OUTLINE_DATA: Record<'en' | 'zh', OutlineNode[]> = {
       level: 0,
       turn: 2,
       hasChildren: true,
-      title: '补充跨可用区脑裂防护与灰度演练检查清单',
+      title: '补充跨可用区脑裂防护方案与月度灰度演练检查清单。',
     },
     {
       id: 'failover',
@@ -224,7 +249,7 @@ const OUTLINE_DATA: Record<'en' | 'zh', OutlineNode[]> = {
       level: 0,
       turn: 3,
       hasChildren: true,
-      title: '给出生产级可观测性告警阈值与 10 万 QPS 压测基线',
+      title: '给出生产级可观测性告警阈值、Trace 采样策略与 10 万 QPS 压测基线。',
     },
     {
       id: 'metrics',
@@ -242,7 +267,7 @@ const OUTLINE_DATA: Record<'en' | 'zh', OutlineNode[]> = {
       level: 0,
       turn: 4,
       hasChildren: true,
-      title: '混合检索管道怎么兼顾向量语义召回与租户 ACL 实时生效？',
+      title: '混合检索管道怎么同时兼顾向量语义召回与租户 ACL 实时生效？',
     },
     {
       id: 'rag-pipeline',
@@ -308,7 +333,7 @@ const OUTLINE_DATA: Record<'en' | 'zh', OutlineNode[]> = {
       level: 0,
       turn: 6,
       hasChildren: true,
-      title: '百万级文档规模下，如何系统压降存储与推理成本？',
+      title: '最后算一笔账：百万级文档规模下如何系统压降存储与推理成本？',
     },
     {
       id: 'finops',
@@ -343,7 +368,8 @@ const OUTLINE_DATA: Record<'en' | 'zh', OutlineNode[]> = {
       level: 0,
       turn: 1,
       hasChildren: true,
-      title: 'Design a multi-region, multi-tenant engine (RPO = 0)',
+      title:
+        'Design a global multi-region, multi-tenant knowledge engine with RPO = 0 and seamless shard promotion.',
     },
     {
       id: 'overview',
@@ -392,7 +418,7 @@ const OUTLINE_DATA: Record<'en' | 'zh', OutlineNode[]> = {
       level: 0,
       turn: 2,
       hasChildren: true,
-      title: 'Add cross-AZ split-brain fencing & canary checklist',
+      title: 'Add cross-AZ split-brain fencing mechanics and a monthly canary game-day checklist.',
     },
     {
       id: 'failover',
@@ -417,7 +443,8 @@ const OUTLINE_DATA: Record<'en' | 'zh', OutlineNode[]> = {
       level: 0,
       turn: 3,
       hasChildren: true,
-      title: 'Define observability alert thresholds & 100k QPS load baseline',
+      title:
+        'Define production observability alert thresholds, trace sampling, and a 100k QPS load baseline.',
     },
     {
       id: 'metrics',
@@ -435,7 +462,8 @@ const OUTLINE_DATA: Record<'en' | 'zh', OutlineNode[]> = {
       level: 0,
       turn: 4,
       hasChildren: true,
-      title: 'How should hybrid retrieval enforce real-time tenant ACLs?',
+      title:
+        'How should the hybrid retrieval pipeline combine vector recall with real-time tenant ACL enforcement?',
     },
     {
       id: 'rag-pipeline',
@@ -468,7 +496,8 @@ const OUTLINE_DATA: Record<'en' | 'zh', OutlineNode[]> = {
       level: 0,
       turn: 5,
       hasChildren: true,
-      title: 'How do we prevent write amplification and CDC overwrites?',
+      title:
+        'How do we avoid write amplification and out-of-order overwrites in the incremental CDC indexing pipeline?',
     },
     {
       id: 'cdc-stream',
@@ -501,7 +530,8 @@ const OUTLINE_DATA: Record<'en' | 'zh', OutlineNode[]> = {
       level: 0,
       turn: 6,
       hasChildren: true,
-      title: 'How do we curb storage and inference spend at 10M+ docs?',
+      title:
+        'Finally, break down unit economics and how to curb storage and inference spend at 10M+ documents.',
     },
     {
       id: 'finops',
@@ -1850,14 +1880,13 @@ export function WorkspaceWindow({
   defaultTab = 'outline',
   compact = false,
 }: WorkspaceWindowProps) {
-  const isMac = useIsMac();
-  const shortcuts = getShortcuts(isMac);
   const [activeTab, setActiveTab] = useState<WorkspaceTab>(defaultTab);
   const [activeId, setActiveId] = useState<string>('overview');
   const [prevId, setPrevId] = useState<string>('isolation');
   const [focusedDocId, setFocusedDocId] = useState<string | null>(null);
   const [copiedCodeId, setCopiedCodeId] = useState<string | null>(null);
-  const [thinkingOpen, setThinkingOpen] = useState<boolean>(false);
+  const [openThoughtIds, setOpenThoughtIds] = useState<Record<string, boolean>>({});
+  const toggleThought = (id: string) => setOpenThoughtIds((prev) => ({ ...prev, [id]: !prev[id] }));
 
   const chatScrollRef = useRef<HTMLDivElement | null>(null);
   const outlineScrollRef = useRef<HTMLDivElement | null>(null);
@@ -1931,12 +1960,44 @@ export function WorkspaceWindow({
           promptHeaderTurn4: '混合检索管道怎么同时兼顾向量语义召回与租户 ACL 实时生效？',
           promptHeaderTurn5: '增量索引与 CDC 同步链路如何避免写放大和乱序覆盖？',
           promptHeaderTurn6: '最后算一笔账：百万级文档规模下如何系统压降存储与推理成本？',
-          assistantLabel: 'DeepSeek-Flash',
+          assistantLabel: 'DeepSeek',
           deepThinkTag: '深度思考',
-          thoughtLabel: '已深度思考（用时 12 秒）',
-          thoughtSummary:
-            '先锁定单可用区 RPO = 0 与租户安全边界，再对比共享 RLS 与大客户独立分片的延迟与迁移代价，随后展开脑裂防护、混合检索 ACL、CDC 幂等与 FinOps 降本基线。',
-          composerPlaceholder: '给 DeepSeek 发消息，或滚动对话体验大纲同步…',
+          formatThoughtLabel: (seconds: number) => `已思考（用时 ${seconds} 秒）`,
+          turnThoughts: {
+            1: {
+              seconds: 12,
+              summary:
+                '先锁定单可用区故障下的 RPO = 0 与租户安全边界，明确控制面与数据面解耦原则。接着对比共享 PostgreSQL RLS 与大客户独立分片在延迟、资源隔离和在线迁移上的代价，最后按架构目标、低延迟 SLO 与隔离方案分层输出，确保各节都能直接落地。',
+            },
+            2: {
+              seconds: 6,
+              summary:
+                '先明确跨可用区网络分区下的主写入租约与 Fencing Token 校验，再拆解灰度切换与月度故障注入演练清单。',
+            },
+            3: {
+              seconds: 8,
+              summary:
+                '围绕 P99 延迟、错误率与同步滞后定义黄金告警阈值，结合头部与尾部 Trace 采样策略给出 10 万 QPS 压测基线。',
+            },
+            4: {
+              seconds: 7,
+              summary:
+                '对比前置过滤与后置重排在百万租户下的召回精度与权限边界，锁定元数据预过滤与实时 ACL 缓存失效链路。',
+            },
+            5: {
+              seconds: 9,
+              summary:
+                '以事务 Outbox 保证业务写入与变更事件原子落盘，通过单调版本号实现乱序幂等消费，并补充死信队列重放与回填保护。',
+            },
+            6: {
+              seconds: 5,
+              summary:
+                '按冷热分层存储、向量量化压缩与 Prompt Prefix 缓存拆解单文档成本，最后补上按租户配额的预算熔断护栏。',
+            },
+          } as Record<number, { seconds: number; summary: string }>,
+          altThoughtSummary: (title: string) =>
+            `先梳理「${title}」的核心边界与关键约束，再整理可直接落地的实施要点与最小可运行示例。`,
+          composerPlaceholder: '给 DeepSeek 发送消息',
           turns: '6 轮长对话 · 11,640 字',
           tabs: { outline: '大纲', chats: '对话', prompts: '提示词' },
           outlineSearch: '搜索大纲...',
@@ -2003,7 +2064,7 @@ export function WorkspaceWindow({
           top: '顶部',
           bottom: '底部',
           anchorTitle: '返回锚点',
-          copyCodeLabel: '复制代码',
+          copyCodeLabel: '复制',
           copiedCodeLabel: '已复制',
           codeCopiedToast: (lang: string) => `已复制 ${lang} 代码`,
           toggleTheme: '切换并同步深浅主题',
@@ -2029,12 +2090,44 @@ export function WorkspaceWindow({
             'How do we avoid write amplification and out-of-order overwrites in the incremental CDC indexing pipeline?',
           promptHeaderTurn6:
             'Finally, break down unit economics and how to curb storage and inference spend at 10M+ documents.',
-          assistantLabel: 'DeepSeek-Flash',
+          assistantLabel: 'DeepSeek',
           deepThinkTag: 'DeepThink',
-          thoughtLabel: 'Thought for 12s',
-          thoughtSummary:
-            'Lock down the single-AZ RPO = 0 boundary first, weigh shared PostgreSQL RLS against dedicated shards, then map out split-brain fencing, pre-filter ACL retrieval, idempotent CDC, and FinOps guardrails.',
-          composerPlaceholder: 'Message DeepSeek, or scroll to watch live outline sync…',
+          formatThoughtLabel: (seconds: number) => `Thought for ${seconds} seconds`,
+          turnThoughts: {
+            1: {
+              seconds: 12,
+              summary:
+                'Lock down the single-AZ RPO = 0 boundary and control/data-plane separation first. Next, weigh shared PostgreSQL RLS against dedicated shard promotion across latency, isolation, and live-migration cost, then structure the architecture into clear sections covering SLO targets and tenant boundaries.',
+            },
+            2: {
+              seconds: 6,
+              summary:
+                'Establish cross-AZ partition lease fencing and monotonic token validation first, then outline canary cutover steps and the monthly game-day runbook.',
+            },
+            3: {
+              seconds: 8,
+              summary:
+                'Anchor alert thresholds on P99 latency, error budget, and replication lag, then pair tail-based trace sampling with a 100k QPS benchmark baseline.',
+            },
+            4: {
+              seconds: 7,
+              summary:
+                'Compare pre-filtering vs. post-filtering under strict tenant isolation, settling on metadata pre-filtering paired with real-time ACL cache invalidation.',
+            },
+            5: {
+              seconds: 9,
+              summary:
+                'Use transactional outbox writes for atomic CDC emission, monotonic sequence guards against out-of-order overwrites, and isolated DLQ replay for safe backfills.',
+            },
+            6: {
+              seconds: 5,
+              summary:
+                'Break down unit cost across tiered storage, vector quantization, and prompt prefix caching, then add per-tenant budget circuit breakers.',
+            },
+          } as Record<number, { seconds: number; summary: string }>,
+          altThoughtSummary: (title: string) =>
+            `Outline the core architectural constraints for “${title}” first, then distill actionable takeaways and a minimal runnable snippet.`,
+          composerPlaceholder: 'Message DeepSeek',
           turns: '6 turns · 11,640 words',
           tabs: { outline: 'Outline', chats: 'Chats', prompts: 'Prompts' },
           outlineSearch: 'Search outline...',
@@ -2101,7 +2194,7 @@ export function WorkspaceWindow({
           top: 'Top',
           bottom: 'Bottom',
           anchorTitle: 'Return to Anchor',
-          copyCodeLabel: 'Copy code',
+          copyCodeLabel: 'Copy',
           copiedCodeLabel: 'Copied',
           codeCopiedToast: (lang: string) => `Copied ${lang} code`,
           toggleTheme: 'Toggle & sync theme',
@@ -2696,7 +2789,21 @@ export function WorkspaceWindow({
         </div>
 
         <div className="flex max-w-[360px] items-center gap-1.5 truncate rounded-[7px] border px-3 py-[3px] font-mono text-[11.5px] [border-color:var(--gh-border)] [background:var(--gh-bg)] [color:var(--gh-text-secondary)]">
-          <span className="h-1.5 w-1.5 shrink-0 rounded-full [background:var(--gh-secondary)]" />
+          <svg
+            width="11"
+            height="11"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.1"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+            className="shrink-0 opacity-55"
+          >
+            <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+          </svg>
           <span className="truncate">{currentAddress}</span>
         </div>
 
@@ -2717,13 +2824,13 @@ export function WorkspaceWindow({
           className="hidden w-[42px] shrink-0 flex-col items-center justify-between py-2.5 lg:flex [color:var(--gh-text-secondary)]"
         >
           <div className="flex flex-col items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg [background:var(--gh-bg)] [box-shadow:inset_0_0_0_0.5px_var(--gh-border)]">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg">
               <img
                 src="/icons/deepseek.svg"
                 alt=""
-                width="18"
-                height="18"
-                className="h-[18px] w-[18px]"
+                width="20"
+                height="20"
+                className="h-[20px] w-[20px]"
               />
             </span>
             <span className="flex h-7 w-7 items-center justify-center rounded-lg opacity-75">
@@ -2749,24 +2856,14 @@ export function WorkspaceWindow({
 
         {/* Zone 2: Pure-White Rounded AI Chat Reading Canvas synced with Outline */}
         <div className="relative hidden min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-[10px] border lg:flex [border-color:var(--gh-border)] [background:var(--gh-bg)]">
-          {/* Authentic slim host model header bar */}
+          {/* Authentic slim host header bar (avoids repeating the left-rail DeepSeek logo) */}
           <div className="flex h-[38px] shrink-0 items-center justify-between gap-3 border-b px-5 [border-color:var(--gh-border)] [background:var(--gh-bg)]">
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold [color:var(--gh-text)]">
-                <img
-                  src="/icons/deepseek.svg"
-                  alt=""
-                  width="15"
-                  height="15"
-                  className="h-[15px] w-[15px]"
-                />
-                <span>{labels.assistantLabel}</span>
+              <span className="text-[12.5px] font-semibold [color:var(--gh-text)]">
+                {labels.assistantLabel}
               </span>
               <span className="inline-flex items-center gap-1 rounded-full px-2 py-[2px] text-[11px] font-medium [background:var(--gh-primary-soft)] [color:var(--gh-primary-text)]">
-                <span
-                  className="h-1.5 w-1.5 rounded-full [background:var(--gh-primary)]"
-                  aria-hidden="true"
-                />
+                <DeepSeekThinkIcon size={11} />
                 <span>{labels.deepThinkTag}</span>
               </span>
             </div>
@@ -2788,22 +2885,57 @@ export function WorkspaceWindow({
             {!isMainThread && activeChatItem && altDocSection ? (
               <div data-testid="switched-chat-view" className="space-y-4 pb-8">
                 <div className="flex justify-end">
-                  <div className="max-w-[84%] rounded-2xl rounded-br-[6px] px-4 py-2.5 text-[13.5px] leading-relaxed [background:var(--gh-chat-bubble-bg)] [color:var(--gh-text)]">
+                  <div className="max-w-[84%] rounded-2xl px-4 py-2.5 text-[13.5px] leading-relaxed [background:var(--gh-chat-bubble-bg)] [color:var(--gh-text)]">
                     {locale === 'zh'
                       ? `围绕「${activeChatItem.title}」，给出核心落地要点与可执行示例。`
                       : `Summarize the core design and runnable snippet for “${activeChatItem.title}”.`}
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 text-[12px] font-medium [color:var(--gh-text-secondary)]">
-                  <img
-                    src="/icons/deepseek.svg"
-                    alt=""
-                    width="15"
-                    height="15"
-                    className="h-[15px] w-[15px]"
-                  />
-                  <span>{labels.assistantLabel}</span>
+                {/* Authentic DeepSeek inline collapsible thought header (no duplicate model badge) */}
+                <div className="space-y-2">
+                  <button
+                    type="button"
+                    tabIndex={interactive ? 0 : -1}
+                    aria-expanded={Boolean(openThoughtIds[activeChatItem.id])}
+                    onClick={() => interactive && toggleThought(activeChatItem.id)}
+                    className={`inline-flex items-center gap-1.5 rounded-md py-0.5 text-[13px] font-normal transition-colors [color:var(--gh-text-secondary)] hover:[color:var(--gh-text)] ${
+                      interactive ? 'cursor-pointer' : 'pointer-events-none'
+                    }`}
+                  >
+                    <span className="inline-flex [color:var(--gh-primary-text)]">
+                      <DeepSeekThinkIcon size={15} />
+                    </span>
+                    <span>{labels.formatThoughtLabel(4)}</span>
+                    <ChevronDownIcon
+                      size={13}
+                      style={{
+                        opacity: 0.72,
+                        transform: openThoughtIds[activeChatItem.id]
+                          ? 'rotate(0deg)'
+                          : 'rotate(-90deg)',
+                        transition: 'transform 0.16s ease',
+                      }}
+                    />
+                  </button>
+
+                  {openThoughtIds[activeChatItem.id] && (
+                    <div className="relative pt-0.5 pb-1 pl-5 text-[12.5px] leading-[1.68] [color:var(--gh-text-secondary)]">
+                      <span
+                        aria-hidden="true"
+                        className="absolute top-[9px] left-[5px] h-[5px] w-[5px] rounded-full [background:var(--gh-text-secondary)]"
+                      />
+                      <span
+                        aria-hidden="true"
+                        className="absolute top-[20px] bottom-[3px] left-[6.75px] w-[1.5px] rounded-full"
+                        style={{
+                          background:
+                            'color-mix(in srgb, var(--gh-text-tertiary) 45%, transparent)',
+                        }}
+                      />
+                      {labels.altThoughtSummary(activeChatItem.title)}
+                    </div>
+                  )}
                 </div>
 
                 <section className="space-y-2.5">
@@ -2818,9 +2950,9 @@ export function WorkspaceWindow({
 
                   <ul className="m-0 space-y-1.5 pl-0 text-[13px] leading-relaxed [color:var(--gh-text-secondary)]">
                     {altDocSection.bullets.map((b) => (
-                      <li key={b} className="flex items-start gap-2">
+                      <li key={b} className="flex items-start gap-2.5">
                         <span
-                          className="mt-[8px] h-1.5 w-1.5 shrink-0 rounded-full [background:var(--gh-primary)]"
+                          className="mt-[9px] h-[5px] w-[5px] shrink-0 rounded-full [background:var(--gh-text-tertiary)]"
                           aria-hidden="true"
                         />
                         <span>{b}</span>
@@ -2918,50 +3050,61 @@ export function WorkspaceWindow({
                           isQueryFocused ? 'ophel-chat-target-highlight px-2' : ''
                         }`}
                       >
-                        <div className="max-w-[84%] rounded-2xl rounded-br-[6px] px-4 py-2.5 text-[13.5px] leading-relaxed [background:var(--gh-chat-bubble-bg)] [color:var(--gh-text)]">
+                        <div className="max-w-[84%] rounded-2xl px-4 py-2.5 text-[13.5px] leading-relaxed [background:var(--gh-chat-bubble-bg)] [color:var(--gh-text)]">
                           {promptText}
                         </div>
                       </div>
 
-                      {/* Assistant turn header + authentic DeepSeek-Flash collapsible thought pill on Turn 1 */}
-                      <div className="space-y-2.5">
-                        <div className="flex flex-wrap items-center gap-2 text-[12px] font-medium [color:var(--gh-text-secondary)]">
-                          <img
-                            src="/icons/deepseek.svg"
-                            alt=""
-                            width="15"
-                            height="15"
-                            className="h-[15px] w-[15px]"
-                          />
-                          <span>{labels.assistantLabel}</span>
-                          {turn === 1 && (
+                      {/* Authentic DeepSeek inline collapsible thought header & vertical-rail reasoning block */}
+                      {(() => {
+                        const thought = labels.turnThoughts[turn];
+                        if (!thought) return null;
+                        const isThoughtOpen = Boolean(openThoughtIds[qId]);
+                        return (
+                          <div className="space-y-2">
                             <button
                               type="button"
                               tabIndex={interactive ? 0 : -1}
-                              aria-expanded={thinkingOpen}
-                              onClick={() => interactive && setThinkingOpen((v) => !v)}
-                              className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-[2px] text-[11.5px] font-normal transition-colors [border-color:var(--gh-border)] [background:var(--gh-bg-secondary)] [color:var(--gh-text-secondary)] hover:[color:var(--gh-text)] ${
+                              aria-expanded={isThoughtOpen}
+                              onClick={() => interactive && toggleThought(qId)}
+                              className={`inline-flex items-center gap-1.5 rounded-md py-0.5 text-[13px] font-normal transition-colors [color:var(--gh-text-secondary)] hover:[color:var(--gh-text)] ${
                                 interactive ? 'cursor-pointer' : 'pointer-events-none'
                               }`}
                             >
-                              <span>{labels.thoughtLabel}</span>
+                              <span className="inline-flex [color:var(--gh-primary-text)]">
+                                <DeepSeekThinkIcon size={15} />
+                              </span>
+                              <span>{labels.formatThoughtLabel(thought.seconds)}</span>
                               <ChevronDownIcon
-                                size={11}
+                                size={13}
                                 style={{
-                                  transform: thinkingOpen ? 'rotate(0deg)' : 'rotate(-90deg)',
+                                  opacity: 0.72,
+                                  transform: isThoughtOpen ? 'rotate(0deg)' : 'rotate(-90deg)',
                                   transition: 'transform 0.16s ease',
                                 }}
                               />
                             </button>
-                          )}
-                        </div>
 
-                        {turn === 1 && thinkingOpen && (
-                          <div className="rounded-[9px] border px-3.5 py-2.5 text-[12px] leading-[1.6] [border-color:var(--gh-border)] [background:var(--gh-bg-secondary)] [color:var(--gh-text-secondary)]">
-                            {labels.thoughtSummary}
+                            {isThoughtOpen && (
+                              <div className="relative pt-0.5 pb-1 pl-5 text-[12.5px] leading-[1.68] [color:var(--gh-text-secondary)]">
+                                <span
+                                  aria-hidden="true"
+                                  className="absolute top-[9px] left-[5px] h-[5px] w-[5px] rounded-full [background:var(--gh-text-secondary)]"
+                                />
+                                <span
+                                  aria-hidden="true"
+                                  className="absolute top-[20px] bottom-[3px] left-[6.75px] w-[1.5px] rounded-full"
+                                  style={{
+                                    background:
+                                      'color-mix(in srgb, var(--gh-text-tertiary) 45%, transparent)',
+                                  }}
+                                />
+                                {thought.summary}
+                              </div>
+                            )}
                           </div>
-                        )}
-                      </div>
+                        );
+                      })()}
 
                       {/* Continuous multi-section Markdown-style AI response */}
                       <div className="space-y-6">
@@ -3002,9 +3145,9 @@ export function WorkspaceWindow({
 
                               <ul className="m-0 space-y-1.5 pl-0 text-[13px] leading-relaxed [color:var(--gh-text-secondary)]">
                                 {sec.bullets.map((b) => (
-                                  <li key={b} className="flex items-start gap-2">
+                                  <li key={b} className="flex items-start gap-2.5">
                                     <span
-                                      className="mt-[8px] h-1.5 w-1.5 shrink-0 rounded-full [background:var(--gh-primary)]"
+                                      className="mt-[9px] h-[5px] w-[5px] shrink-0 rounded-full [background:var(--gh-text-tertiary)]"
                                       aria-hidden="true"
                                     />
                                     <span>{b}</span>
@@ -3150,9 +3293,9 @@ export function WorkspaceWindow({
             </div>
           )}
 
-          {/* Grounded authentic bottom AI composer bar with live toast feedback & shortcut keycaps */}
+          {/* Grounded authentic bottom AI composer bar with live toast feedback */}
           <div className="shrink-0 border-t px-4 py-2.5 [border-color:var(--gh-border)] [background:var(--gh-bg)]">
-            <div className="flex items-center justify-between gap-3 rounded-[11px] border px-3.5 py-2 text-[12.5px] [border-color:var(--gh-border)] [background:var(--gh-bg-secondary)] [color:var(--gh-text-tertiary)]">
+            <div className="flex items-center justify-between gap-3 rounded-[14px] border px-3.5 py-2 text-[12.5px] [border-color:var(--gh-border)] [background:var(--gh-bg-secondary)] [color:var(--gh-text-tertiary)]">
               {toastMsg ? (
                 <span className="inline-flex min-w-0 items-center gap-1.5 font-medium [color:var(--gh-primary-text)]">
                   <CheckIcon size={14} color="var(--gh-secondary)" />
@@ -3165,17 +3308,12 @@ export function WorkspaceWindow({
                     : labels.footerHints[activeTab]}
                 </span>
               )}
-              <div className="flex shrink-0 items-center gap-1.5" aria-hidden="true">
-                <span className="rounded border px-1.5 py-[1px] font-mono text-[10.5px] [border-color:var(--gh-border)] [background:var(--gh-bg)] [color:var(--gh-text-secondary)]">
-                  {shortcuts.search}
-                </span>
-                <span className="rounded border px-1.5 py-[1px] font-mono text-[10.5px] [border-color:var(--gh-border)] [background:var(--gh-bg)] [color:var(--gh-text-secondary)]">
-                  {shortcuts.theme}
-                </span>
-                <span className="ml-0.5 inline-flex h-6 w-6 items-center justify-center rounded-full [background:var(--gh-primary)] [color:var(--gh-text-on-primary)]">
-                  <ScrollTopIcon size={12} color="currentColor" />
-                </span>
-              </div>
+              <span
+                aria-hidden="true"
+                className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full [background:var(--gh-primary)] [color:var(--gh-text-on-primary)]"
+              >
+                <ScrollTopIcon size={12} color="currentColor" />
+              </span>
             </div>
           </div>
         </div>

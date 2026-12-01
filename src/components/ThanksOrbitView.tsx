@@ -454,7 +454,7 @@ export function ThanksOrbitView({ locale, data }: ThanksOrbitViewProps) {
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     let requestRedraw = () => {};
 
-    // Load Ophel central logo
+    // Load high-res Ophel central logo (180x180 transparent asset for crisp enlarged rendering)
     let logoImg: HTMLImageElement | null = null;
     {
       const img = new Image();
@@ -463,7 +463,7 @@ export function ThanksOrbitView({ locale, data }: ThanksOrbitViewProps) {
         logoImg = img;
         requestRedraw();
       };
-      img.src = '/logo.png';
+      img.src = '/apple-touch-icon.png';
     }
 
     // Pre-clip circular 128x128 offscreen avatar canvases for fast 60fps blitting,
@@ -498,32 +498,166 @@ export function ThanksOrbitView({ locale, data }: ThanksOrbitViewProps) {
       img.src = p.avatar;
     });
 
-    // 3D spherical geometry: first 12 high-signal partners on primary low-latitude belt,
-    // remaining partners distributed cleanly across Fibonacci spherical shell (never flat-crowded)
+    // Unified 3D spherical layout: initialize all N partners on one Fibonacci unit sphere,
+    // relax with deterministic Thomson electrostatic repulsion so no two nodes ever clump,
+    // then assign core partners to spaced equatorial slots and interleave non-avatar ring
+    // icons via 3D farthest-point sampling across both hemispheres.
     const goldenAngle = Math.PI * (3 - Math.sqrt(5));
-    const beltCount = Math.min(12, count);
-    const nodes: OrbitNodeState[] = partners.map((partner, idx) => {
-      let lat: number;
-      let lon: number;
-      let rad: number;
-      if (idx < beltCount) {
-        lon = (idx / Math.max(1, beltCount)) * Math.PI * 2 + 0.35;
-        lat = Math.sin(idx * 2.1) * 0.24;
-        rad = 1.08;
-      } else {
-        const k = idx - beltCount;
-        const rem = Math.max(1, count - beltCount);
-        const yNorm = 1 - ((k + 0.5) / rem) * 2;
-        lat = Math.asin(clamp(yNorm * 0.84, -0.84, 0.84));
-        lon = k * goldenAngle;
-        rad = 0.94 + (k % 3) * 0.055;
+    const slotPts: Array<[number, number, number]> = Array.from({ length: count }, (_, i) => {
+      if (count <= 1) return [1, 0, 0];
+      const y = 1 - ((i + 0.5) / count) * 2;
+      const r = Math.sqrt(Math.max(0, 1 - y * y));
+      const theta = i * goldenAngle;
+      return [Math.cos(theta) * r, y, Math.sin(theta) * r];
+    });
+
+    if (count > 2) {
+      const forces: Array<[number, number, number]> = Array.from({ length: count }, () => [
+        0, 0, 0,
+      ]);
+      for (let step = 0; step < 45; step += 1) {
+        const lr = 0.05 * (1 - step / 55);
+        for (let i = 0; i < count; i += 1) {
+          forces[i][0] = 0;
+          forces[i][1] = 0;
+          forces[i][2] = 0;
+        }
+        for (let i = 0; i < count; i += 1) {
+          const [xi, yi, zi] = slotPts[i];
+          for (let j = i + 1; j < count; j += 1) {
+            const dx = xi - slotPts[j][0];
+            const dy = yi - slotPts[j][1];
+            const dz = zi - slotPts[j][2];
+            const d2 = dx * dx + dy * dy + dz * dz + 1e-4;
+            const inv = 1 / (d2 * Math.sqrt(d2));
+            const fx = dx * inv;
+            const fy = dy * inv;
+            const fz = dz * inv;
+            forces[i][0] += fx;
+            forces[i][1] += fy;
+            forces[i][2] += fz;
+            forces[j][0] -= fx;
+            forces[j][1] -= fy;
+            forces[j][2] -= fz;
+          }
+        }
+        for (let i = 0; i < count; i += 1) {
+          const [x, y, z] = slotPts[i];
+          const [fx, fy, fz] = forces[i];
+          const dot = fx * x + fy * y + fz * z;
+          const tx = fx - dot * x;
+          const ty = fy - dot * y;
+          const tz = fz - dot * z;
+          const mag = Math.hypot(tx, ty, tz);
+          if (mag > 1e-6) {
+            const stepLen = Math.min(lr, lr * mag * 0.14);
+            const nx = x + (tx / mag) * stepLen;
+            const ny = y + (ty / mag) * stepLen;
+            const nz = z + (tz / mag) * stepLen;
+            const norm = Math.hypot(nx, ny, nz) || 1;
+            slotPts[i][0] = nx / norm;
+            slotPts[i][1] = ny / norm;
+            slotPts[i][2] = nz / norm;
+          }
+        }
       }
+    }
+
+    const dist3 = (a: number, b: number) =>
+      Math.hypot(
+        slotPts[a][0] - slotPts[b][0],
+        slotPts[a][1] - slotPts[b][1],
+        slotPts[a][2] - slotPts[b][2],
+      );
+
+    // Partition partner indices into: core belt, non-avatar ring icons, and remaining avatars
+    const maxCoreSlots = Math.min(8, Math.max(1, Math.floor(count * 0.32)));
+    const corePartnerIdxs: number[] = [];
+    const ringPartnerIdxs: number[] = [];
+    const photoPartnerIdxs: number[] = [];
+    partners.forEach((p, idx) => {
+      const isCore =
+        Boolean(p.avatar) &&
+        corePartnerIdxs.length < maxCoreSlots &&
+        (p.kind === 'maintainer' || p.isFeaturedSponsor || p.kind === 'both' || p.weight >= 8);
+      if (isCore) corePartnerIdxs.push(idx);
+      else if (!p.avatar) ringPartnerIdxs.push(idx);
+      else photoPartnerIdxs.push(idx);
+    });
+
+    const available = new Set<number>(Array.from({ length: count }, (_, i) => i));
+    const partnerSlot = new Int32Array(count).fill(-1);
+
+    // 1. Place core partners on maximally separated low-latitude equatorial slots
+    if (corePartnerIdxs.length > 0 && available.size > 0) {
+      const lowLat = [...available]
+        .filter((s) => Math.abs(slotPts[s][1]) <= 0.44)
+        .sort((a, b) => Math.abs(slotPts[a][1]) - Math.abs(slotPts[b][1]));
+      const chosenCore: number[] = [];
+      for (let i = 0; i < corePartnerIdxs.length && available.size > 0; i += 1) {
+        const pool = lowLat.filter((s) => available.has(s));
+        const candidates = pool.length > 0 ? pool : [...available];
+        const picked =
+          chosenCore.length === 0
+            ? candidates[0]
+            : candidates.reduce((best, s) => {
+                const dBest = Math.min(...chosenCore.map((c) => dist3(best, c)));
+                const dCur = Math.min(...chosenCore.map((c) => dist3(s, c)));
+                return dCur > dBest ? s : best;
+              }, candidates[0]);
+        chosenCore.push(picked);
+        available.delete(picked);
+        partnerSlot[corePartnerIdxs[i]] = picked;
+      }
+    }
+
+    // 2. Spread non-avatar geometric-ring partners evenly across the full 3D sphere (both hemispheres)
+    if (ringPartnerIdxs.length > 0 && available.size > 0) {
+      const chosenRings: number[] = [];
+      const remArr = [...available];
+      const seed = remArr.reduce(
+        (best, s) =>
+          Math.abs(slotPts[s][1] - 0.35) < Math.abs(slotPts[best][1] - 0.35) ? s : best,
+        remArr[0],
+      );
+      chosenRings.push(seed);
+      available.delete(seed);
+      partnerSlot[ringPartnerIdxs[0]] = seed;
+
+      for (let i = 1; i < ringPartnerIdxs.length && available.size > 0; i += 1) {
+        const candidates = [...available];
+        const picked = candidates.reduce((best, s) => {
+          const dBest = Math.min(...chosenRings.map((r) => dist3(best, r)));
+          const dCur = Math.min(...chosenRings.map((r) => dist3(s, r)));
+          return dCur > dBest ? s : best;
+        }, candidates[0]);
+        chosenRings.push(picked);
+        available.delete(picked);
+        partnerSlot[ringPartnerIdxs[i]] = picked;
+      }
+    }
+
+    // 3. Assign remaining photo/GitHub avatars to remaining uniformly relaxed spherical slots
+    const restSlots = [...available].sort(
+      (a, b) => Math.abs(slotPts[a][1]) - Math.abs(slotPts[b][1]),
+    );
+    photoPartnerIdxs.forEach((pIdx, i) => {
+      partnerSlot[pIdx] = restSlots[i] ?? 0;
+    });
+
+    const nodes: OrbitNodeState[] = partners.map((partner, idx) => {
+      const slot = partnerSlot[idx] >= 0 ? partnerSlot[idx] : idx;
+      const [ux, uy, uz] = slotPts[slot];
+      // Subtle radial depth variation + slightly oblate vertical envelope so polar avatars never clip
+      const depthLayer = 1 + ((slot % 3) - 1) * 0.035;
+      const horizR = 1.05 * depthLayer;
+      const vertR = 0.88 * depthLayer;
       return {
         idx,
         partner,
-        bx: Math.cos(lat) * Math.cos(lon) * rad,
-        by: Math.sin(lat) * rad,
-        bz: Math.cos(lat) * Math.sin(lon) * rad,
+        bx: ux * horizR,
+        by: uy * vertR,
+        bz: uz * horizR,
         sx: 0,
         sy: 0,
         sr: 0,
@@ -542,30 +676,43 @@ export function ThanksOrbitView({ locale, data }: ThanksOrbitViewProps) {
     let tweenFrom = 1;
     let tweenToVal = 1;
 
-    // Choose an opening yaw angle where no front-hemisphere node eclipses the central Ophel logo
-    let pitch = 0.3;
+    // Choose an opening yaw angle with a clear center window around Ophel logo and clean 2D front spacing
+    let pitch = 0.35;
     let yaw = -0.32;
     {
       const cosP = Math.cos(pitch);
       const sinP = Math.sin(pitch);
       let bestScore = -1;
-      for (let cand = -0.9; cand <= 0.6; cand += 0.05) {
+      for (let cand = 0; cand < Math.PI * 2; cand += 0.06) {
         const cosY = Math.cos(cand);
         const sinY = Math.sin(cand);
-        let minFrontDist = 99;
+        let minCoreDist = 99;
+        const frontPts: Array<[number, number]> = [];
         for (let i = 0; i < count; i += 1) {
           const n = nodes[i];
           const x1 = n.bx * cosY - n.bz * sinY;
           const z1 = n.bx * sinY + n.bz * cosY;
           const y2 = n.by * cosP - z1 * sinP;
           const z2 = n.by * sinP + z1 * cosP;
-          if (z2 > -0.1) {
-            const d = Math.hypot(x1, y2);
-            if (d < minFrontDist) minFrontDist = d;
+          if (z2 > -0.05) {
+            const dCore = Math.hypot(x1, y2);
+            if (dCore < minCoreDist) minCoreDist = dCore;
+            frontPts.push([x1, y2]);
           }
         }
-        if (minFrontDist > bestScore) {
-          bestScore = minFrontDist;
+        let minPairDist = 99;
+        for (let i = 0; i < frontPts.length; i += 1) {
+          for (let j = i + 1; j < frontPts.length; j += 1) {
+            const dPair = Math.hypot(
+              frontPts[i][0] - frontPts[j][0],
+              frontPts[i][1] - frontPts[j][1],
+            );
+            if (dPair < minPairDist) minPairDist = dPair;
+          }
+        }
+        const score = Math.min(minCoreDist, 0.56) * 1.4 + Math.min(minPairDist, 0.45);
+        if (score > bestScore) {
+          bestScore = score;
           yaw = cand;
         }
       }
@@ -606,14 +753,15 @@ export function ThanksOrbitView({ locale, data }: ThanksOrbitViewProps) {
     const arcFlashes: ArcFlash[] = [];
 
     let width = stage.clientWidth || 1080;
-    let height = stage.clientHeight || 500;
-    let lastOrbitR = 200;
+    let height = stage.clientHeight || 560;
+    let lastOrbitR = 235;
+    let lastCoreHitR = 52;
     let dpr = Math.min(2, window.devicePixelRatio || 1);
 
     const resize = () => {
       dpr = Math.min(2, window.devicePixelRatio || 1);
       width = stage.clientWidth || 1080;
-      height = stage.clientHeight || 500;
+      height = stage.clientHeight || 560;
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       requestRedraw();
@@ -962,20 +1110,26 @@ export function ThanksOrbitView({ locale, data }: ThanksOrbitViewProps) {
       const pulseWave =
         pulseElapsed >= 0 && pulseElapsed < 900 ? Math.sin((pulseElapsed / 900) * Math.PI) : 0;
 
+      // Subtle parallax shift on central logo reacting to 3D tilt
+      const logoSize = Math.round(
+        clamp(orbitR * 0.38, 66, 98) * (1 + pulseWave * 0.045 + (coreHovered ? 0.05 : 0)),
+      );
+      lastCoreHitR = logoSize * 0.56;
+
       // Expanding warm flame shockwave ring when a new partner enters or core is clicked
       if (pulseWave > 0.01) {
         ctx.beginPath();
-        ctx.arc(cx, cy, 42 + pulseWave * 48, 0, Math.PI * 2);
+        ctx.arc(cx, cy, logoSize * 0.56 + pulseWave * (orbitR * 0.22), 0, Math.PI * 2);
         ctx.strokeStyle = flame;
         ctx.globalAlpha = (1 - pulseElapsed / 900) * 0.44;
-        ctx.lineWidth = 1.25;
+        ctx.lineWidth = 1.3;
         ctx.stroke();
         ctx.globalAlpha = 1;
       }
 
       // Warm luminous breathing aura behind Ophel logo (pure radial gradient, 60fps fast)
-      const auraR = orbitR * 0.56;
-      const grad = ctx.createRadialGradient(cx, cy, 8, cx, cy, auraR);
+      const auraR = Math.max(orbitR * 0.59, logoSize * 1.45);
+      const grad = ctx.createRadialGradient(cx, cy, logoSize * 0.24, cx, cy, auraR);
       if (dark) {
         grad.addColorStop(0, `rgba(255, 103, 40, ${0.24 + pulseWave * 0.12})`);
         grad.addColorStop(0.45, 'rgba(255, 103, 40, 0.06)');
@@ -990,17 +1144,13 @@ export function ThanksOrbitView({ locale, data }: ThanksOrbitViewProps) {
       ctx.arc(cx, cy, auraR, 0, Math.PI * 2);
       ctx.fill();
 
-      // Subtle parallax shift on central logo reacting to 3D tilt
-      const logoSize = Math.round(
-        clamp(orbitR * 0.31, 52, 74) * (1 + pulseWave * 0.045 + (coreHovered ? 0.05 : 0)),
-      );
-      const px = Math.sin(yaw) * 2.5;
-      const py = -Math.sin(pitch) * 2.5;
+      const px = Math.sin(yaw) * 2.8;
+      const py = -Math.sin(pitch) * 2.8;
 
       ctx.beginPath();
-      ctx.arc(cx + px, cy + py, logoSize * 0.64, 0, Math.PI * 2);
+      ctx.arc(cx + px, cy + py, logoSize * 0.62, 0, Math.PI * 2);
       ctx.strokeStyle = dark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(17, 17, 19, 0.08)';
-      ctx.lineWidth = 0.85;
+      ctx.lineWidth = 0.9;
       ctx.stroke();
 
       if (logoImg) {
@@ -1009,6 +1159,8 @@ export function ThanksOrbitView({ locale, data }: ThanksOrbitViewProps) {
         ctx.beginPath();
         ctx.arc(0, 0, logoSize * 0.5, 0, Math.PI * 2);
         ctx.clip();
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
         // Logo spiral arms trail clockwise outward, so counter-clockwise rotation follows the swirl
         if (coreAngle !== 0) ctx.rotate(-coreAngle);
         ctx.drawImage(logoImg, -logoSize * 0.5, -logoSize * 0.5, logoSize, logoSize);
@@ -1029,7 +1181,7 @@ export function ThanksOrbitView({ locale, data }: ThanksOrbitViewProps) {
           hit = i;
         }
       }
-      coreHovered = hit < 0 && Math.hypot(px - width * 0.5, py - height * 0.49) <= 44;
+      coreHovered = hit < 0 && Math.hypot(px - width * 0.5, py - height * 0.49) <= lastCoreHitR;
       return hit;
     };
 
@@ -1049,6 +1201,8 @@ export function ThanksOrbitView({ locale, data }: ThanksOrbitViewProps) {
 
     const onPointerDown = (e: PointerEvent) => {
       if (e.button !== 0 && e.pointerType === 'mouse') return;
+      // Keep canvas focus strictly for keyboard Tab navigation (avoid stray focus rings after mouse drag/click)
+      if (e.pointerType === 'mouse') e.preventDefault();
       isDragging = true;
       dragMoved = false;
       lastPx = e.clientX;
@@ -1091,6 +1245,9 @@ export function ThanksOrbitView({ locale, data }: ThanksOrbitViewProps) {
       isDragging = false;
       stage.releasePointerCapture?.(e.pointerId);
       stage.classList.remove('is-grabbing');
+      if (document.activeElement === canvas) {
+        canvas.blur();
+      }
 
       if (clickedPartner) {
         // Selecting a partner during auto-replay yields control immediately so the user can inspect
@@ -1109,7 +1266,7 @@ export function ThanksOrbitView({ locale, data }: ThanksOrbitViewProps) {
           clickedNode.sx - width * 0.5,
           clickedNode.sy - height * 0.49,
         );
-        if (distFromCore < lastOrbitR * 0.36) {
+        if (distFromCore < Math.max(lastOrbitR * 0.39, lastCoreHitR + 22)) {
           apiRef.current?.focusPartner(clickedPartner.id);
         } else {
           requestRedraw();
@@ -1120,7 +1277,7 @@ export function ThanksOrbitView({ locale, data }: ThanksOrbitViewProps) {
         lastPulseAt = now;
         triggerCoreSpin(now, 1, 1150);
         velYaw = 0.012;
-        pitch = 0.3;
+        pitch = 0.35;
         setSelectedId(null);
         focusedIdx = -1;
         requestRedraw();
@@ -1267,17 +1424,17 @@ export function ThanksOrbitView({ locale, data }: ThanksOrbitViewProps) {
 
       const dark = isDarkTheme;
       const flame = dark ? '#ff6728' : '#f2581b';
-      const ringPrimary = dark ? 'rgba(255, 255, 255, 0.18)' : 'rgba(17, 17, 19, 0.14)';
-      const ringSecondary = dark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(17, 17, 19, 0.07)';
+      const ringPrimary = dark ? 'rgba(255, 255, 255, 0.19)' : 'rgba(17, 17, 19, 0.15)';
+      const ringSecondary = dark ? 'rgba(255, 255, 255, 0.11)' : 'rgba(17, 17, 19, 0.095)';
 
       // Galaxy subtly breathes from 0.82x -> 1.0x as evolution unfolds
       const orbitR =
-        Math.min(width * 0.35, height * 0.42, 248) * lerp(0.82, 1, easeOutCubic(progress));
+        Math.min(width * 0.37, height * 0.425, 272) * lerp(0.82, 1, easeOutCubic(progress));
       lastOrbitR = orbitR;
-      const sizeScale = clamp(orbitR / 195, 0.72, 1);
+      const sizeScale = clamp(orbitR / 215, 0.74, 1.05);
       const cx = width * 0.5;
       const cy = height * 0.49;
-      const fov = 780;
+      const fov = 820;
 
       ctx.save();
       ctx.scale(dpr, dpr);
@@ -1322,9 +1479,9 @@ export function ThanksOrbitView({ locale, data }: ThanksOrbitViewProps) {
       }
 
       // 1. Back orbital rings (3 intersecting 3D great circles)
-      drawRingHalf(orbitR * 1.1, fov, 0.04, 0, 0.9, ringPrimary, false, true);
-      drawRingHalf(orbitR * 0.96, fov, 0.52, 0.32, 0.65, ringSecondary, true, true);
-      drawRingHalf(orbitR * 0.96, fov, -0.48, -0.28, 0.65, ringSecondary, true, true);
+      drawRingHalf(orbitR * 1.11, fov, 0.04, 0, 0.9, ringPrimary, false, true);
+      drawRingHalf(orbitR * 0.99, fov, 0.56, 0.35, 0.68, ringSecondary, true, true);
+      drawRingHalf(orbitR * 0.99, fov, -0.52, -0.31, 0.68, ringSecondary, true, true);
 
       // 2. Back hemisphere nodes
       for (let i = 0; i < backNodes.length; i += 1) {
@@ -1398,9 +1555,9 @@ export function ThanksOrbitView({ locale, data }: ThanksOrbitViewProps) {
       drawCore(cx, cy, orbitR, now, dark, flame);
 
       // 6. Front orbital rings
-      drawRingHalf(orbitR * 1.1, fov, 0.04, 0, 0.95, ringPrimary, false, false);
-      drawRingHalf(orbitR * 0.96, fov, 0.52, 0.32, 0.65, ringSecondary, true, false);
-      drawRingHalf(orbitR * 0.96, fov, -0.48, -0.28, 0.65, ringSecondary, true, false);
+      drawRingHalf(orbitR * 1.11, fov, 0.04, 0, 0.95, ringPrimary, false, false);
+      drawRingHalf(orbitR * 0.99, fov, 0.56, 0.35, 0.68, ringSecondary, true, false);
+      drawRingHalf(orbitR * 0.99, fov, -0.52, -0.31, 0.68, ringSecondary, true, false);
 
       // 7. Live warm-flame comet streak gliding along the equatorial orbit (tapered tail + glowing head)
       if (!reducedMotion) {
@@ -1408,7 +1565,7 @@ export function ThanksOrbitView({ locale, data }: ThanksOrbitViewProps) {
         const cometPts: Array<{ x: number; y: number; z: number }> = [];
         for (let step = 0; step <= 24; step += 1) {
           const a = headAngle - step * 0.032;
-          cometPts.push(project(Math.cos(a), 0, Math.sin(a), orbitR * 1.1, fov));
+          cometPts.push(project(Math.cos(a), 0, Math.sin(a), orbitR * 1.11, fov));
         }
         ctx.strokeStyle = flame;
         ctx.lineCap = 'round';
@@ -1459,6 +1616,125 @@ export function ThanksOrbitView({ locale, data }: ThanksOrbitViewProps) {
           ctx.globalAlpha = 0.95;
           ctx.fill();
         }
+
+        // Restrained slender warm-flame micro-comets gliding along the two tilted dashed rings
+        const drawTiltedMicroComet = (
+          radius: number,
+          tiltZ: number,
+          tiltX: number,
+          speed: number,
+          phase: number,
+          steps: number,
+          stepRad: number,
+          tailAlpha: number,
+          leadAlpha: number,
+          headAlpha: number,
+          tailWidth: number,
+          leadWidth: number,
+          headRadius: number,
+        ) => {
+          const dir = speed >= 0 ? 1 : -1;
+          const angle0 = now * speed + phase;
+          const cosTX = Math.cos(tiltX);
+          const sinTX = Math.sin(tiltX);
+          const cosTZ = Math.cos(tiltZ);
+          const sinTZ = Math.sin(tiltZ);
+          const pts: Array<{ x: number; y: number; z: number }> = [];
+          for (let step = 0; step <= steps; step += 1) {
+            const a = angle0 - dir * step * stepRad;
+            const cx0 = Math.cos(a);
+            const cz0 = Math.sin(a);
+            const cy1 = -cz0 * sinTX;
+            const cz1 = cz0 * cosTX;
+            const cx2 = cx0 * cosTZ - cy1 * sinTZ;
+            const cy2 = cx0 * sinTZ + cy1 * cosTZ;
+            pts.push(project(cx2, cy2, cz1, radius, fov));
+          }
+
+          const split = Math.floor(steps * 0.45);
+          ctx.strokeStyle = flame;
+          ctx.lineCap = 'round';
+
+          // Subtle trailing tail
+          ctx.beginPath();
+          let drawing = false;
+          for (let s = split; s < pts.length; s += 1) {
+            const pt = pts[s];
+            if (pt.z >= -0.15) {
+              if (drawing) ctx.lineTo(pt.x, pt.y);
+              else {
+                ctx.moveTo(pt.x, pt.y);
+                drawing = true;
+              }
+            } else {
+              drawing = false;
+            }
+          }
+          ctx.globalAlpha = tailAlpha;
+          ctx.lineWidth = tailWidth;
+          ctx.stroke();
+
+          // Slender leading glow
+          ctx.beginPath();
+          drawing = false;
+          for (let s = 0; s <= split; s += 1) {
+            const pt = pts[s];
+            if (pt.z >= -0.15) {
+              if (drawing) ctx.lineTo(pt.x, pt.y);
+              else {
+                ctx.moveTo(pt.x, pt.y);
+                drawing = true;
+              }
+            } else {
+              drawing = false;
+            }
+          }
+          ctx.globalAlpha = leadAlpha;
+          ctx.lineWidth = leadWidth;
+          ctx.stroke();
+
+          // Soft micro comet head
+          const tip = pts[0];
+          if (tip && tip.z >= -0.15) {
+            ctx.beginPath();
+            ctx.arc(tip.x, tip.y, headRadius, 0, Math.PI * 2);
+            ctx.fillStyle = flame;
+            ctx.globalAlpha = headAlpha;
+            ctx.fill();
+          }
+        };
+
+        drawTiltedMicroComet(
+          orbitR * 0.99,
+          0.56,
+          0.35,
+          0.00086,
+          1.9,
+          18,
+          0.026,
+          0.14,
+          0.36,
+          0.52,
+          0.7,
+          1.05,
+          1.45,
+        );
+        drawTiltedMicroComet(
+          orbitR * 0.99,
+          -0.52,
+          -0.31,
+          -0.00068,
+          4.3,
+          16,
+          0.025,
+          0.12,
+          0.32,
+          0.46,
+          0.65,
+          1.0,
+          1.35,
+        );
+
         ctx.globalAlpha = 1;
       }
 
