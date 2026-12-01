@@ -188,14 +188,32 @@ const homeJsonLdSchemas: Record<string, unknown>[] = withJsonLd
               });
             });
           };
+          var handledVideos = typeof WeakSet !== 'undefined' ? new WeakSet() : null;
+          var reduceMotionMedia = window.matchMedia
+            ? window.matchMedia('(prefers-reduced-motion: reduce)')
+            : null;
           var recoverSwappedVideos = function () {
+            var reduceMotion = Boolean(reduceMotionMedia && reduceMotionMedia.matches);
             var videos = document.querySelectorAll('video');
             for (var i = 0; i < videos.length; i++) {
               var video = videos[i];
+              if (handledVideos && handledVideos.has(video)) continue;
+              if (handledVideos) handledVideos.add(video);
               var hasSrc =
                 Boolean(video.getAttribute('src')) || Boolean(video.querySelector('source[src]'));
               if (!hasSrc) continue;
-              if (video.preload === 'none' && !video.autoplay && !video.error) continue;
+              var hadAutoplay =
+                video.dataset.ophelAutoplay === 'true' ||
+                video.autoplay ||
+                video.hasAttribute('autoplay');
+              if (hadAutoplay) {
+                video.dataset.ophelAutoplay = 'true';
+              }
+              if (reduceMotion && (video.autoplay || video.hasAttribute('autoplay'))) {
+                video.autoplay = false;
+                video.removeAttribute('autoplay');
+              }
+              if (video.preload === 'none' && !hadAutoplay && !video.error) continue;
               var needsReload =
                 Boolean(video.error) ||
                 video.networkState === HTMLMediaElement.NETWORK_NO_SOURCE ||
@@ -206,6 +224,12 @@ const homeJsonLdSchemas: Record<string, unknown>[] = withJsonLd
               if (needsReload) {
                 video.load();
               }
+              if (reduceMotion) {
+                if (hadAutoplay && !video.paused) {
+                  video.pause();
+                }
+                continue;
+              }
               if (video.autoplay && (needsReload || video.paused)) {
                 var playPromise = video.play();
                 if (playPromise && typeof playPromise.catch === 'function') {
@@ -214,6 +238,27 @@ const homeJsonLdSchemas: Record<string, unknown>[] = withJsonLd
               }
             }
           };
+          if (reduceMotionMedia && typeof reduceMotionMedia.addEventListener === 'function') {
+            reduceMotionMedia.addEventListener('change', function (ev) {
+              if (!ev.matches) return;
+              var videos = document.querySelectorAll('video');
+              for (var i = 0; i < videos.length; i++) {
+                var video = videos[i];
+                if (
+                  video.dataset.ophelAutoplay === 'true' ||
+                  video.autoplay ||
+                  video.hasAttribute('autoplay')
+                ) {
+                  video.dataset.ophelAutoplay = 'true';
+                  video.autoplay = false;
+                  video.removeAttribute('autoplay');
+                  if (!video.paused) {
+                    video.pause();
+                  }
+                }
+              }
+            });
+          }
           document.addEventListener('astro:before-preparation', function () {
             window.clearTimeout(progressTimer);
             window.clearTimeout(finishTimer);
@@ -258,7 +303,10 @@ const homeJsonLdSchemas: Record<string, unknown>[] = withJsonLd
               });
             }
           });
-          document.addEventListener('astro:page-load', enableSmoothScrollAfterSettle);
+          document.addEventListener('astro:page-load', function () {
+            enableSmoothScrollAfterSettle();
+            recoverSwappedVideos();
+          });
           if (document.readyState === 'complete') {
             enableSmoothScrollAfterSettle();
           } else {

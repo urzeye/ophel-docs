@@ -46,21 +46,23 @@ const processedHtml = rendered.replace(
 <div class="docs-tabs" data-docs-tabs>
   {
     titles.length > 0 && (
-      <div class="docs-tabs-bar" role="tablist">
-        {titles.map((label, idx) => (
-          <button
-            id={`${groupId}-tab-${idx}`}
-            type="button"
-            role="tab"
-            aria-selected={idx === 0 ? 'true' : 'false'}
-            aria-controls={`${groupId}-panel-${idx}`}
-            tabindex={idx === 0 ? 0 : -1}
-            data-tab-index={idx}
-            class="docs-tab-btn"
-          >
-            {label}
-          </button>
-        ))}
+      <div class="docs-tabs-bar-wrap" data-docs-tabs-bar-wrap>
+        <div class="docs-tabs-bar" role="tablist">
+          {titles.map((label, idx) => (
+            <button
+              id={`${groupId}-tab-${idx}`}
+              type="button"
+              role="tab"
+              aria-selected={idx === 0 ? 'true' : 'false'}
+              aria-controls={`${groupId}-panel-${idx}`}
+              tabindex={idx === 0 ? 0 : -1}
+              data-tab-index={idx}
+              class="docs-tab-btn"
+            >
+              {label}
+            </button>
+          ))}
+        </div>
       </div>
     )
   }
