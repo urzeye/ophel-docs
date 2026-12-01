@@ -193,7 +193,80 @@
   }
 }
 
-/* ─── View Transitions Radial Theme Switch (mirrors Ophel ThemeManager) ─── */
+/* Disable smooth-scroll during cross-page Astro View Transitions so hash links (e.g. /#platforms) land instantly */
+html[data-astro-transition] {
+  scroll-behavior: auto !important;
+}
+
+/* Subtle top navigation progress indicator (only appears if a route fetch exceeds ~100ms) */
+.ophel-nav-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 200;
+  height: 2px;
+  pointer-events: none;
+  background: var(--accent);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  opacity: 0;
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 160ms ease;
+}
+
+.ophel-nav-progress[data-state='loading'] {
+  opacity: 1;
+  transform: scaleX(0.72);
+  transition:
+    transform 1200ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 120ms ease;
+}
+
+.ophel-nav-progress[data-state='finishing'] {
+  opacity: 0;
+  transform: scaleX(1);
+  transition:
+    transform 140ms ease-out,
+    opacity 180ms ease 60ms;
+}
+
+/* ─── View Transitions: Astro SPA Navigation & Radial Theme Switch ─── */
+:root:not([data-theme-transition])::view-transition-old(root) {
+  animation: 120ms cubic-bezier(0.22, 1, 0.36, 1) both ophel-vt-out;
+}
+
+:root:not([data-theme-transition])::view-transition-new(root) {
+  animation: 150ms cubic-bezier(0.22, 1, 0.36, 1) both ophel-vt-in;
+}
+
+@keyframes ophel-vt-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes ophel-vt-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-theme-transition])::view-transition-old(root),
+  :root:not([data-theme-transition])::view-transition-new(root) {
+    animation: none;
+  }
+}
+
+/* Radial Theme Switch (mirrors Ophel ThemeManager) — strictly scoped to [data-theme-transition] */
 :root[data-theme-transition],
 :root[data-theme-transition] *,
 :root[data-theme-transition] *::before,
@@ -202,17 +275,17 @@
   animation-play-state: paused !important;
 }
 
-::view-transition-old(root),
-::view-transition-new(root) {
+:root[data-theme-transition]::view-transition-old(root),
+:root[data-theme-transition]::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
 }
 
-::view-transition-old(root) {
+:root[data-theme-transition]::view-transition-old(root) {
   z-index: 1;
 }
 
-::view-transition-new(root) {
+:root[data-theme-transition]::view-transition-new(root) {
   z-index: 9999;
 }
 
@@ -297,6 +370,8 @@ section[id] {
 
 .k-sec {
   padding-top: 112px;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 760px;
 }
 
 @media (max-width: 768px) {
@@ -839,6 +914,8 @@ section[id] {
   overflow: hidden;
   padding-top: 112px;
   padding-bottom: 16px;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 620px;
 }
 
 @media (max-width: 768px) {

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowRight,
@@ -21,12 +21,52 @@ import type {
 interface ChangelogViewProps {
   releases: ChangelogRelease[];
   locale: 'en' | 'zh';
+  totalCount?: number;
+  allSeries?: string[];
+  releasesUrl?: string;
 }
 
 type CategoryFilter = 'all' | 'added' | 'improved' | 'fixed';
 
 const INITIAL_PAGE_SIZE = 15;
 const LOAD_MORE_STEP = 20;
+
+const changelogArchiveCache = new Map<string, ChangelogRelease[]>();
+const changelogArchivePromiseCache = new Map<string, Promise<ChangelogRelease[] | null>>();
+
+function fetchChangelogArchive(url: string): Promise<ChangelogRelease[] | null> {
+  const cached = changelogArchiveCache.get(url);
+  if (cached) return Promise.resolve(cached);
+  const inflight = changelogArchivePromiseCache.get(url);
+  if (inflight) return inflight;
+
+  const p = fetch(url)
+    .then((res) => (res.ok ? (res.json() as Promise<ChangelogRelease[]>) : null))
+    .then((data) => {
+      if (Array.isArray(data) && data.length > 0) {
+        changelogArchiveCache.set(url, data);
+        return data;
+      }
+      return null;
+    })
+    .catch(() => null)
+    .finally(() => {
+      if (!changelogArchiveCache.has(url)) changelogArchivePromiseCache.delete(url);
+    });
+
+  changelogArchivePromiseCache.set(url, p);
+  return p;
+}
+
+function htmlToPlainLower(html: string): string {
+  return html
+    .replace(/<[^>]+>/g, '')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .toLowerCase();
+}
 
 const COPY = {
   zh: {
@@ -70,6 +110,7 @@ const COPY = {
     emptyHint: '试试切换版本系列，或搜索常见站点与功能关键词：',
     suggestions: ['DeepSeek', 'ChatGPT', 'WebDAV', 'Safari', '大纲', '导出'],
     loadMore: (remaining: number) => `加载更多历史版本（还剩 ${remaining} 个）`,
+    loadingMore: '正在加载历史版本…',
     showAll: '展开全部',
     allLoaded: (total: number) => `已展示全部 ${total} 个历史版本`,
     backToTop: '返回顶部',
@@ -115,11 +156,49 @@ const COPY = {
     emptyHint: 'Try another release series or search a feature or AI platform:',
     suggestions: ['DeepSeek', 'ChatGPT', 'WebDAV', 'Safari', 'Outline', 'Export'],
     loadMore: (remaining: number) => `Load older releases (${remaining} remaining)`,
+    loadingMore: 'Loading older releases…',
     showAll: 'Show all',
     allLoaded: (total: number) => `Showing all ${total} releases`,
     backToTop: 'Back to top',
   },
 } as const;
+
+function SectionIconSprite() {
+  return (
+    <svg
+      aria-hidden="true"
+      focusable="false"
+      style={{
+        position: 'absolute',
+        width: 0,
+        height: 0,
+        overflow: 'hidden',
+        pointerEvents: 'none',
+      }}
+    >
+      <defs>
+        <symbol id="cl-icon-added" viewBox="0 0 1024 1024">
+          <path
+            fill="currentColor"
+            d="M1008 29.184l-2.56-10.496-10.624-2.688c-178.688-47.104-454.784 0-689.92 273.536-110.336-2.56-199.68 36.736-289.152 125.824L0 430.976l216.832 145.28c-28.8 52.352-11.776 129.664 43.52 184.576 55.04 55.04 132.608 72.064 183.808 44.544L590.08 1024l15.744-15.744c92.032-91.52 131.456-180.48 127.616-291.84C1006.72 480.64 1055.36 207.232 1008 29.056z m-295.68 380.288a102.784 102.784 0 0 1-97.792-106.752 102.912 102.912 0 0 1 106.752-97.792c56.32 2.176 100.096 50.56 97.792 106.752a102.912 102.912 0 0 1-106.752 97.792zM68.608 850.816C26.24 893.312 0 1024 0 1024s125.824-21.248 173.184-68.608c35.968-35.84 42.496-88.32 13.056-117.76-29.44-29.44-81.664-22.784-117.632 13.184z"
+          />
+        </symbol>
+        <symbol id="cl-icon-improved" viewBox="112 112 800 800">
+          <path
+            fill="currentColor"
+            d="M252.885333 467.413333l156.586667-57.941333 57.941333-156.586667Q478.933333 221.866667 512 221.866667q33.066667 0 44.586667 31.018666l57.941333 156.586667 156.586667 57.941333q31.018667 11.52 31.018666 44.586667 0 33.066667-31.018666 44.586667l-156.586667 57.941333-57.941333 156.586667q-11.52 31.018667-44.586667 31.018666-33.066667 0-44.586667-31.018666l-57.941333-156.586667-156.586667-57.941333Q221.866667 545.066667 221.866667 512q0-33.066667 31.018666-44.586667z m194.986667 0.64L329.173333 512l133.418667 49.408L512 694.826667l49.408-133.418667L694.826667 512l-133.418667-49.408L512 329.173333l-49.408 133.418667-14.72 5.461333zM200.021333 200.021333l-20.650666 7.637334-12.586667 4.693333-35.285333 13.013333a5.376 5.376 0 0 0 0 10.069334l35.285333 13.056 12.586667 4.693333 20.650666 7.594667 7.637334 20.650666 4.693333 12.586667 13.013333 35.285333c1.706667 4.693333 8.32 4.693333 10.069334 0l13.056-35.285333 4.693333-12.586667 7.594667-20.650666 20.650666-7.637334 12.586667-4.693333 35.285333-13.013333a5.376 5.376 0 0 0 0-10.069334l-35.285333-13.056-12.586667-4.693333-20.650666-7.594667-7.637334-20.650666-17.706666-47.872a5.376 5.376 0 0 0-10.069334 0l-13.056 35.285333-4.693333 12.586667-7.594667 20.650666zM772.010667 771.754667l-20.608 7.637333-12.629334 4.693333-35.285333 13.013334a5.376 5.376 0 0 0 0 10.069333l35.285333 13.056 12.629334 4.650667 20.608 7.637333 7.68 20.608 4.650666 12.629333 13.056 35.285334c1.706667 4.693333 8.32 4.693333 10.026667 0l13.056-35.285334 4.693333-12.629333 7.594667-20.608 20.650667-7.637333 12.629333-4.693334 35.242667-13.013333a5.376 5.376 0 0 0 0-10.069333l-35.242667-13.056-12.629333-4.693334-20.650667-7.594666-7.637333-20.650667-17.706667-47.872a5.376 5.376 0 0 0-10.026667 0l-13.056 35.242667-4.693333 12.629333-7.637333 20.650667z"
+          />
+        </symbol>
+        <symbol id="cl-icon-fixed" viewBox="0 0 1024 1024">
+          <path
+            fill="currentColor"
+            d="M502.530325 671.835064l293.559931-294.327742 67.823349-19.195288 113.636103-153.5623-75.501465-76.78115-153.5623 113.892039-16.635916 70.638658-318.385836 321.201146-10.237487-9.98155a46.836502 46.836502 0 0 0-60.401172 6.398429L98.1496 875.305113a40.69401 40.69401 0 0 0-3.071246 55.794302l81.643957 81.899894a44.533067 44.533067 0 0 0 58.609611 0L480.263791 767.811502a48.116187 48.116187 0 0 0 6.142492-61.168983l-7.422178-7.422178 22.778408-27.385277M632.034532 639.842919l14.332481 14.588418c25.593717 25.593717 17.659665 73.709904-3.071246 104.422364l217.034718 217.034718a41.461821 41.461821 0 0 0 29.688711 12.540922 42.229633 42.229633 0 0 0 29.944649-12.540922l79.852396-79.852396a42.741507 42.741507 0 0 0 0-59.889297L713.422551 550.26491 676.055724 588.655485l-44.021192 51.187434z m226.504393 191.952875a44.789004 44.789004 0 0 1 32.248083-12.796858 46.06869 46.06869 0 1 1 0 91.881443 45.812753 45.812753 0 0 1-32.248083-78.316773zM449.295394 460.686901l19.707162 19.707162 87.018637-87.274574-76.78115-76.78115a240.069063 240.069063 0 0 0-55.794303-246.979367 242.372498 242.372498 0 0 0-261.055911-51.187433l125.66515 125.921086a91.881443 91.881443 0 0 1-129.504207 130.016081L32.629685 148.18762a243.652183 243.652183 0 0 0 51.187434 262.847471 238.789377 238.789377 0 0 0 261.567785 51.187433c30.71246-20.219036 76.78115-27.12934 102.374867-1.79156z"
+          />
+        </symbol>
+      </defs>
+    </svg>
+  );
+}
 
 function SectionIcon({ category }: { category: ChangelogCategory }) {
   switch (category) {
@@ -128,10 +207,9 @@ function SectionIcon({ category }: { category: ChangelogCategory }) {
         <svg
           viewBox="0 0 1024 1024"
           className="h-3.5 w-3.5 shrink-0 text-[color:var(--accent)]"
-          fill="currentColor"
           aria-hidden="true"
         >
-          <path d="M1008 29.184l-2.56-10.496-10.624-2.688c-178.688-47.104-454.784 0-689.92 273.536-110.336-2.56-199.68 36.736-289.152 125.824L0 430.976l216.832 145.28c-28.8 52.352-11.776 129.664 43.52 184.576 55.04 55.04 132.608 72.064 183.808 44.544L590.08 1024l15.744-15.744c92.032-91.52 131.456-180.48 127.616-291.84C1006.72 480.64 1055.36 207.232 1008 29.056z m-295.68 380.288a102.784 102.784 0 0 1-97.792-106.752 102.912 102.912 0 0 1 106.752-97.792c56.32 2.176 100.096 50.56 97.792 106.752a102.912 102.912 0 0 1-106.752 97.792zM68.608 850.816C26.24 893.312 0 1024 0 1024s125.824-21.248 173.184-68.608c35.968-35.84 42.496-88.32 13.056-117.76-29.44-29.44-81.664-22.784-117.632 13.184z" />
+          <use href="#cl-icon-added" />
         </svg>
       );
     case 'improved':
@@ -139,10 +217,9 @@ function SectionIcon({ category }: { category: ChangelogCategory }) {
         <svg
           viewBox="112 112 800 800"
           className="h-[15px] w-[15px] shrink-0 text-[color:var(--tag-violet)]"
-          fill="currentColor"
           aria-hidden="true"
         >
-          <path d="M252.885333 467.413333l156.586667-57.941333 57.941333-156.586667Q478.933333 221.866667 512 221.866667q33.066667 0 44.586667 31.018666l57.941333 156.586667 156.586667 57.941333q31.018667 11.52 31.018666 44.586667 0 33.066667-31.018666 44.586667l-156.586667 57.941333-57.941333 156.586667q-11.52 31.018667-44.586667 31.018666-33.066667 0-44.586667-31.018666l-57.941333-156.586667-156.586667-57.941333Q221.866667 545.066667 221.866667 512q0-33.066667 31.018666-44.586667z m194.986667 0.64L329.173333 512l133.418667 49.408L512 694.826667l49.408-133.418667L694.826667 512l-133.418667-49.408L512 329.173333l-49.408 133.418667-14.72 5.461333zM200.021333 200.021333l-20.650666 7.637334-12.586667 4.693333-35.285333 13.013333a5.376 5.376 0 0 0 0 10.069334l35.285333 13.056 12.586667 4.693333 20.650666 7.594667 7.637334 20.650666 4.693333 12.586667 13.013333 35.285333c1.706667 4.693333 8.32 4.693333 10.069334 0l13.056-35.285333 4.693333-12.586667 7.594667-20.650666 20.650666-7.637334 12.586667-4.693333 35.285333-13.013333a5.376 5.376 0 0 0 0-10.069334l-35.285333-13.056-12.586667-4.693333-20.650666-7.594667-7.637334-20.650666-17.706666-47.872a5.376 5.376 0 0 0-10.069334 0l-13.056 35.285333-4.693333 12.586667-7.594667 20.650666zM772.010667 771.754667l-20.608 7.637333-12.629334 4.693333-35.285333 13.013334a5.376 5.376 0 0 0 0 10.069333l35.285333 13.056 12.629334 4.650667 20.608 7.637333 7.68 20.608 4.650666 12.629333 13.056 35.285334c1.706667 4.693333 8.32 4.693333 10.026667 0l13.056-35.285334 4.693333-12.629333 7.594667-20.608 20.650667-7.637333 12.629333-4.693334 35.242667-13.013333a5.376 5.376 0 0 0 0-10.069333l-35.242667-13.056-12.629333-4.693334-20.650667-7.594666-7.637333-20.650667-17.706667-47.872a5.376 5.376 0 0 0-10.026667 0l-13.056 35.242667-4.693333 12.629333-7.637333 20.650667z" />
+          <use href="#cl-icon-improved" />
         </svg>
       );
     case 'fixed':
@@ -150,10 +227,9 @@ function SectionIcon({ category }: { category: ChangelogCategory }) {
         <svg
           viewBox="0 0 1024 1024"
           className="h-3.5 w-3.5 shrink-0 text-[color:var(--tag-amber)]"
-          fill="currentColor"
           aria-hidden="true"
         >
-          <path d="M502.530325 671.835064l293.559931-294.327742 67.823349-19.195288 113.636103-153.5623-75.501465-76.78115-153.5623 113.892039-16.635916 70.638658-318.385836 321.201146-10.237487-9.98155a46.836502 46.836502 0 0 0-60.401172 6.398429L98.1496 875.305113a40.69401 40.69401 0 0 0-3.071246 55.794302l81.643957 81.899894a44.533067 44.533067 0 0 0 58.609611 0L480.263791 767.811502a48.116187 48.116187 0 0 0 6.142492-61.168983l-7.422178-7.422178 22.778408-27.385277M632.034532 639.842919l14.332481 14.588418c25.593717 25.593717 17.659665 73.709904-3.071246 104.422364l217.034718 217.034718a41.461821 41.461821 0 0 0 29.688711 12.540922 42.229633 42.229633 0 0 0 29.944649-12.540922l79.852396-79.852396a42.741507 42.741507 0 0 0 0-59.889297L713.422551 550.26491 676.055724 588.655485l-44.021192 51.187434z m226.504393 191.952875a44.789004 44.789004 0 0 1 32.248083-12.796858 46.06869 46.06869 0 1 1 0 91.881443 45.812753 45.812753 0 0 1-32.248083-78.316773zM449.295394 460.686901l19.707162 19.707162 87.018637-87.274574-76.78115-76.78115a240.069063 240.069063 0 0 0-55.794303-246.979367 242.372498 242.372498 0 0 0-261.055911-51.187433l125.66515 125.921086a91.881443 91.881443 0 0 1-129.504207 130.016081L32.629685 148.18762a243.652183 243.652183 0 0 0 51.187434 262.847471 238.789377 238.789377 0 0 0 261.567785 51.187433c30.71246-20.219036 76.78115-27.12934 102.374867-1.79156z" />
+          <use href="#cl-icon-fixed" />
         </svg>
       );
     case 'breaking':
@@ -221,15 +297,20 @@ function filterReleaseSections(
     for (const blk of sec.blocks) {
       if (blk.type === 'list') {
         const matchedItems = blk.items.filter((item) => {
-          if (item.plain.toLowerCase().includes(queryLower)) return true;
-          return Boolean(item.children?.some((c) => c.plain.toLowerCase().includes(queryLower)));
+          if (htmlToPlainLower(item.html).includes(queryLower)) return true;
+          return Boolean(item.children?.some((c) => htmlToPlainLower(c.html).includes(queryLower)));
         });
         if (matchedItems.length > 0) {
           filteredBlocks.push({ type: 'list', items: matchedItems });
           matchedCount += matchedItems.length;
         }
-      } else if (blk.type === 'paragraph' || blk.type === 'blockquote' || blk.type === 'notice') {
-        if (blk.plain.toLowerCase().includes(queryLower)) {
+      } else if (blk.type === 'paragraph' || blk.type === 'blockquote') {
+        if (htmlToPlainLower(blk.html).includes(queryLower)) {
+          filteredBlocks.push(blk);
+          matchedCount += 1;
+        }
+      } else if (blk.type === 'notice') {
+        if (`${blk.label.toLowerCase()} ${htmlToPlainLower(blk.html)}`.includes(queryLower)) {
           filteredBlocks.push(blk);
           matchedCount += 1;
         }
@@ -248,11 +329,25 @@ function filterReleaseSections(
   return out;
 }
 
-export function ChangelogView({ releases, locale }: ChangelogViewProps) {
+export function ChangelogView({
+  releases: initialReleases,
+  locale,
+  totalCount,
+  allSeries,
+  releasesUrl,
+}: ChangelogViewProps) {
   const ui = COPY[locale];
+  const [releases, setReleases] = useState<ChangelogRelease[]>(initialReleases);
+  const [hasFullArchive, setHasFullArchive] = useState<boolean>(
+    !releasesUrl || initialReleases.length >= (totalCount ?? initialReleases.length),
+  );
+  const [isLoadingArchive, setIsLoadingArchive] = useState(false);
+
+  const effectiveTotal = Math.max(releases.length, totalCount ?? releases.length);
   const latestVersion = releases[0]?.version ?? '';
 
   const seriesList = useMemo(() => {
+    if (allSeries && allSeries.length > 0) return allSeries;
     const seen = new Set<string>();
     const list: string[] = [];
     for (const r of releases) {
@@ -262,7 +357,7 @@ export function ChangelogView({ releases, locale }: ChangelogViewProps) {
       }
     }
     return list;
-  }, [releases]);
+  }, [allSeries, releases]);
 
   const [selectedSeries, setSelectedSeries] = useState<string>('all');
   const [selectedCategory, setSelectedCategory] = useState<CategoryFilter>('all');
@@ -279,10 +374,52 @@ export function ChangelogView({ releases, locale }: ChangelogViewProps) {
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const copyTimerRef = useRef<number | null>(null);
   const highlightTimerRef = useRef<number | null>(null);
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
+  const ensureFullArchive = useCallback(async (): Promise<ChangelogRelease[]> => {
+    if (hasFullArchive || !releasesUrl) return releases;
+    const cached = changelogArchiveCache.get(releasesUrl);
+    if (cached) {
+      setReleases(cached);
+      setHasFullArchive(true);
+      return cached;
+    }
+    setIsLoadingArchive(true);
+    const data = await fetchChangelogArchive(releasesUrl);
+    if (mountedRef.current) {
+      setIsLoadingArchive(false);
+      if (data) {
+        setReleases(data);
+        setHasFullArchive(true);
+        return data;
+      }
+    }
+    return releases;
+  }, [hasFullArchive, releases, releasesUrl]);
+
+  const preloadFullArchive = useCallback(() => {
+    if (!hasFullArchive && releasesUrl) {
+      void fetchChangelogArchive(releasesUrl);
+    }
+  }, [hasFullArchive, releasesUrl]);
 
   const queryLower = query.trim().toLowerCase();
   const isFiltered =
     selectedSeries !== 'all' || selectedCategory !== 'all' || queryLower.length > 0;
+
+  // Automatically fetch full release archive whenever any filter/search is active
+  useEffect(() => {
+    if (isFiltered && !hasFullArchive) {
+      void ensureFullArchive();
+    }
+  }, [isFiltered, hasFullArchive, ensureFullArchive]);
 
   // Filtered releases with per-release filtered sections
   const filteredReleases = useMemo(() => {
@@ -309,7 +446,7 @@ export function ChangelogView({ releases, locale }: ChangelogViewProps) {
 
   // When filtering/searching, show all matching results; otherwise paginate cleanly
   const displayedReleases = isFiltered ? filteredReleases : filteredReleases.slice(0, visibleLimit);
-  const remainingCount = isFiltered ? 0 : Math.max(0, filteredReleases.length - visibleLimit);
+  const remainingCount = isFiltered ? 0 : Math.max(0, effectiveTotal - displayedReleases.length);
 
   // Press "/" to focus search input, Escape to clear/blur
   useEffect(() => {
@@ -335,12 +472,18 @@ export function ChangelogView({ releases, locale }: ChangelogViewProps) {
 
   // Support deep links like /zh/changelog/#v1.1.0 even if filtered or past initial pagination limit
   useEffect(() => {
-    const handleHash = (isInitial: boolean) => {
+    const handleHash = async (isInitial: boolean) => {
       const hash = window.location.hash.replace(/^#/, '');
       if (!hash) return;
-      const idx = releases.findIndex((r) => r.id.toLowerCase() === hash.toLowerCase());
+      let list = releases;
+      let idx = list.findIndex((r) => r.id.toLowerCase() === hash.toLowerCase());
+      if (idx === -1 && !hasFullArchive) {
+        list = await ensureFullArchive();
+        if (!mountedRef.current) return;
+        idx = list.findIndex((r) => r.id.toLowerCase() === hash.toLowerCase());
+      }
       if (idx === -1) return;
-      const targetId = releases[idx].id;
+      const targetId = list[idx].id;
       setSelectedSeries('all');
       setSelectedCategory('all');
       setQuery('');
@@ -353,11 +496,13 @@ export function ChangelogView({ releases, locale }: ChangelogViewProps) {
       });
     };
 
-    const onHashChange = () => handleHash(false);
-    handleHash(true);
+    const onHashChange = () => {
+      void handleHash(false);
+    };
+    void handleHash(true);
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
-  }, [releases]);
+  }, [releases, hasFullArchive, ensureFullArchive]);
 
   // Execute scroll only after React commits any expanded pagination / cleared filters
   useEffect(() => {
@@ -377,7 +522,7 @@ export function ChangelogView({ releases, locale }: ChangelogViewProps) {
       () => setHighlightedId((cur) => (cur === id ? null : cur)),
       2200,
     );
-  }, [pendingHashTarget, visibleLimit, selectedSeries, selectedCategory, query]);
+  }, [pendingHashTarget, visibleLimit, selectedSeries, selectedCategory, query, releases]);
 
   useEffect(() => {
     return () => {
@@ -385,6 +530,19 @@ export function ChangelogView({ releases, locale }: ChangelogViewProps) {
       if (highlightTimerRef.current) window.clearTimeout(highlightTimerRef.current);
     };
   }, []);
+
+  const handleLoadMore = async () => {
+    const nextLimit = visibleLimit + LOAD_MORE_STEP;
+    if (!hasFullArchive) {
+      await ensureFullArchive();
+    }
+    setVisibleLimit(nextLimit);
+  };
+
+  const handleShowAll = async () => {
+    const list = hasFullArchive ? releases : await ensureFullArchive();
+    setVisibleLimit(Math.max(list.length, effectiveTotal));
+  };
 
   const handleCopyVersionLink = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
     e.preventDefault();
@@ -404,6 +562,7 @@ export function ChangelogView({ releases, locale }: ChangelogViewProps) {
 
   return (
     <div className="cl-wrap">
+      <SectionIconSprite />
       {/* Centered Editorial Masthead */}
       <header className="cl-masthead">
         <h1 className="k-h1">{ui.title}</h1>
@@ -419,7 +578,7 @@ export function ChangelogView({ releases, locale }: ChangelogViewProps) {
         </p>
 
         <div className="mt-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-[13px] text-[color:var(--faint)] tabular-nums">
-          <span>{ui.releaseSummary(releases.length, latestVersion)}</span>
+          <span>{ui.releaseSummary(effectiveTotal, latestVersion)}</span>
           <span className="hidden sm:inline" aria-hidden="true">
             ·
           </span>
@@ -448,7 +607,13 @@ export function ChangelogView({ releases, locale }: ChangelogViewProps) {
       </header>
 
       {/* Quiet Inline Filter & Wayfinding Bar */}
-      <div className="cl-toolbar" role="search" aria-label={ui.searchAria}>
+      <div
+        className="cl-toolbar"
+        role="search"
+        aria-label={ui.searchAria}
+        onMouseEnter={preloadFullArchive}
+        onFocus={preloadFullArchive}
+      >
         <div className="cl-toolbar-filters">
           {/* Left: Series segmented switcher */}
           <div
@@ -566,37 +731,43 @@ export function ChangelogView({ releases, locale }: ChangelogViewProps) {
         </div>
       )}
 
-      {/* Empty Search / Filter State */}
+      {/* Empty Search / Filter State (wait if archive is still loading) */}
       {displayedReleases.length === 0 ? (
-        <div className="k-surface my-8 flex flex-col items-center px-6 py-14 text-center">
-          <p className="m-0 text-[16px] font-semibold text-[color:var(--title)]">
-            {ui.emptyTitle(query.trim())}
-          </p>
-          <p className="mt-2 mb-5 text-[14px] text-[color:var(--muted)]">{ui.emptyHint}</p>
-          <div className="flex flex-wrap items-center justify-center gap-2">
-            {ui.suggestions.map((kw) => (
-              <button
-                key={kw}
-                type="button"
-                onClick={() => {
-                  setSelectedSeries('all');
-                  setSelectedCategory('all');
-                  setQuery(kw);
-                }}
-                className="k-btn-secondary k-btn-sm"
-              >
-                {kw}
-              </button>
-            ))}
+        isLoadingArchive ? (
+          <div className="k-surface my-8 flex flex-col items-center px-6 py-14 text-center">
+            <p className="m-0 text-[14px] text-[color:var(--muted)]">{ui.loadingMore}</p>
           </div>
-          <button
-            type="button"
-            onClick={resetAllFilters}
-            className="mt-6 cursor-pointer text-[13.5px] font-medium text-[color:var(--accent)] underline underline-offset-4 hover:text-[color:var(--accent-strong)]"
-          >
-            {ui.resetFilters}
-          </button>
-        </div>
+        ) : (
+          <div className="k-surface my-8 flex flex-col items-center px-6 py-14 text-center">
+            <p className="m-0 text-[16px] font-semibold text-[color:var(--title)]">
+              {ui.emptyTitle(query.trim())}
+            </p>
+            <p className="mt-2 mb-5 text-[14px] text-[color:var(--muted)]">{ui.emptyHint}</p>
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              {ui.suggestions.map((kw) => (
+                <button
+                  key={kw}
+                  type="button"
+                  onClick={() => {
+                    setSelectedSeries('all');
+                    setSelectedCategory('all');
+                    setQuery(kw);
+                  }}
+                  className="k-btn-secondary k-btn-sm"
+                >
+                  {kw}
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={resetAllFilters}
+              className="mt-6 cursor-pointer text-[13.5px] font-medium text-[color:var(--accent)] underline underline-offset-4 hover:text-[color:var(--accent-strong)]"
+            >
+              {ui.resetFilters}
+            </button>
+          </div>
+        )
       ) : (
         /* 3-Column Sticky Editorial Timeline */
         <div className="cl-timeline">
@@ -909,23 +1080,28 @@ export function ChangelogView({ releases, locale }: ChangelogViewProps) {
 
       {/* Progressive Pagination Footer */}
       {!isFiltered && displayedReleases.length > 0 && (
-        <div className="mt-8 flex flex-col items-center gap-3 border-t border-[color:var(--line)] pt-8 text-center">
+        <div
+          className="mt-8 flex flex-col items-center gap-3 border-t border-[color:var(--line)] pt-8 text-center"
+          onMouseEnter={preloadFullArchive}
+        >
           {remainingCount > 0 ? (
             <>
               <p className="m-0 text-[12.5px] text-[color:var(--faint)] tabular-nums">
-                {ui.paginationProgress(displayedReleases.length, releases.length)}
+                {ui.paginationProgress(displayedReleases.length, effectiveTotal)}
               </p>
               <div className="flex flex-wrap items-center justify-center gap-3">
                 <button
                   type="button"
-                  onClick={() => setVisibleLimit((n) => n + LOAD_MORE_STEP)}
+                  disabled={isLoadingArchive}
+                  onClick={() => void handleLoadMore()}
                   className="k-btn-secondary"
                 >
-                  {ui.loadMore(remainingCount)}
+                  {isLoadingArchive ? ui.loadingMore : ui.loadMore(remainingCount)}
                 </button>
                 <button
                   type="button"
-                  onClick={() => setVisibleLimit(releases.length)}
+                  disabled={isLoadingArchive}
+                  onClick={() => void handleShowAll()}
                   className="cursor-pointer rounded-[6px] px-2.5 py-1.5 text-[13.5px] font-medium text-[color:var(--faint)] transition-colors hover:bg-[color:var(--wash)] hover:text-[color:var(--title)]"
                 >
                   {ui.showAll}
@@ -934,7 +1110,7 @@ export function ChangelogView({ releases, locale }: ChangelogViewProps) {
             </>
           ) : (
             <p className="m-0 text-[13px] text-[color:var(--faint)] tabular-nums">
-              {ui.allLoaded(releases.length)}
+              {ui.allLoaded(effectiveTotal)}
             </p>
           )}
         </div>

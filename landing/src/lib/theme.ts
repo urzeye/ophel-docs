@@ -17,6 +17,7 @@ interface ThemeTransitionState {
 declare global {
   interface Window {
     __ophelThemeTransitionState?: ThemeTransitionState;
+    __ophelThemeNavCleanupBound?: boolean;
   }
 }
 
@@ -29,6 +30,45 @@ function getTransitionState(): ThemeTransitionState {
     window.__ophelThemeTransitionState = { seq: 0, activeTransition: null, activeAnimation: null };
   }
   return window.__ophelThemeTransitionState;
+}
+
+/**
+ * Cancels any in-flight circular theme View Transition cleanly so it never collides
+ * with Astro ClientRouter navigation View Transitions.
+ */
+export function cancelActiveThemeTransition() {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  const state = window.__ophelThemeTransitionState;
+  const root = document.documentElement;
+  if (state?.activeTransition) {
+    state.seq += 1;
+    if (state.activeAnimation) {
+      try {
+        state.activeAnimation.cancel();
+      } catch {
+        // Ignore already-cancelled animations
+      }
+      state.activeAnimation = null;
+    }
+    try {
+      state.activeTransition.skipTransition?.();
+    } catch {
+      // Ignore already-finished transitions
+    }
+    state.activeTransition = null;
+  }
+  if (root.hasAttribute('data-theme-transition')) {
+    root.removeAttribute('data-theme-transition');
+    root.style.removeProperty('--theme-x');
+    root.style.removeProperty('--theme-y');
+  }
+}
+
+if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+  if (!window.__ophelThemeNavCleanupBound) {
+    window.__ophelThemeNavCleanupBound = true;
+    document.addEventListener('astro:before-preparation', cancelActiveThemeTransition);
+  }
 }
 
 function getCurrentTheme(): SiteTheme {

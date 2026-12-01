@@ -4,10 +4,12 @@ import Navbar from '../../../components/Navbar.astro';
 import Footer from '../../../components/Footer.astro';
 import { SponsorView } from '../../../components/SponsorView';
 import { getSupportersData } from '../../../lib/supporters';
+import { buildBreadcrumbJsonLd } from '../../../lib/seo';
 import { translations } from '../../../i18n';
 
 const t = translations.zh;
 const supporters = getSupportersData();
+const breadcrumbJsonLd = buildBreadcrumbJsonLd('zh', [{ name: '赞助支持', path: '/zh/sponsor/' }]);
 ---
 
 <BaseLayout
@@ -15,6 +17,7 @@ const supporters = getSupportersData();
   description="如果 Ophel Atlas 点亮了你的工作流，欢迎通过微信赞赏、支付宝、爱发电、Ko-fi 或分享推荐支持这个 GPLv3 开源项目。"
   lang="zh-CN"
   enPath="/sponsor/"
+  extraJsonLd={breadcrumbJsonLd}
 >
   <Navbar t={t.nav} homeHref="/zh/" langSwitchHref="/sponsor/" />
   <main id="main-content" class="min-h-screen bg-[color:var(--bg)] pb-14 sm:pb-20">

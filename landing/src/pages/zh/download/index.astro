@@ -3,9 +3,11 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Navbar from '../../../components/Navbar.astro';
 import Footer from '../../../components/Footer.astro';
 import DownloadPage from '../../../components/DownloadPage.astro';
+import { buildBreadcrumbJsonLd } from '../../../lib/seo';
 import { translations } from '../../../i18n';
 
 const t = translations.zh;
+const breadcrumbJsonLd = buildBreadcrumbJsonLd('zh', [{ name: '下载安装', path: '/zh/download/' }]);
 ---
 
 <BaseLayout
@@ -13,6 +15,7 @@ const t = translations.zh;
   description="免费安装 Ophel 到 Chrome、Edge、Firefox、Safari（实验版）、Tampermonkey 或 ScriptCat。支持主流内置 AI 平台与持续扩充的社区站点适配包。"
   lang="zh-CN"
   enPath="/download/"
+  extraJsonLd={breadcrumbJsonLd}
 >
   <Navbar t={t.nav} homeHref="/zh/" />
   <main id="main-content" class="min-h-screen bg-[color:var(--bg)] pb-14 sm:pb-20">

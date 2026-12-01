@@ -20,7 +20,9 @@ interface Props {
   enHref: string;
   zhHref: string;
   sourceRelPath: string;
+  publishedIso?: string;
   lastUpdatedIso?: string;
+  faqItems?: Array<{ question: string; answer: string }>;
   markdownHref: string;
   navGroups: ResolvedNavGroup[];
   breadcrumbs: BreadcrumbItem[];
@@ -37,7 +39,9 @@ const {
   enHref,
   zhHref,
   sourceRelPath,
+  publishedIso,
   lastUpdatedIso,
+  faqItems,
   markdownHref,
   navGroups,
   breadcrumbs,
@@ -84,6 +88,7 @@ const techArticleJsonLd: Record<string, unknown> = {
       url: `${siteOrigin}/logo.png`,
     },
   },
+  ...(publishedIso ? { datePublished: publishedIso } : {}),
   ...(lastUpdatedIso ? { dateModified: lastUpdatedIso } : {}),
   ...(keywords && keywords.length > 0 ? { keywords: keywords.join(', ') } : {}),
 };
@@ -130,6 +135,26 @@ const breadcrumbJsonLd: Record<string, unknown> = {
   '@type': 'BreadcrumbList',
   itemListElement: breadcrumbListItems,
 };
+
+const faqJsonLd: Record<string, unknown> | null =
+  faqItems && faqItems.length > 0
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        inLanguage: isZh ? 'zh-CN' : 'en',
+        mainEntity: faqItems.map((item) => ({
+          '@type': 'Question',
+          name: item.question,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: item.answer,
+          },
+        })),
+      }
+    : null;
+
+const extraSchemas: Record<string, unknown>[] = [techArticleJsonLd, breadcrumbJsonLd];
+if (faqJsonLd) extraSchemas.push(faqJsonLd);
 ---
 
 <BaseLayout
@@ -138,26 +163,14 @@ const breadcrumbJsonLd: Record<string, unknown> = {
   keywords={keywords}
   ogImage="/images/og-cover.png"
   ogType="article"
+  publishedTime={publishedIso}
   modifiedTime={lastUpdatedIso}
   lang={isZh ? 'zh-CN' : 'en'}
   enPath={enHref}
   zhPath={zhHref}
   markdownHref={markdownHref}
-  extraJsonLd={[techArticleJsonLd, breadcrumbJsonLd]}
+  extraJsonLd={extraSchemas}
 >
-  <script is:inline>
-    (function () {
-      try {
-        var w = localStorage.getItem('ophel-docs-content-width');
-        if (w === 'standard' || w === 'wide' || w === 'full') {
-          document.documentElement.setAttribute('data-docs-width', w);
-        } else {
-          document.documentElement.setAttribute('data-docs-width', 'standard');
-        }
-      } catch (e) {}
-    })();
-  </script>
-
   <Navbar t={t.nav} homeHref={homeHref} langSwitchHref={langSwitchHref} />
 
   <!-- Mobile / Tablet sub-bar for docs navigation, search & on-page TOC -->
@@ -299,7 +312,7 @@ const breadcrumbJsonLd: Record<string, unknown> = {
   </div>
 
   <!-- Main 3-column docs shell -->
-  <div class="docs-shell" data-docs-markdown-url={markdownHref}>
+  <div class="docs-shell" data-docs-markdown-url={markdownHref} data-docs-locale={locale}>
     <aside class="docs-sidebar" aria-label={isZh ? '文档侧边栏' : 'Docs sidebar'}>
       <div class="docs-sidebar-search-wrap">
         <button
@@ -570,177 +583,6 @@ const breadcrumbJsonLd: Record<string, unknown> = {
 </BaseLayout>
 
 <script>
-  // 0. Keep sticky offsets & scroll-margin synced with real header/sub-bar heights (font zoom / narrow screens)
-  const siteHeader = document.getElementById('site-header');
-  const mobileBar = document.querySelector<HTMLElement>('.docs-mobile-bar');
-  let lastHeaderH = -1;
-  let lastMobileBarH = -1;
-
-  const syncStickyMetrics = () => {
-    if (siteHeader) {
-      const h = Math.round(siteHeader.getBoundingClientRect().height * 100) / 100;
-      if (h > 0 && h !== lastHeaderH) {
-        lastHeaderH = h;
-        document.documentElement.style.setProperty('--docs-header-h', `${h}px`);
-      }
-    }
-    if (mobileBar) {
-      const bh = Math.round(mobileBar.getBoundingClientRect().height * 100) / 100;
-      if (bh !== lastMobileBarH) {
-        lastMobileBarH = bh;
-        document.documentElement.style.setProperty('--docs-mobile-bar-h', `${bh}px`);
-      }
-    }
-  };
-
-  syncStickyMetrics();
-  if (typeof ResizeObserver !== 'undefined') {
-    const ro = new ResizeObserver(syncStickyMetrics);
-    if (siteHeader) ro.observe(siteHeader);
-    if (mobileBar) ro.observe(mobileBar);
-  }
-  window.addEventListener('resize', syncStickyMetrics, { passive: true });
-
-  // Adapt search shortcut badge for macOS vs Windows/Linux
-  if (/Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent)) {
-    document.querySelectorAll<HTMLElement>('[data-docs-search-kbd]').forEach((el) => {
-      el.textContent = '⌘K';
-    });
-  }
-
-  // Shared focus-trap helper for modal dialogs
-  const FOCUSABLE_SELECTOR =
-    'a[href], button:not([disabled]), input:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
-
-  const trapFocusInContainer = (e: KeyboardEvent, container: HTMLElement) => {
-    if (e.key !== 'Tab') return;
-    const items = Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
-      (el) => !el.hidden && el.offsetParent !== null,
-    );
-    if (items.length === 0) return;
-    const first = items[0];
-    const last = items[items.length - 1];
-    if (e.shiftKey && document.activeElement === first) {
-      e.preventDefault();
-      last.focus();
-    } else if (!e.shiftKey && document.activeElement === last) {
-      e.preventDefault();
-      first.focus();
-    }
-  };
-
-  // 1. Mobile drawer, lightbox & search modal state coordination
-  const drawer = document.getElementById('docs-mobile-drawer');
-  const drawerPanel = drawer?.querySelector<HTMLElement>('.docs-drawer-panel');
-  const drawerCloseBtn = drawer?.querySelector<HTMLButtonElement>('.docs-drawer-close');
-  const openBtn = document.querySelector<HTMLButtonElement>('[data-docs-drawer-open]');
-  const closeEls = document.querySelectorAll('[data-docs-drawer-close]');
-  const mobileToc = document.querySelector<HTMLDetailsElement>('.docs-mobile-toc');
-
-  const lightbox = document.getElementById('docs-lightbox');
-  const lightboxImg = document.getElementById('docs-lightbox-img') as HTMLImageElement | null;
-  const lightboxClose = lightbox?.querySelector<HTMLButtonElement>('[data-docs-lightbox-close]');
-  let lastDrawerTrigger: HTMLElement | null = null;
-  let lastLightboxTrigger: HTMLElement | null = null;
-
-  const searchModal = document.getElementById('docs-search-modal');
-  const searchPanel = searchModal?.querySelector<HTMLElement>('.docs-search-panel');
-  const searchOpenBtns = document.querySelectorAll<HTMLButtonElement>('[data-docs-search-open]');
-
-  const isDrawerOpen = () => drawer?.getAttribute('data-open') === 'true';
-  const isLightboxOpen = () => lightbox?.getAttribute('data-open') === 'true';
-  const isSearchOpen = () => searchModal?.getAttribute('data-open') === 'true';
-
-  const syncBodyScrollLock = () => {
-    document.body.style.overflow =
-      isDrawerOpen() || isLightboxOpen() || isSearchOpen() ? 'hidden' : '';
-  };
-
-  const setDrawerOpen = (open: boolean, trigger: HTMLElement | null = null) => {
-    if (!drawer) return;
-    if (open) {
-      if (mobileToc) mobileToc.open = false;
-      lastDrawerTrigger = trigger ?? (document.activeElement as HTMLElement | null);
-      drawer.setAttribute('data-open', 'true');
-      drawer.setAttribute('aria-hidden', 'false');
-      openBtn?.setAttribute('aria-expanded', 'true');
-      syncBodyScrollLock();
-      drawerCloseBtn?.focus();
-    } else {
-      if (!isDrawerOpen()) return;
-      drawer.setAttribute('data-open', 'false');
-      drawer.setAttribute('aria-hidden', 'true');
-      openBtn?.setAttribute('aria-expanded', 'false');
-      syncBodyScrollLock();
-      if (lastDrawerTrigger && document.contains(lastDrawerTrigger)) {
-        lastDrawerTrigger.focus();
-      }
-      lastDrawerTrigger = null;
-    }
-  };
-
-  const setLightboxOpen = (
-    open: boolean,
-    src = '',
-    alt = '',
-    trigger: HTMLElement | null = null,
-  ) => {
-    if (!lightbox || !lightboxImg) return;
-    if (open) {
-      lastLightboxTrigger = trigger;
-      lightboxImg.src = src;
-      lightboxImg.alt = alt;
-      lightbox.setAttribute('data-open', 'true');
-      lightbox.setAttribute('aria-hidden', 'false');
-      syncBodyScrollLock();
-      lightboxClose?.focus();
-    } else {
-      if (!isLightboxOpen()) return;
-      lightbox.setAttribute('data-open', 'false');
-      lightbox.setAttribute('aria-hidden', 'true');
-      syncBodyScrollLock();
-      if (lastLightboxTrigger && document.contains(lastLightboxTrigger)) {
-        lastLightboxTrigger.focus();
-      }
-      lastLightboxTrigger = null;
-    }
-  };
-
-  openBtn?.addEventListener('click', () => setDrawerOpen(true, openBtn));
-  closeEls.forEach((el) => el.addEventListener('click', () => setDrawerOpen(false)));
-
-  // Close mobile TOC dropdown after choosing an item or clicking outside
-  document.querySelectorAll('.docs-mobile-toc-link').forEach((link) => {
-    link.addEventListener('click', () => {
-      const details = link.closest('details');
-      if (details) details.open = false;
-    });
-  });
-
-  if (mobileToc) {
-    document.addEventListener('click', (e) => {
-      if (!mobileToc.open) return;
-      if (!mobileToc.contains(e.target as Node)) mobileToc.open = false;
-    });
-  }
-
-  // 1b. Collapsible sidebar groups with separate clickable root links
-  document.querySelectorAll<HTMLButtonElement>('[data-docs-nav-toggle]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const nextOpen = btn.getAttribute('aria-expanded') !== 'true';
-      btn.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
-      const group = btn.closest<HTMLElement>('[data-docs-nav-group]');
-      group?.setAttribute('data-open', nextOpen ? 'true' : 'false');
-      const controlsId = btn.getAttribute('aria-controls');
-      const panel = controlsId ? document.getElementById(controlsId) : null;
-      if (panel) {
-        if (nextOpen) panel.removeAttribute('hidden');
-        else panel.setAttribute('hidden', '');
-      }
-    });
-  });
-
-  // 1c. Bilingual full-text docs search modal (Ctrl/⌘ + K or /)
   interface SearchSection {
     a: string;
     h: string;
@@ -763,21 +605,20 @@ const breadcrumbJsonLd: Record<string, unknown> = {
     score: number;
   }
 
-  const searchInput = document.getElementById('docs-search-input') as HTMLInputElement | null;
-  const searchClearBtn = searchModal?.querySelector<HTMLButtonElement>('[data-docs-search-clear]');
-  const searchQuickEl = searchModal?.querySelector<HTMLElement>('[data-docs-search-quick]');
-  const searchResultsWrap = searchModal?.querySelector<HTMLElement>(
-    '[data-docs-search-results-wrap]',
-  );
-  const searchStatusEl = searchModal?.querySelector<HTMLElement>('[data-docs-search-status]');
-  const searchResultsList = searchModal?.querySelector<HTMLElement>('[data-docs-search-results]');
-  const searchEmptyEl = searchModal?.querySelector<HTMLElement>('[data-docs-search-empty]');
-  const searchEmptyText = searchModal?.querySelector<HTMLElement>('[data-docs-search-empty-text]');
+  // Cross-navigation caches (persist cleanly across Astro ClientRouter soft transitions)
+  const searchIndexCache = new Map<string, SearchDoc[]>();
+  const searchIndexPromiseCache = new Map<string, Promise<SearchDoc[] | null>>();
+  const markdownCache = new Map<string, string>();
+  let savedSidebarScroll: { locale: string; top: number } | null = null;
+  let docsCleanup: (() => void) | null = null;
 
-  let searchIndex: SearchDoc[] | null = null;
-  let searchIndexPromise: Promise<SearchDoc[] | null> | null = null;
-  let lastSearchTrigger: HTMLElement | null = null;
-  let activeOptionIdx = 0;
+  const FOCUSABLE_SELECTOR =
+    'a[href], button:not([disabled]), input:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
+
+  const COPY_ICON_SVG =
+    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>';
+  const COPIED_ICON_SVG =
+    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
 
   const escapeHtml = (str: string): string =>
     str
@@ -815,25 +656,29 @@ const breadcrumbJsonLd: Record<string, unknown> = {
     return `${prefix}${source.slice(start, end).trim()}${suffix}`;
   };
 
-  const loadSearchIndex = async (): Promise<SearchDoc[] | null> => {
-    if (searchIndex) return searchIndex;
-    if (searchIndexPromise) return searchIndexPromise;
-    const url = searchModal?.dataset.indexUrl;
+  const loadSearchIndexForUrl = async (url: string): Promise<SearchDoc[] | null> => {
     if (!url) return null;
-    searchIndexPromise = fetch(url)
+    const cached = searchIndexCache.get(url);
+    if (cached) return cached;
+    const inflight = searchIndexPromiseCache.get(url);
+    if (inflight) return inflight;
+
+    const promise = fetch(url)
       .then((res) => (res.ok ? (res.json() as Promise<SearchDoc[]>) : null))
       .then((data) => {
         if (Array.isArray(data)) {
-          searchIndex = data;
+          searchIndexCache.set(url, data);
           return data;
         }
         return null;
       })
       .catch(() => null)
       .finally(() => {
-        if (!searchIndex) searchIndexPromise = null;
+        if (!searchIndexCache.has(url)) searchIndexPromiseCache.delete(url);
       });
-    return searchIndexPromise;
+
+    searchIndexPromiseCache.set(url, promise);
+    return promise;
   };
 
   const querySearchIndex = (docs: SearchDoc[], rawQuery: string): SearchHit[] => {
@@ -917,350 +762,22 @@ const breadcrumbJsonLd: Record<string, unknown> = {
     return hits.slice(0, 12);
   };
 
-  const getVisibleSearchOptions = (): HTMLAnchorElement[] => {
-    if (!searchModal) return [];
-    const activeContainer =
-      searchResultsWrap && !searchResultsWrap.hidden ? searchResultsList : searchQuickEl;
-    if (!activeContainer) return [];
-    return Array.from(activeContainer.querySelectorAll<HTMLAnchorElement>('[data-search-option]'));
-  };
-
-  const setActiveSearchOption = (index: number) => {
-    const options = getVisibleSearchOptions();
-    if (options.length === 0) {
-      activeOptionIdx = 0;
-      searchInput?.removeAttribute('aria-activedescendant');
-      return;
-    }
-    activeOptionIdx = ((index % options.length) + options.length) % options.length;
-    options.forEach((opt, i) => {
-      const selected = i === activeOptionIdx;
-      opt.setAttribute('aria-selected', selected ? 'true' : 'false');
-      if (selected) {
-        if (opt.id) searchInput?.setAttribute('aria-activedescendant', opt.id);
-        opt.scrollIntoView({ block: 'nearest' });
-      }
-    });
-  };
-
-  const setSearchOpen = (open: boolean, trigger: HTMLElement | null = null) => {
-    if (!searchModal) return;
-    if (open) {
-      if (isDrawerOpen()) setDrawerOpen(false);
-      if (mobileToc) mobileToc.open = false;
-      lastSearchTrigger = trigger ?? (document.activeElement as HTMLElement | null);
-      searchModal.setAttribute('data-open', 'true');
-      searchModal.setAttribute('aria-hidden', 'false');
-      searchOpenBtns.forEach((btn) => btn.setAttribute('aria-expanded', 'true'));
-      syncBodyScrollLock();
-      void loadSearchIndex();
-      searchInput?.focus();
-      searchInput?.select();
-      setActiveSearchOption(0);
-    } else {
-      if (!isSearchOpen()) return;
-      searchModal.setAttribute('data-open', 'false');
-      searchModal.setAttribute('aria-hidden', 'true');
-      searchOpenBtns.forEach((btn) => btn.setAttribute('aria-expanded', 'false'));
-      syncBodyScrollLock();
-      if (lastSearchTrigger && document.contains(lastSearchTrigger)) {
-        lastSearchTrigger.focus();
-      }
-      lastSearchTrigger = null;
-    }
-  };
-
-  const renderSearchQuery = async (rawQuery: string) => {
-    if (
-      !searchModal ||
-      !searchQuickEl ||
-      !searchResultsWrap ||
-      !searchStatusEl ||
-      !searchResultsList ||
-      !searchEmptyEl ||
-      !searchEmptyText
-    ) {
-      return;
-    }
-
-    const trimmed = rawQuery.trim();
-    if (searchClearBtn) searchClearBtn.hidden = trimmed.length === 0;
-
-    if (!trimmed) {
-      searchQuickEl.hidden = false;
-      searchResultsWrap.hidden = true;
-      searchResultsList.innerHTML = '';
-      searchEmptyEl.hidden = true;
-      setActiveSearchOption(0);
-      return;
-    }
-
-    searchQuickEl.hidden = true;
-    searchResultsWrap.hidden = false;
-
-    if (!searchIndex) {
-      searchStatusEl.textContent = searchModal.dataset.loadingLabel || 'Loading…';
-      searchResultsList.innerHTML = '';
-      searchEmptyEl.hidden = true;
-      const loaded = await loadSearchIndex();
-      if (!loaded) {
-        searchStatusEl.textContent =
-          searchModal.dataset.errorLabel || 'Failed to load search index.';
-        return;
-      }
-      // Guard against stale async completion if input changed while loading
-      if ((searchInput?.value || '').trim() !== trimmed) return;
-    }
-
-    const tokens = trimmed.toLowerCase().split(/\s+/).filter(Boolean);
-    const hits = querySearchIndex(searchIndex!, trimmed);
-
-    if (hits.length === 0) {
-      searchStatusEl.textContent = '';
-      searchResultsList.innerHTML = '';
-      const prefix = searchModal.dataset.emptyPrefix || 'No matching docs for';
-      const suffix = searchModal.dataset.emptySuffix || '';
-      searchEmptyText.textContent = suffix
-        ? `${prefix}「${trimmed}」${suffix}`
-        : `${prefix} "${trimmed}"`;
-      searchEmptyEl.hidden = false;
-      searchInput?.removeAttribute('aria-activedescendant');
-      return;
-    }
-
-    searchEmptyEl.hidden = true;
-    const countLabel =
-      hits.length === 1
-        ? searchModal.dataset.resultSingular || 'result'
-        : searchModal.dataset.resultsSuffix || 'results';
-    searchStatusEl.textContent = `${hits.length} ${countLabel}`;
-
-    searchResultsList.innerHTML = hits
-      .map((hit, idx) => {
-        const titleHtml = highlightText(hit.title, tokens);
-        const headingHtml = hit.heading ? highlightText(hit.heading, tokens) : '';
-        const snippetHtml = hit.snippet ? highlightText(hit.snippet, tokens) : '';
-        return `<li role="presentation"><a href="${escapeHtml(hit.href)}" class="docs-search-item" role="option" id="docs-search-opt-${idx}" aria-selected="${idx === 0 ? 'true' : 'false'}" data-search-option><span class="docs-search-item-head"><span class="docs-search-item-title">${titleHtml}</span>${hit.group ? `<span class="docs-search-item-group">${escapeHtml(hit.group)}</span>` : ''}</span>${headingHtml ? `<span class="docs-search-item-section"># ${headingHtml}</span>` : ''}${snippetHtml ? `<span class="docs-search-item-snippet">${snippetHtml}</span>` : ''}</a></li>`;
-      })
-      .join('');
-
-    setActiveSearchOption(0);
-  };
-
-  searchOpenBtns.forEach((btn) => {
-    btn.addEventListener('click', () => setSearchOpen(true, btn));
-    btn.addEventListener('mouseenter', () => void loadSearchIndex(), { once: true });
-    btn.addEventListener('focus', () => void loadSearchIndex(), { once: true });
-  });
-
-  searchModal?.querySelectorAll('[data-docs-search-close]').forEach((el) => {
-    el.addEventListener('click', () => setSearchOpen(false));
-  });
-
-  searchClearBtn?.addEventListener('click', () => {
-    if (!searchInput) return;
-    searchInput.value = '';
-    void renderSearchQuery('');
-    searchInput.focus();
-  });
-
-  searchInput?.addEventListener('input', () => {
-    void renderSearchQuery(searchInput.value);
-  });
-
-  searchInput?.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowDown') {
+  const trapFocusInContainer = (e: KeyboardEvent, container: HTMLElement) => {
+    if (e.key !== 'Tab') return;
+    const items = Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
+      (el) => !el.hidden && el.offsetParent !== null,
+    );
+    if (items.length === 0) return;
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
       e.preventDefault();
-      setActiveSearchOption(activeOptionIdx + 1);
-    } else if (e.key === 'ArrowUp') {
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
       e.preventDefault();
-      setActiveSearchOption(activeOptionIdx - 1);
-    } else if (e.key === 'Enter') {
-      const options = getVisibleSearchOptions();
-      const target = options[activeOptionIdx];
-      if (target) {
-        e.preventDefault();
-        target.click();
-      }
+      first.focus();
     }
-  });
-
-  searchModal?.addEventListener('click', (e) => {
-    const target = e.target as HTMLElement | null;
-    const suggestBtn = target?.closest<HTMLButtonElement>('[data-docs-search-suggest]');
-    if (suggestBtn && searchInput) {
-      const term = suggestBtn.dataset.docsSearchSuggest || '';
-      searchInput.value = term;
-      void renderSearchQuery(term);
-      searchInput.focus();
-      return;
-    }
-    const optionLink = target?.closest<HTMLAnchorElement>('[data-search-option]');
-    if (optionLink) {
-      setSearchOpen(false);
-    }
-  });
-
-  searchModal?.addEventListener('mousemove', (e) => {
-    const optionLink = (e.target as HTMLElement | null)?.closest<HTMLAnchorElement>(
-      '[data-search-option]',
-    );
-    if (!optionLink) return;
-    const options = getVisibleSearchOptions();
-    const idx = options.indexOf(optionLink);
-    if (idx >= 0 && idx !== activeOptionIdx) {
-      activeOptionIdx = idx;
-      options.forEach((opt, i) => {
-        opt.setAttribute('aria-selected', i === idx ? 'true' : 'false');
-      });
-      if (optionLink.id) searchInput?.setAttribute('aria-activedescendant', optionLink.id);
-    }
-  });
-
-  // 2. Tabs switching (click + keyboard ArrowLeft/ArrowRight/Home/End)
-  document.querySelectorAll<HTMLElement>('[data-docs-tabs]').forEach((container) => {
-    const buttons = Array.from(
-      container.querySelectorAll<HTMLButtonElement>(':scope > .docs-tabs-bar > [role="tab"]'),
-    );
-    const panels = Array.from(
-      container.querySelectorAll<HTMLElement>(':scope > .docs-tabs-panels > [role="tabpanel"]'),
-    );
-
-    const activate = (index: number, moveFocus = false) => {
-      if (index < 0 || index >= buttons.length) return;
-      buttons.forEach((btn, i) => {
-        const active = i === index;
-        btn.setAttribute('aria-selected', active ? 'true' : 'false');
-        btn.setAttribute('tabindex', active ? '0' : '-1');
-      });
-      panels.forEach((panel, i) => {
-        if (i === index) panel.removeAttribute('hidden');
-        else panel.setAttribute('hidden', '');
-      });
-      if (moveFocus) buttons[index]?.focus();
-    };
-
-    buttons.forEach((btn, idx) => {
-      btn.addEventListener('click', () => activate(idx));
-      btn.addEventListener('keydown', (e) => {
-        if (e.key === 'ArrowRight') {
-          e.preventDefault();
-          activate((idx + 1) % buttons.length, true);
-        } else if (e.key === 'ArrowLeft') {
-          e.preventDefault();
-          activate((idx - 1 + buttons.length) % buttons.length, true);
-        } else if (e.key === 'Home') {
-          e.preventDefault();
-          activate(0, true);
-        } else if (e.key === 'End') {
-          e.preventDefault();
-          activate(buttons.length - 1, true);
-        }
-      });
-    });
-  });
-
-  // 3. Content width switcher
-  const widthControl = document.querySelector<HTMLElement>('[data-docs-width-control]');
-  const widthTrigger = widthControl?.querySelector<HTMLButtonElement>('[data-docs-width-trigger]');
-  const widthOptions = widthControl?.querySelectorAll<HTMLButtonElement>('[data-width-value]');
-  const WIDTH_KEY = 'ophel-docs-content-width';
-
-  const syncWidthUI = (val: string) => {
-    document.documentElement.setAttribute('data-docs-width', val);
-    widthOptions?.forEach((btn) => {
-      btn.setAttribute('aria-checked', btn.dataset.widthValue === val ? 'true' : 'false');
-    });
   };
-
-  const setWidthMenuOpen = (open: boolean) => {
-    if (!widthControl || !widthTrigger) return;
-    widthControl.setAttribute('data-open', open ? 'true' : 'false');
-    widthTrigger.setAttribute('aria-expanded', open ? 'true' : 'false');
-  };
-
-  if (widthControl && widthTrigger) {
-    const initial = document.documentElement.getAttribute('data-docs-width') || 'standard';
-    syncWidthUI(initial);
-
-    widthTrigger.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const isOpen = widthControl.getAttribute('data-open') === 'true';
-      setWidthMenuOpen(!isOpen);
-    });
-
-    widthOptions?.forEach((btn) => {
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const val = btn.dataset.widthValue || 'standard';
-        syncWidthUI(val);
-        try {
-          localStorage.setItem(WIDTH_KEY, val);
-        } catch {}
-        setWidthMenuOpen(false);
-      });
-    });
-
-    document.addEventListener('click', (e) => {
-      if (widthControl.getAttribute('data-open') !== 'true') return;
-      if (!widthControl.contains(e.target as Node)) setWidthMenuOpen(false);
-    });
-  }
-
-  // 4. Right TOC ScrollSpy + Back to top
-  const tocNav = document.querySelector<HTMLElement>('[data-docs-toc]');
-  if (tocNav) {
-    const tocLinks = Array.from(tocNav.querySelectorAll<HTMLAnchorElement>('[data-toc-slug]'));
-    const headings = tocLinks
-      .map((link) => {
-        const slug = link.dataset.tocSlug;
-        return slug ? document.getElementById(slug) : null;
-      })
-      .filter((el): el is HTMLElement => Boolean(el));
-
-    const setActiveSlug = (slug: string) => {
-      tocLinks.forEach((link) => {
-        const active = link.dataset.tocSlug === slug;
-        link.classList.toggle('docs-toc-link--active', active);
-        if (active) link.setAttribute('aria-current', 'location');
-        else link.removeAttribute('aria-current');
-      });
-    };
-
-    if (headings.length > 0) {
-      let ticking = false;
-      const updateActiveHeading = () => {
-        ticking = false;
-        const offset = 112;
-        let current = headings[0];
-        for (const h of headings) {
-          if (h.getBoundingClientRect().top - offset <= 0) {
-            current = h;
-          } else {
-            break;
-          }
-        }
-        if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24) {
-          current = headings[headings.length - 1];
-        }
-        if (current?.id) setActiveSlug(current.id);
-      };
-
-      const onScroll = () => {
-        if (!ticking) {
-          ticking = true;
-          requestAnimationFrame(updateActiveHeading);
-        }
-      };
-
-      updateActiveHeading();
-      window.addEventListener('scroll', onScroll, { passive: true });
-    }
-  }
-
-  document.querySelector('[data-docs-scroll-top]')?.addEventListener('click', () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  });
 
   const copyTextToClipboard = async (text: string): Promise<boolean> => {
     if (navigator.clipboard?.writeText) {
@@ -1289,226 +806,895 @@ const breadcrumbJsonLd: Record<string, unknown> = {
     }
   };
 
-  // Copy clean Markdown action (fetches static `.md` endpoint on demand & caches in memory)
-  const docsShell = document.querySelector<HTMLElement>('.docs-shell');
-  const markdownUrl = docsShell?.dataset.docsMarkdownUrl || '';
-  let cachedMarkdownSource: string | null = null;
-  const getPageMarkdown = async (): Promise<string> => {
-    if (cachedMarkdownSource !== null) return cachedMarkdownSource;
-    if (!markdownUrl) return '';
-    try {
-      const res = await fetch(markdownUrl);
-      if (!res.ok) return '';
-      cachedMarkdownSource = await res.text();
-      return cachedMarkdownSource;
-    } catch {
-      return '';
-    }
-  };
-
-  document.querySelectorAll<HTMLButtonElement>('[data-docs-copy-md]').forEach((btn) => {
-    let timer: number | undefined;
-    const defaultLabel = btn.dataset.label || 'Copy Markdown';
-    const copiedLabelText = btn.dataset.copiedLabel || 'Copied Markdown';
-    const labelEl = btn.querySelector<HTMLElement>('[data-docs-copy-md-label]');
-
-    btn.addEventListener('click', async () => {
-      const text = await getPageMarkdown();
-      if (!text) return;
-      const ok = await copyTextToClipboard(text);
-      if (!ok) return;
-      btn.setAttribute('data-copied', 'true');
-      btn.setAttribute('aria-label', copiedLabelText);
-      btn.title = copiedLabelText;
-      if (labelEl) labelEl.textContent = copiedLabelText;
-      if (timer) window.clearTimeout(timer);
-      timer = window.setTimeout(() => {
-        btn.removeAttribute('data-copied');
-        btn.setAttribute('aria-label', defaultLabel);
-        btn.title = defaultLabel;
-        if (labelEl) labelEl.textContent = defaultLabel;
-      }, 1800);
-    });
-  });
-
-  // 5. Enhance prose: heading anchor links, table scroll wrappers, code copy buttons, image lightbox
-  const prose = document.querySelector<HTMLElement>('.docs-prose');
-  if (prose) {
-    const copyLabel = prose.dataset.copyLabel || 'Copy code';
-    const copiedLabel = prose.dataset.copiedLabel || 'Copied';
-    const zoomLabel = prose.dataset.zoomLabel || 'Zoom image';
-    const anchorPrefix = prose.dataset.anchorPrefix || 'Link to';
-
-    // Heading anchors
-    prose.querySelectorAll<HTMLElement>('h2[id], h3[id]').forEach((heading) => {
-      if (heading.querySelector('.docs-heading-anchor')) return;
-      const headingLabel = heading.textContent?.trim() || 'section';
-      const anchor = document.createElement('a');
-      anchor.className = 'docs-heading-anchor';
-      anchor.href = `#${heading.id}`;
-      anchor.setAttribute('aria-label', `${anchorPrefix} ${headingLabel}`);
-      anchor.textContent = '#';
-      heading.appendChild(anchor);
-    });
-
-    // Responsive table wrapper
-    prose.querySelectorAll<HTMLTableElement>('table').forEach((table) => {
-      if (table.parentElement?.classList.contains('docs-table-wrap')) return;
-      const wrapper = document.createElement('div');
-      wrapper.className = 'docs-table-wrap';
-      table.parentNode?.insertBefore(wrapper, table);
-      wrapper.appendChild(table);
-    });
-
-    // Code block header bar (language label + copy button) so controls never overlap long lines
-    const COPY_ICON_SVG =
-      '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>';
-    const COPIED_ICON_SVG =
-      '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
-
-    prose.querySelectorAll<HTMLPreElement>('pre.astro-code').forEach((pre) => {
-      if (pre.parentElement?.classList.contains('docs-code-wrap')) return;
-      const wrapper = document.createElement('div');
-      wrapper.className = 'docs-code-wrap';
-      pre.parentNode?.insertBefore(wrapper, pre);
-
-      const header = document.createElement('div');
-      header.className = 'docs-code-header';
-
-      const lang = pre.getAttribute('data-language');
-      const badge = document.createElement('span');
-      badge.className = 'docs-code-lang';
-      if (lang && lang !== 'plaintext' && lang !== 'text') {
-        badge.textContent = lang;
-      }
-      header.appendChild(badge);
-
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'docs-code-copy';
-      btn.setAttribute('aria-label', copyLabel);
-      btn.title = copyLabel;
-      btn.innerHTML = COPY_ICON_SVG;
-
-      let timer: number | undefined;
-      btn.addEventListener('click', async () => {
-        const code = pre.querySelector('code')?.textContent ?? pre.textContent ?? '';
-        const copied = await copyTextToClipboard(code);
-        if (!copied) return;
-        btn.setAttribute('data-copied', 'true');
-        btn.setAttribute('aria-label', copiedLabel);
-        btn.title = copiedLabel;
-        btn.innerHTML = COPIED_ICON_SVG;
-        if (timer) window.clearTimeout(timer);
-        timer = window.setTimeout(() => {
-          btn.removeAttribute('data-copied');
-          btn.setAttribute('aria-label', copyLabel);
-          btn.title = copyLabel;
-          btn.innerHTML = COPY_ICON_SVG;
-        }, 1800);
-      });
-
-      header.appendChild(btn);
-      wrapper.appendChild(header);
-      wrapper.appendChild(pre);
-    });
-
-    // Click/keyboard-to-zoom lightbox on standalone content screenshots (skip small inline/UI/linked icons)
-    const parseExplicitPxWidth = (img: HTMLImageElement): number | null => {
-      const raw = img.getAttribute('width');
-      if (!raw) return null;
-      const match = /^\s*(\d+(?:\.\d+)?)\s*(?:px)?\s*$/i.exec(raw);
-      return match ? Number.parseFloat(match[1]) : null;
-    };
-
-    prose.querySelectorAll<HTMLImageElement>('img').forEach((img) => {
-      const explicitWidth = parseExplicitPxWidth(img);
-      if (explicitWidth !== null && explicitWidth <= 32) {
-        img.classList.add('docs-ui-icon');
-        return;
-      }
-      if (
-        img.classList.contains('docs-inline-icon') ||
-        img.classList.contains('docs-ui-icon') ||
-        img.closest('.docs-card-icon') ||
-        img.closest('a')
-      ) {
-        return;
-      }
-      img.classList.add('docs-zoomable-img');
-      img.setAttribute('tabindex', '0');
-      img.setAttribute('role', 'button');
-      img.setAttribute('aria-label', img.alt ? `${zoomLabel}: ${img.alt}` : zoomLabel);
-      const openImg = () => setLightboxOpen(true, img.currentSrc || img.src, img.alt, img);
-      img.addEventListener('click', openImg);
-      img.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          openImg();
-        }
-      });
-    });
-
-    lightbox?.addEventListener('click', (e) => {
-      if (
-        e.target === lightbox ||
-        (e.target as HTMLElement).closest('[data-docs-lightbox-close]')
-      ) {
-        setLightboxOpen(false);
-      }
-    });
-  }
-
-  // 6. Global keyboard shortcuts (Ctrl/⌘ + K, /, Esc, modal focus traps)
   const isEditableTarget = (el: EventTarget | null): boolean => {
     if (!(el instanceof HTMLElement)) return false;
     const tag = el.tagName;
     return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el.isContentEditable;
   };
 
-  document.addEventListener('keydown', (e) => {
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-      e.preventDefault();
-      if (isLightboxOpen()) setLightboxOpen(false);
-      setSearchOpen(!isSearchOpen());
-      return;
-    }
+  const parseExplicitPxWidth = (img: HTMLImageElement): number | null => {
+    const raw = img.getAttribute('width');
+    if (!raw) return null;
+    const match = /^\s*(\d+(?:\.\d+)?)\s*(?:px)?\s*$/i.exec(raw);
+    return match ? Number.parseFloat(match[1]) : null;
+  };
 
-    if (
-      e.key === '/' &&
-      !e.metaKey &&
-      !e.ctrlKey &&
-      !e.altKey &&
-      !isEditableTarget(e.target) &&
-      !isSearchOpen() &&
-      !isLightboxOpen()
-    ) {
-      e.preventDefault();
-      setSearchOpen(true);
-      return;
-    }
+  function cleanupDocsPage() {
+    docsCleanup?.();
+    docsCleanup = null;
+  }
 
-    if (e.key === 'Tab') {
-      if (isSearchOpen() && searchPanel) {
-        trapFocusInContainer(e, searchPanel);
-        return;
-      }
-      if (isDrawerOpen() && drawerPanel) {
-        trapFocusInContainer(e, drawerPanel);
-        return;
-      }
-      if (isLightboxOpen() && lightbox) {
-        trapFocusInContainer(e, lightbox);
-        return;
-      }
+  document.addEventListener('astro:before-swap', () => {
+    const shell = document.querySelector<HTMLElement>('.docs-shell');
+    const sidebar = document.querySelector<HTMLElement>('.docs-sidebar');
+    if (shell && sidebar) {
+      savedSidebarScroll = {
+        locale: shell.dataset.docsLocale || '',
+        top: sidebar.scrollTop,
+      };
+    } else {
+      savedSidebarScroll = null;
     }
-
-    if (e.key === 'Escape') {
-      if (isSearchOpen()) setSearchOpen(false);
-      if (isLightboxOpen()) setLightboxOpen(false);
-      if (isDrawerOpen()) setDrawerOpen(false);
-      if (widthControl?.getAttribute('data-open') === 'true') setWidthMenuOpen(false);
-      if (mobileToc?.open) mobileToc.open = false;
-    }
+    document.body.style.overflow = '';
+    cleanupDocsPage();
   });
+
+  function initDocsPage() {
+    cleanupDocsPage();
+
+    const docsShell = document.querySelector<HTMLElement>('.docs-shell');
+    if (!docsShell) return;
+
+    const ac = new AbortController();
+    const { signal } = ac;
+    const timers = new Set<number>();
+    let ro: ResizeObserver | null = null;
+
+    const scheduleTimeout = (fn: () => void, ms: number): number => {
+      const id = window.setTimeout(() => {
+        timers.delete(id);
+        fn();
+      }, ms);
+      timers.add(id);
+      return id;
+    };
+
+    docsCleanup = () => {
+      ac.abort();
+      ro?.disconnect();
+      ro = null;
+      timers.forEach((id) => window.clearTimeout(id));
+      timers.clear();
+      document.body.style.overflow = '';
+    };
+
+    // Restore sidebar scroll position cleanly across same-locale docs navigations
+    const sidebarEl = docsShell.querySelector<HTMLElement>('.docs-sidebar');
+    const currentLocale = docsShell.dataset.docsLocale || '';
+    if (sidebarEl) {
+      if (savedSidebarScroll && savedSidebarScroll.locale === currentLocale) {
+        sidebarEl.scrollTop = savedSidebarScroll.top;
+      }
+      const activeSidebarLink = sidebarEl.querySelector<HTMLElement>('a[aria-current="page"]');
+      if (activeSidebarLink) {
+        const sRect = sidebarEl.getBoundingClientRect();
+        const aRect = activeSidebarLink.getBoundingClientRect();
+        if (aRect.top < sRect.top + 56 || aRect.bottom > sRect.bottom - 24) {
+          activeSidebarLink.scrollIntoView({ block: 'nearest' });
+        }
+      }
+    }
+
+    // 0. Keep sticky offsets & scroll-margin synced with real header/sub-bar heights (font zoom / narrow screens)
+    const siteHeader = document.getElementById('site-header');
+    const mobileBar = document.querySelector<HTMLElement>('.docs-mobile-bar');
+    let lastHeaderH = -1;
+    let lastMobileBarH = -1;
+
+    const syncStickyMetrics = () => {
+      if (siteHeader) {
+        const h = Math.round(siteHeader.getBoundingClientRect().height * 100) / 100;
+        if (h > 0 && h !== lastHeaderH) {
+          lastHeaderH = h;
+          document.documentElement.style.setProperty('--docs-header-h', `${h}px`);
+        }
+      }
+      if (mobileBar) {
+        const bh = Math.round(mobileBar.getBoundingClientRect().height * 100) / 100;
+        if (bh !== lastMobileBarH) {
+          lastMobileBarH = bh;
+          document.documentElement.style.setProperty('--docs-mobile-bar-h', `${bh}px`);
+        }
+      }
+    };
+
+    syncStickyMetrics();
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(syncStickyMetrics);
+      if (siteHeader) ro.observe(siteHeader);
+      if (mobileBar) ro.observe(mobileBar);
+    }
+    window.addEventListener('resize', syncStickyMetrics, { passive: true, signal });
+
+    // Adapt search shortcut badge for macOS vs Windows/Linux
+    if (/Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent)) {
+      document.querySelectorAll<HTMLElement>('[data-docs-search-kbd]').forEach((el) => {
+        el.textContent = '⌘K';
+      });
+    }
+
+    // 1. Mobile drawer, lightbox & search modal state coordination
+    const drawer = document.getElementById('docs-mobile-drawer');
+    const drawerPanel = drawer?.querySelector<HTMLElement>('.docs-drawer-panel');
+    const drawerCloseBtn = drawer?.querySelector<HTMLButtonElement>('.docs-drawer-close');
+    const openBtn = document.querySelector<HTMLButtonElement>('[data-docs-drawer-open]');
+    const closeEls = document.querySelectorAll('[data-docs-drawer-close]');
+    const mobileToc = document.querySelector<HTMLDetailsElement>('.docs-mobile-toc');
+
+    const lightbox = document.getElementById('docs-lightbox');
+    const lightboxImg = document.getElementById('docs-lightbox-img') as HTMLImageElement | null;
+    const lightboxClose = lightbox?.querySelector<HTMLButtonElement>('[data-docs-lightbox-close]');
+    let lastDrawerTrigger: HTMLElement | null = null;
+    let lastLightboxTrigger: HTMLElement | null = null;
+
+    const searchModal = document.getElementById('docs-search-modal');
+    const searchPanel = searchModal?.querySelector<HTMLElement>('.docs-search-panel');
+    const searchOpenBtns = document.querySelectorAll<HTMLButtonElement>('[data-docs-search-open]');
+
+    const isDrawerOpen = () => drawer?.getAttribute('data-open') === 'true';
+    const isLightboxOpen = () => lightbox?.getAttribute('data-open') === 'true';
+    const isSearchOpen = () => searchModal?.getAttribute('data-open') === 'true';
+
+    const syncBodyScrollLock = () => {
+      document.body.style.overflow =
+        isDrawerOpen() || isLightboxOpen() || isSearchOpen() ? 'hidden' : '';
+    };
+
+    const setDrawerOpen = (open: boolean, trigger: HTMLElement | null = null) => {
+      if (!drawer) return;
+      if (open) {
+        if (mobileToc) mobileToc.open = false;
+        lastDrawerTrigger = trigger ?? (document.activeElement as HTMLElement | null);
+        drawer.setAttribute('data-open', 'true');
+        drawer.setAttribute('aria-hidden', 'false');
+        openBtn?.setAttribute('aria-expanded', 'true');
+        syncBodyScrollLock();
+        drawerCloseBtn?.focus();
+      } else {
+        if (!isDrawerOpen()) return;
+        drawer.setAttribute('data-open', 'false');
+        drawer.setAttribute('aria-hidden', 'true');
+        openBtn?.setAttribute('aria-expanded', 'false');
+        syncBodyScrollLock();
+        if (lastDrawerTrigger && document.contains(lastDrawerTrigger)) {
+          lastDrawerTrigger.focus();
+        }
+        lastDrawerTrigger = null;
+      }
+    };
+
+    const setLightboxOpen = (
+      open: boolean,
+      src = '',
+      alt = '',
+      trigger: HTMLElement | null = null,
+    ) => {
+      if (!lightbox || !lightboxImg) return;
+      if (open) {
+        lastLightboxTrigger = trigger;
+        lightboxImg.src = src;
+        lightboxImg.alt = alt;
+        lightbox.setAttribute('data-open', 'true');
+        lightbox.setAttribute('aria-hidden', 'false');
+        syncBodyScrollLock();
+        lightboxClose?.focus();
+      } else {
+        if (!isLightboxOpen()) return;
+        lightbox.setAttribute('data-open', 'false');
+        lightbox.setAttribute('aria-hidden', 'true');
+        syncBodyScrollLock();
+        if (lastLightboxTrigger && document.contains(lastLightboxTrigger)) {
+          lastLightboxTrigger.focus();
+        }
+        lastLightboxTrigger = null;
+      }
+    };
+
+    openBtn?.addEventListener('click', () => setDrawerOpen(true, openBtn), { signal });
+    closeEls.forEach((el) => el.addEventListener('click', () => setDrawerOpen(false), { signal }));
+
+    // Close mobile TOC dropdown after choosing an item or clicking outside
+    document.querySelectorAll('.docs-mobile-toc-link').forEach((link) => {
+      link.addEventListener(
+        'click',
+        () => {
+          const details = link.closest('details');
+          if (details) details.open = false;
+        },
+        { signal },
+      );
+    });
+
+    if (mobileToc) {
+      document.addEventListener(
+        'click',
+        (e) => {
+          if (!mobileToc.open) return;
+          if (!mobileToc.contains(e.target as Node)) mobileToc.open = false;
+        },
+        { signal },
+      );
+    }
+
+    // 1b. Collapsible sidebar groups with separate clickable root links
+    document.querySelectorAll<HTMLButtonElement>('[data-docs-nav-toggle]').forEach((btn) => {
+      btn.addEventListener(
+        'click',
+        () => {
+          const nextOpen = btn.getAttribute('aria-expanded') !== 'true';
+          btn.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+          const group = btn.closest<HTMLElement>('[data-docs-nav-group]');
+          group?.setAttribute('data-open', nextOpen ? 'true' : 'false');
+          const controlsId = btn.getAttribute('aria-controls');
+          const panel = controlsId ? document.getElementById(controlsId) : null;
+          if (panel) {
+            if (nextOpen) panel.removeAttribute('hidden');
+            else panel.setAttribute('hidden', '');
+          }
+        },
+        { signal },
+      );
+    });
+
+    // 1c. Bilingual full-text docs search modal (Ctrl/⌘ + K or /)
+    const searchInput = document.getElementById('docs-search-input') as HTMLInputElement | null;
+    const searchClearBtn = searchModal?.querySelector<HTMLButtonElement>(
+      '[data-docs-search-clear]',
+    );
+    const searchQuickEl = searchModal?.querySelector<HTMLElement>('[data-docs-search-quick]');
+    const searchResultsWrap = searchModal?.querySelector<HTMLElement>(
+      '[data-docs-search-results-wrap]',
+    );
+    const searchStatusEl = searchModal?.querySelector<HTMLElement>('[data-docs-search-status]');
+    const searchResultsList = searchModal?.querySelector<HTMLElement>('[data-docs-search-results]');
+    const searchEmptyEl = searchModal?.querySelector<HTMLElement>('[data-docs-search-empty]');
+    const searchEmptyText = searchModal?.querySelector<HTMLElement>(
+      '[data-docs-search-empty-text]',
+    );
+
+    const searchIndexUrl = searchModal?.dataset.indexUrl || '';
+    let lastSearchTrigger: HTMLElement | null = null;
+    let activeOptionIdx = 0;
+
+    const getVisibleSearchOptions = (): HTMLAnchorElement[] => {
+      if (!searchModal) return [];
+      const activeContainer =
+        searchResultsWrap && !searchResultsWrap.hidden ? searchResultsList : searchQuickEl;
+      if (!activeContainer) return [];
+      return Array.from(
+        activeContainer.querySelectorAll<HTMLAnchorElement>('[data-search-option]'),
+      );
+    };
+
+    const setActiveSearchOption = (index: number) => {
+      const options = getVisibleSearchOptions();
+      if (options.length === 0) {
+        activeOptionIdx = 0;
+        searchInput?.removeAttribute('aria-activedescendant');
+        return;
+      }
+      activeOptionIdx = ((index % options.length) + options.length) % options.length;
+      options.forEach((opt, i) => {
+        const selected = i === activeOptionIdx;
+        opt.setAttribute('aria-selected', selected ? 'true' : 'false');
+        if (selected) {
+          if (opt.id) searchInput?.setAttribute('aria-activedescendant', opt.id);
+          opt.scrollIntoView({ block: 'nearest' });
+        }
+      });
+    };
+
+    const setSearchOpen = (open: boolean, trigger: HTMLElement | null = null) => {
+      if (!searchModal) return;
+      if (open) {
+        if (isDrawerOpen()) setDrawerOpen(false);
+        if (mobileToc) mobileToc.open = false;
+        lastSearchTrigger = trigger ?? (document.activeElement as HTMLElement | null);
+        searchModal.setAttribute('data-open', 'true');
+        searchModal.setAttribute('aria-hidden', 'false');
+        searchOpenBtns.forEach((btn) => btn.setAttribute('aria-expanded', 'true'));
+        syncBodyScrollLock();
+        void loadSearchIndexForUrl(searchIndexUrl);
+        searchInput?.focus();
+        searchInput?.select();
+        setActiveSearchOption(0);
+      } else {
+        if (!isSearchOpen()) return;
+        searchModal.setAttribute('data-open', 'false');
+        searchModal.setAttribute('aria-hidden', 'true');
+        searchOpenBtns.forEach((btn) => btn.setAttribute('aria-expanded', 'false'));
+        syncBodyScrollLock();
+        if (lastSearchTrigger && document.contains(lastSearchTrigger)) {
+          lastSearchTrigger.focus();
+        }
+        lastSearchTrigger = null;
+      }
+    };
+
+    const renderSearchQuery = async (rawQuery: string) => {
+      if (
+        !searchModal ||
+        !searchQuickEl ||
+        !searchResultsWrap ||
+        !searchStatusEl ||
+        !searchResultsList ||
+        !searchEmptyEl ||
+        !searchEmptyText
+      ) {
+        return;
+      }
+
+      const trimmed = rawQuery.trim();
+      if (searchClearBtn) searchClearBtn.hidden = trimmed.length === 0;
+
+      if (!trimmed) {
+        searchQuickEl.hidden = false;
+        searchResultsWrap.hidden = true;
+        searchResultsList.innerHTML = '';
+        searchEmptyEl.hidden = true;
+        setActiveSearchOption(0);
+        return;
+      }
+
+      searchQuickEl.hidden = true;
+      searchResultsWrap.hidden = false;
+
+      let docs = searchIndexCache.get(searchIndexUrl) ?? null;
+      if (!docs) {
+        searchStatusEl.textContent = searchModal.dataset.loadingLabel || 'Loading…';
+        searchResultsList.innerHTML = '';
+        searchEmptyEl.hidden = true;
+        docs = await loadSearchIndexForUrl(searchIndexUrl);
+        if (signal.aborted) return;
+        if (!docs) {
+          searchStatusEl.textContent =
+            searchModal.dataset.errorLabel || 'Failed to load search index.';
+          return;
+        }
+        // Guard against stale async completion if input changed while loading
+        if ((searchInput?.value || '').trim() !== trimmed) return;
+      }
+
+      const tokens = trimmed.toLowerCase().split(/\s+/).filter(Boolean);
+      const hits = querySearchIndex(docs, trimmed);
+
+      if (hits.length === 0) {
+        searchStatusEl.textContent = '';
+        searchResultsList.innerHTML = '';
+        const prefix = searchModal.dataset.emptyPrefix || 'No matching docs for';
+        const suffix = searchModal.dataset.emptySuffix || '';
+        searchEmptyText.textContent = suffix
+          ? `${prefix}「${trimmed}」${suffix}`
+          : `${prefix} "${trimmed}"`;
+        searchEmptyEl.hidden = false;
+        searchInput?.removeAttribute('aria-activedescendant');
+        return;
+      }
+
+      searchEmptyEl.hidden = true;
+      const countLabel =
+        hits.length === 1
+          ? searchModal.dataset.resultSingular || 'result'
+          : searchModal.dataset.resultsSuffix || 'results';
+      searchStatusEl.textContent = `${hits.length} ${countLabel}`;
+
+      searchResultsList.innerHTML = hits
+        .map((hit, idx) => {
+          const titleHtml = highlightText(hit.title, tokens);
+          const headingHtml = hit.heading ? highlightText(hit.heading, tokens) : '';
+          const snippetHtml = hit.snippet ? highlightText(hit.snippet, tokens) : '';
+          return `<li role="presentation"><a href="${escapeHtml(hit.href)}" class="docs-search-item" role="option" id="docs-search-opt-${idx}" aria-selected="${idx === 0 ? 'true' : 'false'}" data-search-option><span class="docs-search-item-head"><span class="docs-search-item-title">${titleHtml}</span>${hit.group ? `<span class="docs-search-item-group">${escapeHtml(hit.group)}</span>` : ''}</span>${headingHtml ? `<span class="docs-search-item-section"># ${headingHtml}</span>` : ''}${snippetHtml ? `<span class="docs-search-item-snippet">${snippetHtml}</span>` : ''}</a></li>`;
+        })
+        .join('');
+
+      setActiveSearchOption(0);
+    };
+
+    searchOpenBtns.forEach((btn) => {
+      btn.addEventListener('click', () => setSearchOpen(true, btn), { signal });
+      btn.addEventListener('mouseenter', () => void loadSearchIndexForUrl(searchIndexUrl), {
+        once: true,
+        signal,
+      });
+      btn.addEventListener('focus', () => void loadSearchIndexForUrl(searchIndexUrl), {
+        once: true,
+        signal,
+      });
+    });
+
+    searchModal?.querySelectorAll('[data-docs-search-close]').forEach((el) => {
+      el.addEventListener('click', () => setSearchOpen(false), { signal });
+    });
+
+    searchClearBtn?.addEventListener(
+      'click',
+      () => {
+        if (!searchInput) return;
+        searchInput.value = '';
+        void renderSearchQuery('');
+        searchInput.focus();
+      },
+      { signal },
+    );
+
+    searchInput?.addEventListener(
+      'input',
+      () => {
+        void renderSearchQuery(searchInput.value);
+      },
+      { signal },
+    );
+
+    searchInput?.addEventListener(
+      'keydown',
+      (e) => {
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          setActiveSearchOption(activeOptionIdx + 1);
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          setActiveSearchOption(activeOptionIdx - 1);
+        } else if (e.key === 'Enter') {
+          const options = getVisibleSearchOptions();
+          const target = options[activeOptionIdx];
+          if (target) {
+            e.preventDefault();
+            target.click();
+          }
+        }
+      },
+      { signal },
+    );
+
+    searchModal?.addEventListener(
+      'click',
+      (e) => {
+        const target = e.target as HTMLElement | null;
+        const suggestBtn = target?.closest<HTMLButtonElement>('[data-docs-search-suggest]');
+        if (suggestBtn && searchInput) {
+          const term = suggestBtn.dataset.docsSearchSuggest || '';
+          searchInput.value = term;
+          void renderSearchQuery(term);
+          searchInput.focus();
+          return;
+        }
+        const optionLink = target?.closest<HTMLAnchorElement>('[data-search-option]');
+        if (optionLink) {
+          setSearchOpen(false);
+        }
+      },
+      { signal },
+    );
+
+    searchModal?.addEventListener(
+      'mousemove',
+      (e) => {
+        const optionLink = (e.target as HTMLElement | null)?.closest<HTMLAnchorElement>(
+          '[data-search-option]',
+        );
+        if (!optionLink) return;
+        const options = getVisibleSearchOptions();
+        const idx = options.indexOf(optionLink);
+        if (idx >= 0 && idx !== activeOptionIdx) {
+          activeOptionIdx = idx;
+          options.forEach((opt, i) => {
+            opt.setAttribute('aria-selected', i === idx ? 'true' : 'false');
+          });
+          if (optionLink.id) searchInput?.setAttribute('aria-activedescendant', optionLink.id);
+        }
+      },
+      { signal },
+    );
+
+    // 2. Tabs switching (click + keyboard ArrowLeft/ArrowRight/Home/End)
+    document.querySelectorAll<HTMLElement>('[data-docs-tabs]').forEach((container) => {
+      const buttons = Array.from(
+        container.querySelectorAll<HTMLButtonElement>(':scope > .docs-tabs-bar > [role="tab"]'),
+      );
+      const panels = Array.from(
+        container.querySelectorAll<HTMLElement>(':scope > .docs-tabs-panels > [role="tabpanel"]'),
+      );
+
+      const activate = (index: number, moveFocus = false) => {
+        if (index < 0 || index >= buttons.length) return;
+        buttons.forEach((btn, i) => {
+          const active = i === index;
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+          btn.setAttribute('tabindex', active ? '0' : '-1');
+        });
+        panels.forEach((panel, i) => {
+          if (i === index) panel.removeAttribute('hidden');
+          else panel.setAttribute('hidden', '');
+        });
+        if (moveFocus) buttons[index]?.focus();
+      };
+
+      buttons.forEach((btn, idx) => {
+        btn.addEventListener('click', () => activate(idx), { signal });
+        btn.addEventListener(
+          'keydown',
+          (e) => {
+            if (e.key === 'ArrowRight') {
+              e.preventDefault();
+              activate((idx + 1) % buttons.length, true);
+            } else if (e.key === 'ArrowLeft') {
+              e.preventDefault();
+              activate((idx - 1 + buttons.length) % buttons.length, true);
+            } else if (e.key === 'Home') {
+              e.preventDefault();
+              activate(0, true);
+            } else if (e.key === 'End') {
+              e.preventDefault();
+              activate(buttons.length - 1, true);
+            }
+          },
+          { signal },
+        );
+      });
+    });
+
+    // 3. Content width switcher
+    const widthControl = document.querySelector<HTMLElement>('[data-docs-width-control]');
+    const widthTrigger = widthControl?.querySelector<HTMLButtonElement>(
+      '[data-docs-width-trigger]',
+    );
+    const widthOptions = widthControl?.querySelectorAll<HTMLButtonElement>('[data-width-value]');
+    const WIDTH_KEY = 'ophel-docs-content-width';
+
+    const syncWidthUI = (val: string) => {
+      document.documentElement.setAttribute('data-docs-width', val);
+      widthOptions?.forEach((btn) => {
+        btn.setAttribute('aria-checked', btn.dataset.widthValue === val ? 'true' : 'false');
+      });
+    };
+
+    const setWidthMenuOpen = (open: boolean) => {
+      if (!widthControl || !widthTrigger) return;
+      widthControl.setAttribute('data-open', open ? 'true' : 'false');
+      widthTrigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    };
+
+    if (widthControl && widthTrigger) {
+      const initial = document.documentElement.getAttribute('data-docs-width') || 'standard';
+      syncWidthUI(initial);
+
+      widthTrigger.addEventListener(
+        'click',
+        (e) => {
+          e.stopPropagation();
+          const isOpen = widthControl.getAttribute('data-open') === 'true';
+          setWidthMenuOpen(!isOpen);
+        },
+        { signal },
+      );
+
+      widthOptions?.forEach((btn) => {
+        btn.addEventListener(
+          'click',
+          (e) => {
+            e.stopPropagation();
+            const val = btn.dataset.widthValue || 'standard';
+            syncWidthUI(val);
+            try {
+              localStorage.setItem(WIDTH_KEY, val);
+            } catch {}
+            setWidthMenuOpen(false);
+          },
+          { signal },
+        );
+      });
+
+      document.addEventListener(
+        'click',
+        (e) => {
+          if (widthControl.getAttribute('data-open') !== 'true') return;
+          if (!widthControl.contains(e.target as Node)) setWidthMenuOpen(false);
+        },
+        { signal },
+      );
+    }
+
+    // 4. Right TOC ScrollSpy + Back to top
+    const tocNav = document.querySelector<HTMLElement>('[data-docs-toc]');
+    if (tocNav) {
+      const tocLinks = Array.from(tocNav.querySelectorAll<HTMLAnchorElement>('[data-toc-slug]'));
+      const headings = tocLinks
+        .map((link) => {
+          const slug = link.dataset.tocSlug;
+          return slug ? document.getElementById(slug) : null;
+        })
+        .filter((el): el is HTMLElement => Boolean(el));
+
+      const setActiveSlug = (slug: string) => {
+        tocLinks.forEach((link) => {
+          const active = link.dataset.tocSlug === slug;
+          link.classList.toggle('docs-toc-link--active', active);
+          if (active) link.setAttribute('aria-current', 'location');
+          else link.removeAttribute('aria-current');
+        });
+      };
+
+      if (headings.length > 0) {
+        let ticking = false;
+        const updateActiveHeading = () => {
+          ticking = false;
+          if (signal.aborted) return;
+          const offset = 112;
+          let current = headings[0];
+          for (const h of headings) {
+            if (h.getBoundingClientRect().top - offset <= 0) {
+              current = h;
+            } else {
+              break;
+            }
+          }
+          if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24) {
+            current = headings[headings.length - 1];
+          }
+          if (current?.id) setActiveSlug(current.id);
+        };
+
+        const onScroll = () => {
+          if (!ticking) {
+            ticking = true;
+            requestAnimationFrame(updateActiveHeading);
+          }
+        };
+
+        updateActiveHeading();
+        window.addEventListener('scroll', onScroll, { passive: true, signal });
+      }
+    }
+
+    document.querySelector('[data-docs-scroll-top]')?.addEventListener(
+      'click',
+      () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      },
+      { signal },
+    );
+
+    // Copy clean Markdown action (fetches static `.md` endpoint on demand & caches in memory)
+    const markdownUrl = docsShell.dataset.docsMarkdownUrl || '';
+    const getPageMarkdown = async (): Promise<string> => {
+      if (!markdownUrl) return '';
+      const cached = markdownCache.get(markdownUrl);
+      if (cached !== undefined) return cached;
+      try {
+        const res = await fetch(markdownUrl);
+        if (!res.ok) return '';
+        const text = await res.text();
+        markdownCache.set(markdownUrl, text);
+        return text;
+      } catch {
+        return '';
+      }
+    };
+
+    document.querySelectorAll<HTMLButtonElement>('[data-docs-copy-md]').forEach((btn) => {
+      let timer: number | undefined;
+      const defaultLabel = btn.dataset.label || 'Copy Markdown';
+      const copiedLabelText = btn.dataset.copiedLabel || 'Copied Markdown';
+      const labelEl = btn.querySelector<HTMLElement>('[data-docs-copy-md-label]');
+
+      btn.addEventListener(
+        'click',
+        async () => {
+          const text = await getPageMarkdown();
+          if (!text || signal.aborted) return;
+          const ok = await copyTextToClipboard(text);
+          if (!ok || signal.aborted) return;
+          btn.setAttribute('data-copied', 'true');
+          btn.setAttribute('aria-label', copiedLabelText);
+          btn.title = copiedLabelText;
+          if (labelEl) labelEl.textContent = copiedLabelText;
+          if (timer) {
+            window.clearTimeout(timer);
+            timers.delete(timer);
+          }
+          timer = scheduleTimeout(() => {
+            btn.removeAttribute('data-copied');
+            btn.setAttribute('aria-label', defaultLabel);
+            btn.title = defaultLabel;
+            if (labelEl) labelEl.textContent = defaultLabel;
+          }, 1800);
+        },
+        { signal },
+      );
+    });
+
+    // 5. Enhance prose: heading anchor links, table scroll wrappers, code copy buttons, image lightbox
+    const prose = document.querySelector<HTMLElement>('.docs-prose');
+    if (prose) {
+      const copyLabel = prose.dataset.copyLabel || 'Copy code';
+      const copiedLabel = prose.dataset.copiedLabel || 'Copied';
+      const zoomLabel = prose.dataset.zoomLabel || 'Zoom image';
+      const anchorPrefix = prose.dataset.anchorPrefix || 'Link to';
+
+      // Heading anchors
+      prose.querySelectorAll<HTMLElement>('h2[id], h3[id]').forEach((heading) => {
+        if (heading.querySelector('.docs-heading-anchor')) return;
+        const headingLabel = heading.textContent?.trim() || 'section';
+        const anchor = document.createElement('a');
+        anchor.className = 'docs-heading-anchor';
+        anchor.href = `#${heading.id}`;
+        anchor.setAttribute('aria-label', `${anchorPrefix} ${headingLabel}`);
+        anchor.textContent = '#';
+        heading.appendChild(anchor);
+      });
+
+      // Responsive table wrapper
+      prose.querySelectorAll<HTMLTableElement>('table').forEach((table) => {
+        if (table.parentElement?.classList.contains('docs-table-wrap')) return;
+        const wrapper = document.createElement('div');
+        wrapper.className = 'docs-table-wrap';
+        table.parentNode?.insertBefore(wrapper, table);
+        wrapper.appendChild(table);
+      });
+
+      // Code block header bar (language label + copy button) so controls never overlap long lines
+      prose.querySelectorAll<HTMLPreElement>('pre.astro-code').forEach((pre) => {
+        if (pre.parentElement?.classList.contains('docs-code-wrap')) return;
+        const wrapper = document.createElement('div');
+        wrapper.className = 'docs-code-wrap';
+        pre.parentNode?.insertBefore(wrapper, pre);
+
+        const header = document.createElement('div');
+        header.className = 'docs-code-header';
+
+        const lang = pre.getAttribute('data-language');
+        const badge = document.createElement('span');
+        badge.className = 'docs-code-lang';
+        if (lang && lang !== 'plaintext' && lang !== 'text') {
+          badge.textContent = lang;
+        }
+        header.appendChild(badge);
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'docs-code-copy';
+        btn.setAttribute('aria-label', copyLabel);
+        btn.title = copyLabel;
+        btn.innerHTML = COPY_ICON_SVG;
+
+        let timer: number | undefined;
+        btn.addEventListener(
+          'click',
+          async () => {
+            const code = pre.querySelector('code')?.textContent ?? pre.textContent ?? '';
+            const copied = await copyTextToClipboard(code);
+            if (!copied || signal.aborted) return;
+            btn.setAttribute('data-copied', 'true');
+            btn.setAttribute('aria-label', copiedLabel);
+            btn.title = copiedLabel;
+            btn.innerHTML = COPIED_ICON_SVG;
+            if (timer) {
+              window.clearTimeout(timer);
+              timers.delete(timer);
+            }
+            timer = scheduleTimeout(() => {
+              btn.removeAttribute('data-copied');
+              btn.setAttribute('aria-label', copyLabel);
+              btn.title = copyLabel;
+              btn.innerHTML = COPY_ICON_SVG;
+            }, 1800);
+          },
+          { signal },
+        );
+
+        header.appendChild(btn);
+        wrapper.appendChild(header);
+        wrapper.appendChild(pre);
+      });
+
+      // Click/keyboard-to-zoom lightbox on standalone content screenshots (skip small inline/UI/linked icons)
+      prose.querySelectorAll<HTMLImageElement>('img').forEach((img) => {
+        const explicitWidth = parseExplicitPxWidth(img);
+        if (explicitWidth !== null && explicitWidth <= 32) {
+          img.classList.add('docs-ui-icon');
+          return;
+        }
+        if (
+          img.classList.contains('docs-inline-icon') ||
+          img.classList.contains('docs-ui-icon') ||
+          img.closest('.docs-card-icon') ||
+          img.closest('a')
+        ) {
+          return;
+        }
+        img.classList.add('docs-zoomable-img');
+        img.setAttribute('tabindex', '0');
+        img.setAttribute('role', 'button');
+        img.setAttribute('aria-label', img.alt ? `${zoomLabel}: ${img.alt}` : zoomLabel);
+        const openImg = () => setLightboxOpen(true, img.currentSrc || img.src, img.alt, img);
+        img.addEventListener('click', openImg, { signal });
+        img.addEventListener(
+          'keydown',
+          (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              openImg();
+            }
+          },
+          { signal },
+        );
+      });
+
+      lightbox?.addEventListener(
+        'click',
+        (e) => {
+          if (
+            e.target === lightbox ||
+            (e.target as HTMLElement).closest('[data-docs-lightbox-close]')
+          ) {
+            setLightboxOpen(false);
+          }
+        },
+        { signal },
+      );
+    }
+
+    // 6. Global keyboard shortcuts (Ctrl/⌘ + K, /, Esc, modal focus traps)
+    document.addEventListener(
+      'keydown',
+      (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          if (isLightboxOpen()) setLightboxOpen(false);
+          setSearchOpen(!isSearchOpen());
+          return;
+        }
+
+        if (
+          e.key === '/' &&
+          !e.metaKey &&
+          !e.ctrlKey &&
+          !e.altKey &&
+          !isEditableTarget(e.target) &&
+          !isSearchOpen() &&
+          !isLightboxOpen()
+        ) {
+          e.preventDefault();
+          setSearchOpen(true);
+          return;
+        }
+
+        if (e.key === 'Tab') {
+          if (isSearchOpen() && searchPanel) {
+            trapFocusInContainer(e, searchPanel);
+            return;
+          }
+          if (isDrawerOpen() && drawerPanel) {
+            trapFocusInContainer(e, drawerPanel);
+            return;
+          }
+          if (isLightboxOpen() && lightbox) {
+            trapFocusInContainer(e, lightbox);
+            return;
+          }
+        }
+
+        if (e.key === 'Escape') {
+          if (isSearchOpen()) setSearchOpen(false);
+          if (isLightboxOpen()) setLightboxOpen(false);
+          if (isDrawerOpen()) setDrawerOpen(false);
+          if (widthControl?.getAttribute('data-open') === 'true') setWidthMenuOpen(false);
+          if (mobileToc?.open) mobileToc.open = false;
+        }
+      },
+      { signal },
+    );
+  }
+
+  document.addEventListener('astro:page-load', initDocsPage);
 </script>

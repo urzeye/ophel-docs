@@ -5,7 +5,9 @@ import DocsMdxContent from '../../../components/docs/DocsMdxContent.astro';
 import { docIdToHref, docIdToSlug } from '../../../lib/docs-links';
 import {
   docIdToMarkdownHref,
+  extractDocFaqItems,
   getDocLastUpdatedIso,
+  getDocPublishedIso,
   resolveDocFilePath,
 } from '../../../lib/docs-meta';
 import {
@@ -47,7 +49,10 @@ const sourceRelPath = entry.filePath
   ? entry.filePath.replace(/^.*src\/content\/docs\//, '')
   : `${entry.id}.mdx`;
 const absFilePath = resolveDocFilePath(entry.filePath, entry.id);
+const publishedIso = getDocPublishedIso(absFilePath);
 const lastUpdatedIso = getDocLastUpdatedIso(absFilePath);
+const isFaqPage = slug === 'faq' || Boolean(slug?.endsWith('/faq'));
+const faqItems = isFaqPage ? extractDocFaqItems(absFilePath) : undefined;
 const markdownHref = docIdToMarkdownHref(entry.id);
 ---
 
@@ -60,7 +65,9 @@ const markdownHref = docIdToMarkdownHref(entry.id);
   enHref={enHref}
   zhHref={zhHref}
   sourceRelPath={sourceRelPath}
+  publishedIso={publishedIso}
   lastUpdatedIso={lastUpdatedIso}
+  faqItems={faqItems}
   markdownHref={markdownHref}
   navGroups={navGroups}
   breadcrumbs={breadcrumbs}

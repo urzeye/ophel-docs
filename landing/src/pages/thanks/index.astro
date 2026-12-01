@@ -4,10 +4,12 @@ import Navbar from '../../components/Navbar.astro';
 import Footer from '../../components/Footer.astro';
 import { ThanksOrbitView } from '../../components/ThanksOrbitView';
 import { getThanksOrbitData } from '../../lib/thanks-orbit';
+import { buildBreadcrumbJsonLd } from '../../lib/seo';
 import { translations } from '../../i18n';
 
 const t = translations.en;
 const orbitData = getThanksOrbitData('en');
+const breadcrumbJsonLd = buildBreadcrumbJsonLd('en', [{ name: 'Credits', path: '/thanks/' }]);
 ---
 
 <BaseLayout
@@ -15,6 +17,7 @@ const orbitData = getThanksOrbitData('en');
   description="Credits celebrating the contributors and sponsors who have shaped Ophel Atlas from v1.0.0 to the latest release."
   lang="en"
   zhPath="/zh/thanks/"
+  extraJsonLd={breadcrumbJsonLd}
 >
   <Navbar t={t.nav} langSwitchHref="/zh/thanks/" />
   <main id="main-content" class="bg-[color:var(--bg)]">
