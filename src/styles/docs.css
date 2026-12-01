@@ -1238,7 +1238,8 @@ html[data-docs-width='full'] {
 }
 
 .docs-prose pre.astro-code code {
-  display: inline-block;
+  display: block;
+  width: max-content;
   min-width: 100%;
   font-family: inherit;
   font-size: inherit;
@@ -1317,7 +1318,7 @@ html[data-docs-width='full'] {
   scrollbar-width: thin;
 }
 
-.docs-table-wrap:focus-visible {
+.docs-table-frame > .docs-table-wrap:focus-visible {
   outline: none;
 }
 
