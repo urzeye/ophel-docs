@@ -287,6 +287,22 @@ html[data-astro-transition] {
   animation-play-state: paused !important;
 }
 
+/* Scoped transition suppression for sandboxed Hero & ThemeShowcase radial theme switches */
+[data-theme-switching='true'],
+[data-theme-switching='true'] *,
+[data-theme-switching='true'] *::before,
+[data-theme-switching='true'] *::after {
+  transition: none !important;
+}
+
+[data-theme-snapshot='true'],
+[data-theme-snapshot='true'] *,
+[data-theme-snapshot='true'] *::before,
+[data-theme-snapshot='true'] *::after {
+  transition: none !important;
+  animation-play-state: paused !important;
+}
+
 :root[data-theme-transition]::view-transition-old(root),
 :root[data-theme-transition]::view-transition-new(root) {
   animation: none;
@@ -586,6 +602,7 @@ section[id] {
 }
 
 .k-stage-frame {
+  isolation: isolate;
   border-radius: 16px;
   background: var(--card);
   box-shadow:

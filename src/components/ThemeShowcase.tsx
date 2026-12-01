@@ -1,7 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Moon, Sun } from 'lucide-react';
+import {
+  createRadialStageTransition,
+  type RadialStageTransitionController,
+} from '../lib/radial-stage-transition';
 import type { SiteTheme } from '../lib/theme';
-import { WorkspaceWindow, type WorkspaceTab } from './WorkspaceWindow';
+import { WorkspaceWindow } from './WorkspaceWindow';
 
 export interface OphelThemeShowcasePreset {
   id: string;
@@ -326,47 +330,35 @@ const SHOWCASE_PRESETS: OphelThemeShowcasePreset[] = [
   },
 ];
 
-interface RadialTransition {
-  id: number;
-  basePreset: OphelThemeShowcasePreset;
-  overlayPreset: OphelThemeShowcasePreset;
-  direction: 'expand' | 'shrink';
-  x: number;
-  y: number;
-  maxRadius: number;
-}
-
 export function ThemeShowcase({ locale = 'en' }: { locale?: 'en' | 'zh' }) {
   const isZh = locale === 'zh';
   const stageRef = useRef<HTMLDivElement | null>(null);
   const baseRef = useRef<HTMLDivElement | null>(null);
-  const overlayRef = useRef<HTMLDivElement | null>(null);
-  const animRef = useRef<Animation | null>(null);
-  const seqRef = useRef(0);
+  const snapshotRef = useRef<HTMLDivElement | null>(null);
+  const transitionCtrlRef = useRef<RadialStageTransitionController | null>(null);
   const lastLightIdRef = useRef<string>('google-gradient');
   const lastDarkIdRef = useRef<string>('classic-dark');
 
+  if (!transitionCtrlRef.current) {
+    transitionCtrlRef.current = createRadialStageTransition();
+  }
+
   const [activeId, setActiveId] = useState<string>('google-gradient');
-  const [activeTab, setActiveTab] = useState<WorkspaceTab>('chats');
-  const [transition, setTransition] = useState<RadialTransition | null>(null);
 
   const activePreset = SHOWCASE_PRESETS.find((p) => p.id === activeId) ?? SHOWCASE_PRESETS[0];
   const lightGroup = SHOWCASE_PRESETS.filter((p) => p.mode === 'light');
   const darkGroup = SHOWCASE_PRESETS.filter((p) => p.mode === 'dark');
 
+  useEffect(() => {
+    return () => {
+      transitionCtrlRef.current?.cancel();
+    };
+  }, []);
+
   // Sync with the global Navbar theme on initial mount and whenever ophel.app toggles light/dark,
   // while clicks inside this showcase remain strictly sandboxed to this demo window.
   useEffect(() => {
-    const syncToSiteTheme = (siteTheme: SiteTheme) => {
-      if (animRef.current) {
-        try {
-          animRef.current.cancel();
-        } catch {
-          // Ignore
-        }
-        animRef.current = null;
-      }
-      setTransition(null);
+    const updatePresetForSiteTheme = (siteTheme: SiteTheme) => {
       setActiveId((prev) => {
         const curr = SHOWCASE_PRESETS.find((p) => p.id === prev);
         if (curr && curr.mode === siteTheme) return prev;
@@ -376,7 +368,7 @@ export function ThemeShowcase({ locale = 'en' }: { locale?: 'en' | 'zh' }) {
 
     const initialSiteTheme: SiteTheme =
       document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
-    syncToSiteTheme(initialSiteTheme);
+    updatePresetForSiteTheme(initialSiteTheme);
 
     const handleGlobalThemeChange = (e: Event) => {
       const detail = (e as CustomEvent<{ theme?: SiteTheme }>).detail;
@@ -385,7 +377,9 @@ export function ThemeShowcase({ locale = 'en' }: { locale?: 'en' | 'zh' }) {
         (!detail?.theme && document.documentElement.getAttribute('data-theme') === 'dark')
           ? 'dark'
           : 'light';
-      syncToSiteTheme(nextTheme);
+      transitionCtrlRef.current?.commitInstant(baseRef.current, () => {
+        updatePresetForSiteTheme(nextTheme);
+      });
     };
 
     window.addEventListener('ophel-theme-change', handleGlobalThemeChange);
@@ -413,9 +407,12 @@ export function ThemeShowcase({ locale = 'en' }: { locale?: 'en' | 'zh' }) {
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const stage = stageRef.current;
-    if (!stage || prefersReduced) {
-      setTransition(null);
-      setActiveId(targetId);
+    const baseEl = baseRef.current;
+    const snapshotEl = snapshotRef.current;
+    if (!stage || !baseEl || !snapshotEl || prefersReduced) {
+      transitionCtrlRef.current?.commitInstant(baseEl, () => {
+        setActiveId(targetId);
+      });
       return;
     }
 
@@ -440,76 +437,19 @@ export function ThemeShowcase({ locale = 'en' }: { locale?: 'en' | 'zh' }) {
     );
 
     const isShrinking = activePreset.mode === 'dark' && nextPreset.mode === 'light';
-    const seq = ++seqRef.current;
 
-    if (animRef.current) {
-      try {
-        animRef.current.cancel();
-      } catch {
-        // Ignore already-finished animation
-      }
-      animRef.current = null;
-    }
-
-    setTransition({
-      id: seq,
-      basePreset: isShrinking ? nextPreset : activePreset,
-      overlayPreset: isShrinking ? activePreset : nextPreset,
+    transitionCtrlRef.current?.run({
+      baseEl,
+      snapshotEl,
       direction: isShrinking ? 'shrink' : 'expand',
       x: clampedX,
       y: clampedY,
       maxRadius,
+      durationMs: 460,
+      oldTheme: activePreset.mode,
+      commitNextTheme: () => setActiveId(targetId),
     });
-    setActiveId(targetId);
   };
-
-  useEffect(() => {
-    if (!transition) return;
-    const el = overlayRef.current;
-    if (!el) return;
-
-    const baseEl = baseRef.current;
-    if (baseEl) {
-      for (const testId of ['chat-scroll-pane', 'outline-scroll-pane']) {
-        const src = baseEl.querySelector(`[data-testid="${testId}"]`);
-        const dst = el.querySelector(`[data-testid="${testId}"]`);
-        if (src && dst) dst.scrollTop = src.scrollTop;
-      }
-    }
-
-    const collapsed = `circle(0px at ${transition.x}px ${transition.y}px)`;
-    const expanded = `circle(${transition.maxRadius}px at ${transition.x}px ${transition.y}px)`;
-    const keyframes =
-      transition.direction === 'shrink' ? [expanded, collapsed] : [collapsed, expanded];
-
-    const anim = el.animate(
-      { clipPath: keyframes },
-      {
-        duration: 460,
-        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-        fill: 'forwards',
-      },
-    );
-    animRef.current = anim;
-
-    const currentId = transition.id;
-    anim.finished
-      .catch(() => {})
-      .finally(() => {
-        if (seqRef.current === currentId) {
-          setTransition(null);
-          animRef.current = null;
-        }
-      });
-
-    return () => {
-      try {
-        anim.cancel();
-      } catch {
-        // Ignore
-      }
-    };
-  }, [transition]);
 
   const handleModeToggle = (el: HTMLElement | null) => {
     const nextId = activePreset.mode === 'dark' ? lastLightIdRef.current : lastDarkIdRef.current;
@@ -542,8 +482,6 @@ export function ThemeShowcase({ locale = 'en' }: { locale?: 'en' | 'zh' }) {
       </button>
     );
   };
-
-  const baseToRender = transition ? transition.basePreset : activePreset;
 
   return (
     <div>
@@ -608,38 +546,21 @@ export function ThemeShowcase({ locale = 'en' }: { locale?: 'en' | 'zh' }) {
         <div ref={baseRef} className="relative z-0 isolate">
           <WorkspaceWindow
             locale={locale}
-            forcedTheme={baseToRender.mode}
-            themeOverrides={baseToRender.vars as React.CSSProperties}
+            forcedTheme={activePreset.mode}
+            themeOverrides={activePreset.vars as React.CSSProperties}
             defaultTab="chats"
             interactive={true}
             compact
-            onActiveTabChange={setActiveTab}
             onHeaderThemeToggle={(originEl) => handleModeToggle(originEl)}
           />
         </div>
 
-        {transition && (
-          <div
-            ref={overlayRef}
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-10 isolate"
-            style={{
-              clipPath:
-                transition.direction === 'shrink'
-                  ? `circle(${transition.maxRadius}px at ${transition.x}px ${transition.y}px)`
-                  : `circle(0px at ${transition.x}px ${transition.y}px)`,
-            }}
-          >
-            <WorkspaceWindow
-              locale={locale}
-              forcedTheme={transition.overlayPreset.mode}
-              themeOverrides={transition.overlayPreset.vars as React.CSSProperties}
-              defaultTab={activeTab}
-              interactive={false}
-              compact
-            />
-          </div>
-        )}
+        <div
+          ref={snapshotRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 isolate"
+          style={{ display: 'none' }}
+        />
       </div>
 
       <div className="mt-3 flex items-center justify-between px-1 text-[13px] text-[color:var(--faint)]">
