@@ -32,7 +32,7 @@ keywords:
   </Step>
 </Steps>
 
-![适配中心「已安装」标签页](/images/enhancements/site-extensions/installed-tab.png)
+![适配中心「已安装」标签页](/images/enhancements/site-extensions/installed-tab-zh.png)
 
 <Note>
 默认情况下，在线适配库优先从 jsDelivr（`cdn.jsdelivr.net/gh/urzeye/ophel@registry-dist/index.json`）拉取签名索引，失败时自动回退 GitHub 源（`raw.githubusercontent.com/urzeye/ophel/registry-dist/index.json`）；开启自动更新时每 **24 小时**检查一次。
@@ -44,7 +44,7 @@ keywords:
 
 <Steps>
   <Step title="选择本地导入">
-    进入 **设置 → 适配中心 → 获取与更新**，点击 **从文件安装适配包**。
+    进入 **设置 → 适配中心 → 获取与更新**，点击在线适配库右上角的 **导入** 按钮选择本地 `.json` 文件。
   </Step>
   <Step title="查看校验摘要">
     Ophel 会校验文件格式、体积、选择器与匹配规则，并展示适配包名称、版本和匹配的站点数量。
@@ -54,7 +54,7 @@ keywords:
   </Step>
 </Steps>
 
-![本地导入适配包 JSON 文件](/images/enhancements/site-extensions/local-import.png)
+![本地导入适配包 JSON 文件](/images/enhancements/site-extensions/local-import-zh.png)
 
 <Warning>
 本地导入的适配包不经过在线签名校验，也**不会**自动更新。请只导入你信任来源的文件。
@@ -79,13 +79,13 @@ keywords:
   </Step>
 </Steps>
 
-![为自部署适配包绑定自定义站点地址](/images/enhancements/site-extensions/custom-origin-binding.png)
+![为自部署适配包绑定自定义站点地址](/images/enhancements/site-extensions/custom-origin-binding-zh.png)
 
 - **不同地址的数据完全隔离**：同一个适配包如果分别绑定了公司和家里的两个 Open WebUI 地址，各自的站点设置、书签与阅读记录互不干扰。
 
 ## 不同平台的权限机制
 
-![站点适配包主机权限弹窗](/images/enhancements/site-extensions/permission-prompt.png)
+![站点适配包主机权限弹窗](/images/enhancements/site-extensions/permission-prompt-zh.png)
 
 - **Chrome / Edge / Firefox 扩展**：只申请该适配包实际需要的域名权限并动态注册脚本；当你停用、卸载适配包或删除自定义地址后，不再被引用的托管域名权限会自动回收。
 - **从备份恢复后**：恢复的适配包会保留原有配置，并在页面顶部提供 **重新授权已恢复的适配包** 区块，一键重新授权即可恢复运行。

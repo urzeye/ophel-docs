@@ -26,9 +26,9 @@ Ophel 内置 24 套预置主题（12 套浅色 + 12 套深色），支持按站�
 - 点击面板标题栏或浮动快捷按钮中的 <Icon src="/images/icons/theme-light.svg" alt="浅色主题图标" /> / <Icon src="/images/icons/theme-dark.svg" alt="深色主题图标" /> 主题图标。
 - 在 <Icon src="/images/icons/settings.svg" alt="设置图标" /> 设置弹窗侧栏底部选择 <Icon src="/images/icons/theme-light.svg" alt="浅色模式图标" /> **浅色** / <Icon src="/images/icons/theme-dark.svg" alt="深色模式图标" /> **深色** / <Icon src="/images/icons/theme-system.svg" alt="跟随系统图标" /> **跟随系统**。
 
-### 同步原生页面主题
+### 同步站点页面颜色
 
-位于 **设置 → 外观主题** 顶部的 **同步原生页面主题**（默认 **开启**）：切换 Ophel 深浅色时，会同步把当前 AI 网站也切换到对应的浅色或深色模式。
+位于 **设置 → 外观主题** 顶部的 **同步站点页面颜色**（默认 **开启**）：AI 网站的浅色/深色模式始终跟随 Ophel 同步；开启此项后，还会同步调整部分支持站点自身的界面元素配色。
 
 - 支持 **15 个内置站点**（仅 **腾讯 ima** 不支持）。
 - 支持配置了 `themeSync` 的社区适配包（Perplexity、WorkBuddy、LobeChat、阶跃 AI、知乎直答）。
@@ -49,6 +49,8 @@ Ophel 内置 24 套预置主题（12 套浅色 + 12 套深色），支持按站�
 ## 自定义样式（Custom CSS）
 
 进入 **设置 → 外观主题 → 自定义样式**，可以针对浅色或深色模式编写自己的 CSS 样式。保存后，它会像内置预置一样出现在主题列表中供各站点选用，且编辑后即时生效、无需刷新页面。
+
+![Ophel 自定义样式（Custom CSS）编辑器](/images/appearance/custom-style-editor-zh.png)
 
 由于 Ophel 界面运行在 Shadow DOM 内，请在 `:host` 选择器下覆盖 `--gh-*` CSS 变量：
 

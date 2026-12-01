@@ -31,11 +31,13 @@ The **Chats** tab gives you flat project folders, multi-tag filters, pins, searc
 Ophel reads chat titles and URLs from the current site (via API pagination on Claude, Grok, and Qwen Studio, or sidebar scanning on other platforms) and stores only metadata locally (title, URL, folder, tags, pin state). Your message contents stay on the AI platform.
 
 - **Bounded initial & manual sync**: Full sync runs with a progress bar and a **Stop** button (up to 120 seconds total, 90 seconds of DOM scrolling), writing batches as it goes. If you click the native sidebar or navigate away, Ophel yields control immediately.
-- **Safe cleanup with review & undo**: Ophel never silently deletes your local folders, tags, or pins when a sync is interrupted or returns empty. Only after a complete manual sync succeeds with non-empty results does Ophel gather records missing from the platform and open the **Missing Chats Review** dialog.
+- **Safe cleanup with review & undo**: Ophel never silently deletes your local folders, tags, or pins when a sync is interrupted or returns empty. Only after a complete manual sync succeeds with non-empty results does Ophel gather records missing from the platform and open the **Review chats not found** dialog.
   - Inside the review dialog, you can search, select all/invert, or open original links to verify before cleaning.
   - Confirming cleanup removes **only Ophel's local metadata**—it never deletes chats on the AI site.
   - A **5-second undo toast** appears afterward (pausing automatically while hovered or when you switch tabs) so you can restore cleaned batches immediately.
 - **In-page navigation**: Clicking a chat on built-in sites switches within the page whenever possible (preserving ChatGPT Project and GPT chat URLs) instead of forcing a full reload.
+
+![Review chats not found dialog in Ophel](/images/features/conversation-sync-review-en.png)
 
 ## Account, workspace, and domain isolation
 
@@ -79,8 +81,8 @@ Open **Settings → Features → Chats**:
 | --- | --- | --- |
 | **Folder Rainbow Colors** | On | Assigns soft alternating background tints to folders. |
 | **Sync Unpin Status** | Off | Unpins the chat in Ophel if it is no longer pinned on the platform. |
-| **Delete chat on site when deleting** | On | When you delete a chat in Ophel, also deletes the original chat on the AI platform. |
+| **Also delete the chat on the site** | On | When you delete a chat in Ophel, also deletes the original chat on the AI platform. |
 
 <Caution>
-**Delete chat on site when deleting** is **On** by default. Deleting a chat from the **Chats** tab (or batch delete) will permanently remove the original conversation on the AI platform where supported. Turn this option **Off** if you only want to remove local entries from Ophel. (Cleanup inside **Missing Chats Review** always deletes local records only.)
+**Also delete the chat on the site** is **On** by default. Deleting a chat from the **Chats** tab (or batch delete) will permanently remove the original conversation on the AI platform where supported. Turn this option **Off** if you only want to remove local entries from Ophel. (Cleanup inside **Review chats not found** always deletes local records only.)
 </Caution>
