@@ -385,6 +385,7 @@ export function Hero({
           <div
             ref={heroSnapshotRef}
             aria-hidden="true"
+            inert
             className="pointer-events-none absolute inset-0 isolate"
             style={{ display: 'none' }}
           />

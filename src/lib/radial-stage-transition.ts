@@ -20,6 +20,8 @@ export interface RadialStageTransitionController {
 }
 
 const TRANSITION_EASING = 'cubic-bezier(0.22, 1, 0.36, 1)';
+const FOCUSABLE_SELECTOR =
+  'a[href], area[href], button, input, select, textarea, iframe, summary, [tabindex], [contenteditable]';
 const URL_REF_ATTRS = [
   'style',
   'fill',
@@ -123,7 +125,18 @@ function mountFrozenSnapshot(
     testIdEls[i].removeAttribute('data-testid');
   }
 
+  // Remove cloned controls from the keyboard tab order without setting `disabled`
+  // (which would alter button opacity), and mark the snapshot container `inert`.
+  if (clone.matches(FOCUSABLE_SELECTOR)) {
+    clone.setAttribute('tabindex', '-1');
+  }
+  const focusableEls = clone.querySelectorAll(FOCUSABLE_SELECTOR);
+  for (let i = 0; i < focusableEls.length; i += 1) {
+    focusableEls[i].setAttribute('tabindex', '-1');
+  }
+
   snapshotEl.setAttribute('aria-hidden', 'true');
+  snapshotEl.setAttribute('inert', '');
   snapshotEl.setAttribute('data-theme-snapshot', 'true');
   snapshotEl.replaceChildren(clone);
   snapshotEl.style.display = 'block';

@@ -558,6 +558,7 @@ export function ThemeShowcase({ locale = 'en' }: { locale?: 'en' | 'zh' }) {
         <div
           ref={snapshotRef}
           aria-hidden="true"
+          inert
           className="pointer-events-none absolute inset-0 isolate"
           style={{ display: 'none' }}
         />
