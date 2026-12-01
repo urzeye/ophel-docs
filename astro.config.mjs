@@ -7,6 +7,7 @@ import sitemap, { ChangeFreqEnum } from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@astrojs/react';
 import { remarkDocsLinks } from './src/lib/remark-docs-links.mjs';
+import { remarkDocsCallouts } from './src/lib/remark-docs-callouts.mjs';
 import { rehypeDocsImages } from './src/lib/rehype-docs-images.mjs';
 import { getRouteLastModifiedIso } from './src/lib/git-lastmod.mjs';
 
@@ -55,7 +56,7 @@ export default defineConfig({
   },
 
   markdown: {
-    remarkPlugins: [remarkDocsLinks],
+    remarkPlugins: [remarkDocsLinks, remarkDocsCallouts],
     rehypePlugins: [rehypeDocsImages],
     shikiConfig: {
       themes: {

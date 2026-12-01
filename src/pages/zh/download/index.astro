@@ -17,7 +17,7 @@ const breadcrumbJsonLd = buildBreadcrumbJsonLd('zh', [{ name: '下载安装', pa
   enPath="/download/"
   extraJsonLd={breadcrumbJsonLd}
 >
-  <Navbar t={t.nav} homeHref="/zh/" />
+  <Navbar t={t.nav} homeHref="/zh/" langSwitchHref="/download/" />
   <main id="main-content" class="min-h-screen bg-[color:var(--bg)] pb-14 sm:pb-20">
     <DownloadPage locale="zh" />
   </main>

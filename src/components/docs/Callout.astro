@@ -1,0 +1,162 @@
+---
+type CalloutVariant =
+  | 'note'
+  | 'info'
+  | 'tip'
+  | 'important'
+  | 'warning'
+  | 'caution'
+  | 'danger'
+  | 'success';
+
+interface Props {
+  variant?: CalloutVariant;
+  title?: string;
+}
+
+const { variant = 'note', title } = Astro.props;
+const isZh = Astro.url.pathname.startsWith('/docs/zh');
+
+const DEFAULT_TITLES: Record<CalloutVariant, { en: string; zh: string }> = {
+  note: { en: 'Note', zh: '说明' },
+  info: { en: 'Info', zh: '信息' },
+  tip: { en: 'Tip', zh: '技巧' },
+  important: { en: 'Important', zh: '重要' },
+  warning: { en: 'Warning', zh: '警告' },
+  caution: { en: 'Caution', zh: '注意' },
+  danger: { en: 'Danger', zh: '危险' },
+  success: { en: 'Success', zh: '成功' },
+};
+
+const TONE_CLASS: Record<CalloutVariant, string> = {
+  note: 'note',
+  info: 'info',
+  tip: 'tip',
+  important: 'important',
+  warning: 'warning',
+  caution: 'caution',
+  danger: 'danger',
+  success: 'success',
+};
+
+const resolvedTitle = title?.trim() || DEFAULT_TITLES[variant][isZh ? 'zh' : 'en'];
+const tone = TONE_CLASS[variant] ?? 'note';
+---
+
+<aside class={`docs-callout docs-callout--${tone}`} role="note" aria-label={resolvedTitle}>
+  <div class="docs-callout-header">
+    <span class="docs-callout-icon" aria-hidden="true">
+      {
+        (variant === 'note' || variant === 'info') && (
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="12" cy="12" r="10" />
+            <path d="M12 16v-4" />
+            <path d="M12 8h.01" />
+          </svg>
+        )
+      }
+      {
+        variant === 'tip' && (
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" />
+            <path d="M9 18h6" />
+            <path d="M10 22h4" />
+          </svg>
+        )
+      }
+      {
+        variant === 'success' && (
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="12" cy="12" r="10" />
+            <path d="m9 12 2 2 4-4" />
+          </svg>
+        )
+      }
+      {
+        variant === 'important' && (
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+            <path d="M12 7v4" />
+            <path d="M12 15h.01" />
+          </svg>
+        )
+      }
+      {
+        variant === 'warning' && (
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+            <path d="M12 9v4" />
+            <path d="M12 17h.01" />
+          </svg>
+        )
+      }
+      {
+        (variant === 'caution' || variant === 'danger') && (
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2" />
+            <path d="M12 8v4" />
+            <path d="M12 16h.01" />
+          </svg>
+        )
+      }
+    </span>
+    <span class="docs-callout-title">{resolvedTitle}</span>
+  </div>
+  <div class="docs-callout-body">
+    <slot />
+  </div>
+</aside>

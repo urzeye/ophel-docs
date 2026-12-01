@@ -171,7 +171,7 @@ if (faqJsonLd) extraSchemas.push(faqJsonLd);
   markdownHref={markdownHref}
   extraJsonLd={extraSchemas}
 >
-  <Navbar t={t.nav} homeHref={homeHref} langSwitchHref={langSwitchHref} />
+  <Navbar t={t.nav} homeHref={homeHref} langSwitchHref={langSwitchHref} compactMobile={true} />
 
   <!-- Mobile / Tablet sub-bar for docs navigation, search & on-page TOC -->
   <div class="docs-mobile-bar">
@@ -307,6 +307,12 @@ if (faqJsonLd) extraSchemas.push(faqJsonLd);
           locale={locale}
           idPrefix="drawer"
         />
+      </nav>
+      <nav class="docs-drawer-site-links" aria-label={isZh ? '站点快捷导航' : 'Site navigation'}>
+        <a href={`${homeHref}#platforms`}>{t.nav.platforms}</a>
+        <a href={t.nav.changelogHref}>{t.nav.changelog}</a>
+        <a href={t.nav.sponsorHref}>{t.nav.sponsor}</a>
+        <a href={t.nav.installHref}>{t.nav.install}</a>
       </nav>
     </div>
   </div>
@@ -576,7 +582,7 @@ if (faqJsonLd) extraSchemas.push(faqJsonLd);
         <path d="m6 6 12 12"></path>
       </svg>
     </button>
-    <img id="docs-lightbox-img" src="" alt="" />
+    <div id="docs-lightbox-stage" class="docs-lightbox-stage"></div>
   </div>
 
   <Footer t={t.footer} homeHref={homeHref} />
@@ -932,7 +938,7 @@ if (faqJsonLd) extraSchemas.push(faqJsonLd);
     const mobileToc = document.querySelector<HTMLDetailsElement>('.docs-mobile-toc');
 
     const lightbox = document.getElementById('docs-lightbox');
-    const lightboxImg = document.getElementById('docs-lightbox-img') as HTMLImageElement | null;
+    const lightboxStage = document.getElementById('docs-lightbox-stage');
     const lightboxClose = lightbox?.querySelector<HTMLButtonElement>('[data-docs-lightbox-close]');
     let lastDrawerTrigger: HTMLElement | null = null;
     let lastLightboxTrigger: HTMLElement | null = null;
@@ -979,11 +985,15 @@ if (faqJsonLd) extraSchemas.push(faqJsonLd);
       alt = '',
       trigger: HTMLElement | null = null,
     ) => {
-      if (!lightbox || !lightboxImg) return;
+      if (!lightbox || !lightboxStage) return;
       if (open) {
+        if (!src) return;
         lastLightboxTrigger = trigger;
-        lightboxImg.src = src;
-        lightboxImg.alt = alt;
+        const img = document.createElement('img');
+        img.id = 'docs-lightbox-img';
+        img.src = src;
+        img.alt = alt;
+        lightboxStage.replaceChildren(img);
         lightbox.setAttribute('data-open', 'true');
         lightbox.setAttribute('aria-hidden', 'false');
         syncBodyScrollLock();
@@ -992,6 +1002,7 @@ if (faqJsonLd) extraSchemas.push(faqJsonLd);
         if (!isLightboxOpen()) return;
         lightbox.setAttribute('data-open', 'false');
         lightbox.setAttribute('aria-hidden', 'true');
+        lightboxStage.replaceChildren();
         syncBodyScrollLock();
         if (lastLightboxTrigger && document.contains(lastLightboxTrigger)) {
           lastLightboxTrigger.focus();
@@ -1057,6 +1068,10 @@ if (faqJsonLd) extraSchemas.push(faqJsonLd);
     );
     const searchStatusEl = searchModal?.querySelector<HTMLElement>('[data-docs-search-status]');
     const searchResultsList = searchModal?.querySelector<HTMLElement>('[data-docs-search-results]');
+    const searchErrorEl = searchModal?.querySelector<HTMLElement>('[data-docs-search-error]');
+    const searchErrorText = searchModal?.querySelector<HTMLElement>(
+      '[data-docs-search-error-text]',
+    );
     const searchEmptyEl = searchModal?.querySelector<HTMLElement>('[data-docs-search-empty]');
     const searchEmptyText = searchModal?.querySelector<HTMLElement>(
       '[data-docs-search-empty-text]',
@@ -1141,6 +1156,7 @@ if (faqJsonLd) extraSchemas.push(faqJsonLd);
         searchQuickEl.hidden = false;
         searchResultsWrap.hidden = true;
         searchResultsList.innerHTML = '';
+        if (searchErrorEl) searchErrorEl.hidden = true;
         searchEmptyEl.hidden = true;
         setActiveSearchOption(0);
         return;
@@ -1148,6 +1164,7 @@ if (faqJsonLd) extraSchemas.push(faqJsonLd);
 
       searchQuickEl.hidden = true;
       searchResultsWrap.hidden = false;
+      if (searchErrorEl) searchErrorEl.hidden = true;
 
       let docs = searchIndexCache.get(searchIndexUrl) ?? null;
       if (!docs) {
@@ -1157,8 +1174,15 @@ if (faqJsonLd) extraSchemas.push(faqJsonLd);
         docs = await loadSearchIndexForUrl(searchIndexUrl);
         if (signal.aborted) return;
         if (!docs) {
-          searchStatusEl.textContent =
-            searchModal.dataset.errorLabel || 'Failed to load search index.';
+          searchStatusEl.textContent = '';
+          if (searchErrorEl && searchErrorText) {
+            searchErrorText.textContent =
+              searchModal.dataset.errorLabel || 'Failed to load search index.';
+            searchErrorEl.hidden = false;
+          } else {
+            searchStatusEl.textContent =
+              searchModal.dataset.errorLabel || 'Failed to load search index.';
+          }
           return;
         }
         // Guard against stale async completion if input changed while loading
@@ -1171,11 +1195,8 @@ if (faqJsonLd) extraSchemas.push(faqJsonLd);
       if (hits.length === 0) {
         searchStatusEl.textContent = '';
         searchResultsList.innerHTML = '';
-        const prefix = searchModal.dataset.emptyPrefix || 'No matching docs for';
-        const suffix = searchModal.dataset.emptySuffix || '';
-        searchEmptyText.textContent = suffix
-          ? `${prefix}「${trimmed}」${suffix}`
-          : `${prefix} "${trimmed}"`;
+        const template = searchModal.dataset.emptyTemplate || 'No matching docs for "{query}"';
+        searchEmptyText.textContent = template.replace('{query}', trimmed);
         searchEmptyEl.hidden = false;
         searchInput?.removeAttribute('aria-activedescendant');
         return;
@@ -1260,6 +1281,12 @@ if (faqJsonLd) extraSchemas.push(faqJsonLd);
       'click',
       (e) => {
         const target = e.target as HTMLElement | null;
+        const retryBtn = target?.closest<HTMLButtonElement>('[data-docs-search-retry]');
+        if (retryBtn && searchInput) {
+          void renderSearchQuery(searchInput.value);
+          searchInput.focus();
+          return;
+        }
         const suggestBtn = target?.closest<HTMLButtonElement>('[data-docs-search-suggest]');
         if (suggestBtn && searchInput) {
           const term = suggestBtn.dataset.docsSearchSuggest || '';

@@ -3,6 +3,7 @@ import { translations } from '../../../i18n';
 import { buildBreadcrumbJsonLd } from '../../../lib/seo';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Navbar from '../../../components/Navbar.astro';
+import PrivacyPage from '../../../components/PrivacyPage.astro';
 import Footer from '../../../components/Footer.astro';
 
 const t = translations.zh;
@@ -17,131 +18,7 @@ const breadcrumbJsonLd = buildBreadcrumbJsonLd('zh', [{ name: '隐私政策', pa
   enPath="/privacy/"
   extraJsonLd={breadcrumbJsonLd}
 >
-  <Navbar t={t.nav} homeHref="/zh/" />
-  <main id="main-content" class="prose-page">
-    <div class="prose-inner">
-      <h1>{p.h1}</h1>
-      <p class="updated">
-        {p.updatedLabel}
-        {p.updatedDate}
-      </p>
-
-      <h2>{p.sections.collection.title}</h2>
-      <p>
-        {p.sections.collection.p1}<strong>{p.sections.collection.p1Strong}</strong>
-      </p>
-      <p>
-        {p.sections.collection.p2}<code>chrome.storage.local</code>{p.sections.collection.p2Suffix}
-      </p>
-
-      <h2>{p.sections.permissions.title}</h2>
-      <ul>
-        <li><strong>storage</strong>：{p.sections.permissions.storage}</li>
-        <li><strong>alarms</strong>：{p.sections.permissions.alarms}</li>
-        <li>
-          <strong>declarativeNetRequestWithHostAccess</strong>{p.sections.permissions.dnr}
-        </li>
-        <li><strong>host_permissions</strong>：{p.sections.permissions.hostPermissions}</li>
-        <li><strong>按需可选权限</strong>：{p.sections.permissions.optional}</li>
-      </ul>
-      <p>{p.sections.permissions.noNetwork}</p>
-
-      <h2>{p.sections.webdav.title}</h2>
-      <p>{p.sections.webdav.p}</p>
-
-      <h2>{p.sections.thirdParty.title}</h2>
-      <p>{p.sections.thirdParty.p}</p>
-
-      <h2>{p.sections.uninstallSurvey.title}</h2>
-      <p>{p.sections.uninstallSurvey.p}</p>
-
-      <h2>{p.sections.contact.title}</h2>
-      <p>
-        {p.sections.contact.pre}<a
-          href="https://github.com/urzeye/ophel/issues"
-          target="_blank"
-          rel="noopener noreferrer">{p.sections.contact.linkLabel}</a
-        >{p.sections.contact.post}
-      </p>
-    </div>
-  </main>
+  <Navbar t={t.nav} homeHref="/zh/" langSwitchHref="/privacy/" />
+  <PrivacyPage locale="zh" />
   <Footer t={t.footer} homeHref="/zh/" />
 </BaseLayout>
-
-<style>
-  .prose-page {
-    padding: 72px 24px 96px;
-  }
-
-  .prose-inner {
-    max-width: 68ch;
-    margin: 0 auto;
-  }
-
-  h1 {
-    font-family: var(--font-display);
-    font-size: clamp(2.25rem, 4vw, 3rem);
-    font-weight: 800;
-    color: var(--ink-strong);
-    letter-spacing: -0.025em;
-    margin-bottom: 8px;
-  }
-
-  .updated {
-    font-family: var(--font-mono);
-    font-size: 13px;
-    color: var(--text-faint);
-    margin-bottom: 48px;
-  }
-
-  h2 {
-    font-family: var(--font-display);
-    font-size: 1.35rem;
-    font-weight: 700;
-    color: var(--ink-strong);
-    margin: 40px 0 12px;
-    padding-top: 32px;
-    border-top: 1px solid var(--line);
-  }
-
-  p {
-    font-size: 1rem;
-    color: var(--text-muted);
-    line-height: 1.8;
-    margin-bottom: 16px;
-  }
-
-  ul {
-    padding-left: 20px;
-    margin-bottom: 16px;
-  }
-
-  li {
-    font-size: 1rem;
-    color: var(--text-muted);
-    line-height: 1.8;
-    margin-bottom: 8px;
-  }
-
-  strong {
-    color: var(--ink-strong);
-    font-weight: 700;
-  }
-
-  code {
-    font-size: 0.85em;
-    padding: 2px 6px;
-    border-radius: 5px;
-    background: var(--surface-tint);
-    color: var(--accent-strong);
-    font-family: var(--font-mono);
-    font-weight: 600;
-  }
-
-  a {
-    color: var(--accent-strong);
-    font-weight: 600;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-</style>

@@ -154,12 +154,50 @@ export function SponsorView({ locale, featured, regular, totalCount }: SponsorVi
   const [showAllSupporters, setShowAllSupporters] = useState(false);
   const [openFaq, setOpenFaq] = useState<number>(0);
   const copyTimerRef = useRef<number | null>(null);
+  const lastQrTriggerRef = useRef<HTMLElement | null>(null);
+  const lightboxCardRef = useRef<HTMLDivElement | null>(null);
+  const lightboxCloseRef = useRef<HTMLButtonElement | null>(null);
   const tabBaseId = useId();
+
+  const openQrLightbox = (channel: QrChannel, trigger: HTMLElement | null) => {
+    lastQrTriggerRef.current = trigger;
+    setZoomedQr(channel);
+  };
+
+  const closeQrLightbox = () => {
+    setZoomedQr(null);
+    const trigger = lastQrTriggerRef.current;
+    lastQrTriggerRef.current = null;
+    if (trigger && document.contains(trigger)) {
+      window.requestAnimationFrame(() => trigger.focus());
+    }
+  };
 
   useEffect(() => {
     if (!zoomedQr) return;
+    lightboxCloseRef.current?.focus();
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setZoomedQr(null);
+      if (e.key === 'Escape') {
+        closeQrLightbox();
+        return;
+      }
+      if (e.key === 'Tab' && lightboxCardRef.current) {
+        const focusables = Array.from(
+          lightboxCardRef.current.querySelectorAll<HTMLElement>(
+            'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+          ),
+        ).filter((el) => el.offsetParent !== null);
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -435,7 +473,7 @@ export function SponsorView({ locale, featured, regular, totalCount }: SponsorVi
         <button
           type="button"
           className="sp-qr-trigger"
-          onClick={() => setZoomedQr(activeQr)}
+          onClick={(e) => openQrLightbox(activeQr, e.currentTarget)}
           aria-label={isZh ? `放大查看${currentQr.imgAlt}` : `Enlarge ${currentQr.imgAlt}`}
         >
           <span className="sp-qr-plate">
@@ -715,8 +753,8 @@ export function SponsorView({ locale, featured, regular, totalCount }: SponsorVi
             >
               {copiedSite ? (
                 <>
-                  <Check size={13.5} strokeWidth={2.2} className="text-[color:var(--accent)]" />
-                  <span className="text-[color:var(--accent)]">
+                  <Check size={13.5} strokeWidth={2.2} className="text-[color:var(--ok)]" />
+                  <span className="text-[color:var(--ok)]">
                     {isZh ? '已复制链接' : 'Link copied'}
                   </span>
                 </>
@@ -825,9 +863,13 @@ export function SponsorView({ locale, featured, regular, totalCount }: SponsorVi
           role="dialog"
           aria-modal="true"
           aria-label={qrMeta[zoomedQr].imgAlt}
-          onClick={() => setZoomedQr(null)}
+          onClick={closeQrLightbox}
         >
-          <div className="sp-lightbox-card" onClick={(e) => e.stopPropagation()}>
+          <div
+            ref={lightboxCardRef}
+            className="sp-lightbox-card"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="sp-lightbox-head">
               <span className="flex items-center gap-2 font-medium text-[color:var(--title)]">
                 <span className={`sp-seg-icon sp-seg-icon--${zoomedQr}`}>
@@ -836,10 +878,10 @@ export function SponsorView({ locale, featured, regular, totalCount }: SponsorVi
                 <span>{qrMeta[zoomedQr].scanTitle}</span>
               </span>
               <button
+                ref={lightboxCloseRef}
                 type="button"
                 className="sp-lightbox-close"
-                autoFocus
-                onClick={() => setZoomedQr(null)}
+                onClick={closeQrLightbox}
                 aria-label={isZh ? '关闭放大预览' : 'Close QR preview'}
               >
                 <X size={16} strokeWidth={2} />

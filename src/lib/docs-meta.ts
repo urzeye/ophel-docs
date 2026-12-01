@@ -81,13 +81,23 @@ function extractAttr(attrs: string, name: string): string {
   return singleQuoted ? singleQuoted[1] : '';
 }
 
-function formatCallout(kind: 'Note' | 'Tip' | 'Warning', body: string): string {
+const CALLOUT_GFM_TYPE: Record<string, string> = {
+  note: 'NOTE',
+  info: 'NOTE',
+  tip: 'TIP',
+  success: 'TIP',
+  important: 'IMPORTANT',
+  warning: 'WARNING',
+  caution: 'CAUTION',
+  danger: 'CAUTION',
+};
+
+function formatCallout(kind: string, body: string, title?: string): string {
+  const gfmType = CALLOUT_GFM_TYPE[kind.toLowerCase()] ?? 'NOTE';
   const clean = dedentBlock(body).trim();
   const lines = clean.split('\n');
-  return `> **${kind}:** ${lines[0]}\n${lines
-    .slice(1)
-    .map((l) => (l.trim() ? `> ${l}` : '>'))
-    .join('\n')}`.trim();
+  const header = title ? `> [!${gfmType}] ${title}` : `> [!${gfmType}]`;
+  return `${header}\n${lines.map((l) => (l.trim() ? `> ${l}` : '>')).join('\n')}`.trim();
 }
 
 /**
@@ -185,10 +195,14 @@ function transformMdxSegment(segment: string): string {
     return body ? `- ${label}: ${body}` : `- ${label}`;
   });
 
-  // Convert paired <Note>/<Tip>/<Warning> when within the same segment
+  // Convert paired callout tags when within the same segment
   out = out.replace(
-    /<(Note|Tip|Warning)>([\s\S]*?)<\/\1>/g,
-    (_, kind: 'Note' | 'Tip' | 'Warning', inner: string) => `\n${formatCallout(kind, inner)}\n`,
+    /<(Callout|Note|Info|Tip|Important|Warning|Caution|Danger|Success)\b([^>]*)>([\s\S]*?)<\/\1>/g,
+    (_, tag: string, attrs: string, inner: string) => {
+      const variant = tag === 'Callout' ? extractAttr(attrs, 'variant') || 'note' : tag;
+      const title = extractAttr(attrs, 'title') || undefined;
+      return `\n${formatCallout(variant, inner, title)}\n`;
+    },
   );
 
   // Convert opening/closing <Step>, <Tab>, <Accordion>, and any remaining callout tags
@@ -208,8 +222,19 @@ function transformMdxSegment(segment: string): string {
     (_, attrs: string) => `\n### ${extractAttr(attrs, 'title')}\n`,
   );
   out = out.replace(/^\s*<\/Accordion>\s*$/gm, '');
-  out = out.replace(/^\s*<(Note|Tip|Warning)>\s*$/gm, (_, kind: string) => `\n**${kind}:**\n`);
-  out = out.replace(/^\s*<\/(?:Note|Tip|Warning)>\s*$/gm, '');
+  out = out.replace(
+    /^\s*<(Callout|Note|Info|Tip|Important|Warning|Caution|Danger|Success)\b([^>]*)>\s*$/gm,
+    (_, tag: string, attrs: string) => {
+      const variant = tag === 'Callout' ? extractAttr(attrs, 'variant') || 'note' : tag;
+      const gfmType = CALLOUT_GFM_TYPE[variant.toLowerCase()] ?? 'NOTE';
+      const title = extractAttr(attrs, 'title');
+      return title ? `\n> [!${gfmType}] ${title}\n` : `\n> [!${gfmType}]\n`;
+    },
+  );
+  out = out.replace(
+    /^\s*<\/(?:Callout|Note|Info|Tip|Important|Warning|Caution|Danger|Success)>\s*$/gm,
+    '',
+  );
 
   // Unwrap container tags
   out = out.replace(/^\s*<\/?(?:CardGroup|Steps|Tabs|AccordionGroup)\b[^>]*>\s*$/gm, '');

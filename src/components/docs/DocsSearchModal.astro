@@ -11,9 +11,9 @@ const indexUrl = isZh ? '/docs/search-zh.json' : '/docs/search-en.json';
 
 const quickLinks = isZh
   ? [
-      { title: '产品介绍', group: '快速开始', href: '/docs/zh/' },
-      { title: '安装指南', group: '快速开始', href: '/docs/zh/installation/' },
-      { title: '智能大纲', group: '核心功能', href: '/docs/zh/features/outline/' },
+      { title: '简介', group: '快速开始', href: '/docs/zh/' },
+      { title: '安装', group: '快速开始', href: '/docs/zh/installation/' },
+      { title: '实时大纲', group: '核心功能', href: '/docs/zh/features/outline/' },
       { title: '全局搜索', group: '核心功能', href: '/docs/zh/features/global-search/' },
       { title: '适配中心', group: '体验增强', href: '/docs/zh/enhancements/site-extensions/' },
       { title: '快捷键位', group: '个性化与站点设置', href: '/docs/zh/customization/shortcuts/' },
@@ -44,10 +44,9 @@ const suggestions = isZh
   data-locale={locale}
   data-loading-label={isZh ? '正在加载文档索引…' : 'Loading documentation index…'}
   data-error-label={isZh
-    ? '索引加载失败，请稍后重试。'
-    : 'Failed to load search index. Please try again.'}
-  data-empty-prefix={isZh ? '未找到与' : 'No matching docs for'}
-  data-empty-suffix={isZh ? '匹配的文档' : ''}
+    ? '文档索引加载失败，请检查网络后重试。'
+    : 'Could not load the search index. Check your connection and try again.'}
+  data-empty-template={isZh ? '未找到与「{query}」匹配的文档' : 'No matching docs for "{query}"'}
   data-results-suffix={isZh ? '条结果' : 'results'}
   data-result-singular={isZh ? '条结果' : 'result'}
   aria-hidden="true"
@@ -158,6 +157,12 @@ const suggestions = isZh
           data-docs-search-results
         >
         </ul>
+        <div class="docs-search-error" data-docs-search-error role="alert" hidden>
+          <p class="docs-search-error-text" data-docs-search-error-text></p>
+          <button type="button" class="docs-search-retry-btn" data-docs-search-retry>
+            {isZh ? '重试加载' : 'Retry'}
+          </button>
+        </div>
         <div class="docs-search-empty" data-docs-search-empty hidden>
           <p class="docs-search-empty-text" data-docs-search-empty-text></p>
           <div class="docs-search-suggestions">

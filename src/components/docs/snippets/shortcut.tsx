@@ -80,27 +80,44 @@ export function Shortcut({ combo, mac, sameOnMac = false }: ShortcutProps) {
 
 export function ShortcutLegend({ lang = 'en' }: ShortcutLegendProps) {
   const isZh = lang === 'zh';
+  const heading = isZh ? '跨平台按键说明' : 'Cross-platform key mapping';
 
   return (
-    <div className="ophel-shortcut-legend" role="note">
-      <div className="ophel-shortcut-legend-title">
-        {isZh ? '跨平台按键说明' : 'Cross-platform key mapping'}
+    <aside className="docs-callout docs-callout--info" role="note" aria-label={heading}>
+      <div className="docs-callout-header">
+        <span className="docs-callout-icon" aria-hidden="true">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <circle cx="12" cy="12" r="10" />
+            <path d="M12 16v-4" />
+            <path d="M12 8h.01" />
+          </svg>
+        </span>
+        <span className="docs-callout-title">{heading}</span>
       </div>
-      <div className="ophel-shortcut-legend-body">
+      <div className="docs-callout-body">
         {isZh ? (
-          <>
+          <p>
             文档中的快捷键会同时显示 Windows/Linux 与 Mac 写法：
             <kbd>Ctrl</kbd> 对应 <kbd>Command</kbd>，<kbd>Alt</kbd> 对应 <kbd>Option</kbd>
             。唯一例外是提示词发送，<kbd>Ctrl+Enter</kbd> 在 Mac 上也使用 <kbd>Ctrl+Enter</kbd>。
-          </>
+          </p>
         ) : (
-          <>
+          <p>
             Shortcuts show both Windows/Linux and Mac keys: <kbd>Ctrl</kbd> maps to{' '}
             <kbd>Command</kbd>, and <kbd>Alt</kbd> maps to <kbd>Option</kbd>. Prompt submit is the
             only exception: <kbd>Ctrl+Enter</kbd> remains <kbd>Ctrl+Enter</kbd> on Mac.
-          </>
+          </p>
         )}
       </div>
-    </div>
+    </aside>
   );
 }

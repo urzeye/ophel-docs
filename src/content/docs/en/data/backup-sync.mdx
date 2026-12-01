@@ -20,9 +20,9 @@ Choose one of three export scopes:
 | <Icon src="/images/icons/prompt.svg" alt="Prompts icon" /> **Prompts Only** | Prompt Library and Prompt Chains. |
 | <Icon src="/images/icons/settings.svg" alt="Settings icon" /> **Settings Only** | All Ophel preferences and layout/theme configurations. |
 
-<Warning>
+<Caution>
 If you store Claude Session Keys in Ophel, a **Full Backup** contains those keys in plain JSON. Keep backup files private and never share them publicly.
-</Warning>
+</Caution>
 
 ## Restore from a backup
 
@@ -30,9 +30,9 @@ If you store Claude Session Keys in Ophel, a **Full Backup** contains those keys
 2. Drag and drop a <Icon src="/images/icons/json-file.svg" alt="JSON file icon" /> backup `.json` file, click to browse, or expand **Paste JSON text** to paste raw backup JSON directly.
 3. Review the live summary preview showing what the backup contains, then confirm the restore. Ophel applies the data and reloads affected tabs automatically.
 
-<Note>
+<Important>
 **Overwrite vs. merge**: Restoring from **Local Backup** overwrites the categories present in that backup file. If you want to **merge** prompts without erasing existing ones, use the <Icon src="/images/icons/import.svg" alt="Import icon" /> import button directly inside the **Prompts** tab instead. If you want to merge Claude Session Keys, use JSON import inside **Settings → Site Settings → Claude**.
-</Note>
+</Important>
 
 - **Reauthorizing Site Packs**: If your backup includes installed Site Packs or custom self-hosted URLs, open **Settings → Site Packs** after restoring and use the **Reauthorize restored site packs** section to re-approve their browser host permissions.
 
