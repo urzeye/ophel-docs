@@ -22,9 +22,9 @@ import { Shortcut } from "@docs/snippets/shortcut"
 
 ![Ophel 对话管理标签页](/images/features/conversation-zh.png)
 
-<Note>
+<Important>
 **支持范围**：**对话** 标签页仅在提供侧栏历史列表的 **11 个内置平台** 显示：ChatGPT、Gemini、Gemini Enterprise、AI Studio、Claude、Grok、DeepSeek、豆包 / Dola、Kimi、Qwen Studio 与腾讯元宝。其余 5 个内置平台（Gemini Notebook、智谱清言、腾讯 ima、通义千问、Z.ai）以及当前社区适配包会自动隐藏该标签并跳过同步。
-</Note>
+</Important>
 
 ## 对话如何同步与安全清理
 
@@ -81,6 +81,6 @@ Ophel 只从当前站点读取对话标题与链接（Claude、Grok、Qwen Studi
 | **同步取消置顶状态** | 关闭 | 当站点上取消置顶时，同步取消 Ophel 中的置顶状态。 |
 | **删除对话时同步删除站点上的对话** | 开启 | 在 Ophel 中删除对话时，同时删除该 AI 平台上的原对话。 |
 
-<Warning>
+<Caution>
 **删除对话时同步删除站点上的对话** 默认为 **开启**。在支持远端删除的平台上，从对话列表或批量操作中删除对话会**永久删除原平台上的聊天记录且无法恢复**。如果你只想清理 Ophel 本地目录而不动原站点数据，请务必先关闭此项。（「缺失对话审阅」中的清理始终只删本地记录，不受此项影响。）
-</Warning>
+</Caution>

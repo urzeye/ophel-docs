@@ -1,0 +1,11 @@
+---
+import Callout from './Callout.astro';
+
+interface Props {
+  title?: string;
+}
+
+const { title } = Astro.props;
+---
+
+<Callout variant="important" title={title}><slot /></Callout>

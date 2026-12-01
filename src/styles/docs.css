@@ -9,6 +9,22 @@
   --docs-heading-scroll-margin: calc(
     var(--docs-header-h) + var(--docs-mobile-bar-h) + var(--docs-heading-scroll-gap)
   );
+
+  /* GitHub Alerts & Obsidian Callout Semantic Tokens (Light — all >= 5.0:1 on #ffffff) */
+  --docs-callout-note: #0969da;
+  --docs-callout-tip: #1a7f37;
+  --docs-callout-important: #8250df;
+  --docs-callout-warning: #9a6700;
+  --docs-callout-caution: #cf222e;
+}
+
+[data-theme='dark'] {
+  /* GitHub Alerts & Obsidian Callout Semantic Tokens (Dark — all >= 5.4:1 on #0e0f11) */
+  --docs-callout-note: #4493f8;
+  --docs-callout-tip: #3fb950;
+  --docs-callout-important: #ab7df8;
+  --docs-callout-warning: #d29922;
+  --docs-callout-caution: #f85149;
 }
 
 @media (min-width: 768px) {
@@ -1219,48 +1235,74 @@ html[data-docs-width='full'] {
   font-size: 0.85em;
 }
 
-.ophel-shortcut-legend {
-  margin: 1.1rem 0 1.35rem;
-  padding: 12px 15px;
-  border-radius: 10px;
-  background: var(--bg-soft);
-  box-shadow: inset 0 0 0 0.5px var(--line-strong);
-  font-size: 14px;
-  line-height: 1.65;
-  color: var(--ink);
-}
-
-.ophel-shortcut-legend-title {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--title);
-  margin-bottom: 4px;
-}
-
-/* ─── Callouts (Note / Tip / Warning) ─── */
+/* ─── Callouts (GitHub Alerts & Obsidian Callout Palette) ─── */
 .docs-callout {
-  display: flex;
-  align-items: flex-start;
-  gap: 11px;
-  margin: 1.15rem 0 1.35rem;
-  padding: 12px 15px;
+  --callout-color: var(--docs-callout-note);
+  margin: 1.35rem 0 1.55rem;
   border-radius: 10px;
-  font-size: 14.5px;
-  line-height: 1.65;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--callout-color) 24%, transparent);
+  background: color-mix(in srgb, var(--callout-color) 4%, var(--bg));
   color: var(--ink);
+}
+
+[data-theme='dark'] .docs-callout {
+  border-color: color-mix(in srgb, var(--callout-color) 30%, transparent);
+  background: color-mix(in srgb, var(--callout-color) 7%, var(--bg));
+}
+
+.docs-callout-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 15px;
+  background: color-mix(in srgb, var(--callout-color) 8.5%, var(--bg));
+  border-bottom: 0.5px solid color-mix(in srgb, var(--callout-color) 16%, transparent);
+  color: var(--callout-color);
+}
+
+[data-theme='dark'] .docs-callout-header {
+  background: color-mix(in srgb, var(--callout-color) 13%, var(--bg));
+  border-bottom-color: color-mix(in srgb, var(--callout-color) 22%, transparent);
 }
 
 .docs-callout-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  margin-top: 3px;
+  width: 16px;
+  height: 16px;
   flex-shrink: 0;
+  color: inherit;
+}
+
+.docs-callout-title {
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.005em;
+  color: inherit;
+}
+
+:lang(zh) .docs-callout-title {
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: 0;
 }
 
 .docs-callout-body {
   min-width: 0;
-  flex: 1;
+  padding: 12px 15px 13px;
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+
+[data-theme='dark'] .docs-callout-body {
+  line-height: 1.74;
+  letter-spacing: 0.005em;
 }
 
 .docs-callout-body > :first-child {
@@ -1271,31 +1313,40 @@ html[data-docs-width='full'] {
   margin-bottom: 0;
 }
 
-.docs-callout--note {
-  background: color-mix(in srgb, var(--info) 6%, var(--bg));
-  border: 1px solid color-mix(in srgb, var(--info) 22%, transparent);
+.docs-callout-body p {
+  margin: 0 0 0.7rem;
 }
 
-.docs-callout--note .docs-callout-icon {
-  color: var(--info);
+.docs-callout-body strong {
+  color: var(--title);
+  font-weight: 600;
 }
 
-.docs-callout--tip {
-  background: color-mix(in srgb, var(--ok) 6%, var(--bg));
-  border: 1px solid color-mix(in srgb, var(--ok) 22%, transparent);
+.docs-callout-body :not(pre) > code {
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
 }
 
-.docs-callout--tip .docs-callout-icon {
-  color: var(--ok);
+.docs-callout--note,
+.docs-callout--info {
+  --callout-color: var(--docs-callout-note);
+}
+
+.docs-callout--tip,
+.docs-callout--success {
+  --callout-color: var(--docs-callout-tip);
+}
+
+.docs-callout--important {
+  --callout-color: var(--docs-callout-important);
 }
 
 .docs-callout--warning {
-  background: color-mix(in srgb, var(--amber) 7%, var(--bg));
-  border: 1px solid color-mix(in srgb, var(--amber) 24%, transparent);
+  --callout-color: var(--docs-callout-warning);
 }
 
-.docs-callout--warning .docs-callout-icon {
-  color: var(--amber);
+.docs-callout--caution,
+.docs-callout--danger {
+  --callout-color: var(--docs-callout-caution);
 }
 
 /* ─── Cards & CardGroup ─── */

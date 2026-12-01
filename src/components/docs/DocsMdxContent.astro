@@ -1,8 +1,14 @@
 ---
 import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
+import Callout from './Callout.astro';
 import Note from './Note.astro';
+import Info from './Info.astro';
 import Tip from './Tip.astro';
+import Important from './Important.astro';
 import Warning from './Warning.astro';
+import Caution from './Caution.astro';
+import Danger from './Danger.astro';
+import Success from './Success.astro';
 import Card from './Card.astro';
 import CardGroup from './CardGroup.astro';
 import Steps from './Steps.astro';
@@ -19,9 +25,15 @@ interface Props {
 const { Content } = Astro.props;
 
 const components = {
+  Callout,
   Note,
+  Info,
   Tip,
+  Important,
   Warning,
+  Caution,
+  Danger,
+  Success,
   Card,
   CardGroup,
   Steps,
