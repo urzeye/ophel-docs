@@ -1,4 +1,4 @@
-import React, { useId, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { Check, Copy, Maximize2, Minimize2 } from 'lucide-react';
 import { WorkspaceCodeBlock } from './WorkspaceCodeBlock';
 
@@ -9,6 +9,33 @@ interface WorkspaceLaunchRetroViewProps {
 }
 
 const ZOOM_STEPS = [85, 100, 115] as const;
+
+async function copyTextToClipboard(text: string): Promise<boolean> {
+  if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // Fall through to legacy execCommand copy
+    }
+  }
+  if (typeof document === 'undefined') return false;
+  try {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    textarea.style.pointerEvents = 'none';
+    document.body.appendChild(textarea);
+    textarea.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(textarea);
+    return ok;
+  } catch {
+    return false;
+  }
+}
 
 const CONTENT = {
   zh: {
@@ -47,6 +74,7 @@ const CONTENT = {
     copyCodeLabel: '复制',
     copiedCodeLabel: '已复制',
     copyCodeToast: '已复制 YAML 代码块',
+    copyFailedToast: '复制失败，请检查浏览器剪贴板权限',
     code: `rollout_gate:
   stages: [5%, 25%, 100%]
   hold_minutes: 30
@@ -107,6 +135,7 @@ const CONTENT = {
     copyCodeLabel: 'Copy',
     copiedCodeLabel: 'Copied',
     copyCodeToast: 'Copied YAML snippet',
+    copyFailedToast: 'Copy failed — check clipboard permissions',
     code: `rollout_gate:
   stages: [5%, 25%, 100%]
   hold_minutes: 30
@@ -130,31 +159,57 @@ export function WorkspaceLaunchRetroView({
   const [expanded, setExpanded] = useState<boolean>(false);
   const [copiedTable, setCopiedTable] = useState<boolean>(false);
   const [copiedCode, setCopiedCode] = useState<boolean>(false);
+  const mountedRef = useRef<boolean>(true);
+  const tableTimerRef = useRef<number | null>(null);
+  const codeTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      if (tableTimerRef.current !== null) window.clearTimeout(tableTimerRef.current);
+      if (codeTimerRef.current !== null) window.clearTimeout(codeTimerRef.current);
+    };
+  }, []);
 
   const zoomPct = ZOOM_STEPS[zoomIdx];
 
-  const handleCopyMarkdownTable = () => {
+  const handleCopyMarkdownTable = async () => {
     if (!interactive) return;
     const headerLine = `| ${c.headers.join(' | ')} |`;
     const sepLine = `| ${c.headers.map(() => '---').join(' | ')} |`;
     const bodyLines = c.rows.map((row) => `| ${row.join(' | ')} |`);
     const markdown = [headerLine, sepLine, ...bodyLines].join('\n');
-    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(markdown).catch(() => {});
+    const copied = await copyTextToClipboard(markdown);
+    if (!mountedRef.current) return;
+    if (!copied) {
+      onToast(c.copyFailedToast);
+      return;
     }
     setCopiedTable(true);
     onToast(c.copyTableToast);
-    window.setTimeout(() => setCopiedTable(false), 1800);
+    if (tableTimerRef.current !== null) window.clearTimeout(tableTimerRef.current);
+    tableTimerRef.current = window.setTimeout(() => {
+      setCopiedTable(false);
+      tableTimerRef.current = null;
+    }, 1800);
   };
 
-  const handleCopyCode = () => {
+  const handleCopyCode = async () => {
     if (!interactive) return;
-    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(c.code).catch(() => {});
+    const copied = await copyTextToClipboard(c.code);
+    if (!mountedRef.current) return;
+    if (!copied) {
+      onToast(c.copyFailedToast);
+      return;
     }
     setCopiedCode(true);
     onToast(c.copyCodeToast);
-    window.setTimeout(() => setCopiedCode(false), 1800);
+    if (codeTimerRef.current !== null) window.clearTimeout(codeTimerRef.current);
+    codeTimerRef.current = window.setTimeout(() => {
+      setCopiedCode(false);
+      codeTimerRef.current = null;
+    }, 1800);
   };
 
   return (
