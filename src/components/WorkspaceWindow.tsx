@@ -44,6 +44,7 @@ import {
 } from './OphelPanelIcons';
 import { WorkspaceExportModal, type ExportModalMode } from './WorkspaceExportModal';
 import { WorkspaceCodeBlock } from './WorkspaceCodeBlock';
+import { WorkspaceLaunchRetroView } from './WorkspaceLaunchRetroView';
 
 export type WorkspaceTab = 'outline' | 'chats' | 'prompts';
 
@@ -81,6 +82,7 @@ interface WorkspaceWindowProps {
   onActiveTabChange?: (tab: WorkspaceTab) => void;
   interactive?: boolean;
   defaultTab?: WorkspaceTab;
+  defaultChatId?: string;
   compact?: boolean;
 }
 
@@ -1495,10 +1497,10 @@ const CHAT_FOLDERS: Record<'en' | 'zh', ChatFolder[]> = {
           docKey: 'isolation',
         },
         {
-          id: 'c-rls',
-          title: 'PostgreSQL RLS 连接池压测分析',
+          id: 'c-launch',
+          title: 'v2.4 新版上线复盘与灰度策略',
           pinned: true,
-          tags: ['done'],
+          tags: ['review', 'done'],
           docKey: 'logical',
         },
         {
@@ -1522,6 +1524,13 @@ const CHAT_FOLDERS: Record<'en' | 'zh', ChatFolder[]> = {
           pinned: true,
           tags: ['review', 'urgent'],
           docKey: 'physical',
+        },
+        {
+          id: 'c-rls',
+          title: 'PostgreSQL RLS 连接池压测分析',
+          pinned: false,
+          tags: ['done'],
+          docKey: 'logical',
         },
       ],
     },
@@ -1572,10 +1581,10 @@ const CHAT_FOLDERS: Record<'en' | 'zh', ChatFolder[]> = {
           docKey: 'isolation',
         },
         {
-          id: 'c-rls',
-          title: 'PostgreSQL RLS pool context benchmarks',
+          id: 'c-launch',
+          title: 'v2.4 launch retro & rollout review',
           pinned: true,
-          tags: ['done'],
+          tags: ['review', 'done'],
           docKey: 'logical',
         },
         {
@@ -1599,6 +1608,13 @@ const CHAT_FOLDERS: Record<'en' | 'zh', ChatFolder[]> = {
           pinned: true,
           tags: ['review', 'urgent'],
           docKey: 'physical',
+        },
+        {
+          id: 'c-rls',
+          title: 'PostgreSQL RLS pool context benchmarks',
+          pinned: false,
+          tags: ['done'],
+          docKey: 'logical',
         },
       ],
     },
@@ -1878,6 +1894,7 @@ export function WorkspaceWindow({
   onActiveTabChange,
   interactive = true,
   defaultTab = 'outline',
+  defaultChatId = 'c-multi',
   compact = false,
 }: WorkspaceWindowProps) {
   const [activeTab, setActiveTab] = useState<WorkspaceTab>(defaultTab);
@@ -1927,7 +1944,7 @@ export function WorkspaceWindow({
   const [syncTargetFolderId, setSyncTargetFolderId] = useState<string>('inbox');
   const [syncSpinning, setSyncSpinning] = useState<boolean>(false);
   const [expandedFolderId, setExpandedFolderId] = useState<string | null>('inbox');
-  const [activeChatId, setActiveChatId] = useState<string>('c-multi');
+  const [activeChatId, setActiveChatId] = useState<string>(defaultChatId);
   const [locatedChatId, setLocatedChatId] = useState<string | null>(null);
   const [batchMode, setBatchMode] = useState<boolean>(false);
   const [selectedChatIds, setSelectedChatIds] = useState<Record<string, boolean>>({});
@@ -2704,6 +2721,11 @@ export function WorkspaceWindow({
     chatFoldersState.flatMap((f) => f.items).find((i) => i.id === activeChatId) ?? null;
   const isMainThread = !activeChatItem || activeChatItem.id === 'c-multi';
   const chatMetaById: Record<string, { slug: string; turnsZh: string; turnsEn: string }> = {
+    'c-launch': {
+      slug: 'v24-launch-retro-rollout',
+      turnsZh: '4 轮对话 · 3,860 字',
+      turnsEn: '4 turns · 3,860 words',
+    },
     'c-rls': {
       slug: 'pg-rls-pool-benchmark',
       turnsZh: '6 轮对话 · 3,120 字',
@@ -2882,7 +2904,13 @@ export function WorkspaceWindow({
             data-testid="chat-scroll-pane"
             className="ophel-chat-scroll min-h-0 flex-1 overflow-y-auto px-6 py-5 sm:px-7"
           >
-            {!isMainThread && activeChatItem && altDocSection ? (
+            {activeChatItem?.id === 'c-launch' ? (
+              <WorkspaceLaunchRetroView
+                locale={locale}
+                interactive={interactive}
+                onToast={showToastMessage}
+              />
+            ) : !isMainThread && activeChatItem && altDocSection ? (
               <div data-testid="switched-chat-view" className="space-y-4 pb-8">
                 <div className="flex justify-end">
                   <div className="max-w-[84%] rounded-2xl px-4 py-2.5 text-[13.5px] leading-relaxed [background:var(--gh-chat-bubble-bg)] [color:var(--gh-text)]">
