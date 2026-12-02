@@ -10,6 +10,32 @@ interface WorkspaceLaunchRetroViewProps {
 
 const ZOOM_STEPS = [85, 100, 115] as const;
 
+type DiagramNodeId = 'entry' | 'gate' | 'promote' | 'rollback';
+
+const MERMAID_EDGE_PATHS = {
+  entryToGate: 'M 154 69 L 193.5 69',
+  gateToPromote: 'M 352 69 C 378 69, 376 32, 403.5 32',
+  gateToRollback: 'M 352 69 C 378 69, 376 106, 403.5 106',
+} as const;
+
+const MERMAID_ARROW_PATHS = {
+  gate: 'M 189.5 65.6 L 196.5 69 L 189.5 72.4 L 191.3 69 Z',
+  promote: 'M 399.5 28.6 L 406.5 32 L 399.5 35.4 L 401.3 32 Z',
+  rollback: 'M 399.5 102.6 L 406.5 106 L 399.5 109.4 L 401.3 106 Z',
+} as const;
+
+const ENTRY_FLOW_LAYER_VARS = {
+  ribbon: { '--flow-start': '48', '--flow-end': '-104' } as React.CSSProperties,
+  beam: { '--flow-start': '38', '--flow-end': '-114' } as React.CSSProperties,
+  tip: { '--flow-start': '11', '--flow-end': '-141' } as React.CSSProperties,
+};
+
+const BRANCH_FLOW_LAYER_VARS = {
+  ribbon: { '--flow-start': '40', '--flow-end': '-104' } as React.CSSProperties,
+  beam: { '--flow-start': '30', '--flow-end': '-114' } as React.CSSProperties,
+  tip: { '--flow-start': '9.5', '--flow-end': '-134.5' } as React.CSSProperties,
+};
+
 async function copyTextToClipboard(text: string): Promise<boolean> {
   if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
     try {
@@ -153,12 +179,18 @@ export function WorkspaceLaunchRetroView({
 }: WorkspaceLaunchRetroViewProps) {
   const c = CONTENT[locale];
   const rawUid = useId().replace(/:/g, '');
-  const arrowMarkerId = `ophel-mermaid-arrow-${rawUid}`;
+  const entryFlowGradId = `ophel-mermaid-flow-entry-${rawUid}`;
+  const promoteFlowGradId = `ophel-mermaid-flow-promote-${rawUid}`;
+  const rollbackFlowGradId = `ophel-mermaid-flow-rollback-${rawUid}`;
 
   const [zoomIdx, setZoomIdx] = useState<number>(1);
   const [expanded, setExpanded] = useState<boolean>(false);
   const [copiedTable, setCopiedTable] = useState<boolean>(false);
   const [copiedCode, setCopiedCode] = useState<boolean>(false);
+  const [hoveredNode, setHoveredNode] = useState<DiagramNodeId | null>(null);
+  const [isFlowVisible, setIsFlowVisible] = useState<boolean>(true);
+  const [isTabVisible, setIsTabVisible] = useState<boolean>(true);
+  const diagramCanvasRef = useRef<HTMLDivElement | null>(null);
   const mountedRef = useRef<boolean>(true);
   const tableTimerRef = useRef<number | null>(null);
   const codeTimerRef = useRef<number | null>(null);
@@ -171,6 +203,45 @@ export function WorkspaceLaunchRetroView({
       if (codeTimerRef.current !== null) window.clearTimeout(codeTimerRef.current);
     };
   }, []);
+
+  // Pause non-essential ambient flow animation whenever the diagram is offscreen or tab is hidden.
+  useEffect(() => {
+    const el = diagramCanvasRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry) {
+          setIsFlowVisible(entry.isIntersecting);
+        }
+      },
+      { threshold: 0.05 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const syncVisibility = () => setIsTabVisible(!document.hidden);
+    syncVisibility();
+    document.addEventListener('visibilitychange', syncVisibility);
+    return () => document.removeEventListener('visibilitychange', syncVisibility);
+  }, []);
+
+  const flowPaused = !isFlowVisible || !isTabVisible;
+  const activeHover = interactive ? hoveredNode : null;
+
+  const isPromoteDimmed = activeHover === 'rollback';
+  const isRollbackDimmed = activeHover === 'promote';
+  const isBranchDimmed = activeHover === 'entry';
+  const promoteBranchClass =
+    isPromoteDimmed || isBranchDimmed ? 'ophel-mermaid-dimmed' : 'ophel-mermaid-branch';
+  const rollbackBranchClass =
+    isRollbackDimmed || isBranchDimmed ? 'ophel-mermaid-dimmed' : 'ophel-mermaid-branch';
+  const promoteEdgeFocused = activeHover === 'promote' || activeHover === 'gate';
+  const rollbackEdgeFocused = activeHover === 'rollback' || activeHover === 'gate';
+  const entryEdgeFocused = activeHover !== null;
 
   const zoomPct = ZOOM_STEPS[zoomIdx];
 
@@ -311,6 +382,8 @@ export function WorkspaceLaunchRetroView({
 
           {/* Mermaid SVG Diagram Canvas */}
           <div
+            ref={diagramCanvasRef}
+            data-testid="launch-retro-mermaid-canvas"
             className={`overflow-x-auto px-3 transition-[padding] duration-200 ${
               expanded ? 'py-4' : 'pt-0.5 pb-2'
             }`}
@@ -319,51 +392,249 @@ export function WorkspaceLaunchRetroView({
               viewBox="0 0 640 138"
               role="img"
               aria-label={c.section1Title}
-              className="mx-auto block h-auto transition-[width,max-width] duration-200"
+              data-testid="launch-retro-mermaid-svg"
+              data-flow-paused={flowPaused ? 'true' : undefined}
+              onPointerLeave={() => interactive && setHoveredNode(null)}
+              className="ophel-mermaid-svg mx-auto block h-auto transition-[width,max-width] duration-200"
               style={{
                 width: `${zoomPct}%`,
                 maxWidth: `${Math.round(((expanded ? 620 : 560) * zoomPct) / 100)}px`,
               }}
             >
               <defs>
-                <marker
-                  id={arrowMarkerId}
-                  viewBox="0 0 10 10"
-                  refX="8.5"
-                  refY="5"
-                  markerWidth="6.5"
-                  markerHeight="6.5"
-                  orient="auto"
+                {/* userSpaceOnUse gradients avoid zero-height bounding box collapse on horizontal edges */}
+                <linearGradient
+                  id={entryFlowGradId}
+                  gradientUnits="userSpaceOnUse"
+                  x1="154"
+                  y1="69"
+                  x2="195"
+                  y2="69"
                 >
-                  <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--gh-mermaid-edge)" />
-                </marker>
+                  <stop offset="0%" stopColor="var(--gh-mermaid-flow-blue)" />
+                  <stop offset="100%" stopColor="var(--gh-mermaid-flow-green)" />
+                </linearGradient>
+                <linearGradient
+                  id={promoteFlowGradId}
+                  gradientUnits="userSpaceOnUse"
+                  x1="352"
+                  y1="69"
+                  x2="405"
+                  y2="32"
+                >
+                  <stop offset="0%" stopColor="var(--gh-mermaid-flow-green)" />
+                  <stop offset="100%" stopColor="var(--gh-mermaid-flow-promote)" />
+                </linearGradient>
+                <linearGradient
+                  id={rollbackFlowGradId}
+                  gradientUnits="userSpaceOnUse"
+                  x1="352"
+                  y1="69"
+                  x2="405"
+                  y2="106"
+                >
+                  <stop offset="0%" stopColor="var(--gh-mermaid-flow-green)" />
+                  <stop offset="100%" stopColor="var(--gh-mermaid-flow-purple)" />
+                </linearGradient>
               </defs>
 
-              {/* Smooth Edges: Left -> Center -> Split Top/Bottom */}
-              <path
-                d="M 154 69 L 194 69"
-                fill="none"
-                stroke="var(--gh-mermaid-edge)"
-                strokeWidth="1.5"
-                markerEnd={`url(#${arrowMarkerId})`}
-              />
-              <path
-                d="M 352 69 C 378 69, 376 32, 404 32"
-                fill="none"
-                stroke="var(--gh-mermaid-edge)"
-                strokeWidth="1.5"
-                markerEnd={`url(#${arrowMarkerId})`}
-              />
-              <path
-                d="M 352 69 C 378 69, 376 106, 404 106"
-                fill="none"
-                stroke="var(--gh-mermaid-edge)"
-                strokeWidth="1.5"
-                markerEnd={`url(#${arrowMarkerId})`}
-              />
+              {/* Edge 1: Entry -> Live Guardrails */}
+              <g className="ophel-mermaid-branch">
+                <path
+                  d={MERMAID_EDGE_PATHS.entryToGate}
+                  fill="none"
+                  stroke="var(--gh-mermaid-edge)"
+                  strokeOpacity="0.58"
+                  strokeWidth="1.5"
+                />
+                <path
+                  d={MERMAID_EDGE_PATHS.entryToGate}
+                  fill="none"
+                  stroke={`url(#${entryFlowGradId})`}
+                  strokeWidth="1.7"
+                  className={`ophel-mermaid-edge-tint ${entryEdgeFocused ? 'is-focused' : ''}`}
+                />
+                <path
+                  d={MERMAID_EDGE_PATHS.entryToGate}
+                  pathLength={100}
+                  fill="none"
+                  stroke={`url(#${entryFlowGradId})`}
+                  strokeWidth="5.6"
+                  strokeLinecap="round"
+                  strokeDasharray="44 160"
+                  style={ENTRY_FLOW_LAYER_VARS.ribbon}
+                  className="ophel-mermaid-flow ophel-mermaid-flow-in ophel-mermaid-flow-ribbon"
+                />
+                <path
+                  d={MERMAID_EDGE_PATHS.entryToGate}
+                  pathLength={100}
+                  fill="none"
+                  stroke={`url(#${entryFlowGradId})`}
+                  strokeWidth="2.6"
+                  strokeLinecap="round"
+                  strokeDasharray="34 160"
+                  style={ENTRY_FLOW_LAYER_VARS.beam}
+                  className="ophel-mermaid-flow ophel-mermaid-flow-in ophel-mermaid-flow-beam"
+                />
+                <path
+                  d={MERMAID_EDGE_PATHS.entryToGate}
+                  pathLength={100}
+                  fill="none"
+                  stroke="var(--gh-mermaid-flow-tip)"
+                  strokeWidth="1.35"
+                  strokeLinecap="round"
+                  strokeDasharray="7 160"
+                  style={ENTRY_FLOW_LAYER_VARS.tip}
+                  className="ophel-mermaid-flow ophel-mermaid-flow-in ophel-mermaid-flow-tip"
+                />
+                <path
+                  d={MERMAID_ARROW_PATHS.gate}
+                  fill={
+                    entryEdgeFocused ? 'var(--gh-mermaid-flow-green)' : 'var(--gh-mermaid-edge)'
+                  }
+                  fillOpacity={entryEdgeFocused ? 0.92 : 0.72}
+                  className="ophel-mermaid-arrow-base"
+                />
+                <path
+                  d={MERMAID_ARROW_PATHS.gate}
+                  fill="var(--gh-mermaid-flow-green)"
+                  className="ophel-mermaid-arrow-pulse ophel-mermaid-arrow-gate"
+                />
+              </g>
+
+              {/* Edge 2: Live Guardrails -> Auto Promote */}
+              <g className={promoteBranchClass}>
+                <path
+                  d={MERMAID_EDGE_PATHS.gateToPromote}
+                  fill="none"
+                  stroke="var(--gh-mermaid-edge)"
+                  strokeOpacity="0.58"
+                  strokeWidth="1.5"
+                />
+                <path
+                  d={MERMAID_EDGE_PATHS.gateToPromote}
+                  fill="none"
+                  stroke={`url(#${promoteFlowGradId})`}
+                  strokeWidth="1.7"
+                  className={`ophel-mermaid-edge-tint ${promoteEdgeFocused ? 'is-focused' : ''}`}
+                />
+                <path
+                  d={MERMAID_EDGE_PATHS.gateToPromote}
+                  pathLength={100}
+                  fill="none"
+                  stroke={`url(#${promoteFlowGradId})`}
+                  strokeWidth="5.6"
+                  strokeLinecap="round"
+                  strokeDasharray="36 160"
+                  style={BRANCH_FLOW_LAYER_VARS.ribbon}
+                  className="ophel-mermaid-flow ophel-mermaid-flow-promote ophel-mermaid-flow-ribbon"
+                />
+                <path
+                  d={MERMAID_EDGE_PATHS.gateToPromote}
+                  pathLength={100}
+                  fill="none"
+                  stroke={`url(#${promoteFlowGradId})`}
+                  strokeWidth="2.6"
+                  strokeLinecap="round"
+                  strokeDasharray="26 160"
+                  style={BRANCH_FLOW_LAYER_VARS.beam}
+                  className="ophel-mermaid-flow ophel-mermaid-flow-promote ophel-mermaid-flow-beam"
+                />
+                <path
+                  d={MERMAID_EDGE_PATHS.gateToPromote}
+                  pathLength={100}
+                  fill="none"
+                  stroke="var(--gh-mermaid-flow-tip)"
+                  strokeWidth="1.35"
+                  strokeLinecap="round"
+                  strokeDasharray="5.5 160"
+                  style={BRANCH_FLOW_LAYER_VARS.tip}
+                  className="ophel-mermaid-flow ophel-mermaid-flow-promote ophel-mermaid-flow-tip"
+                />
+                <path
+                  d={MERMAID_ARROW_PATHS.promote}
+                  fill={
+                    promoteEdgeFocused ? 'var(--gh-mermaid-flow-promote)' : 'var(--gh-mermaid-edge)'
+                  }
+                  fillOpacity={promoteEdgeFocused ? 0.92 : 0.72}
+                  className="ophel-mermaid-arrow-base"
+                />
+                <path
+                  d={MERMAID_ARROW_PATHS.promote}
+                  fill="var(--gh-mermaid-flow-promote)"
+                  className="ophel-mermaid-arrow-pulse ophel-mermaid-arrow-promote"
+                />
+              </g>
+
+              {/* Edge 3: Live Guardrails -> Circuit Break */}
+              <g className={rollbackBranchClass}>
+                <path
+                  d={MERMAID_EDGE_PATHS.gateToRollback}
+                  fill="none"
+                  stroke="var(--gh-mermaid-edge)"
+                  strokeOpacity="0.58"
+                  strokeWidth="1.5"
+                />
+                <path
+                  d={MERMAID_EDGE_PATHS.gateToRollback}
+                  fill="none"
+                  stroke={`url(#${rollbackFlowGradId})`}
+                  strokeWidth="1.7"
+                  className={`ophel-mermaid-edge-tint ${rollbackEdgeFocused ? 'is-focused' : ''}`}
+                />
+                <path
+                  d={MERMAID_EDGE_PATHS.gateToRollback}
+                  pathLength={100}
+                  fill="none"
+                  stroke={`url(#${rollbackFlowGradId})`}
+                  strokeWidth="5.6"
+                  strokeLinecap="round"
+                  strokeDasharray="36 160"
+                  style={BRANCH_FLOW_LAYER_VARS.ribbon}
+                  className="ophel-mermaid-flow ophel-mermaid-flow-rollback ophel-mermaid-flow-ribbon"
+                />
+                <path
+                  d={MERMAID_EDGE_PATHS.gateToRollback}
+                  pathLength={100}
+                  fill="none"
+                  stroke={`url(#${rollbackFlowGradId})`}
+                  strokeWidth="2.6"
+                  strokeLinecap="round"
+                  strokeDasharray="26 160"
+                  style={BRANCH_FLOW_LAYER_VARS.beam}
+                  className="ophel-mermaid-flow ophel-mermaid-flow-rollback ophel-mermaid-flow-beam"
+                />
+                <path
+                  d={MERMAID_EDGE_PATHS.gateToRollback}
+                  pathLength={100}
+                  fill="none"
+                  stroke="var(--gh-mermaid-flow-tip)"
+                  strokeWidth="1.35"
+                  strokeLinecap="round"
+                  strokeDasharray="5.5 160"
+                  style={BRANCH_FLOW_LAYER_VARS.tip}
+                  className="ophel-mermaid-flow ophel-mermaid-flow-rollback ophel-mermaid-flow-tip"
+                />
+                <path
+                  d={MERMAID_ARROW_PATHS.rollback}
+                  fill={
+                    rollbackEdgeFocused ? 'var(--gh-mermaid-flow-purple)' : 'var(--gh-mermaid-edge)'
+                  }
+                  fillOpacity={rollbackEdgeFocused ? 0.92 : 0.72}
+                  className="ophel-mermaid-arrow-base"
+                />
+                <path
+                  d={MERMAID_ARROW_PATHS.rollback}
+                  fill="var(--gh-mermaid-flow-purple)"
+                  className="ophel-mermaid-arrow-pulse ophel-mermaid-arrow-rollback"
+                />
+              </g>
 
               {/* Node 1 (Left — Crisp Blue) */}
-              <g>
+              <g
+                className={`ophel-mermaid-node ${interactive ? 'cursor-pointer' : ''}`}
+                onPointerEnter={() => interactive && setHoveredNode('entry')}
+              >
                 <rect
                   x="18"
                   y="38"
@@ -371,8 +642,25 @@ export function WorkspaceLaunchRetroView({
                   height="62"
                   rx="12"
                   fill="var(--gh-mermaid-blue-bg)"
-                  stroke="var(--gh-mermaid-blue-border)"
-                  strokeWidth="1.5"
+                  stroke={
+                    activeHover === 'entry'
+                      ? 'var(--gh-mermaid-flow-blue)'
+                      : 'var(--gh-mermaid-blue-border)'
+                  }
+                  strokeWidth={activeHover === 'entry' ? '2.1' : '1.5'}
+                  className="ophel-mermaid-node-card"
+                />
+                <rect
+                  x="18"
+                  y="38"
+                  width="136"
+                  height="62"
+                  rx="12"
+                  fill="var(--gh-mermaid-flow-blue)"
+                  stroke="var(--gh-mermaid-flow-blue)"
+                  strokeWidth="2.1"
+                  pointerEvents="none"
+                  className="ophel-mermaid-node-pulse ophel-mermaid-node-pulse-entry"
                 />
                 <text
                   x="86"
@@ -397,7 +685,10 @@ export function WorkspaceLaunchRetroView({
               </g>
 
               {/* Node 2 (Center — Mint Emerald) */}
-              <g>
+              <g
+                className={`ophel-mermaid-node ${interactive ? 'cursor-pointer' : ''}`}
+                onPointerEnter={() => interactive && setHoveredNode('gate')}
+              >
                 <rect
                   x="198"
                   y="38"
@@ -405,8 +696,25 @@ export function WorkspaceLaunchRetroView({
                   height="62"
                   rx="12"
                   fill="var(--gh-mermaid-green-bg)"
-                  stroke="var(--gh-mermaid-green-border)"
-                  strokeWidth="1.5"
+                  stroke={
+                    activeHover === 'gate'
+                      ? 'var(--gh-mermaid-flow-green)'
+                      : 'var(--gh-mermaid-green-border)'
+                  }
+                  strokeWidth={activeHover === 'gate' ? '2.1' : '1.5'}
+                  className="ophel-mermaid-node-card"
+                />
+                <rect
+                  x="198"
+                  y="38"
+                  width="154"
+                  height="62"
+                  rx="12"
+                  fill="var(--gh-mermaid-flow-green)"
+                  stroke="var(--gh-mermaid-flow-green)"
+                  strokeWidth="2.1"
+                  pointerEvents="none"
+                  className="ophel-mermaid-node-pulse ophel-mermaid-node-pulse-gate"
                 />
                 <text
                   x="275"
@@ -430,7 +738,12 @@ export function WorkspaceLaunchRetroView({
               </g>
 
               {/* Node 3 (Top-Right — Cool Slate) */}
-              <g>
+              <g
+                className={`ophel-mermaid-node ${promoteBranchClass} ${
+                  interactive ? 'cursor-pointer' : ''
+                }`}
+                onPointerEnter={() => interactive && setHoveredNode('promote')}
+              >
                 <rect
                   x="408"
                   y="4"
@@ -438,8 +751,25 @@ export function WorkspaceLaunchRetroView({
                   height="56"
                   rx="12"
                   fill="var(--gh-mermaid-slate-bg)"
-                  stroke="var(--gh-mermaid-slate-border)"
-                  strokeWidth="1.5"
+                  stroke={
+                    activeHover === 'promote'
+                      ? 'var(--gh-mermaid-flow-promote)'
+                      : 'var(--gh-mermaid-slate-border)'
+                  }
+                  strokeWidth={activeHover === 'promote' ? '2.1' : '1.5'}
+                  className="ophel-mermaid-node-card"
+                />
+                <rect
+                  x="408"
+                  y="4"
+                  width="214"
+                  height="56"
+                  rx="12"
+                  fill="var(--gh-mermaid-flow-promote)"
+                  stroke="var(--gh-mermaid-flow-promote)"
+                  strokeWidth="2.1"
+                  pointerEvents="none"
+                  className="ophel-mermaid-node-pulse ophel-mermaid-node-pulse-promote"
                 />
                 <text
                   x="515"
@@ -463,7 +793,12 @@ export function WorkspaceLaunchRetroView({
               </g>
 
               {/* Node 4 (Bottom-Right — Soft Lavender Purple) */}
-              <g>
+              <g
+                className={`ophel-mermaid-node ${rollbackBranchClass} ${
+                  interactive ? 'cursor-pointer' : ''
+                }`}
+                onPointerEnter={() => interactive && setHoveredNode('rollback')}
+              >
                 <rect
                   x="408"
                   y="78"
@@ -471,8 +806,25 @@ export function WorkspaceLaunchRetroView({
                   height="56"
                   rx="12"
                   fill="var(--gh-mermaid-purple-bg)"
-                  stroke="var(--gh-mermaid-purple-border)"
-                  strokeWidth="1.5"
+                  stroke={
+                    activeHover === 'rollback'
+                      ? 'var(--gh-mermaid-flow-purple)'
+                      : 'var(--gh-mermaid-purple-border)'
+                  }
+                  strokeWidth={activeHover === 'rollback' ? '2.1' : '1.5'}
+                  className="ophel-mermaid-node-card"
+                />
+                <rect
+                  x="408"
+                  y="78"
+                  width="214"
+                  height="56"
+                  rx="12"
+                  fill="var(--gh-mermaid-flow-purple)"
+                  stroke="var(--gh-mermaid-flow-purple)"
+                  strokeWidth="2.1"
+                  pointerEvents="none"
+                  className="ophel-mermaid-node-pulse ophel-mermaid-node-pulse-rollback"
                 />
                 <text
                   x="515"
@@ -493,6 +845,40 @@ export function WorkspaceLaunchRetroView({
                 >
                   {c.nodes.rollbackSub}
                 </text>
+              </g>
+
+              {/* Precision Output Ports (sit cleanly over node right edges) */}
+              <g pointerEvents="none">
+                <circle
+                  cx="154"
+                  cy="69"
+                  r="2.8"
+                  fill="var(--gh-bg)"
+                  stroke="var(--gh-mermaid-blue-border)"
+                  strokeWidth="1.4"
+                />
+                <circle
+                  cx="154"
+                  cy="69"
+                  r="2.4"
+                  fill="var(--gh-mermaid-flow-blue)"
+                  className="ophel-mermaid-port-pulse ophel-mermaid-port-entry"
+                />
+                <circle
+                  cx="352"
+                  cy="69"
+                  r="2.8"
+                  fill="var(--gh-bg)"
+                  stroke="var(--gh-mermaid-green-border)"
+                  strokeWidth="1.4"
+                />
+                <circle
+                  cx="352"
+                  cy="69"
+                  r="2.4"
+                  fill="var(--gh-mermaid-flow-green)"
+                  className="ophel-mermaid-port-pulse ophel-mermaid-port-gate"
+                />
               </g>
             </svg>
           </div>
