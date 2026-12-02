@@ -220,6 +220,7 @@ const themeToggleLabel = isZh ? '切换浅色或深色主题' : 'Toggle light or
             return (
               <a
                 href={link.href}
+                data-astro-prefetch={link.href === t.docsHref ? 'viewport' : undefined}
                 aria-current={active ? 'page' : undefined}
                 class={`group inline-flex min-h-[44px] shrink-0 items-center gap-1 rounded-[8px] px-2.5 text-[14px] transition-colors ${
                   active
@@ -250,6 +251,7 @@ const themeToggleLabel = isZh ? '切换浅色或深色主题' : 'Toggle light or
       )
     }
   </div>
+  <div id="ophel-nav-progress" class="ophel-nav-progress" aria-hidden="true"></div>
 </header>
 
 <style>
@@ -262,6 +264,7 @@ const themeToggleLabel = isZh ? '切换浅色或深色主题' : 'Toggle light or
 </style>
 
 <script>
+  import { prefetch } from 'astro:prefetch';
   import { toggleSiteTheme } from '../lib/theme';
 
   let navbarAc: AbortController | null = null;
@@ -278,6 +281,29 @@ const themeToggleLabel = isZh ? '切换浅色或深色主题' : 'Toggle light or
       };
       onScroll();
       window.addEventListener('scroll', onScroll, { passive: true, signal });
+
+      // Touch/pen devices have no hover event, so kick off prefetch on press for top-bar links
+      // (after element-level pointerdown handlers such as langLink's syncLangHref have updated href).
+      header.addEventListener(
+        'pointerdown',
+        (ev) => {
+          if (ev.pointerType !== 'touch' && ev.pointerType !== 'pen') return;
+          const target = ev.target;
+          if (!(target instanceof Element)) return;
+          const anchor = target.closest('a[href]');
+          if (!(anchor instanceof HTMLAnchorElement)) return;
+          if (
+            anchor.hasAttribute('download') ||
+            anchor.dataset.astroReload !== undefined ||
+            anchor.dataset.astroPrefetch === 'false' ||
+            (anchor.target && anchor.target !== '_self')
+          ) {
+            return;
+          }
+          prefetch(anchor.href);
+        },
+        { passive: true, signal },
+      );
     }
 
     const toggle = document.getElementById('ophel-theme-toggle');
