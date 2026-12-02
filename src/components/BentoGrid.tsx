@@ -3,12 +3,15 @@ import {
   BellRing,
   CheckCircle2,
   Clock,
+  EyeClosed,
   FileImage,
-  FolderKanban,
+  FolderOpen,
   Lock,
-  RefreshCw,
-  ShieldCheck,
+  MessageSquare,
+  MoveHorizontal,
+  Pin,
   Sparkles,
+  WandSparkles,
 } from 'lucide-react';
 
 interface BentoGridProps {
@@ -18,7 +21,7 @@ interface BentoGridProps {
 const COPY = {
   zh: {
     heading: '就在对话旁边',
-    sub: '长图导出、文件夹隔离、变量提示词、完成提醒与云端热修，用时一点即开。',
+    sub: '长图导出、文件夹标签、变量提示词、完成提醒与宽屏禅模式，用时一点即开。',
     cards: {
       export: {
         title: '分享长图与多格式导出',
@@ -29,31 +32,40 @@ const COPY = {
         watermark: 'Exported via Ophel',
       },
       folders: {
-        title: '项目文件夹与多工作区隔离',
-        desc: '按项目归档对话与彩色标签，自动隔离个人和团队多账号记录。',
-        wsPersonal: '个人工作区',
-        wsTeam: '团队研发',
-        storageBadge: '隔离存储',
+        title: '对话文件夹与彩色标签',
+        desc: '把零散的历史对话按文件夹归类，配合彩色多标签与置顶，随时一眼找回。',
+        tabs: [
+          { name: '系统架构', count: 3, active: true },
+          { name: '研发排障', count: 2, active: false },
+          { name: '收件箱', count: 5, active: false },
+        ],
+        pinnedBadge: '已置顶 1',
         rows: [
           {
             title: '全球多活容灾演练清单',
-            folder: '架构',
-            tag: 'P0',
-            color: 'var(--accent-vivid)',
+            pinned: true,
+            tags: [
+              { label: '架构', dot: '#ff6728' },
+              { label: 'P0', dot: '#f59e0b' },
+            ],
             time: '刚刚',
           },
           {
             title: 'Q4 性能压测与慢查询复盘',
-            folder: '数据库',
-            tag: '复盘',
-            color: 'var(--tag-blue)',
+            pinned: false,
+            tags: [
+              { label: '数据库', dot: '#60a5fa' },
+              { label: '待复盘', dot: '#2dd4bf' },
+            ],
             time: '今天',
           },
           {
             title: '产品发布说明中英文润色',
-            folder: '文档',
-            tag: '待审',
-            color: 'var(--tag-violet)',
+            pinned: false,
+            tags: [
+              { label: '文档', dot: '#a78bfa' },
+              { label: '待审', dot: '#f472b6' },
+            ],
             time: '昨天',
           },
         ],
@@ -74,22 +86,21 @@ const COPY = {
         tabRunning: '生成中 · DeepSeek',
         tabDone: 'DeepSeek · 回复已完成',
       },
-      hotfix: {
-        title: '云端签名规则热修',
-        desc: 'AI 官网改版时通过只读签名索引快速热更新适配规则，无需苦等商店审核。',
-        headerLabel: '只读签名索引',
-        sigBadge: 'ed25519 · 已校验',
-        rows: [
-          { name: 'ChatGPT', status: '签名已验证' },
-          { name: 'DeepSeek', status: '规则已同步' },
-          { name: 'Open WebUI', status: '自定义域名' },
-        ],
+      layout: {
+        title: '禅模式、净化与宽屏布局',
+        desc: '一键隐藏原站侧栏与底部推广提示，自由拉宽对话视野，长代码与宽表格不再折行。',
+        zenLabel: '禅模式',
+        zenHint: '隐藏侧栏',
+        cleanLabel: '净化模式',
+        cleanHint: '隐藏横幅与提示',
+        widthLabel: '页面宽度',
+        widthValue: '81%',
       },
     },
   },
   en: {
     heading: 'Right beside every conversation',
-    sub: 'Long-image exports, isolated folders, variable prompt queues, done alerts, and fast rule hotfixes.',
+    sub: 'Shareable exports, chat folders, variable prompt queues, done alerts, and Zen wide view — one click away.',
     cards: {
       export: {
         title: 'Shareable long images & exports',
@@ -100,31 +111,40 @@ const COPY = {
         watermark: 'Exported via Ophel',
       },
       folders: {
-        title: 'Folders & multi-workspace isolation',
-        desc: 'Group threads with project folders and colored tags while keeping personal and team accounts separate.',
-        wsPersonal: 'Personal',
-        wsTeam: 'Team Eng',
-        storageBadge: 'Isolated storage',
+        title: 'Chat folders, tags & pins',
+        desc: 'Group sprawling chat history into project folders with colored tags and pinned items you can spot at a glance.',
+        tabs: [
+          { name: 'Architecture', count: 3, active: true },
+          { name: 'Debugging', count: 2, active: false },
+          { name: 'Inbox', count: 5, active: false },
+        ],
+        pinnedBadge: '1 pinned',
         rows: [
           {
             title: 'Multi-region failover game-day list',
-            folder: 'Infra',
-            tag: 'P0',
-            color: 'var(--accent-vivid)',
+            pinned: true,
+            tags: [
+              { label: 'Infra', dot: '#ff6728' },
+              { label: 'P0', dot: '#f59e0b' },
+            ],
             time: 'Now',
           },
           {
             title: 'Q4 query latency & index review',
-            folder: 'Database',
-            tag: 'Perf',
-            color: 'var(--tag-blue)',
+            pinned: false,
+            tags: [
+              { label: 'Database', dot: '#60a5fa' },
+              { label: 'Perf', dot: '#2dd4bf' },
+            ],
             time: 'Today',
           },
           {
             title: 'Bilingual release notes polish',
-            folder: 'Docs',
-            tag: 'Review',
-            color: 'var(--tag-violet)',
+            pinned: false,
+            tags: [
+              { label: 'Docs', dot: '#a78bfa' },
+              { label: 'Review', dot: '#f472b6' },
+            ],
             time: 'Yesterday',
           },
         ],
@@ -145,16 +165,15 @@ const COPY = {
         tabRunning: 'Streaming · DeepSeek',
         tabDone: 'DeepSeek · Reply finished',
       },
-      hotfix: {
-        title: 'Signed rule hot-updates',
-        desc: 'When AI sites change markup, read-only signed Site Pack updates restore support without store delays.',
-        headerLabel: 'Signed registry',
-        sigBadge: 'ed25519 · valid',
-        rows: [
-          { name: 'ChatGPT', status: 'Signature valid' },
-          { name: 'DeepSeek', status: 'Rules synced' },
-          { name: 'Open WebUI', status: 'Custom URL' },
-        ],
+      layout: {
+        title: 'Zen mode, clean view & wide layout',
+        desc: 'Hide sidebars and promos in one click, and widen the chat column for wide code and tables.',
+        zenLabel: 'Zen Mode',
+        zenHint: 'Hide sidebar',
+        cleanLabel: 'Clean Mode',
+        cleanHint: 'Hide promos',
+        widthLabel: 'Page Width',
+        widthValue: '81%',
       },
     },
   },
@@ -213,34 +232,63 @@ export function BentoGrid({ locale = 'en' }: BentoGridProps) {
             </div>
           </article>
 
-          {/* Card 2 (top-right, 4 cols — Featured Focal Anchor): Folders & multi-workspace isolation */}
+          {/* Card 2 (top-right, 4 cols — Featured Focal Anchor): Chat folders, tags & pins */}
           <article className="k-panel-card--featured flex flex-col justify-between lg:col-span-4">
             <div className="k-panel-featured-stage flex-1">
               <div
-                className="flex items-center justify-between px-5 py-3.5 sm:px-6"
+                className="flex items-center justify-between gap-2 px-5 py-3.5 sm:px-6"
                 style={{ borderBottom: '0.5px solid var(--feat-line)' }}
               >
-                <div className="flex items-center gap-2">
-                  <span
-                    className="inline-flex items-center gap-1.5 rounded-[7px] px-2.5 py-1 text-[12px] font-medium"
-                    style={{ backgroundColor: 'var(--feat-pill)', color: 'var(--feat-title)' }}
-                  >
-                    <FolderKanban
-                      className="h-3.5 w-3.5"
-                      style={{ color: 'var(--feat-muted)' }}
-                      aria-hidden="true"
-                    />
-                    <span>{c.folders.wsTeam}</span>
-                    <span className="font-mono text-[12px]" style={{ color: 'var(--feat-faint)' }}>
-                      3
-                    </span>
-                  </span>
-                  <span className="px-2 py-1 text-[12px]" style={{ color: 'var(--feat-faint)' }}>
-                    {c.folders.wsPersonal}
-                  </span>
+                <div className="flex min-w-0 items-center gap-1.5">
+                  {c.folders.tabs.map((tab, idx) =>
+                    tab.active ? (
+                      <span
+                        key={tab.name}
+                        className="inline-flex items-center gap-1.5 rounded-[7px] px-2.5 py-1 text-[12px] font-medium"
+                        style={{ backgroundColor: 'var(--feat-pill)', color: 'var(--feat-title)' }}
+                      >
+                        <FolderOpen
+                          className="h-3.5 w-3.5 shrink-0"
+                          style={{ color: '#ff8c5a' }}
+                          aria-hidden="true"
+                        />
+                        <span>{tab.name}</span>
+                        <span
+                          className="font-mono text-[12px] tabular-nums"
+                          style={{ color: 'var(--feat-muted)' }}
+                        >
+                          {tab.count}
+                        </span>
+                      </span>
+                    ) : (
+                      <span
+                        key={tab.name}
+                        className={`items-center gap-1 px-2 py-1 text-[12px] ${
+                          idx === 2 ? 'hidden sm:inline-flex' : 'inline-flex'
+                        }`}
+                        style={{ color: 'var(--feat-muted)' }}
+                      >
+                        <span>{tab.name}</span>
+                        <span
+                          className="font-mono text-[12px] tabular-nums"
+                          style={{ color: 'var(--feat-faint)' }}
+                        >
+                          {tab.count}
+                        </span>
+                      </span>
+                    ),
+                  )}
                 </div>
-                <span className="font-mono text-[12px]" style={{ color: 'var(--feat-faint)' }}>
-                  {c.folders.storageBadge}
+                <span
+                  className="inline-flex shrink-0 items-center gap-1.5 font-mono text-[12px] tabular-nums"
+                  style={{ color: 'var(--feat-muted)' }}
+                >
+                  <Pin
+                    className="h-3 w-3 shrink-0"
+                    style={{ color: '#ff8c5a' }}
+                    aria-hidden="true"
+                  />
+                  <span>{c.folders.pinnedBadge}</span>
                 </span>
               </div>
 
@@ -252,32 +300,47 @@ export function BentoGrid({ locale = 'en' }: BentoGridProps) {
                     style={idx > 0 ? { borderTop: '0.5px solid var(--feat-line)' } : undefined}
                   >
                     <div className="flex min-w-0 items-center gap-3">
-                      <span
-                        className="h-2 w-2 shrink-0 rounded-full"
-                        style={{
-                          backgroundColor:
-                            idx === 0 ? '#ff6728' : idx === 1 ? '#60a5fa' : '#a78bfa',
-                        }}
-                        aria-hidden="true"
-                      />
+                      {row.pinned ? (
+                        <Pin
+                          className="h-3.5 w-3.5 shrink-0"
+                          style={{ color: '#ff6728' }}
+                          aria-hidden="true"
+                        />
+                      ) : (
+                        <MessageSquare
+                          className="h-3.5 w-3.5 shrink-0"
+                          style={{ color: 'var(--feat-faint)' }}
+                          aria-hidden="true"
+                        />
+                      )}
                       <span className="truncate font-medium" style={{ color: 'var(--feat-title)' }}>
                         {row.title}
                       </span>
                     </div>
                     <div
-                      className="flex shrink-0 items-center gap-3 text-[12px] tabular-nums"
+                      className="flex shrink-0 items-center gap-2 text-[12px] tabular-nums"
                       style={{ color: 'var(--feat-faint)' }}
                     >
-                      <span
-                        className="hidden rounded-[5px] px-2 py-0.5 text-[12px] sm:inline"
-                        style={{
-                          backgroundColor: 'var(--feat-pill)',
-                          color: 'var(--feat-muted)',
-                        }}
-                      >
-                        {row.folder} · {row.tag}
-                      </span>
-                      <span>{row.time}</span>
+                      {row.tags.map((tag, tagIdx) => (
+                        <span
+                          key={tag.label}
+                          className={`items-center gap-1.5 rounded-[5px] px-2 py-0.5 text-[12px] ${
+                            tagIdx === 0 ? 'hidden sm:inline-flex' : 'hidden md:inline-flex'
+                          }`}
+                          style={{
+                            backgroundColor: 'var(--feat-pill)',
+                            color: 'var(--feat-muted)',
+                          }}
+                        >
+                          <span
+                            className="h-1.5 w-1.5 shrink-0 rounded-full"
+                            style={{ backgroundColor: tag.dot }}
+                            aria-hidden="true"
+                          />
+                          <span>{tag.label}</span>
+                        </span>
+                      ))}
+                      <span className="ml-1">{row.time}</span>
                     </div>
                   </div>
                 ))}
@@ -395,41 +458,71 @@ export function BentoGrid({ locale = 'en' }: BentoGridProps) {
             </div>
           </article>
 
-          {/* Card 5 (bottom-right, 2 cols): Signed Rule Hotfixes */}
+          {/* Card 5 (bottom-right, 2 cols): Zen mode, clean view & wide layout */}
           <article className="k-panel-card flex flex-col justify-between lg:col-span-2">
-            <div className="k-panel-visual flex-1">
-              <div className="flex items-center justify-between border-b border-[color:var(--line)] px-5 py-2.5 font-mono text-[12px] text-[color:var(--faint)]">
-                <span>{c.hotfix.headerLabel}</span>
-                <span className="text-[color:var(--ok)]">{c.hotfix.sigBadge}</span>
-              </div>
-              <div className="divide-y divide-[color:var(--line)]">
-                {c.hotfix.rows.map((row) => (
-                  <div
-                    key={row.name}
-                    className="flex items-center justify-between gap-2 px-5 py-3 text-[12.5px]"
+            <div className="k-panel-visual flex-1 space-y-2.5 p-5">
+              <div className="flex items-center justify-between gap-2 rounded-[8px] bg-[color:var(--card)] px-3 py-2 text-[12.5px] [box-shadow:inset_0_0_0_0.5px_var(--line)]">
+                <span className="inline-flex min-w-0 items-center gap-1.5 font-medium text-[color:var(--title)]">
+                  <EyeClosed
+                    className="h-3.5 w-3.5 shrink-0 text-[color:var(--muted)]"
+                    aria-hidden="true"
+                  />
+                  <span className="truncate">{c.layout.zenLabel}</span>
+                </span>
+                <span className="inline-flex shrink-0 items-center gap-2 text-[12px] text-[color:var(--faint)]">
+                  <span>{c.layout.zenHint}</span>
+                  <span
+                    aria-hidden="true"
+                    className="inline-flex h-[16px] w-[28px] items-center justify-end rounded-full bg-[color:var(--solid)] p-[2px]"
                   >
-                    <span className="inline-flex items-center gap-2 font-medium text-[color:var(--title)]">
-                      <ShieldCheck
-                        className="h-3.5 w-3.5 shrink-0 text-[color:var(--ok)]"
-                        aria-hidden="true"
-                      />
-                      <span>{row.name}</span>
-                    </span>
-                    <span className="inline-flex items-center gap-1.5 text-[12px] text-[color:var(--faint)]">
-                      <RefreshCw className="h-3 w-3 opacity-60" aria-hidden="true" />
-                      <span>{row.status}</span>
-                    </span>
-                  </div>
-                ))}
+                    <span className="h-3 w-3 rounded-full bg-[color:var(--on-solid)]" />
+                  </span>
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between gap-2 px-3 py-1 text-[12.5px] text-[color:var(--faint)]">
+                <span className="inline-flex min-w-0 items-center gap-1.5 text-[color:var(--muted)]">
+                  <WandSparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span className="truncate">{c.layout.cleanLabel}</span>
+                </span>
+                <span className="truncate text-[12px]">{c.layout.cleanHint}</span>
+              </div>
+
+              <div className="rounded-[8px] bg-[color:var(--card)] px-3 py-2.5 [box-shadow:inset_0_0_0_0.5px_var(--line-strong)]">
+                <div className="flex items-center justify-between gap-2 text-[12.5px]">
+                  <span className="inline-flex min-w-0 items-center gap-1.5 font-medium text-[color:var(--title)]">
+                    <MoveHorizontal
+                      className="h-3.5 w-3.5 shrink-0 text-[color:var(--accent-vivid)]"
+                      aria-hidden="true"
+                    />
+                    <span className="truncate">{c.layout.widthLabel}</span>
+                  </span>
+                  <span className="shrink-0 font-mono text-[12px] font-medium text-[color:var(--title)] tabular-nums">
+                    {c.layout.widthValue}
+                  </span>
+                </div>
+                <div
+                  className="relative mt-2.5 h-1.5 w-full rounded-full bg-[color:var(--rim)]"
+                  aria-hidden="true"
+                >
+                  <div
+                    className="h-full rounded-full bg-[color:var(--accent-vivid)]"
+                    style={{ width: c.layout.widthValue }}
+                  />
+                  <span
+                    className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[color:var(--card)] ring-[1.5px] ring-[color:var(--accent-vivid)]"
+                    style={{ left: c.layout.widthValue }}
+                  />
+                </div>
               </div>
             </div>
 
             <div className="p-5">
               <h3 className="text-[15px] font-semibold text-[color:var(--title)]">
-                {c.hotfix.title}
+                {c.layout.title}
               </h3>
               <p className="mt-1.5 text-[13.5px] leading-relaxed text-[color:var(--muted)]">
-                {c.hotfix.desc}
+                {c.layout.desc}
               </p>
             </div>
           </article>
