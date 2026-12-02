@@ -162,11 +162,50 @@ const homeJsonLdSchemas: Record<string, unknown>[] = withJsonLd
           window.__ophelRootSwapBound = true;
           var progressTimer = 0;
           var finishTimer = 0;
+          var finishRaf = 0;
           var smoothRaf1 = 0;
           var smoothRaf2 = 0;
+          var activeNavId = 0;
+          var navPendingShown = false;
           var progressShown = false;
+          var pendingEl = null;
+          var pendingHadAriaBusy = false;
           var getBar = function () {
             return document.getElementById('ophel-nav-progress');
+          };
+          var clearPendingEl = function () {
+            if (!pendingEl) return;
+            pendingEl.removeAttribute('data-nav-pending');
+            if (!pendingHadAriaBusy) {
+              pendingEl.removeAttribute('aria-busy');
+            }
+            pendingEl = null;
+            pendingHadAriaBusy = false;
+          };
+          var clearProgressTimers = function () {
+            window.clearTimeout(progressTimer);
+            progressTimer = 0;
+            window.clearTimeout(finishTimer);
+            finishTimer = 0;
+            if (finishRaf) {
+              window.cancelAnimationFrame(finishRaf);
+              finishRaf = 0;
+            }
+          };
+          var showProgressBar = function () {
+            if (progressShown || document.readyState !== 'complete') return;
+            var bar = getBar();
+            if (!bar) return;
+            progressShown = true;
+            bar.setAttribute('data-state', 'loading');
+          };
+          var resetNavFeedback = function () {
+            clearProgressTimers();
+            clearPendingEl();
+            navPendingShown = false;
+            progressShown = false;
+            var bar = getBar();
+            if (bar) bar.removeAttribute('data-state');
           };
           var cancelSmoothScroll = function () {
             if (smoothRaf1) {
@@ -259,20 +298,75 @@ const homeJsonLdSchemas: Record<string, unknown>[] = withJsonLd
               }
             });
           }
-          document.addEventListener('astro:before-preparation', function () {
-            window.clearTimeout(progressTimer);
-            window.clearTimeout(finishTimer);
+          document.addEventListener('astro:before-preparation', function (ev) {
+            var navId = ++activeNavId;
+            resetNavFeedback();
             cancelSmoothScroll();
             document.documentElement.removeAttribute('data-smooth-scroll');
-            progressShown = false;
+            if (ev && (ev.defaultPrevented || (ev.signal && ev.signal.aborted))) return;
+            if (ev && ev.signal && typeof ev.signal.addEventListener === 'function') {
+              ev.signal.addEventListener(
+                'abort',
+                function () {
+                  if (navId === activeNavId) resetNavFeedback();
+                },
+                { once: true },
+              );
+            }
+            Promise.resolve().then(function () {
+              if (
+                navId === activeNavId &&
+                ev &&
+                (ev.defaultPrevented || (ev.signal && ev.signal.aborted))
+              ) {
+                resetNavFeedback();
+              }
+            });
+            if (ev && typeof ev.loader === 'function') {
+              var origLoader = ev.loader;
+              ev.loader = function () {
+                var onSettled = function () {
+                  if (navId !== activeNavId) return;
+                  if (ev.defaultPrevented || (ev.signal && ev.signal.aborted)) {
+                    resetNavFeedback();
+                  }
+                };
+                try {
+                  return Promise.resolve(origLoader()).then(
+                    function (res) {
+                      onSettled();
+                      return res;
+                    },
+                    function (err) {
+                      onSettled();
+                      throw err;
+                    },
+                  );
+                } catch (err) {
+                  onSettled();
+                  throw err;
+                }
+              };
+            }
+            var sourceEl = ev && ev.sourceElement instanceof Element ? ev.sourceElement : null;
             progressTimer = window.setTimeout(function () {
-              progressShown = true;
-              var bar = getBar();
-              if (bar) bar.setAttribute('data-state', 'loading');
-            }, 100);
+              progressTimer = 0;
+              if (navId !== activeNavId) return;
+              if (ev && (ev.defaultPrevented || (ev.signal && ev.signal.aborted))) return;
+              navPendingShown = true;
+              if (sourceEl && sourceEl.isConnected) {
+                pendingEl = sourceEl;
+                pendingHadAriaBusy = sourceEl.hasAttribute('aria-busy');
+                sourceEl.setAttribute('data-nav-pending', 'true');
+                sourceEl.setAttribute('aria-busy', 'true');
+              }
+              showProgressBar();
+            }, 180);
           });
           document.addEventListener('astro:before-swap', function (ev) {
-            window.clearTimeout(progressTimer);
+            clearProgressTimers();
+            clearPendingEl();
+            navPendingShown = false;
             cancelSmoothScroll();
             if (ev && ev.newDocument && ev.newDocument.documentElement) {
               applyRootState(ev.newDocument.documentElement);
@@ -283,15 +377,31 @@ const homeJsonLdSchemas: Record<string, unknown>[] = withJsonLd
             }
           });
           document.addEventListener('astro:after-swap', function () {
-            window.clearTimeout(progressTimer);
+            clearProgressTimers();
+            clearPendingEl();
+            navPendingShown = false;
             if (progressShown) {
               progressShown = false;
+              var finishNavId = activeNavId;
               var bar = getBar();
               if (bar) {
-                bar.setAttribute('data-state', 'finishing');
-                finishTimer = window.setTimeout(function () {
-                  bar.removeAttribute('data-state');
-                }, 260);
+                bar.setAttribute('data-state', 'loading');
+                void bar.offsetWidth;
+                finishRaf = window.requestAnimationFrame(function () {
+                  finishRaf = 0;
+                  if (finishNavId !== activeNavId) return;
+                  var liveBar = getBar();
+                  if (!liveBar) return;
+                  liveBar.setAttribute('data-state', 'finishing');
+                  finishTimer = window.setTimeout(function () {
+                    finishTimer = 0;
+                    if (finishNavId !== activeNavId) return;
+                    var doneBar = getBar();
+                    if (doneBar && doneBar.getAttribute('data-state') === 'finishing') {
+                      doneBar.removeAttribute('data-state');
+                    }
+                  }, 260);
+                });
               }
             }
             recoverSwappedVideos();
@@ -307,10 +417,33 @@ const homeJsonLdSchemas: Record<string, unknown>[] = withJsonLd
             enableSmoothScrollAfterSettle();
             recoverSwappedVideos();
           });
+          window.addEventListener('beforeunload', function () {
+            activeNavId++;
+            resetNavFeedback();
+          });
+          window.addEventListener('pagehide', function () {
+            activeNavId++;
+            resetNavFeedback();
+          });
+          window.addEventListener('pageshow', function (ev) {
+            if (ev && ev.persisted) {
+              activeNavId++;
+              resetNavFeedback();
+            }
+          });
           if (document.readyState === 'complete') {
             enableSmoothScrollAfterSettle();
           } else {
-            window.addEventListener('load', enableSmoothScrollAfterSettle, { once: true });
+            window.addEventListener(
+              'load',
+              function () {
+                enableSmoothScrollAfterSettle();
+                if (navPendingShown && !progressShown) {
+                  showProgressBar();
+                }
+              },
+              { once: true },
+            );
           }
         }
       })();
@@ -397,7 +530,6 @@ const homeJsonLdSchemas: Record<string, unknown>[] = withJsonLd
     }
   </head>
   <body>
-    <div id="ophel-nav-progress" class="ophel-nav-progress" aria-hidden="true"></div>
     <a href="#main-content" class="skip-link">
       {lang === 'zh-CN' ? '跳转到正文内容' : 'Skip to main content'}
     </a>
