@@ -546,7 +546,11 @@ if (faqJsonLd) extraSchemas.push(faqJsonLd);
           (prevNext.prev || prevNext.next) && (
             <nav class="docs-pager" aria-label={isZh ? '文档翻页' : 'Pagination'}>
               {prevNext.prev ? (
-                <a href={prevNext.prev.href} class="docs-pager-card docs-pager-card--prev">
+                <a
+                  href={prevNext.prev.href}
+                  data-astro-prefetch="viewport"
+                  class="docs-pager-card docs-pager-card--prev"
+                >
                   <span class="docs-pager-label">
                     <svg
                       class="docs-pager-arrow docs-pager-arrow--prev"
@@ -571,7 +575,11 @@ if (faqJsonLd) extraSchemas.push(faqJsonLd);
                 <div />
               )}
               {prevNext.next ? (
-                <a href={prevNext.next.href} class="docs-pager-card docs-pager-card--next">
+                <a
+                  href={prevNext.next.href}
+                  data-astro-prefetch="viewport"
+                  class="docs-pager-card docs-pager-card--next"
+                >
                   <span class="docs-pager-label">
                     <span>{isZh ? '下一篇' : 'Next'}</span>
                     <svg
@@ -1099,6 +1107,29 @@ if (faqJsonLd) extraSchemas.push(faqJsonLd);
 
     openBtn?.addEventListener('click', () => setDrawerOpen(true, openBtn), { signal });
     closeEls.forEach((el) => el.addEventListener('click', () => setDrawerOpen(false), { signal }));
+
+    // Close mobile drawer immediately when choosing a link (matches search modal mental model
+    // so slow route transitions reveal the header-edge progress bar instead of staying occluded).
+    drawer?.addEventListener(
+      'click',
+      (e) => {
+        if (
+          e.defaultPrevented ||
+          e.button !== 0 ||
+          e.metaKey ||
+          e.ctrlKey ||
+          e.shiftKey ||
+          e.altKey
+        ) {
+          return;
+        }
+        const target = e.target as HTMLElement | null;
+        const link = target?.closest<HTMLAnchorElement>('a[href]');
+        if (!link || (link.target && link.target !== '_self')) return;
+        setDrawerOpen(false);
+      },
+      { signal },
+    );
 
     // Close mobile TOC dropdown after choosing an item or clicking outside
     document.querySelectorAll('.docs-mobile-toc-link').forEach((link) => {

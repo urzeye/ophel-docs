@@ -168,10 +168,20 @@ const homeJsonLdSchemas: Record<string, unknown>[] = withJsonLd
           var activeNavId = 0;
           var navPendingShown = false;
           var progressShown = false;
+          var handoffScale = 0.72;
           var pendingEl = null;
           var pendingHadAriaBusy = false;
           var getBar = function () {
             return document.getElementById('ophel-nav-progress');
+          };
+          var readBarScale = function (el) {
+            if (!el || typeof window.getComputedStyle !== 'function') return 0.72;
+            var tf = window.getComputedStyle(el).transform;
+            if (!tf || tf === 'none') return 0.72;
+            var match = /^matrix(?:3d)?\(\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)/i.exec(tf);
+            if (!match) return 0.72;
+            var val = parseFloat(match[1]);
+            return isFinite(val) ? Math.max(0.08, Math.min(0.95, val)) : 0.72;
           };
           var clearPendingEl = function () {
             if (!pendingEl) return;
@@ -197,6 +207,7 @@ const homeJsonLdSchemas: Record<string, unknown>[] = withJsonLd
             var bar = getBar();
             if (!bar) return;
             progressShown = true;
+            bar.style.transform = '';
             bar.setAttribute('data-state', 'loading');
           };
           var resetNavFeedback = function () {
@@ -204,8 +215,12 @@ const homeJsonLdSchemas: Record<string, unknown>[] = withJsonLd
             clearPendingEl();
             navPendingShown = false;
             progressShown = false;
+            handoffScale = 0.72;
             var bar = getBar();
-            if (bar) bar.removeAttribute('data-state');
+            if (bar) {
+              bar.removeAttribute('data-state');
+              bar.style.transform = '';
+            }
           };
           var cancelSmoothScroll = function () {
             if (smoothRaf1) {
@@ -371,8 +386,12 @@ const homeJsonLdSchemas: Record<string, unknown>[] = withJsonLd
             if (ev && ev.newDocument && ev.newDocument.documentElement) {
               applyRootState(ev.newDocument.documentElement);
               if (progressShown) {
+                handoffScale = readBarScale(getBar());
                 var newBar = ev.newDocument.getElementById('ophel-nav-progress');
-                if (newBar) newBar.setAttribute('data-state', 'loading');
+                if (newBar) {
+                  newBar.style.transform = 'scaleX(' + handoffScale.toFixed(3) + ')';
+                  newBar.setAttribute('data-state', 'handoff');
+                }
               }
             }
           });
@@ -385,13 +404,15 @@ const homeJsonLdSchemas: Record<string, unknown>[] = withJsonLd
               var finishNavId = activeNavId;
               var bar = getBar();
               if (bar) {
-                bar.setAttribute('data-state', 'loading');
+                bar.style.transform = 'scaleX(' + handoffScale.toFixed(3) + ')';
+                bar.setAttribute('data-state', 'handoff');
                 void bar.offsetWidth;
                 finishRaf = window.requestAnimationFrame(function () {
                   finishRaf = 0;
                   if (finishNavId !== activeNavId) return;
                   var liveBar = getBar();
                   if (!liveBar) return;
+                  liveBar.style.transform = '';
                   liveBar.setAttribute('data-state', 'finishing');
                   finishTimer = window.setTimeout(function () {
                     finishTimer = 0;
@@ -399,8 +420,9 @@ const homeJsonLdSchemas: Record<string, unknown>[] = withJsonLd
                     var doneBar = getBar();
                     if (doneBar && doneBar.getAttribute('data-state') === 'finishing') {
                       doneBar.removeAttribute('data-state');
+                      doneBar.style.transform = '';
                     }
-                  }, 260);
+                  }, 280);
                 });
               }
             }
