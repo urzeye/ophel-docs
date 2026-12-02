@@ -549,6 +549,7 @@ export function ThemeShowcase({ locale = 'en' }: { locale?: 'en' | 'zh' }) {
             forcedTheme={activePreset.mode}
             themeOverrides={activePreset.vars as React.CSSProperties}
             defaultTab="chats"
+            defaultChatId="c-launch"
             interactive={true}
             compact
             onHeaderThemeToggle={(originEl) => handleModeToggle(originEl)}
