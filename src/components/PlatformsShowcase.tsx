@@ -212,7 +212,7 @@ const COPY = {
   },
 } as const;
 
-type MotionPhase = 'ready' | 'armed' | 'active';
+type MotionPhase = 'ready' | 'active';
 
 function OdometerNumber({
   value,
@@ -296,9 +296,8 @@ export function PlatformsShowcase({
   sitePacks,
   locale = 'en',
 }: PlatformsShowcaseProps) {
-  const sectionRef = useRef<HTMLElement | null>(null);
+  const stageRef = useRef<HTMLDivElement | null>(null);
   const [motion, setMotion] = useState<MotionPhase>('ready');
-  const [inView, setInView] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
   const highlightTimerRef = useRef<number | null>(null);
@@ -306,61 +305,35 @@ export function PlatformsShowcase({
   const ui = COPY[locale];
 
   useEffect(() => {
-    const el = sectionRef.current;
-    if (!el) return;
+    const target = stageRef.current;
+    if (!target || typeof window === 'undefined') return;
 
     if (
-      typeof window === 'undefined' ||
       window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
       typeof IntersectionObserver === 'undefined'
     ) {
-      setMotion('active');
-      setInView(true);
       return;
     }
 
-    setMotion('armed');
-
-    const rect = el.getBoundingClientRect();
-    if (rect.top < window.innerHeight * 0.92 && rect.bottom > 40) {
-      setInView(true);
+    const rect = target.getBoundingClientRect();
+    if (rect.height > 0 && rect.top < window.innerHeight && rect.bottom > 0) {
+      setMotion('active');
       return;
     }
 
     const io = new IntersectionObserver(
       (entries) => {
-        if (entries[0]?.isIntersecting) {
-          setInView(true);
+        if (entries.some((entry) => entry.isIntersecting || entry.intersectionRatio > 0)) {
+          setMotion('active');
           io.disconnect();
         }
       },
-      { threshold: 0.14 },
+      { threshold: 0.01 },
     );
 
-    io.observe(el);
+    io.observe(target);
     return () => io.disconnect();
   }, []);
-
-  useEffect(() => {
-    if (motion !== 'armed' || !inView) return;
-    const el = sectionRef.current;
-    if (!el) return;
-
-    // Force style/layout commit on the armed frame so CSS always animates center -> orbit & 00+ -> 30+
-    void el.getBoundingClientRect();
-
-    let raf2 = 0;
-    const raf1 = window.requestAnimationFrame(() => {
-      raf2 = window.requestAnimationFrame(() => {
-        setMotion('active');
-      });
-    });
-
-    return () => {
-      window.cancelAnimationFrame(raf1);
-      if (raf2) window.cancelAnimationFrame(raf2);
-    };
-  }, [motion, inView]);
 
   useEffect(() => {
     return () => {
@@ -436,7 +409,7 @@ export function PlatformsShowcase({
               alt=""
               width={item.iconSize}
               height={item.iconSize}
-              loading="lazy"
+              decoding="async"
               style={{ width: `${item.iconSize}px`, height: `${item.iconSize}px` }}
               className={`rounded-[5px] object-contain ${
                 item.invertOnDark ? 'icon-invert-on-dark' : ''
@@ -449,13 +422,14 @@ export function PlatformsShowcase({
   };
 
   return (
-    <section ref={sectionRef} className="k-sec overflow-x-clip" id="platforms">
+    <section className="k-sec overflow-x-clip" id="platforms">
       <div className="k-wrap">
         {/* Top split: Dual-orbit 16-platform constellation (left) + headline & odometer count (right) */}
         <div className="mx-auto grid max-w-[960px] grid-cols-1 items-center gap-10 md:grid-cols-[340px_minmax(0,1fr)] md:gap-14">
           {/* Dual-orbit constellation */}
           <div className="flex flex-col items-center">
             <div
+              ref={stageRef}
               className="k-orbit-stage"
               data-motion={motion}
               role="region"
