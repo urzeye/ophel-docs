@@ -311,7 +311,7 @@ export function WorkspaceLaunchRetroView({
 
           {/* Mermaid SVG Diagram Canvas */}
           <div
-            className={`flex items-center justify-center overflow-hidden px-3 transition-[padding] duration-200 ${
+            className={`overflow-x-auto px-3 transition-[padding] duration-200 ${
               expanded ? 'py-4' : 'pt-0.5 pb-2'
             }`}
           >
@@ -319,10 +319,10 @@ export function WorkspaceLaunchRetroView({
               viewBox="0 0 640 138"
               role="img"
               aria-label={c.section1Title}
-              className="block h-auto w-full max-w-[560px] transition-transform duration-200"
+              className="mx-auto block h-auto transition-[width,max-width] duration-200"
               style={{
-                transform: `scale(${zoomPct / 100})`,
-                transformOrigin: 'center center',
+                width: `${zoomPct}%`,
+                maxWidth: `${Math.round(((expanded ? 620 : 560) * zoomPct) / 100)}px`,
               }}
             >
               <defs>
@@ -503,7 +503,7 @@ export function WorkspaceLaunchRetroView({
       <section className="space-y-1.5">
         <h5 className="m-0 text-[13px] font-semibold [color:var(--gh-text)]">{c.tableTitle}</h5>
 
-        <div className="overflow-hidden rounded-[10px] border [border-color:var(--gh-border)] [background:var(--gh-bg)]">
+        <div className="overflow-x-auto rounded-[10px] border [border-color:var(--gh-border)] [background:var(--gh-bg)]">
           <table className="w-full border-collapse text-left text-[12px]">
             <thead>
               <tr className="border-b [border-color:var(--gh-border)] [background:var(--gh-bg-secondary)]">
