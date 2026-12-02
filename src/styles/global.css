@@ -1506,6 +1506,13 @@ section[id] {
   --gh-mermaid-purple-border: #a855f7;
   --gh-mermaid-purple-title: #581c87;
   --gh-mermaid-purple-sub: #7e22ce;
+  --gh-mermaid-flow-blue: #2563eb;
+  --gh-mermaid-flow-green: #059669;
+  --gh-mermaid-flow-promote: #0284c7;
+  --gh-mermaid-flow-purple: #9333ea;
+  --gh-mermaid-flow-tip: #ffffff;
+  --gh-mermaid-flow-ribbon-opacity: 0.22;
+  --gh-mermaid-node-pulse-fill: 0.08;
 }
 
 [data-theme='dark'] .ophel-panel-surface:not([data-forced-theme='light']),
@@ -1582,6 +1589,13 @@ section[id] {
   --gh-mermaid-purple-border: #c084fc;
   --gh-mermaid-purple-title: #f3e8ff;
   --gh-mermaid-purple-sub: #d8b4fe;
+  --gh-mermaid-flow-blue: #60a5fa;
+  --gh-mermaid-flow-green: #34d399;
+  --gh-mermaid-flow-promote: #38bdf8;
+  --gh-mermaid-flow-purple: #c084fc;
+  --gh-mermaid-flow-tip: #f8fafc;
+  --gh-mermaid-flow-ribbon-opacity: 0.34;
+  --gh-mermaid-node-pulse-fill: 0.12;
 }
 
 .ophel-panel-surface[data-forced-theme='dark'] .icon-invert-on-dark {
@@ -1677,6 +1691,247 @@ section[id] {
 
 .ophel-chat-target-highlight {
   animation: ophel-chat-target-flash 1.1s ease-out forwards;
+}
+
+/* ─── Launch Retro Mermaid Signal Flow ─── */
+.ophel-mermaid-branch,
+.ophel-mermaid-dimmed,
+.ophel-mermaid-node {
+  transition: opacity 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.ophel-mermaid-node-card {
+  transition:
+    stroke 0.2s cubic-bezier(0.2, 0.8, 0.2, 1),
+    stroke-width 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.ophel-mermaid-arrow-base {
+  transition:
+    fill 0.2s cubic-bezier(0.2, 0.8, 0.2, 1),
+    fill-opacity 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.ophel-mermaid-dimmed {
+  opacity: 0.38;
+}
+
+.ophel-mermaid-edge-tint {
+  opacity: 0;
+  transition: opacity 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.ophel-mermaid-edge-tint.is-focused {
+  opacity: 0.56;
+}
+
+.ophel-mermaid-flow {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ophel-mermaid-flow-ribbon {
+  --flow-peak: var(--gh-mermaid-flow-ribbon-opacity);
+}
+
+.ophel-mermaid-flow-beam {
+  --flow-peak: 0.96;
+}
+
+.ophel-mermaid-flow-tip {
+  --flow-peak: 0.95;
+}
+
+@keyframes ophel-mermaid-stream-in {
+  0% {
+    stroke-dashoffset: var(--flow-start);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.28, 0.04, 0.26, 1);
+  }
+  5% {
+    opacity: var(--flow-peak, 1);
+  }
+  33% {
+    opacity: var(--flow-peak, 1);
+  }
+  42%,
+  100% {
+    stroke-dashoffset: var(--flow-end);
+    opacity: 0;
+  }
+}
+
+@keyframes ophel-mermaid-stream-out {
+  0%,
+  34% {
+    stroke-dashoffset: var(--flow-start);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.28, 0.04, 0.26, 1);
+  }
+  39% {
+    opacity: var(--flow-peak, 1);
+  }
+  79% {
+    opacity: var(--flow-peak, 1);
+  }
+  88%,
+  100% {
+    stroke-dashoffset: var(--flow-end);
+    opacity: 0;
+  }
+}
+
+@keyframes ophel-mermaid-port-entry {
+  0%,
+  100% {
+    opacity: 0.34;
+  }
+  7% {
+    opacity: 1;
+  }
+  22% {
+    opacity: 0.34;
+  }
+}
+
+@keyframes ophel-mermaid-port-gate {
+  0%,
+  31%,
+  100% {
+    opacity: 0.34;
+  }
+  40% {
+    opacity: 1;
+  }
+  58% {
+    opacity: 0.34;
+  }
+}
+
+@keyframes ophel-mermaid-arrow-gate {
+  0%,
+  22%,
+  44%,
+  100% {
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+}
+
+@keyframes ophel-mermaid-arrow-out {
+  0%,
+  64%,
+  85%,
+  100% {
+    opacity: 0;
+  }
+  72% {
+    opacity: 1;
+  }
+}
+
+@keyframes ophel-mermaid-node-entry {
+  0%,
+  22%,
+  100% {
+    opacity: 0;
+  }
+  7% {
+    opacity: 0.56;
+  }
+}
+
+@keyframes ophel-mermaid-node-gate {
+  0%,
+  24%,
+  54%,
+  100% {
+    opacity: 0;
+  }
+  36% {
+    opacity: 0.9;
+  }
+}
+
+@keyframes ophel-mermaid-node-out {
+  0%,
+  67%,
+  91%,
+  100% {
+    opacity: 0;
+  }
+  77% {
+    opacity: 0.88;
+  }
+}
+
+.ophel-mermaid-flow-in {
+  animation: ophel-mermaid-stream-in 2.4s linear infinite;
+}
+
+.ophel-mermaid-flow-promote {
+  animation: ophel-mermaid-stream-out 2.4s linear infinite;
+}
+
+.ophel-mermaid-flow-rollback {
+  animation: ophel-mermaid-stream-out 2.4s linear 0.22s infinite both;
+}
+
+.ophel-mermaid-port-entry {
+  animation: ophel-mermaid-port-entry 2.4s ease-out infinite;
+}
+
+.ophel-mermaid-port-gate {
+  animation: ophel-mermaid-port-gate 2.4s ease-out infinite;
+}
+
+.ophel-mermaid-arrow-pulse {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.ophel-mermaid-arrow-gate {
+  animation: ophel-mermaid-arrow-gate 2.4s ease-out infinite;
+}
+
+.ophel-mermaid-arrow-promote {
+  animation: ophel-mermaid-arrow-out 2.4s ease-out infinite;
+}
+
+.ophel-mermaid-arrow-rollback {
+  animation: ophel-mermaid-arrow-out 2.4s ease-out 0.22s infinite both;
+}
+
+.ophel-mermaid-node-pulse {
+  opacity: 0;
+  fill-opacity: var(--gh-mermaid-node-pulse-fill);
+  stroke-opacity: 1;
+}
+
+.ophel-mermaid-node-pulse-entry {
+  animation: ophel-mermaid-node-entry 2.4s ease-out infinite;
+}
+
+.ophel-mermaid-node-pulse-gate {
+  animation: ophel-mermaid-node-gate 2.4s ease-out infinite;
+}
+
+.ophel-mermaid-node-pulse-promote {
+  animation: ophel-mermaid-node-out 2.4s ease-out infinite;
+}
+
+.ophel-mermaid-node-pulse-rollback {
+  animation: ophel-mermaid-node-out 2.4s ease-out 0.22s infinite both;
+}
+
+.ophel-mermaid-svg[data-flow-paused='true'] .ophel-mermaid-flow,
+.ophel-mermaid-svg[data-flow-paused='true'] .ophel-mermaid-port-pulse,
+.ophel-mermaid-svg[data-flow-paused='true'] .ophel-mermaid-arrow-pulse,
+.ophel-mermaid-svg[data-flow-paused='true'] .ophel-mermaid-node-pulse {
+  animation-play-state: paused !important;
 }
 
 /* ─── Editorial Changelog Timeline (Read Mode) ─── */
@@ -4819,8 +5074,32 @@ section[id] {
   .k-orbit-counter-ccw,
   .k-hub-glow,
   .reviews-track-left,
-  .reviews-track-right {
+  .reviews-track-right,
+  .ophel-mermaid-flow,
+  .ophel-mermaid-port-pulse,
+  .ophel-mermaid-arrow-pulse,
+  .ophel-mermaid-node-pulse {
     animation: none !important;
+  }
+
+  .ophel-mermaid-flow {
+    opacity: 0 !important;
+  }
+
+  .ophel-mermaid-edge-tint {
+    opacity: 0.72;
+  }
+
+  .ophel-mermaid-edge-tint.is-focused {
+    opacity: 0.95;
+  }
+
+  .ophel-mermaid-arrow-pulse {
+    opacity: 0.78;
+  }
+
+  .ophel-mermaid-port-pulse {
+    opacity: 0.72;
   }
 
   .k-platform-marquee {
