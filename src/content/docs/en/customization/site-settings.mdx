@@ -18,6 +18,8 @@ Everything for the selected site appears on one page in four sections:
 3. **Hide Ophel on specific pages** — Hide the UI on selected URL paths.
 4. **Site-specific settings** — Dedicated options for **Gemini**, **AI Studio**, **ChatGPT**, and **Claude**.
 
+![Ophel Site Settings page](/images/customization/site-settings-en.png)
+
 ## Model Lock
 
 <Icon src="/images/icons/model-lock.svg" alt="Model Lock icon" /> **Model Lock** automatically selects your preferred model whenever a chat page loads, while still letting you switch models manually mid-conversation.
@@ -89,6 +91,8 @@ Available when <Icon src="/images/icons/chatgpt.png" alt="ChatGPT icon" /> **Cha
 ## Claude settings (Session Key switcher)
 
 Available when <Icon src="/images/icons/claude.svg" alt="Claude icon" /> **Claude** is selected (shortcut: <Shortcut combo="ctrl+alt+c" />). Lets you store multiple Claude Session Keys (`sk-ant-sidXX-...`) and switch accounts without signing out manually:
+
+![Ophel Claude Session Key manager](/images/customization/claude-session-keys-en.png)
 
 - **Add keys**: Click <Icon src="/images/icons/plus.svg" alt="Add key icon" /> to enter a key manually, <Icon src="/images/icons/import.svg" alt="Import icon" /> import / <Icon src="/images/icons/export.svg" alt="Export icon" /> export a <Icon src="/images/icons/json-file.svg" alt="JSON icon" /> JSON list (merges without duplicates), or click <Icon src="/images/icons/globe.svg" alt="Import from browser icon" /> **Import from browser** (extension builds only; requests the optional `cookies` permission to read your active `sessionKey` cookie).
 - **Test keys**: Click <Icon src="/images/icons/refresh.svg" alt="Test key icon" /> **Test** on a single key or <Icon src="/images/icons/shield-check.svg" alt="Test all icon" /> **Test all** (tests sequentially every **500 ms** to check validity and account tier).

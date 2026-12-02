@@ -1,7 +1,7 @@
 ---
 title: "Panel Overview"
 sidebarTitle: "Panel Overview"
-description: "Learn the Ophel Atlas side panel, tabs, header controls, floating quick buttons, edge snap and floating modes, pass-through clicks, and browser popup."
+description: "Learn the Ophel Atlas side panel, tabs, header controls, floating quick buttons, auto snap and floating modes, pass-through clicks, and browser popup."
 icon: "/images/icons/panel-overview.svg"
 keywords:
   [
@@ -24,7 +24,7 @@ import { Shortcut, ShortcutLegend } from "@docs/snippets/shortcut"
 When you open a supported AI platform, Ophel mounts a side panel inside your tab. On first install, accepting the local-use disclaimer starts a 4-step spotlight tour that walks you through **Outline**, **Chats**, **Prompts**, and **Settings**.
 
 <Note>
-On touch screens and narrow viewports (`≤ 767px`), the panel switches to a slide-over drawer with a backdrop. Floating vs. Edge Snap mode applies to desktop layouts.
+On touch screens and narrow viewports (`≤ 767px`), the panel switches to a slide-over drawer with a backdrop. Floating vs. Auto Snap mode applies to desktop layouts.
 </Note>
 
 <ShortcutLegend lang="en" />
@@ -49,8 +49,8 @@ The top bar of the panel gives you quick access to window controls:
 | Area / Button | Action |
 | --- | --- |
 | <Icon src="/images/icons/sparkle.svg" alt="Ophel icon" /> **Ophel title (left)** | Click—or hover for **350 ms**—to view release notes for the current version. Shows an unread dot after an update. |
-| <Icon src="/images/icons/drag.svg" alt="Drag icon" /> **Header blank area** | Drag to move the panel. **Double-click** to toggle between **Floating** and **Edge Snap** mode (desktop only). Hold for **450 ms** to see the drag & pass-through click hint. |
-| <Icon src="/images/icons/snap-to-edge.svg" alt="Edge Snap icon" /><Icon src="/images/icons/floating-mode.svg" alt="Floating mode icon" /> **Mode toggle** | Switch between **Floating** and **Edge Snap** mode (<Shortcut combo="alt+m" />). Shows the Edge Snap icon in Floating mode and the Floating icon in Edge Snap mode. |
+| <Icon src="/images/icons/drag.svg" alt="Drag icon" /> **Header blank area** | Drag to move the panel. **Double-click** to toggle between **Floating** and **Auto Snap** mode (desktop only). Hold for **450 ms** to see the drag & pass-through click hint. |
+| <Icon src="/images/icons/snap-to-edge.svg" alt="Auto Snap icon" /><Icon src="/images/icons/floating-mode.svg" alt="Floating mode icon" /> **Mode toggle** | Switch between **Floating** and **Auto Snap** mode (<Shortcut combo="alt+m" />). Shows the Auto Snap icon in Floating mode and the Floating icon in Auto Snap mode. |
 | <Icon src="/images/icons/theme-dark.svg" alt="Dark theme icon" /><Icon src="/images/icons/theme-light.svg" alt="Light theme icon" /> **Theme toggle** | Switch between light and dark themes (<Shortcut combo="alt+d" />). Displays the moon icon in light mode and the sun icon in dark mode. |
 | <Icon src="/images/icons/new-tab.svg" alt="New tab icon" /> **New tab** | Opens the current platform's homepage in a new tab. Only appears when **Open New Chat in New Tab** is enabled in **Settings → Features → Tab Settings**. |
 | <Icon src="/images/icons/settings.svg" alt="Settings icon" /> **Settings** | Open the Ophel settings modal (<Shortcut combo="alt+," />). |
@@ -66,7 +66,7 @@ The bottom bar of the panel keeps three scroll-navigation actions always within 
 
 ## Floating quick buttons
 
-![Ophel floating quick buttons](/images/panel/floating-buttons.png)
+![Ophel floating quick buttons](/images/panel/floating-buttons-en.png)
 
 When the panel is collapsed (or whenever **Hide quick buttons when panel is open** is turned off), Ophel displays a floating column of quick buttons on screen.
 
@@ -93,6 +93,8 @@ Configure button order, visibility, opacity (`40%–100%`), proximity radius, an
 
 ### Toolbox menu
 
+![Ophel Toolbox popover menu](/images/panel/toolbox-menu-en.png)
+
 Customize which items appear in the Toolbox under **Settings → General → Toolbox** (all enabled by default):
 
 | Item | Action |
@@ -105,14 +107,14 @@ Customize which items appear in the Toolbox under **Settings → General → Too
 | <Icon src="/images/icons/cleanup.svg" alt="Cleanup icon" /> **Cleanup** | Remove invalid ("ghost") bookmarks whose headings no longer exist. |
 | <Icon src="/images/icons/settings.svg" alt="Settings icon" /> **Settings** | Open Settings (always visible; cannot be turned off). |
 
-## Floating and Edge Snap modes
+## Floating and Auto Snap modes
 
-![Ophel edge snap animation](/images/panel/edge-snap.webp)
+![Ophel auto snap animation](/images/panel/edge-snap-en.webp)
 
 Switch between modes with the header mode button, by double-clicking the header bar, or by pressing <Shortcut combo="alt+m" />:
 
 - **Floating (default)**: The panel stays visible on the left or right side of the page. Drag its inner edge to resize between **240 px** and **600 px**. When **Smart Avoidance** is enabled, the page shifts cleanly so the panel does not cover text.
-- **Edge Snap**: Drag the panel near the left or right edge (within the snap threshold) to tuck it off-screen. Hover the edge handle (or screen edge when hidden) for **300 ms** to slide it back out; moving away tucks it back after **200 ms** (with an **800 ms** hold when crossing out the snapped edge on multi-monitor setups). On wide touch screens, Edge Snap shows a tappable side tab.
+- **Auto Snap**: Drag the panel near the left or right edge (within the snap threshold) to tuck it off-screen. Hover the edge handle (or screen edge when hidden) for **300 ms** to slide it back out; moving away tucks it back after **200 ms** (with an **800 ms** hold when crossing out the snapped edge on multi-monitor setups). On wide touch screens, Auto Snap shows a tappable side tab.
 
 ### Panel size and position settings
 
@@ -120,16 +122,16 @@ Find these controls under **Settings → General → Panel**:
 
 | Setting | Range / Options | Default | Notes |
 | --- | --- | --- | --- |
-| **Panel Mode** | Floating / Edge Snap | Floating | Clicking this row in Edge Snap mode reveals **Edge trigger style** (`Handle` [default] or `Hidden`). |
+| **Panel Mode** | Floating / Auto Snap | Floating | Clicking this row in Auto Snap mode reveals **Edge Trigger** (`Visible handle` [default] or `Hidden`). |
 | **Default Side** | Left / Right | Right | Side where the panel opens and docks. |
 | **Panel Width** | 240–600 px | 320 px | Clicking this row in Floating mode reveals **Widen on hover (Beta)** (default **Off**) and **Hover width** (240–600 px, default **520 px**). Hover previews never trigger page avoidance. |
 | **Panel Height** | 50–100 vh | 85 vh | Percentage of viewport height. |
-| **Snap Threshold** | 0–400 px | 30 px | Shown in Edge Snap mode. Distance from the screen edge that triggers snapping. |
+| **Snap Threshold** | 0–400 px | 30 px | Shown in Auto Snap mode. Distance from the screen edge that triggers snapping. |
 | **Default Margin** | 0–400 px | 0 px | Shown in Floating mode. Gap between the panel and screen edge. |
 
 ## Pass-through click mode (Ghost mode)
 
-![Ophel pass-through ghost mode](/images/panel/ghost-mode.webp)
+![Ophel pass-through ghost mode](/images/panel/ghost-mode-en.webp)
 
 If the panel or floating buttons temporarily sit over a button or link you need to click, **hold <Shortcut combo="ctrl" /> alone for 0.2 seconds**. Ophel turns translucent and passes pointer events straight through to the underlying page. Release the key to restore normal interaction.
 
@@ -140,6 +142,8 @@ Press <Shortcut combo="ctrl+k" /> (or click the search quick button) to jump acr
 Example queries: `type:prompts`, `folder:work`, `date:30d`. See [Global Search](/features/global-search) for the complete filter syntax.
 
 ## Extension toolbar popup
+
+![Ophel browser extension toolbar popup](/images/panel/extension-popup-en.png)
 
 Click the Ophel icon in your browser toolbar (extension builds) to open the compact popup:
 

@@ -32,7 +32,7 @@ This guide covers installing, binding, updating, and removing Site Packs in **Se
   </Step>
 </Steps>
 
-![Installed Site Packs tab](/images/enhancements/site-extensions/installed-tab.png)
+![Installed Site Packs tab](/images/enhancements/site-extensions/installed-tab-en.png)
 
 <Note>
 By default, Ophel fetches the signed index from jsDelivr (`cdn.jsdelivr.net/gh/urzeye/ophel@registry-dist/index.json`) with GitHub raw (`raw.githubusercontent.com/urzeye/ophel/registry-dist/index.json`) as a fallback, checking once every **24 hours** when auto-update is enabled.
@@ -44,7 +44,7 @@ Use local import if you created your own pack or received a `.json` pack file to
 
 <Steps>
   <Step title="Open Browse & updates">
-    Go to **Settings → Site Packs → Browse & updates** and choose **Import pack from file**.
+    Go to **Settings → Site Packs → Browse & updates** and click **Import** in the top-right corner of the online pack library to choose a local `.json` file.
   </Step>
   <Step title="Review validation and summary">
     Ophel validates the file format, size, selectors, and patterns, then shows the pack ID, version, and matched URLs before saving.
@@ -54,7 +54,7 @@ Use local import if you created your own pack or received a `.json` pack file to
   </Step>
 </Steps>
 
-![Importing a local Site Pack JSON file](/images/enhancements/site-extensions/local-import.png)
+![Importing a local Site Pack JSON file](/images/enhancements/site-extensions/local-import-en.png)
 
 <Warning>
 Locally imported packs are not signed by the online library and do **not** auto-update. Only import JSON files from sources you trust.
@@ -79,13 +79,13 @@ For self-hosted packs (such as **Open WebUI**, **LibreChat**, **NextChat**, or *
   </Step>
 </Steps>
 
-![Binding a custom origin to a Site Pack](/images/enhancements/site-extensions/custom-origin-binding.png)
+![Binding a custom origin to a Site Pack](/images/enhancements/site-extensions/custom-origin-binding-en.png)
 
 - **Separate data per address**: If you bind the same Site Pack to two different servers (such as work and home Open WebUI instances), Ophel keeps their site settings, bookmarks, and reading history completely separate.
 
 ## How permissions differ by platform
 
-![Site Pack host permission prompt](/images/enhancements/site-extensions/permission-prompt.png)
+![Site Pack host permission prompt](/images/enhancements/site-extensions/permission-prompt-en.png)
 
 - **Chrome / Edge / Firefox extensions**: Ophel requests host access only for the specific site origin(s) required by each pack and registers its content scripts dynamically. When you disable or uninstall a pack—or remove a custom binding—Ophel unregisters the scripts and revokes managed origin permissions that no other pack uses.
 - **After restoring a backup**: Restored Site Packs keep their settings, and an inline **Reauthorize restored site packs** section lets you re-approve their host permissions in one click.

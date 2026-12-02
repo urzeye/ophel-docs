@@ -1,7 +1,7 @@
 ---
 title: "Tabs, Alerts & Usage Estimate"
 sidebarTitle: "Tabs & Alerts"
-description: "Auto-rename browser tabs with live generation status, play completion alerts, disguise tab titles in Privacy Mode, and track local model usage estimates."
+description: "Auto-rename browser tabs with live generation status, play completion alerts, disguise tab titles with Tab Privacy, and track local model usage estimates."
 icon: "bell"
 keywords:
   [
@@ -33,11 +33,11 @@ Open **Settings → Features → Tab Settings**:
 | **Title Format** | Custom template | `{status}{title}->{model}` | **Advanced options** — Supports `{status}`, `{title}`, and `{model}` tokens (for example, `⏳ Architecture review->GPT-4o`). |
 | **Hide checkmark when read** | On / Off | Off | **Advanced options** — Removes `✅` once you return to the tab. |
 
-### Privacy mode
+### Tab privacy
 
-Located in the **Privacy Mode** card under **Settings → Features → Tab Settings**:
+Located in the **Tab Privacy** card under **Settings → Features → Tab Settings**:
 
-- <Icon src="/images/icons/eye-closed.svg" alt="Privacy mode icon" /> **Privacy Mode** (default **Off**): Replaces the browser tab title with a neutral decoy title so bystanders cannot read your chat topics from your tab strip.
+- <Icon src="/images/icons/eye-closed.svg" alt="Tab privacy icon" /> **Hide Tab Title** (default **Off**): Replaces the browser tab title with a neutral decoy title so bystanders cannot read your chat topics from your tab strip.
 - **Decoy Title**: Default **`Google`** (editable to anything you prefer).
 
 ## Completion alerts
@@ -58,6 +58,8 @@ Open **Settings → Features → Alerts** to get notified when an AI finishes ge
 ## Advanced Model Usage Estimate
 
 Also under **Settings → Features → Alerts**, Ophel includes a fully local counter and token estimator to help you pace rate-limited models:
+
+![Ophel Advanced Model Usage Estimate and history chart](/images/enhancements/usage-analytics-en.png)
 
 | Setting | Options | Default | What it does |
 | --- | --- | --- | --- |
