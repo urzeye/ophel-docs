@@ -451,48 +451,48 @@ section[id] {
 /* Landing sections already have large top rhythm padding (76px mobile / 112px desktop);
  * calibrate scroll-margin-top so #hash anchors clear the sticky header cleanly without
  * exposing the bottom edge of the preceding section. */
-.k-sec[id],
+.op-sec[id],
 .reviews-section[id] {
   scroll-margin-top: 3.5rem;
 }
 
 @media (min-width: 768px) {
-  .k-sec[id],
+  .op-sec[id],
   .reviews-section[id] {
     scroll-margin-top: 2.5rem;
   }
 }
 
 @media (min-width: 1024px) {
-  .k-sec[id],
+  .op-sec[id],
   .reviews-section[id] {
     scroll-margin-top: 1rem;
   }
 }
 
 /* ─── Layout Container & Rhythm ─── */
-.k-wrap {
+.op-wrap {
   width: min(var(--max-width), 100% - 32px);
   margin-inline: auto;
 }
 
 @media (min-width: 640px) {
-  .k-wrap {
+  .op-wrap {
     width: min(var(--max-width), 100% - 48px);
   }
 }
 
-.k-sec {
+.op-sec {
   padding-top: 112px;
 }
 
 @media (max-width: 768px) {
-  .k-sec {
+  .op-sec {
     padding-top: 76px;
   }
 }
 
-.k-sec-head {
+.op-sec-head {
   display: grid;
   justify-items: center;
   text-align: center;
@@ -501,7 +501,7 @@ section[id] {
   margin: 0 auto 52px;
 }
 
-.k-sec-head--left {
+.op-sec-head--left {
   justify-items: start;
   text-align: left;
   margin-inline: 0;
@@ -509,12 +509,12 @@ section[id] {
 }
 
 @media (max-width: 768px) {
-  .k-sec-head {
+  .op-sec-head {
     margin-bottom: 34px;
   }
 }
 
-.k-h1 {
+.op-h1 {
   margin: 0;
   color: var(--title);
   font-family: var(--font-display);
@@ -525,7 +525,7 @@ section[id] {
   text-wrap: balance;
 }
 
-.k-h2 {
+.op-h2 {
   margin: 0;
   color: var(--title);
   font-family: var(--font-display);
@@ -536,7 +536,7 @@ section[id] {
   text-wrap: balance;
 }
 
-.k-h2--cta {
+.op-h2--cta {
   margin: 0;
   color: var(--title);
   font-family: var(--font-display);
@@ -547,26 +547,26 @@ section[id] {
   text-wrap: balance;
 }
 
-:lang(zh) .k-h1,
-:lang(zh) .k-h2,
-:lang(zh) .k-h2--cta,
-:lang(zh) .k-h3 {
+:lang(zh) .op-h1,
+:lang(zh) .op-h2,
+:lang(zh) .op-h2--cta,
+:lang(zh) .op-h3 {
   letter-spacing: -0.015em;
   text-wrap: wrap;
 }
 
-:lang(zh) .k-h1 {
+:lang(zh) .op-h1 {
   font-size: clamp(36px, 4.3vw, 58px);
   font-weight: 650;
   line-height: 1.14;
 }
 
-:lang(zh) .k-lede {
+:lang(zh) .op-lede {
   max-width: 38em;
   text-wrap: wrap;
 }
 
-.k-lede {
+.op-lede {
   margin: 0;
   color: var(--faint);
   font-size: clamp(15.5px, 1.2vw, 17px);
@@ -576,14 +576,14 @@ section[id] {
   text-wrap: balance;
 }
 
-[data-theme='dark'] .k-lede {
+[data-theme='dark'] .op-lede {
   color: var(--muted);
   letter-spacing: 0.005em;
   line-height: 1.66;
 }
 
 /* ─── Seamless Sticky Header ─── */
-.k-head {
+.op-head {
   position: sticky;
   top: 0;
   z-index: 50;
@@ -594,11 +594,11 @@ section[id] {
   transition: box-shadow 200ms var(--ease);
 }
 
-.k-head[data-scrolled='true'] {
+.op-head[data-scrolled='true'] {
   box-shadow: 0 0.5px 0 var(--line-strong);
 }
 
-.k-head-in {
+.op-head-in {
   display: flex;
   height: 54px;
   align-items: center;
@@ -607,15 +607,15 @@ section[id] {
 }
 
 @media (min-width: 768px) {
-  .k-head-in {
+  .op-head-in {
     height: 64px;
     gap: 24px;
   }
 }
 
 /* ─── Controls & Buttons ─── */
-.k-btn-primary,
-.k-btn-secondary {
+.op-btn-primary,
+.op-btn-secondary {
   display: inline-flex;
   height: 41px;
   align-items: center;
@@ -634,7 +634,7 @@ section[id] {
     transform 150ms var(--ease);
 }
 
-.k-btn-primary {
+.op-btn-primary {
   background: var(--solid);
   color: var(--on-solid);
   box-shadow:
@@ -642,30 +642,30 @@ section[id] {
     0 2px 6px -1px rgba(0, 0, 0, 0.18);
 }
 
-.k-btn-primary:hover {
+.op-btn-primary:hover {
   background: var(--solid-hover);
   transform: translateY(-0.5px);
 }
 
-.k-btn-secondary {
+.op-btn-secondary {
   background: var(--card);
   color: var(--title);
   box-shadow: var(--shadow);
 }
 
-.k-btn-secondary:hover {
+.op-btn-secondary:hover {
   background: var(--bg-soft);
   box-shadow:
     0 0 0 0.5px var(--line-strong),
     0 2px 6px -1px rgba(0, 0, 0, 0.08);
 }
 
-.k-btn-primary:active,
-.k-btn-secondary:active {
+.op-btn-primary:active,
+.op-btn-secondary:active {
   transform: translateY(0) scale(0.99);
 }
 
-.k-btn-sm {
+.op-btn-sm {
   height: 35px;
   padding: 0 14px;
   font-size: 13.5px;
@@ -673,19 +673,19 @@ section[id] {
 }
 
 /* ─── Surfaces & Cards ─── */
-.k-surface {
+.op-surface {
   background: var(--bg-soft);
   border-radius: 18px;
   box-shadow: inset 0 0 0 0.5px var(--line);
 }
 
-.k-card {
+.op-card {
   background: var(--card);
   border-radius: 14px;
   box-shadow: var(--shadow);
 }
 
-.k-stage-frame {
+.op-stage-frame {
   isolation: isolate;
   border-radius: 16px;
   background: var(--card);
@@ -696,7 +696,7 @@ section[id] {
   overflow: hidden;
 }
 
-[data-theme='dark'] .k-stage-frame {
+[data-theme='dark'] .op-stage-frame {
   box-shadow:
     0 0 0 1px rgba(255, 255, 255, 0.09),
     0 28px 68px -22px rgba(0, 0, 0, 0.72),
@@ -704,7 +704,7 @@ section[id] {
 }
 
 /* ─── Integrated Split Panel (zero nested-card depth) ─── */
-.k-panel-card {
+.op-panel-card {
   overflow: hidden;
   border-radius: 16px;
   background: var(--card);
@@ -713,17 +713,17 @@ section[id] {
 }
 
 @media (hover: hover) {
-  .k-panel-card:hover {
+  .op-panel-card:hover {
     box-shadow: var(--shadow-md);
   }
 }
 
-.k-panel-visual {
+.op-panel-visual {
   background: var(--bg-soft);
   border-bottom: 0.5px solid var(--line);
 }
 
-.k-panel-specimen {
+.op-panel-specimen {
   border-radius: 10px;
   background: var(--card);
   padding: 14px 15px;
@@ -731,7 +731,7 @@ section[id] {
 }
 
 /* Featured focal anchor tile inside BentoGrid */
-.k-panel-card--featured {
+.op-panel-card--featured {
   --feat-bg: #141518;
   --feat-stage: #1a1c20;
   --feat-pill: #262930;
@@ -749,12 +749,12 @@ section[id] {
     0 18px 40px -24px rgba(0, 0, 0, 0.42);
 }
 
-.k-panel-card--featured .k-panel-featured-stage {
+.op-panel-card--featured .op-panel-featured-stage {
   background: var(--feat-stage);
   border-bottom: 0.5px solid var(--feat-line);
 }
 
-[data-theme='dark'] .k-panel-card--featured {
+[data-theme='dark'] .op-panel-card--featured {
   --feat-bg: #1a1d22;
   --feat-stage: #101216;
   --feat-pill: #23272f;
@@ -766,7 +766,7 @@ section[id] {
 }
 
 /* ─── Hero Slow Continuous Platform Marquee ─── */
-@keyframes k-platform-scroll {
+@keyframes op-platform-scroll {
   from {
     transform: translate3d(0, 0, 0);
   }
@@ -775,7 +775,7 @@ section[id] {
   }
 }
 
-.k-platform-marquee {
+.op-platform-marquee {
   position: relative;
   overflow: hidden;
   padding-block: 4px;
@@ -789,20 +789,20 @@ section[id] {
   mask-image: linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%);
 }
 
-.k-platform-marquee-track {
+.op-platform-marquee-track {
   display: flex;
   align-items: center;
   width: max-content;
-  animation: k-platform-scroll 102s linear infinite;
+  animation: op-platform-scroll 102s linear infinite;
   will-change: transform;
 }
 
-.k-platform-marquee:hover .k-platform-marquee-track,
-.k-platform-marquee:focus-within .k-platform-marquee-track {
+.op-platform-marquee:hover .op-platform-marquee-track,
+.op-platform-marquee:focus-within .op-platform-marquee-track {
   animation-play-state: paused;
 }
 
-.k-platform-marquee-group {
+.op-platform-marquee-group {
   display: flex;
   flex-shrink: 0;
   align-items: center;
@@ -811,14 +811,14 @@ section[id] {
 }
 
 @media (max-width: 640px) {
-  .k-platform-marquee-group {
+  .op-platform-marquee-group {
     gap: 26px;
     padding-right: 26px;
   }
 }
 
 /* ─── Dual-Orbit Organic Platform Constellation & Odometer Ticker ─── */
-@keyframes k-orbit-cw {
+@keyframes op-orbit-cw {
   from {
     transform: rotate(0deg);
   }
@@ -827,7 +827,7 @@ section[id] {
   }
 }
 
-@keyframes k-orbit-ccw {
+@keyframes op-orbit-ccw {
   from {
     transform: rotate(0deg);
   }
@@ -836,7 +836,7 @@ section[id] {
   }
 }
 
-@keyframes k-hub-pulse {
+@keyframes op-hub-pulse {
   0%,
   100% {
     transform: scale(1);
@@ -848,7 +848,7 @@ section[id] {
   }
 }
 
-.k-orbit-stage {
+.op-orbit-stage {
   position: relative;
   width: 336px;
   height: 336px;
@@ -859,42 +859,42 @@ section[id] {
 }
 
 @media (max-width: 640px) {
-  .k-orbit-stage {
+  .op-orbit-stage {
     width: 284px;
     height: 284px;
     --orbit-scale: 0.84;
   }
 }
 
-.k-orbit-ring-cw {
+.op-orbit-ring-cw {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  animation: k-orbit-cw 34s linear infinite;
+  animation: op-orbit-cw 34s linear infinite;
   will-change: transform;
 }
 
-.k-orbit-ring-ccw {
+.op-orbit-ring-ccw {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  animation: k-orbit-ccw 56s linear infinite;
+  animation: op-orbit-ccw 56s linear infinite;
   will-change: transform;
 }
 
-.k-orbit-counter-cw {
+.op-orbit-counter-cw {
   pointer-events: none;
-  animation: k-orbit-ccw 34s linear infinite;
+  animation: op-orbit-ccw 34s linear infinite;
   will-change: transform;
 }
 
-.k-orbit-counter-ccw {
+.op-orbit-counter-ccw {
   pointer-events: none;
-  animation: k-orbit-cw 56s linear infinite;
+  animation: op-orbit-cw 56s linear infinite;
   will-change: transform;
 }
 
-@keyframes k-orbit-enter-transform {
+@keyframes op-orbit-enter-transform {
   from {
     transform: translate3d(0, 0, 0) scale(0.35);
   }
@@ -908,7 +908,7 @@ section[id] {
   }
 }
 
-@keyframes k-orbit-enter-opacity {
+@keyframes op-orbit-enter-opacity {
   from {
     opacity: 0;
   }
@@ -917,7 +917,7 @@ section[id] {
   }
 }
 
-@keyframes k-ticker-enter {
+@keyframes op-ticker-enter {
   from {
     transform: translate3d(0, 0, 0);
   }
@@ -926,7 +926,7 @@ section[id] {
   }
 }
 
-.k-orbit-bubble {
+.op-orbit-bubble {
   position: absolute;
   left: 50%;
   top: 50%;
@@ -944,13 +944,13 @@ section[id] {
   opacity: 1;
 }
 
-.k-orbit-stage[data-motion='active'] .k-orbit-bubble {
+.op-orbit-stage[data-motion='active'] .op-orbit-bubble {
   animation:
-    k-orbit-enter-transform 820ms cubic-bezier(0.16, 1, 0.3, 1) var(--b-delay, 0ms) backwards,
-    k-orbit-enter-opacity 460ms ease var(--b-delay, 0ms) backwards;
+    op-orbit-enter-transform 820ms cubic-bezier(0.16, 1, 0.3, 1) var(--b-delay, 0ms) backwards,
+    op-orbit-enter-opacity 460ms ease var(--b-delay, 0ms) backwards;
 }
 
-.k-orbit-face {
+.op-orbit-face {
   display: flex;
   width: 100%;
   height: 100%;
@@ -970,27 +970,27 @@ section[id] {
     box-shadow 200ms var(--ease);
 }
 
-.k-orbit-face:hover,
-.k-orbit-face:focus-visible,
-.k-orbit-face[data-active='true'] {
+.op-orbit-face:hover,
+.op-orbit-face:focus-visible,
+.op-orbit-face[data-active='true'] {
   transform: scale(1.16);
   box-shadow:
     0 0 0 1px var(--line-strong),
     0 12px 26px -8px rgba(0, 0, 0, 0.22);
 }
 
-.k-hub-glow {
+.op-hub-glow {
   position: absolute;
   width: 112px;
   height: 112px;
   border-radius: 9999px;
   background: radial-gradient(circle, var(--accent-tint) 0%, transparent 72%);
-  animation: k-hub-pulse 3.8s ease-in-out infinite;
+  animation: op-hub-pulse 3.8s ease-in-out infinite;
   pointer-events: none;
 }
 
 /* ─── Mechanical Odometer Number Ticker ─── */
-.k-ticker {
+.op-ticker {
   display: inline-flex;
   align-items: baseline;
   height: 1.06em;
@@ -1007,25 +1007,25 @@ section[id] {
   mask-image: linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%);
 }
 
-.k-ticker-col {
+.op-ticker-col {
   display: inline-block;
   height: 1.06em;
   overflow: hidden;
 }
 
-.k-ticker-stack {
+.op-ticker-stack {
   display: flex;
   flex-direction: column;
   transform: translate3d(0, calc(var(--t-steps, 0) * -1.06em), 0);
   will-change: transform;
 }
 
-.k-ticker[data-motion='active'] .k-ticker-stack {
-  animation: k-ticker-enter var(--t-dur, 1400ms) cubic-bezier(0.16, 1, 0.3, 1) var(--t-delay, 0ms)
+.op-ticker[data-motion='active'] .op-ticker-stack {
+  animation: op-ticker-enter var(--t-dur, 1400ms) cubic-bezier(0.16, 1, 0.3, 1) var(--t-delay, 0ms)
     backwards;
 }
 
-.k-ticker-cell {
+.op-ticker-cell {
   display: flex;
   height: 1.06em;
   align-items: center;
@@ -1033,8 +1033,8 @@ section[id] {
   line-height: 1.06;
 }
 
-/* ─── Compact Elevated Agent Directory Cards ─── */
-.k-agent-card {
+/* ─── Compact Elevated Platform Directory Cards ─── */
+.op-platform-card {
   display: flex;
   height: 44px;
   align-items: center;
@@ -1055,14 +1055,14 @@ section[id] {
     background-color 170ms var(--ease);
 }
 
-.k-agent-card:hover {
+.op-platform-card:hover {
   transform: translateY(-1.5px);
   box-shadow:
     0 0 0 0.5px var(--line-strong),
     0 8px 18px -10px rgba(0, 0, 0, 0.18);
 }
 
-.k-agent-card[data-highlight='true'] {
+.op-platform-card[data-highlight='true'] {
   background: var(--bg-soft);
   box-shadow: 0 0 0 1px var(--title);
 }
@@ -1247,7 +1247,7 @@ section[id] {
 }
 
 /* ─── Minimal Footer & Preserved Hidden Tooltivity Badge ─── */
-.k-foot {
+.op-foot {
   position: relative;
   margin-top: 96px;
   border-top: 0.5px solid var(--line-strong);
@@ -1256,7 +1256,7 @@ section[id] {
 }
 
 @media (max-width: 768px) {
-  .k-foot {
+  .op-foot {
     margin-top: 68px;
   }
 }
@@ -3029,7 +3029,7 @@ section[id] {
   padding-bottom: 28px;
 }
 
-.sp-masthead .k-lede {
+.sp-masthead .op-lede {
   text-wrap: balance;
 }
 
@@ -5067,12 +5067,12 @@ section[id] {
     scroll-behavior: auto;
   }
 
-  .k-platform-marquee-track,
-  .k-orbit-ring-cw,
-  .k-orbit-ring-ccw,
-  .k-orbit-counter-cw,
-  .k-orbit-counter-ccw,
-  .k-hub-glow,
+  .op-platform-marquee-track,
+  .op-orbit-ring-cw,
+  .op-orbit-ring-ccw,
+  .op-orbit-counter-cw,
+  .op-orbit-counter-ccw,
+  .op-hub-glow,
   .reviews-track-left,
   .reviews-track-right,
   .ophel-mermaid-flow,
@@ -5102,13 +5102,13 @@ section[id] {
     opacity: 0.72;
   }
 
-  .k-platform-marquee {
+  .op-platform-marquee {
     overflow-x: auto;
     -webkit-mask-image: none;
     mask-image: none;
   }
 
-  .k-orbit-bubble {
+  .op-orbit-bubble {
     animation: none !important;
     transform: translate3d(
         calc(var(--bx, 0px) * var(--orbit-scale, 1)),
@@ -5119,7 +5119,7 @@ section[id] {
     opacity: 1 !important;
   }
 
-  .k-ticker-stack {
+  .op-ticker-stack {
     animation: none !important;
     transform: translate3d(0, calc(var(--t-steps, 0) * -1.06em), 0) !important;
     transition: none !important;
@@ -5161,7 +5161,7 @@ section[id] {
 
 /* ─── Clean Print Layout for Standalone Prose Pages ─── */
 @media print {
-  .k-head,
+  .op-head,
   .skip-link,
   footer {
     display: none !important;

@@ -342,7 +342,7 @@
       "Single restrained flame-orange accent (`#f2581b` graphic / `#c2410c` text in light mode; `#ff6728` graphic / `#ff8c5a` text in dark mode — aligned 1:1 with `/thanks/`) reserved strictly for search match highlights, focus rings, latest timeline dot, and sparse focal markers—keeping navigation, tabs, filters, and inline text links calm monochrome with subtle underlines.",
       "Dedicated warm-rose emotion token (`#be123c` light / `#fb7185` dark) scoped exclusively to Sponsor Angel Support (`special love`) recognition.",
       "Integrated single-level split panels with flat soft-surface visual bands rather than nested cards inside cards.",
-      "High-sharpness live interactive HTML/CSS product demonstrations paired with clean lazy-loaded video playback, a width-adjustable three-column documentation shell, and shared `.k-agent-card` platform directories across pages."
+      "High-sharpness live interactive HTML/CSS product demonstrations paired with clean lazy-loaded video playback, a width-adjustable three-column documentation shell, and shared `.op-platform-card` platform directories across pages."
     ],
     "rules": [
       {
@@ -373,7 +373,7 @@
     ],
     "dos": [
       "Do keep ≥95% of each viewport neutral (`#ffffff` / `#f7f7f8` or `#0e0f11` / `#15171a`), use monochrome selection and underlined neutral text links, reserve flame orange for sparse focal markers and search match highlights, and scope warm rose strictly to Sponsor Angel Support.",
-      "Do separate preview graphics from card copy with flat tonal bands and `0.5px` dividers (`.k-panel-card`).",
+      "Do separate preview graphics from card copy with flat tonal bands and `0.5px` dividers (`.op-panel-card`).",
       "Do maintain full light/dark theme parity, apply `.icon-invert-on-dark` only to true alpha-transparent monochrome black icons, and keep all functional text ≥`12px` with ≥4.5:1 contrast.",
       "Do preserve all real Chrome Web Store reviews in `ReviewsMarquee`, `#safari`/`#userscript` anchors on `/download/`, and the hidden `.footer-tooltivity-link` anchor in `Footer.astro`."
     ],

@@ -185,10 +185,10 @@ export function ReviewsMarquee({ title, subtitle, locale = 'en' }: ReviewsMarque
       id="reviews"
       aria-label={copy.sectionLabel}
     >
-      <div className="k-wrap">
-        <div className="k-sec-head">
-          <h2 className="k-h2">{title}</h2>
-          <p className="k-lede">
+      <div className="op-wrap">
+        <div className="op-sec-head">
+          <h2 className="op-h2">{title}</h2>
+          <p className="op-lede">
             {locale === 'zh' && subtitle.includes('，')
               ? subtitle.split('，').map((part, idx, arr) => (
                   <span key={idx} className="inline-block">
@@ -204,7 +204,7 @@ export function ReviewsMarquee({ title, subtitle, locale = 'en' }: ReviewsMarque
               href={`${CHROME_STORE_URL}/reviews`}
               target="_blank"
               rel="noopener noreferrer"
-              className="k-btn-secondary k-btn-sm"
+              className="op-btn-secondary op-btn-sm"
             >
               <Star
                 className="h-3.5 w-3.5 fill-[color:var(--amber)] text-[color:var(--amber)]"
@@ -218,7 +218,7 @@ export function ReviewsMarquee({ title, subtitle, locale = 'en' }: ReviewsMarque
               href="https://github.com/urzeye/ophel"
               target="_blank"
               rel="noopener noreferrer"
-              className="k-btn-secondary k-btn-sm"
+              className="op-btn-secondary op-btn-sm"
             >
               <span>{copy.githubLink}</span>
               <ExternalLink className="h-3.5 w-3.5 opacity-60" aria-hidden="true" />
@@ -228,7 +228,7 @@ export function ReviewsMarquee({ title, subtitle, locale = 'en' }: ReviewsMarque
               type="button"
               onClick={() => setUserPaused((p) => !p)}
               aria-pressed={userPaused}
-              className="k-btn-secondary k-btn-sm"
+              className="op-btn-secondary op-btn-sm"
             >
               {userPaused ? (
                 <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />

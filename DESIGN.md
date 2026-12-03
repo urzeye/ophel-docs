@@ -215,7 +215,7 @@ Every surface rejects warm ambient aura washes, multi-color gradient headers, ey
 - Single restrained flame-orange accent (`#f2581b` graphic / `#c2410c` text in light mode; `#ff6728` graphic / `#ff8c5a` text in dark mode — aligned 1:1 with `/thanks/`) reserved strictly for search match highlights, focus rings, latest timeline dot, and sparse focal markers—keeping navigation, tabs, filters, and inline text links calm monochrome with subtle underlines.
 - Dedicated warm-rose emotion token (`#be123c` light / `#fb7185` dark) scoped exclusively to Sponsor Angel Support (`special love`) recognition.
 - Integrated single-level split panels with flat soft-surface visual bands rather than nested cards inside cards.
-- High-sharpness live interactive HTML/CSS product demonstrations paired with clean lazy-loaded video playback, a width-adjustable three-column documentation shell, and shared `.k-agent-card` platform directories across pages.
+- High-sharpness live interactive HTML/CSS product demonstrations paired with clean lazy-loaded video playback, a width-adjustable three-column documentation shell, and shared `.op-platform-card` platform directories across pages.
 
 ## Colors
 
@@ -274,9 +274,9 @@ The palette commits to ultra-clean neutral grays anchored by a single restrained
 
 ## Layout
 
-Primary marketing sections and the shared sticky Navbar / Footer stay locked to a `1200px` centered container (`.k-wrap`) so switching routes never triggers horizontal shell shifts, while focused Read/Operate subpages narrow intentionally for reading comfort:
+Primary marketing sections and the shared sticky Navbar / Footer stay locked to a `1200px` centered container (`.op-wrap`) so switching routes never triggers horizontal shell shifts, while focused Read/Operate subpages narrow intentionally for reading comfort:
 
-- **Homepage (`/`, `/zh/`):** `1200px` `.k-wrap` container with `112px` section top spacing (`76px` at `<= 768px`) in this cadence:
+- **Homepage (`/`, `/zh/`):** `1200px` `.op-wrap` container with `112px` section top spacing (`76px` at `<= 768px`) in this cadence:
   1. Centered Hero & full-width (`1200px`) interactive workspace stage + continuous platform marquee (`Hero`)
   2. Interactive feature stages: light/dark theme comparison slider, live outline & anchor explorer, and `⌘K` Global Search + DeepSeek demo recording (`Features`)
   3. Asymmetric 5-card visual capability overview (`BentoGrid`, including one dark featured focal tile)
@@ -303,7 +303,7 @@ Depth relies on razor-thin `0.5px` optical hairline rings (`box-shadow: 0 0 0 0.
 - **Hairline Card (`--shadow`)** (`0 0 0 0.5px rgba(24, 24, 27, 0.08), 0 1px 2px 0 rgba(24, 24, 27, 0.04)`): Default optical edge for cards, secondary buttons, directory tiles, search triggers, and split panels.
 - **Floating Control (`--shadow-md`)** (`0 0 0 0.5px rgba(24, 24, 27, 0.09), 0 12px 28px -12px rgba(24, 24, 27, 0.12), 0 2px 6px -1px rgba(24, 24, 27, 0.05)`): Skip links, popovers, docs width menu, mobile TOC dropdowns, and elevated hover states.
 - **Modal & Drawer (`--shadow-lg`)** (`0 0 0 0.5px rgba(24, 24, 27, 0.1), 0 30px 64px -28px rgba(24, 24, 27, 0.2), 0 10px 24px -12px rgba(24, 24, 27, 0.08)`): Slide-over mobile docs drawer, full-text search modal, and QR lightbox.
-- **Workspace Stage Frame (`.k-stage-frame`)** (`0 0 0 1px rgba(24, 24, 27, 0.075), 0 24px 60px -22px rgba(24, 24, 27, 0.14), 0 4px 14px -4px rgba(24, 24, 27, 0.05)`): Full-width interactive Hero and Theme Comparison windows (deepens cleanly in dark mode).
+- **Workspace Stage Frame (`.op-stage-frame`)** (`0 0 0 1px rgba(24, 24, 27, 0.075), 0 24px 60px -22px rgba(24, 24, 27, 0.14), 0 4px 14px -4px rgba(24, 24, 27, 0.05)`): Full-width interactive Hero and Theme Comparison windows (deepens cleanly in dark mode).
 
 ### Named Rules
 
@@ -311,34 +311,34 @@ Depth relies on razor-thin `0.5px` optical hairline rings (`box-shadow: 0 0 0 0.
 
 ## Shapes
 
-Controls reject full-pill `9999px` capsules in favor of crisp architectural rectangles: `6px` for micro-badges and `<kbd>` chips, `7px` for compact filter tabs and mobile docs triggers, `8px–9px` for buttons, navbar links, and search inputs, `10px` for directory tiles (`.k-agent-card`), icon plates, and documentation callouts, `12px` for documentation navigation cards (`.docs-card`), `14px` for review, sponsor, and install channel cards, `16px` for integrated split panels and Hero windows, and `18px` for flat soft-surface pillar blocks. Circular geometry is reserved solely for user/contributor avatars, timeline dots, the theme-slider drag knob, and orbital platform/credits constellations.
+Controls reject full-pill `9999px` capsules in favor of crisp architectural rectangles: `6px` for micro-badges and `<kbd>` chips, `7px` for compact filter tabs and mobile docs triggers, `8px–9px` for buttons, navbar links, and search inputs, `10px` for directory tiles (`.op-platform-card`), icon plates, and documentation callouts, `12px` for documentation navigation cards (`.docs-card`), `14px` for review, sponsor, and install channel cards, `16px` for integrated split panels and Hero windows, and `18px` for flat soft-surface pillar blocks. Circular geometry is reserved solely for user/contributor avatars, timeline dots, the theme-slider drag knob, and orbital platform/credits constellations.
 
 ## Components
 
 ### Buttons
 
-- **Shape:** Micro-rounded rectangle (`9px` default `41px` tall, `8px` compact `.k-btn-sm` `35px` tall).
-- **Primary (`.k-btn-primary`):** Solid action ink (`#18181b` light / `#f4f4f5` dark) with inverted text, `0 18px` padding, subtle `0.5px` upward hover lift (`150ms cubic-bezier(0.2, 0.8, 0.2, 1)`), and `scale(0.99)` active press.
-- **Secondary (`.k-btn-secondary`):** Card background with `--shadow` hairline ring, shifting to `--bg-soft` with `--line-strong` ring on hover.
+- **Shape:** Micro-rounded rectangle (`9px` default `41px` tall, `8px` compact `.op-btn-sm` `35px` tall).
+- **Primary (`.op-btn-primary`):** Solid action ink (`#18181b` light / `#f4f4f5` dark) with inverted text, `0 18px` padding, subtle `0.5px` upward hover lift (`150ms cubic-bezier(0.2, 0.8, 0.2, 1)`), and `scale(0.99)` active press.
+- **Secondary (`.op-btn-secondary`):** Card background with `--shadow` hairline ring, shifting to `--bg-soft` with `--line-strong` ring on hover.
 - **Focus:** Universal `2px solid var(--accent)` focus ring with `2px` offset.
 
-### Navigation & Footer (`.k-head`, `.k-foot`)
+### Navigation & Footer (`.op-head`, `.op-foot`)
 
-- **Sticky Header (`.k-head`):** Translucent canvas (`color-mix` 90% opacity + `14px` blur, `54px` mobile / `64px` `>= 768px`) with zero border at scroll top on landing pages and a `0.5px` bottom hairline once scrolled (`data-scrolled="true"`; docs pages keep a continuous inset `0.5px` bottom hairline).
+- **Sticky Header (`.op-head`):** Translucent canvas (`color-mix` 90% opacity + `14px` blur, `54px` mobile / `64px` `>= 768px`) with zero border at scroll top on landing pages and a `0.5px` bottom hairline once scrolled (`data-scrolled="true"`; docs pages keep a continuous inset `0.5px` bottom hairline).
 - **Responsive & Active State:** Desktop links (`Sites`, `Docs`, `Changelog`, `Sponsor`) switch at `1024px` (`lg`) to a compact single-row scrollable sub-bar on non-docs pages (hidden on docs via `compactMobile`, where site links move into the docs drawer). Active routes carry `aria-current="page"` with a monochrome `--wash` highlight alongside the language switcher, `380ms` radial theme toggle, CDN-cached GitHub star count, and compact Install button.
-- **Minimal Footer (`.k-foot`):** Four-column grid (`96px` top margin, `0.5px` top hairline). The left brand column contains only the Ophel mark, concise product description, and 6 social/community icon links—keeping visual height aligned with the three 3-link columns (`Product`, `Community & Support`, `Legal`) without non-clickable browser text lists.
+- **Minimal Footer (`.op-foot`):** Four-column grid (`96px` top margin, `0.5px` top hairline). The left brand column contains only the Ophel mark, concise product description, and 6 social/community icon links—keeping visual height aligned with the three 3-link columns (`Product`, `Community & Support`, `Legal`) without non-clickable browser text lists.
 
 ### Search & Filter Controls (`.cl-search-box`, `.docs-sidebar-search`, `.docs-search-modal`)
 
 - **Style:** `8px` rounded `--bg-soft` field (`36px` tall in docs sidebar, `32px–40px` in changelog toolbar) with an inset `0.5px` `--line-strong` or `--shadow` edge and a `6px` monospace `<kbd>` shortcut chip.
 - **Focus & Match State:** Input wrapper shifts to `1px` `--accent` ring on `:focus-within`; inline search matches highlight with `--accent-tint` background and `--accent` text (`<mark>`).
 
-### Integrated Split Panels (`.k-panel-card`, `.k-panel-card--featured`)
+### Integrated Split Panels (`.op-panel-card`, `.op-panel-card--featured`)
 
 - **Corner Style:** `16px` outer radius with `overflow: hidden`.
 - **Background:** Flat `--bg-soft` visual band separated by a `0.5px` divider from the `--card` copy area under a single `--shadow` hairline (elevating to `--shadow-md` on pointer hover). One dark featured focal tile (`#141518` light / `#1a1d22` dark) anchors `BentoGrid`.
 
-### Platform Directory Tiles (`.k-agent-card`)
+### Platform Directory Tiles (`.op-platform-card`)
 
 - **Role:** Shared `44px`-tall, `10px`-radius rectangular tile (`0 12px` padding) used across both the homepage expandable directory (6 columns) and `/download/` supported platform lists (4 columns).
 - **Dark-Mode Icon Parity:** True monochrome black icons (`ChatGPT`, `Tampermonkey`, `GitHub`, `DeepSeek Harness`) apply `.icon-invert-on-dark`; icons with opaque or colored fills remain un-inverted.
@@ -354,7 +354,7 @@ Controls reject full-pill `9999px` capsules in favor of crisp architectural rect
 
 ### Download & Install Channels (`.dl-*`)
 
-- **Structure:** Centered `1040px` masthead with synced release version, 3-column Official Browser Stores tier (with progressive Edge/Firefox browser detection), 3-column Userscripts & Safari Experimental tier (preserving `#userscript` and `#safari` anchors), unified GitHub Releases & store-rollout horizontal band, shared `.k-agent-card` platform directory, and 3-column Quick Start panel with `<kbd>` keycaps.
+- **Structure:** Centered `1040px` masthead with synced release version, 3-column Official Browser Stores tier (with progressive Edge/Firefox browser detection), 3-column Userscripts & Safari Experimental tier (preserving `#userscript` and `#safari` anchors), unified GitHub Releases & store-rollout horizontal band, shared `.op-platform-card` platform directory, and 3-column Quick Start panel with `<kbd>` keycaps.
 
 ### Sponsor & Credits Surfaces (`.sp-*`, `.th-*`)
 
@@ -371,7 +371,7 @@ Controls reject full-pill `9999px` capsules in favor of crisp architectural rect
 ### Do:
 
 - **Do** keep ≥95% of each viewport neutral (`#ffffff` / `#f7f7f8` or `#0e0f11` / `#15171a`), use monochrome selection and underlined neutral text links, reserve flame orange for sparse focal markers and search match highlights, and scope warm rose strictly to Sponsor Angel Support.
-- **Do** separate preview graphics from card copy with flat tonal bands and `0.5px` dividers (`.k-panel-card`).
+- **Do** separate preview graphics from card copy with flat tonal bands and `0.5px` dividers (`.op-panel-card`).
 - **Do** maintain full light/dark theme parity, apply `.icon-invert-on-dark` only to true alpha-transparent monochrome black icons, and keep all functional text ≥`12px` with ≥4.5:1 contrast.
 - **Do** preserve all real Chrome Web Store reviews in `ReviewsMarquee`, `#safari`/`#userscript` anchors on `/download/`, and the hidden `.footer-tooltivity-link` anchor in `Footer.astro`.
 

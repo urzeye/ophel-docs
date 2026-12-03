@@ -53,9 +53,9 @@ const isLinkActive = (href: string) => {
 const themeToggleLabel = isZh ? '切换浅色或深色主题' : 'Toggle light or dark theme';
 ---
 
-<header class="k-head" id="site-header">
-  <div class="k-wrap">
-    <div class="k-head-in">
+<header class="op-head" id="site-header">
+  <div class="op-wrap">
+    <div class="op-head-in">
       <div class="flex items-center gap-7">
         <a
           href={homeHref}
@@ -199,7 +199,7 @@ const themeToggleLabel = isZh ? '切换浅色或深色主题' : 'Toggle light or
         <a
           href={t.installHref}
           aria-current={isLinkActive(t.installHref) ? 'page' : undefined}
-          class={`k-btn-secondary k-btn-sm ml-0.5 whitespace-nowrap sm:ml-1 ${
+          class={`op-btn-secondary op-btn-sm ml-0.5 whitespace-nowrap sm:ml-1 ${
             isLinkActive(t.installHref) ? 'bg-[color:var(--wash)] text-[color:var(--title)]' : ''
           }`}
         >

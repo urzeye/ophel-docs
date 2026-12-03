@@ -58,19 +58,19 @@ html[data-docs-width='full'] {
   --docs-shell-max: 1680px;
 }
 
-/* Keep shared Navbar & Footer strictly on the global 1200px .k-wrap container so switching
+/* Keep shared Navbar & Footer strictly on the global 1200px .op-wrap container so switching
  * between Landing / Changelog / Sponsor / Docs never causes horizontal layout jumps.
- * Use inset box-shadow instead of border-bottom so .k-head height stays exact (54px / 64px)
+ * Use inset box-shadow instead of border-bottom so .op-head height stays exact (54px / 64px)
  * across both 1x and HiDPI displays with zero subpixel overlap against sticky bars/sidebars. */
-.k-head {
+.op-head {
   box-shadow: inset 0 -0.5px 0 var(--line);
 }
 
-.k-head[data-scrolled='true'] {
+.op-head[data-scrolled='true'] {
   box-shadow: inset 0 -0.5px 0 var(--line-strong);
 }
 
-.k-foot {
+.op-foot {
   margin-top: 0;
   border-top: 0.5px solid var(--line);
 }
@@ -2898,7 +2898,7 @@ html[data-docs-width='full'] {
 
 /* ─── Clean Print Layout for Docs ─── */
 @media print {
-  .k-head,
+  .op-head,
   .docs-mobile-bar,
   .docs-drawer,
   .docs-sidebar,

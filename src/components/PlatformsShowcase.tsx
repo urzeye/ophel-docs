@@ -239,10 +239,10 @@ function OdometerNumber({
         {value}
         {suffix}
       </span>
-      <span className="k-ticker" data-motion={motion} aria-hidden="true">
-        <span className="k-ticker-col">
+      <span className="op-ticker" data-motion={motion} aria-hidden="true">
+        <span className="op-ticker-col">
           <span
-            className="k-ticker-stack"
+            className="op-ticker-stack"
             style={
               {
                 '--t-steps': tensDigits.length - 1,
@@ -252,15 +252,15 @@ function OdometerNumber({
             }
           >
             {tensDigits.map((d, idx) => (
-              <span key={`t-${idx}`} className="k-ticker-cell">
+              <span key={`t-${idx}`} className="op-ticker-cell">
                 {d}
               </span>
             ))}
           </span>
         </span>
-        <span className="k-ticker-col">
+        <span className="op-ticker-col">
           <span
-            className="k-ticker-stack"
+            className="op-ticker-stack"
             style={
               {
                 '--t-steps': onesDigits.length - 1,
@@ -270,7 +270,7 @@ function OdometerNumber({
             }
           >
             {onesDigits.map((d, idx) => (
-              <span key={`o-${idx}`} className="k-ticker-cell">
+              <span key={`o-${idx}`} className="op-ticker-cell">
                 {d}
               </span>
             ))}
@@ -381,7 +381,7 @@ export function PlatformsShowcase({
     return (
       <div
         key={item.id}
-        className="k-orbit-bubble"
+        className="op-orbit-bubble"
         style={
           {
             '--bx': `${x}px`,
@@ -393,7 +393,9 @@ export function PlatformsShowcase({
       >
         <div
           className={
-            ring === 'cw' ? 'k-orbit-counter-cw h-full w-full' : 'k-orbit-counter-ccw h-full w-full'
+            ring === 'cw'
+              ? 'op-orbit-counter-cw h-full w-full'
+              : 'op-orbit-counter-ccw h-full w-full'
           }
         >
           <button
@@ -402,7 +404,7 @@ export function PlatformsShowcase({
             aria-label={displayName}
             title={displayName}
             onClick={() => handleOrbitSelect(item.id)}
-            className="k-orbit-face"
+            className="op-orbit-face"
           >
             <img
               src={item.icon}
@@ -422,15 +424,15 @@ export function PlatformsShowcase({
   };
 
   return (
-    <section className="k-sec overflow-x-clip" id="platforms">
-      <div className="k-wrap">
+    <section className="op-sec overflow-x-clip" id="platforms">
+      <div className="op-wrap">
         {/* Top split: Dual-orbit 16-platform constellation (left) + headline & odometer count (right) */}
         <div className="mx-auto grid max-w-[960px] grid-cols-1 items-center gap-10 md:grid-cols-[340px_minmax(0,1fr)] md:gap-14">
           {/* Dual-orbit constellation */}
           <div className="flex flex-col items-center">
             <div
               ref={stageRef}
-              className="k-orbit-stage"
+              className="op-orbit-stage"
               data-motion={motion}
               role="region"
               aria-label={ui.orbitAria}
@@ -446,17 +448,17 @@ export function PlatformsShowcase({
               />
 
               {/* Outer ring: 11 platforms rotating counter-clockwise */}
-              <div className="k-orbit-ring-ccw">
+              <div className="op-orbit-ring-ccw">
                 {OUTER_ORBIT.map((item, idx) => renderOrbitNode(item, idx + 5, 'ccw'))}
               </div>
 
               {/* Inner ring: 5 flagship platforms rotating clockwise */}
-              <div className="k-orbit-ring-cw">
+              <div className="op-orbit-ring-cw">
                 {INNER_ORBIT.map((item, idx) => renderOrbitNode(item, idx, 'cw'))}
               </div>
 
               {/* Center hub pulse + borderless enlarged Ophel emblem */}
-              <div className="k-hub-glow" aria-hidden="true" />
+              <div className="op-hub-glow" aria-hidden="true" />
               <img
                 src="/logo.png"
                 alt="Ophel"
@@ -469,8 +471,8 @@ export function PlatformsShowcase({
 
           {/* Right copy + mechanical odometer ticker */}
           <div className="text-center md:text-left">
-            <h2 className="k-h2">{title}</h2>
-            <p className="k-lede mt-3.5">{desc}</p>
+            <h2 className="op-h2">{title}</h2>
+            <p className="op-lede mt-3.5">{desc}</p>
 
             <div className="mt-6 flex flex-wrap items-baseline justify-center gap-3 md:justify-start">
               <OdometerNumber value={milestoneCount} suffix="+" motion={motion} />
@@ -490,7 +492,7 @@ export function PlatformsShowcase({
                 rel="noopener noreferrer"
                 title={item.label}
                 data-highlight={highlightedId === item.id ? 'true' : 'false'}
-                className="k-agent-card select-none"
+                className="op-platform-card select-none"
               >
                 <span className="flex min-w-0 items-center gap-2.5">
                   <img
@@ -523,7 +525,7 @@ export function PlatformsShowcase({
             type="button"
             onClick={() => setExpanded((v) => !v)}
             aria-expanded={expanded}
-            className="k-btn-secondary k-btn-sm"
+            className="op-btn-secondary op-btn-sm"
           >
             <span>{expanded ? ui.collapse : ui.expandAll}</span>
             {expanded ? (

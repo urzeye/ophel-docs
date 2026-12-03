@@ -659,8 +659,8 @@ export function SponsorView({ locale, featured, regular, totalCount }: SponsorVi
     <div className="sp-wrap">
       {/* 1. Centered Editorial Masthead */}
       <header className="sp-masthead">
-        <h1 className="k-h1 text-[color:var(--title)]">{isZh ? '支持 Ophel' : 'Sponsor Ophel'}</h1>
-        <p className="k-lede mt-4 max-w-[56ch]">
+        <h1 className="op-h1 text-[color:var(--title)]">{isZh ? '支持 Ophel' : 'Sponsor Ophel'}</h1>
+        <p className="op-lede mt-4 max-w-[56ch]">
           {isZh
             ? '如果 Ophel Atlas 点亮了你的工作流，或为你节省了宝贵的时间，欢迎用一颗 Star 或一份赞助来为它续航。'
             : 'If Ophel Atlas has brightened your workflow or saved you valuable time, consider fueling its journey with a Star or a voluntary sponsorship.'}

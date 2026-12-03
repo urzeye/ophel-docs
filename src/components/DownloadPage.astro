@@ -225,8 +225,8 @@ const secondaryChannels = [
 <div class="dl-wrap">
   <!-- Centered Editorial Masthead -->
   <header class="dl-masthead">
-    <h1 class="k-h1">{ui.title}</h1>
-    <p class="k-lede mt-4">
+    <h1 class="op-h1">{ui.title}</h1>
+    <p class="op-lede mt-4">
       {
         isZh ? (
           <>
@@ -321,7 +321,7 @@ const secondaryChannels = [
                 target="_blank"
                 rel="noopener noreferrer"
                 data-cta-btn={ch.key}
-                class={`${ch.recommended ? 'k-btn-primary' : 'k-btn-secondary'} w-full justify-center text-[13.5px]`}
+                class={`${ch.recommended ? 'op-btn-primary' : 'op-btn-secondary'} w-full justify-center text-[13.5px]`}
               >
                 <span>{ch.cta}</span>
                 <span aria-hidden="true" class="text-[12px] opacity-75">
@@ -380,7 +380,7 @@ const secondaryChannels = [
                 href={ch.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="k-btn-secondary k-btn-sm w-full justify-center"
+                class="op-btn-secondary op-btn-sm w-full justify-center"
               >
                 <span>{ch.cta}</span>
                 <span aria-hidden="true" class="text-[11px] opacity-75">
@@ -433,7 +433,7 @@ const secondaryChannels = [
           href={GITHUB_RELEASES_URL}
           target="_blank"
           rel="noopener noreferrer"
-          class="k-btn-secondary k-btn-sm whitespace-nowrap"
+          class="op-btn-secondary op-btn-sm whitespace-nowrap"
         >
           <span>{ui.githubCta}</span>
           <span aria-hidden="true" class="text-[12px] opacity-75">↗</span>
@@ -446,7 +446,7 @@ const secondaryChannels = [
     </div>
   </section>
 
-  <!-- Supported Platforms & Site Packs Directory (reuses .k-agent-card system pattern) -->
+  <!-- Supported Platforms & Site Packs Directory (reuses .op-platform-card system pattern) -->
   <section class="dl-section" aria-labelledby="dl-platforms-heading">
     <div class="dl-section-head">
       <div class="flex items-baseline gap-2.5">
@@ -467,7 +467,7 @@ const secondaryChannels = [
               target="_blank"
               rel="noopener noreferrer"
               title={site.domain}
-              class="k-agent-card select-none"
+              class="op-platform-card select-none"
             >
               <span class="flex min-w-0 items-center gap-2.5">
                 <img
@@ -515,7 +515,7 @@ const secondaryChannels = [
               target="_blank"
               rel="noopener noreferrer"
               title={pack.domain}
-              class="k-agent-card select-none"
+              class="op-platform-card select-none"
             >
               <span class="flex min-w-0 items-center gap-2.5">
                 <img
@@ -598,10 +598,10 @@ const secondaryChannels = [
       const detectedBtn = card.querySelector<HTMLElement>('[data-cta-btn]');
       const chromeBtn = chromeCard.querySelector<HTMLElement>('[data-cta-btn]');
       if (detectedBtn && chromeBtn) {
-        chromeBtn.classList.remove('k-btn-primary');
-        chromeBtn.classList.add('k-btn-secondary');
-        detectedBtn.classList.remove('k-btn-secondary');
-        detectedBtn.classList.add('k-btn-primary');
+        chromeBtn.classList.remove('op-btn-primary');
+        chromeBtn.classList.add('op-btn-secondary');
+        detectedBtn.classList.remove('op-btn-secondary');
+        detectedBtn.classList.add('op-btn-primary');
       }
     } catch {
       // Ignore userAgent access errors
