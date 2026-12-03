@@ -323,8 +323,9 @@ if (faqJsonLd) extraSchemas.push(faqJsonLd);
       <nav class="docs-drawer-site-links" aria-label={isZh ? '站点快捷导航' : 'Site navigation'}>
         <a href={`${homeHref}#platforms`}>{t.nav.platforms}</a>
         <a href={t.nav.changelogHref}>{t.nav.changelog}</a>
+        <a href={t.nav.communityHref}>{t.nav.community}</a>
         <a href={t.nav.sponsorHref}>{t.nav.sponsor}</a>
-        <a href={t.nav.installHref}>{t.nav.install}</a>
+        <a href={t.nav.installHref} class="docs-drawer-site-install">{t.nav.install}</a>
       </nav>
     </div>
   </div>

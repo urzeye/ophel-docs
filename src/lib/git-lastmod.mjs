@@ -239,11 +239,13 @@ export function getRouteLastModifiedIso(pathname) {
     ],
     '/thanks': [
       resolve(REPO_ROOT, 'src/pages/thanks/index.astro'),
+      resolve(REPO_ROOT, 'src/components/CommunityChannels.astro'),
       resolve(REPO_ROOT, 'src/data/contributors.json'),
       resolve(REPO_ROOT, 'src/data/supporters.json'),
     ],
     '/zh/thanks': [
       resolve(REPO_ROOT, 'src/pages/zh/thanks/index.astro'),
+      resolve(REPO_ROOT, 'src/components/CommunityChannels.astro'),
       resolve(REPO_ROOT, 'src/data/contributors.json'),
       resolve(REPO_ROOT, 'src/data/supporters.json'),
     ],

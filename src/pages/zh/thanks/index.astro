@@ -2,6 +2,7 @@
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Navbar from '../../../components/Navbar.astro';
 import Footer from '../../../components/Footer.astro';
+import CommunityChannels from '../../../components/CommunityChannels.astro';
 import { ThanksOrbitView } from '../../../components/ThanksOrbitView';
 import { getThanksOrbitData } from '../../../lib/thanks-orbit';
 import { buildBreadcrumbJsonLd } from '../../../lib/seo';
@@ -9,12 +10,12 @@ import { translations } from '../../../i18n';
 
 const t = translations.zh;
 const orbitData = getThanksOrbitData('zh');
-const breadcrumbJsonLd = buildBreadcrumbJsonLd('zh', [{ name: '鸣谢', path: '/zh/thanks/' }]);
+const breadcrumbJsonLd = buildBreadcrumbJsonLd('zh', [{ name: '社区', path: '/zh/thanks/' }]);
 ---
 
 <BaseLayout
-  title="鸣谢 · Ophel"
-  description="特别鸣谢陪伴 Ophel Atlas 从 v1.0.0 走到今天的每一位代码贡献者与赞助支持者。"
+  title="社区 · Ophel"
+  description="认识陪伴 Ophel Atlas 从 v1.0.0 走到今天的贡献者与赞助伙伴，回放版本演进历程，并加入开源社区交流与共建。"
   lang="zh-CN"
   enPath="/thanks/"
   extraJsonLd={breadcrumbJsonLd}
@@ -22,6 +23,7 @@ const breadcrumbJsonLd = buildBreadcrumbJsonLd('zh', [{ name: '鸣谢', path: '/
   <Navbar t={t.nav} homeHref="/zh/" langSwitchHref="/thanks/" />
   <main id="main-content" class="bg-[color:var(--bg)]">
     <ThanksOrbitView client:load locale="zh" data={orbitData} />
+    <CommunityChannels locale="zh" />
   </main>
   <Footer t={t.footer} homeHref="/zh/" />
 </BaseLayout>
