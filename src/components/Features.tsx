@@ -279,11 +279,11 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
   return (
     <div id="features">
       {/* ─── Section 2: Every detail, considered (Live 24-Theme Studio + Radial Expand/Shrink) ─── */}
-      <section className="k-sec">
-        <div className="k-wrap">
-          <div className="k-sec-head">
-            <h2 className="k-h2">{featuresTitle}</h2>
-            <p className="k-lede">{featuresSubtitle}</p>
+      <section className="op-sec">
+        <div className="op-wrap">
+          <div className="op-sec-head">
+            <h2 className="op-h2">{featuresTitle}</h2>
+            <p className="op-lede">{featuresSubtitle}</p>
           </div>
 
           <ThemeShowcase locale={locale} />
@@ -291,7 +291,7 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
           {/* 3-column quiet detail cards */}
           <div className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-3">
             {ui.detailCards.map((card) => (
-              <div key={card.title} className="k-surface p-5">
+              <div key={card.title} className="op-surface p-5">
                 <h3 className="text-[15px] font-semibold text-[color:var(--title)]">
                   {card.title}
                 </h3>
@@ -305,14 +305,14 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
       </section>
 
       {/* ─── Section 3: Pure 24s Live DeepSeek Recording + Synced Chapter Cards ─── */}
-      <section ref={outlineSectionRef} className="k-sec">
-        <div className="k-wrap">
-          <div className="k-sec-head">
-            <h2 className="k-h2">{ui.outlineTitle}</h2>
-            <p className="k-lede">{ui.outlineSub}</p>
+      <section ref={outlineSectionRef} className="op-sec">
+        <div className="op-wrap">
+          <div className="op-sec-head">
+            <h2 className="op-h2">{ui.outlineTitle}</h2>
+            <p className="op-lede">{ui.outlineSub}</p>
           </div>
 
-          <div className="k-panel-card grid grid-cols-1 lg:grid-cols-[minmax(0,1.28fr)_minmax(0,0.72fr)]">
+          <div className="op-panel-card grid grid-cols-1 lg:grid-cols-[minmax(0,1.28fr)_minmax(0,0.72fr)]">
             {/* Left: Clean 24s DeepSeek real screen recording */}
             <div className="flex flex-col justify-between border-b border-[color:var(--line)] lg:border-r lg:border-b-0">
               <div className="flex items-center justify-between border-b border-[color:var(--line)] px-4 py-2.5">
@@ -494,13 +494,13 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
       </section>
 
       {/* ─── Section 4: 1:1 Authentic Ophel Global Search ⌘K ─── */}
-      <section className="k-sec">
-        <div className="k-wrap">
+      <section className="op-sec">
+        <div className="op-wrap">
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(0,0.4fr)_minmax(0,0.6fr)] lg:gap-12">
             {/* Left column: Pure Global Search copy */}
             <div>
-              <div className="k-sec-head k-sec-head--left">
-                <h2 className="k-h2">
+              <div className="op-sec-head op-sec-head--left">
+                <h2 className="op-h2">
                   {locale === 'zh' && ui.searchTitle.includes('，')
                     ? ui.searchTitle.split('，').map((part, idx, arr) => (
                         <span key={idx} className="inline-block">
@@ -510,7 +510,7 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
                       ))
                     : ui.searchTitle}
                 </h2>
-                <p className="k-lede">{ui.searchSub}</p>
+                <p className="op-lede">{ui.searchSub}</p>
               </div>
 
               <ul className="space-y-3 text-[14.5px] text-[color:var(--muted)]">

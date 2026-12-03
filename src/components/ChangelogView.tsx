@@ -574,8 +574,8 @@ export function ChangelogView({
       <SectionIconSprite />
       {/* Centered Editorial Masthead */}
       <header className="cl-masthead">
-        <h1 className="k-h1">{ui.title}</h1>
-        <p className="k-lede mt-4">
+        <h1 className="op-h1">{ui.title}</h1>
+        <p className="op-lede mt-4">
           {locale === 'zh' && ui.lede.includes('，')
             ? ui.lede.split('，').map((part, idx, arr) => (
                 <span key={idx} className="inline-block">
@@ -753,7 +753,7 @@ export function ChangelogView({
             type="button"
             disabled={isLoadingArchive}
             onClick={() => void ensureFullArchive()}
-            className="k-btn-secondary k-btn-sm shrink-0"
+            className="op-btn-secondary op-btn-sm shrink-0"
           >
             {isLoadingArchive ? ui.loadingMore : ui.retryLoad}
           </button>
@@ -779,11 +779,11 @@ export function ChangelogView({
       {/* Empty Search / Filter State (wait if archive is still loading or about to load) */}
       {displayedReleases.length === 0 ? (
         isLoadingArchive || (isFiltered && !hasFullArchive && !archiveLoadFailed) ? (
-          <div className="k-surface my-8 flex flex-col items-center px-6 py-14 text-center">
+          <div className="op-surface my-8 flex flex-col items-center px-6 py-14 text-center">
             <p className="m-0 text-[14px] text-[color:var(--muted)]">{ui.loadingMore}</p>
           </div>
         ) : (
-          <div className="k-surface my-8 flex flex-col items-center px-6 py-14 text-center">
+          <div className="op-surface my-8 flex flex-col items-center px-6 py-14 text-center">
             <p className="m-0 text-[16px] font-semibold text-[color:var(--title)]">
               {ui.emptyTitle(query.trim())}
             </p>
@@ -798,7 +798,7 @@ export function ChangelogView({
                     setSelectedCategory('all');
                     setQuery(kw);
                   }}
-                  className="k-btn-secondary k-btn-sm"
+                  className="op-btn-secondary op-btn-sm"
                 >
                   {kw}
                 </button>
@@ -1142,7 +1142,7 @@ export function ChangelogView({
                   type="button"
                   disabled={isLoadingArchive}
                   onClick={() => void handleLoadMore()}
-                  className="k-btn-secondary"
+                  className="op-btn-secondary"
                 >
                   {isLoadingArchive ? ui.loadingMore : ui.loadMore(remainingCount)}
                 </button>
@@ -1170,7 +1170,7 @@ export function ChangelogView({
           type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           aria-label={ui.backToTop}
-          className="k-btn-secondary k-btn-sm cl-back-top"
+          className="op-btn-secondary op-btn-sm cl-back-top"
         >
           <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
           <span className="hidden sm:inline">{ui.backToTop}</span>

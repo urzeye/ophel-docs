@@ -236,7 +236,7 @@ export function Hero({
 
   return (
     <section className="pt-7 sm:pt-12">
-      <div className="k-wrap">
+      <div className="op-wrap">
         {/* Centered opening: crisp release pill, refined display title, focused CTA pair */}
         <div className="mx-auto flex max-w-[920px] flex-col items-center text-center">
           {version && (
@@ -259,13 +259,13 @@ export function Hero({
             </a>
           )}
 
-          <h1 className="k-h1">
+          <h1 className="op-h1">
             <span>{titleLine1}</span>
             {locale === 'en' ? ' ' : ''}
             <span>{titleLine2}</span>
           </h1>
 
-          <p className="k-lede mt-4 sm:mt-5">
+          <p className="op-lede mt-4 sm:mt-5">
             {locale === 'zh' && description.includes('，')
               ? description.split('，').map((part, idx, arr) => (
                   <span key={idx} className="inline-block">
@@ -283,7 +283,7 @@ export function Hero({
                 type="button"
                 id="hero-primary-cta"
                 onClick={handleCopyDesktopLink}
-                className="k-btn-primary"
+                className="op-btn-primary"
               >
                 {copied ? (
                   <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -297,7 +297,7 @@ export function Hero({
                 id="hero-primary-cta"
                 href={ctaHref}
                 {...(ctaExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                className="k-btn-primary group"
+                className="op-btn-primary group"
               >
                 {browserIcon ? (
                   <img
@@ -318,7 +318,7 @@ export function Hero({
               href="https://github.com/urzeye/ophel"
               target="_blank"
               rel="noopener noreferrer"
-              className="k-btn-secondary"
+              className="op-btn-secondary"
             >
               <svg
                 className="h-4 w-4 shrink-0"
@@ -371,7 +371,7 @@ export function Hero({
         <div
           ref={heroStageRef}
           data-testid="hero-workspace-stage"
-          className="k-stage-frame relative mt-9 sm:mt-12"
+          className="op-stage-frame relative mt-9 sm:mt-12"
         >
           <div ref={heroBaseRef} className="relative z-0 isolate">
             <WorkspaceWindow
@@ -396,15 +396,15 @@ export function Hero({
           <p className="mb-4 text-center text-[13.5px] font-[450] text-[color:var(--faint)]">
             {ui.stripLabel}
           </p>
-          <div className="k-platform-marquee">
+          <div className="op-platform-marquee">
             <div
-              className="k-platform-marquee-track"
+              className="op-platform-marquee-track"
               style={{ animationDuration: `${marqueeDurationSec}s` }}
             >
               {[0, 1].map((copyIdx) => (
                 <div
                   key={copyIdx}
-                  className="k-platform-marquee-group"
+                  className="op-platform-marquee-group"
                   aria-hidden={copyIdx === 1 || undefined}
                 >
                   {allSites.map((platform) => (

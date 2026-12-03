@@ -184,19 +184,19 @@ export function BentoGrid({ locale = 'en' }: BentoGridProps) {
   const c = ui.cards;
 
   return (
-    <section className="k-sec">
-      <div className="k-wrap">
-        <div className="k-sec-head">
-          <h2 className="k-h2">{ui.heading}</h2>
-          <p className="k-lede">{ui.sub}</p>
+    <section className="op-sec">
+      <div className="op-wrap">
+        <div className="op-sec-head">
+          <h2 className="op-h2">{ui.heading}</h2>
+          <p className="op-lede">{ui.sub}</p>
         </div>
 
         {/* Asymmetric 2+3 Bento grid — featured dark-canvas focal anchor + calibrated supporting tiles */}
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-6">
           {/* Card 1 (top-left, 2 cols): Shareable long image export */}
-          <article className="k-panel-card flex flex-col justify-between lg:col-span-2">
-            <div className="k-panel-visual flex flex-1 flex-col justify-between p-4 sm:p-5">
-              <div className="k-panel-specimen">
+          <article className="op-panel-card flex flex-col justify-between lg:col-span-2">
+            <div className="op-panel-visual flex flex-1 flex-col justify-between p-4 sm:p-5">
+              <div className="op-panel-specimen">
                 <div className="flex items-center justify-between gap-2">
                   <span className="inline-flex min-w-0 items-center gap-1.5 text-[12.5px] font-medium text-[color:var(--title)]">
                     <FileImage
@@ -233,8 +233,8 @@ export function BentoGrid({ locale = 'en' }: BentoGridProps) {
           </article>
 
           {/* Card 2 (top-right, 4 cols — Featured Focal Anchor): Chat folders, tags & pins */}
-          <article className="k-panel-card--featured flex flex-col justify-between lg:col-span-4">
-            <div className="k-panel-featured-stage flex-1">
+          <article className="op-panel-card--featured flex flex-col justify-between lg:col-span-4">
+            <div className="op-panel-featured-stage flex-1">
               <div
                 className="flex items-center justify-between gap-2 px-5 py-3.5 sm:px-6"
                 style={{ borderBottom: '0.5px solid var(--feat-line)' }}
@@ -364,8 +364,8 @@ export function BentoGrid({ locale = 'en' }: BentoGridProps) {
           </article>
 
           {/* Card 3 (bottom-left, 2 cols): Variable Prompts & Queue */}
-          <article className="k-panel-card flex flex-col justify-between lg:col-span-2">
-            <div className="k-panel-visual flex-1 p-5">
+          <article className="op-panel-card flex flex-col justify-between lg:col-span-2">
+            <div className="op-panel-visual flex-1 p-5">
               <div className="flex items-center justify-between text-[13px] font-medium text-[color:var(--title)]">
                 <span className="inline-flex items-center gap-1.5">
                   <Sparkles className="h-3.5 w-3.5 text-[color:var(--muted)]" aria-hidden="true" />
@@ -418,8 +418,8 @@ export function BentoGrid({ locale = 'en' }: BentoGridProps) {
           </article>
 
           {/* Card 4 (bottom-center, 2 cols): Scroll Lock & Completion Alerts */}
-          <article className="k-panel-card flex flex-col justify-between lg:col-span-2">
-            <div className="k-panel-visual flex-1 space-y-2.5 p-5">
+          <article className="op-panel-card flex flex-col justify-between lg:col-span-2">
+            <div className="op-panel-visual flex-1 space-y-2.5 p-5">
               <div className="flex items-center justify-between rounded-[8px] bg-[color:var(--card)] px-3 py-2 text-[12.5px] [box-shadow:inset_0_0_0_0.5px_var(--line)]">
                 <span className="inline-flex items-center gap-1.5 font-medium text-[color:var(--title)]">
                   <Lock className="h-3.5 w-3.5 text-[color:var(--muted)]" aria-hidden="true" />
@@ -459,8 +459,8 @@ export function BentoGrid({ locale = 'en' }: BentoGridProps) {
           </article>
 
           {/* Card 5 (bottom-right, 2 cols): Zen mode, clean view & wide layout */}
-          <article className="k-panel-card flex flex-col justify-between lg:col-span-2">
-            <div className="k-panel-visual flex-1 space-y-2.5 p-5">
+          <article className="op-panel-card flex flex-col justify-between lg:col-span-2">
+            <div className="op-panel-visual flex-1 space-y-2.5 p-5">
               <div className="flex items-center justify-between gap-2 rounded-[8px] bg-[color:var(--card)] px-3 py-2 text-[12.5px] [box-shadow:inset_0_0_0_0.5px_var(--line)]">
                 <span className="inline-flex min-w-0 items-center gap-1.5 font-medium text-[color:var(--title)]">
                   <EyeClosed

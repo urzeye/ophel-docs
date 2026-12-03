@@ -1926,7 +1926,7 @@ export function ThanksOrbitView({ locale, data }: ThanksOrbitViewProps) {
   return (
     <section className="th-band" aria-labelledby={headingId}>
       {/* Top Header Row: Left Title & Subtitle, Right Live Counters */}
-      <div className="k-wrap th-top">
+      <div className="op-wrap th-top">
         <div>
           <h1 id={headingId} className="th-h1">
             {isZh ? '由社区共同塑造' : 'Shaped by our community'}
@@ -2148,7 +2148,7 @@ export function ThanksOrbitView({ locale, data }: ThanksOrbitViewProps) {
 
       {/* Bottom Evolution Chronology Bar (cleanly below canvas — zero backdrop-filter stall) */}
       <div className="th-bar">
-        <div className="k-wrap th-bar-in">
+        <div className="op-wrap th-bar-in">
           <div className="th-bar-meta">
             <div className="th-readout" aria-live="polite">
               <code>{hud.tag}</code>

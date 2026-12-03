@@ -541,7 +541,7 @@ export function ThemeShowcase({ locale = 'en' }: { locale?: 'en' | 'zh' }) {
         ref={stageRef}
         data-testid="theme-showcase-stage"
         data-active-preset={activePreset.id}
-        className="k-stage-frame relative"
+        className="op-stage-frame relative"
       >
         <div ref={baseRef} className="relative z-0 isolate">
           <WorkspaceWindow

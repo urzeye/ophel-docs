@@ -117,14 +117,14 @@ export function FinalCta({ t, primaryLink, browserCtas, locale = 'en' }: FinalCt
         };
 
   return (
-    <section id="install" className="k-sec">
-      <div className="k-wrap space-y-6">
+    <section id="install" className="op-sec">
+      <div className="op-wrap space-y-6">
         {/* 3 quiet local-first / permission / open-source commitment cards */}
         <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
           {t.pillars.map((pillar, idx) => {
             const Icon = PILLAR_ICONS[idx % PILLAR_ICONS.length] ?? HardDrive;
             return (
-              <div key={pillar.title} className="k-surface p-5 sm:p-6">
+              <div key={pillar.title} className="op-surface p-5 sm:p-6">
                 <span className="inline-flex h-8 w-8 items-center justify-center rounded-[9px] bg-[color:var(--bg-soft)] text-[color:var(--title)] [box-shadow:inset_0_0_0_0.5px_var(--line)]">
                   <Icon className="h-4 w-4" aria-hidden="true" />
                 </span>
@@ -140,9 +140,9 @@ export function FinalCta({ t, primaryLink, browserCtas, locale = 'en' }: FinalCt
         </div>
 
         {/* Clean closing CTA split panel (zero nested card) */}
-        <div className="k-panel-card grid grid-cols-1 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
+        <div className="op-panel-card grid grid-cols-1 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
           <div className="p-7 sm:p-11">
-            <h2 className="k-h2--cta">
+            <h2 className="op-h2--cta">
               {locale === 'zh' && t.title.includes('，')
                 ? t.title.split('，').map((part, idx, arr) => (
                     <span key={idx} className="inline-block">
@@ -158,7 +158,7 @@ export function FinalCta({ t, primaryLink, browserCtas, locale = 'en' }: FinalCt
 
             <div className="mt-7 flex flex-wrap items-center gap-2.5">
               {isMobile ? (
-                <button type="button" onClick={handleCopyLink} className="k-btn-primary">
+                <button type="button" onClick={handleCopyLink} className="op-btn-primary">
                   {copied ? (
                     <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
                   ) : (
@@ -178,7 +178,7 @@ export function FinalCta({ t, primaryLink, browserCtas, locale = 'en' }: FinalCt
                 <a
                   href={ctaHref}
                   {...(ctaExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                  className="k-btn-primary"
+                  className="op-btn-primary"
                 >
                   {browserIcon ? (
                     <img
@@ -195,7 +195,7 @@ export function FinalCta({ t, primaryLink, browserCtas, locale = 'en' }: FinalCt
                 </a>
               )}
 
-              <a href={t.secondaryHref} className="k-btn-secondary">
+              <a href={t.secondaryHref} className="op-btn-secondary">
                 <span>{t.secondaryCta}</span>
               </a>
             </div>
