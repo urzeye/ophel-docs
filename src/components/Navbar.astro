@@ -30,6 +30,7 @@ const navLinks = [
   { label: t.platforms, href: homeHref + '#platforms', external: false },
   { label: t.docs, href: t.docsHref, external: false },
   { label: t.changelog, href: t.changelogHref, external: false },
+  { label: t.community, href: t.communityHref, external: false },
   { label: t.sponsor, href: t.sponsorHref, external: false },
 ];
 
@@ -222,7 +223,7 @@ const themeToggleLabel = isZh ? '切换浅色或深色主题' : 'Toggle light or
                 href={link.href}
                 data-astro-prefetch={link.href === t.docsHref ? 'viewport' : undefined}
                 aria-current={active ? 'page' : undefined}
-                class={`group inline-flex min-h-[44px] shrink-0 items-center gap-1 rounded-[8px] px-2.5 text-[14px] transition-colors ${
+                class={`group inline-flex min-h-[44px] shrink-0 items-center gap-1 rounded-[8px] px-2 text-[13.5px] transition-colors sm:px-2.5 sm:text-[14px] ${
                   active
                     ? 'bg-[color:var(--wash)] font-medium text-[color:var(--title)]'
                     : 'font-[450] text-[color:var(--muted)] hover:bg-[color:var(--wash)] hover:text-[color:var(--title)]'

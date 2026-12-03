@@ -356,6 +356,10 @@ html[data-docs-width='full'] {
   color: var(--title);
 }
 
+.docs-drawer-site-links .docs-drawer-site-install {
+  grid-column: 1 / -1;
+}
+
 /* ─── Three-Column Desktop Docs Shell ─── */
 .docs-shell {
   width: 100%;
