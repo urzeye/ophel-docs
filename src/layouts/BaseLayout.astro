@@ -27,7 +27,7 @@ const {
   title = 'Ophel · AI Chat Outline & Organizer',
   description = 'Ophel transforms AI chats into readable, navigable knowledge. Real-time outlines, chat folders & prompt library across major built-in AI platforms and extensible Site Packs.',
   keywords,
-  ogImage = '/og-image.png',
+  ogImage,
   ogType = 'website',
   publishedTime,
   modifiedTime,
@@ -58,6 +58,8 @@ const enURL = new URL(enPath ?? defaultEnPath, Astro.site);
 const zhURL = new URL(zhPath ?? defaultZhPath, Astro.site);
 const isNoIndex = Boolean(robots && /\bnoindex\b/i.test(robots));
 const isZhLang = lang === 'zh-CN';
+const resolvedOgImage = ogImage ?? (isZhLang ? '/og/home-zh-v2.png' : '/og/home-en-v2.png');
+const resolvedOgImageURL = new URL(resolvedOgImage, Astro.site);
 
 const sameAsUrls = [
   'https://github.com/urzeye/ophel',
@@ -84,7 +86,7 @@ const homeJsonLdSchemas: Record<string, unknown>[] = withJsonLd
         description: isZhLang
           ? '把超长 AI 对话变成清晰、可导航、可复用的知识：实时大纲、对话文件夹、提示词库、全局搜索与多格式导出，支持主流内置 AI 平台与社区站点适配包。'
           : 'Transform AI conversations into readable, navigable, and reusable knowledge across major built-in AI platforms (including ChatGPT, Gemini, Claude, DeepSeek, Doubao/Dola) and extensible community Site Packs.',
-        screenshot: 'https://ophel.app/og-image.png',
+        screenshot: resolvedOgImageURL.toString(),
         isAccessibleForFree: true,
         license: 'https://www.gnu.org/licenses/gpl-3.0.html',
         offers: {
@@ -509,9 +511,9 @@ const homeJsonLdSchemas: Record<string, unknown>[] = withJsonLd
         <meta property="article:modified_time" content={modifiedTime} />
       )
     }
-    <meta property="og:image" content={new URL(ogImage, Astro.site)} />
-    <meta property="og:image:width" content="1280" />
-    <meta property="og:image:height" content="640" />
+    <meta property="og:image" content={resolvedOgImageURL} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:alt" content={title} />
     <meta property="og:locale" content={lang === 'zh-CN' ? 'zh_CN' : 'en_US'} />
@@ -524,7 +526,7 @@ const homeJsonLdSchemas: Record<string, unknown>[] = withJsonLd
     <meta name="twitter:creator" content="@urzeyeVirgo" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={new URL(ogImage, Astro.site)} />
+    <meta name="twitter:image" content={resolvedOgImageURL} />
     <meta name="twitter:image:alt" content={title} />
 
     <!-- Favicon & Touch Icons -->

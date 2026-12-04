@@ -63,6 +63,7 @@ const lastUpdatedLabel = lastUpdatedIso ? formatDocLastUpdated(lastUpdatedIso, l
 
 const siteOrigin = Astro.site?.toString().replace(/\/+$/, '') || 'https://ophel.app';
 const canonicalUrl = `${siteOrigin}${currentHref}`;
+const docsOgImage = isZh ? '/og/docs-zh-v2.png' : '/og/docs-en-v2.png';
 
 const techArticleJsonLd: Record<string, unknown> = {
   '@context': 'https://schema.org',
@@ -75,7 +76,7 @@ const techArticleJsonLd: Record<string, unknown> = {
     '@type': 'WebPage',
     '@id': canonicalUrl,
   },
-  image: `${siteOrigin}/images/og-cover.png`,
+  image: `${siteOrigin}${docsOgImage}`,
   author: {
     '@type': 'Organization',
     name: 'Ophel',
@@ -163,7 +164,7 @@ if (faqJsonLd) extraSchemas.push(faqJsonLd);
   title={pageTitle}
   description={description}
   keywords={keywords}
-  ogImage="/images/og-cover.png"
+  ogImage={docsOgImage}
   ogType="article"
   publishedTime={publishedIso}
   modifiedTime={lastUpdatedIso}
