@@ -1,0 +1,48 @@
+name: Notify IndexNow
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "src/**"
+      - "public/**"
+      - "astro.config.mjs"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run without posting to IndexNow"
+        type: boolean
+        default: false
+
+concurrency:
+  group: indexnow-notify
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout ophel-docs
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Wait for Cloudflare Pages deployment
+        if: github.event_name == 'push'
+        run: sleep 90
+
+      - name: Submit sitemap URLs to IndexNow
+        continue-on-error: true
+        run: |
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            node scripts/submit-indexnow.mjs --dry-run
+          else
+            node scripts/submit-indexnow.mjs
+          fi

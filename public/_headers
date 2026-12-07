@@ -63,6 +63,19 @@
   ! Cache-Control
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
 
+/icon-192.png
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/icon-512.png
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/site.webmanifest
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+  Content-Type: application/manifest+json; charset=utf-8
+
 # Static JSON indexes, changelog archive, sitemap & LLM feeds
 /docs/search-en.json
   ! Cache-Control
@@ -111,3 +124,24 @@
 /robots.txt
   ! Cache-Control
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+# Bilingual changelog RSS feeds
+/rss.xml
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+  Content-Type: application/rss+xml; charset=utf-8
+
+/zh/rss.xml
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+  Content-Type: application/rss+xml; charset=utf-8
+
+# RFC 9116 security policy & IndexNow verification key
+/.well-known/security.txt
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/78e93204c9f8b27abe2bf7f95fa0f9e5.txt
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+  X-Robots-Tag: noindex
