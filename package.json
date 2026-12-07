@@ -18,6 +18,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "generate:og": "node scripts/generate-og.mjs",
+    "indexnow": "node scripts/submit-indexnow.mjs",
     "sync": "node scripts/sync.mjs",
     "sync:local": "node scripts/sync.mjs --local",
     "sync:changelog": "node scripts/sync-changelog.mjs",

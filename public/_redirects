@@ -1,4 +1,5 @@
-# Legacy Mintlify sitemap & LLM endpoints -> unified Astro endpoints
+# Legacy & fallback sitemap / LLM endpoints -> unified Astro endpoints
+/sitemap.xml /sitemap-index.xml 301
 /docs/sitemap.xml /sitemap-index.xml 301
 /docs/llms.txt /llms.txt 301
 /docs/llms-full.txt /llms-full.txt 301

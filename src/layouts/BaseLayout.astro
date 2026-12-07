@@ -60,6 +60,14 @@ const isNoIndex = Boolean(robots && /\bnoindex\b/i.test(robots));
 const isZhLang = lang === 'zh-CN';
 const resolvedOgImage = ogImage ?? (isZhLang ? '/og/home-zh-v2.png' : '/og/home-en-v2.png');
 const resolvedOgImageURL = new URL(resolvedOgImage, Astro.site);
+const rssURL = new URL(isZhLang ? '/zh/rss.xml' : '/rss.xml', Astro.site);
+const rssTitle = isZhLang ? 'Ophel Atlas 更新日志' : 'Ophel Atlas Changelog';
+const bingVerification = (
+  import.meta.env.PUBLIC_BING_SITE_VERIFICATION as string | undefined
+)?.trim();
+const baiduVerification = (
+  import.meta.env.PUBLIC_BAIDU_SITE_VERIFICATION as string | undefined
+)?.trim();
 
 const sameAsUrls = [
   'https://github.com/urzeye/ophel',
@@ -477,6 +485,8 @@ const homeJsonLdSchemas: Record<string, unknown>[] = withJsonLd
     <meta name="description" content={description} />
     {keywordsContent && <meta name="keywords" content={keywordsContent} />}
     <meta name="google-site-verification" content="qlpmLkZCADw3RM8CMlxMIe_4xXFMX3GVT-1WGf2vpX8" />
+    {bingVerification && <meta name="msvalidate.01" content={bingVerification} />}
+    {baiduVerification && <meta name="baidu-site-verification" content={baiduVerification} />}
     {!isNoIndex && <link rel="canonical" href={canonicalURL} />}
     {robots && <meta name="robots" content={robots} />}
 
@@ -494,6 +504,7 @@ const homeJsonLdSchemas: Record<string, unknown>[] = withJsonLd
         <link rel="alternate" type="text/markdown" href={new URL(markdownHref, Astro.site)} />
       )
     }
+    <link rel="alternate" type="application/rss+xml" title={rssTitle} href={rssURL} />
 
     <!-- Open Graph -->
     <meta property="og:type" content={ogType} />
@@ -535,6 +546,7 @@ const homeJsonLdSchemas: Record<string, unknown>[] = withJsonLd
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
     <link rel="icon" href="/favicon.ico" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
 
     {
       homeJsonLdSchemas.map((schema) => (
