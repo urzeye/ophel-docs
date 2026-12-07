@@ -84,13 +84,21 @@
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
   X-Robots-Tag: noindex
 
+# Raw Markdown doc endpoints & LLM feeds (accessible to AI tools / Copy Markdown, excluded from search indexing)
+/docs/*.md
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+  X-Robots-Tag: noindex
+
 /llms.txt
   ! Cache-Control
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+  X-Robots-Tag: noindex
 
 /llms-full.txt
   ! Cache-Control
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+  X-Robots-Tag: noindex
 
 /sitemap-index.xml
   ! Cache-Control
