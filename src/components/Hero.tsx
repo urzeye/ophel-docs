@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Check, ChevronRight, Copy, Download, Star } from 'lucide-react';
+import { Check, ChevronRight, Copy, Download, Play, Star } from 'lucide-react';
 import { CHROME_STORE_URL, EDGE_STORE_URL, FIREFOX_STORE_URL } from '../i18n';
+import { openPromoFilm } from '../lib/media';
 import { getAllSupportedSites } from '../lib/supported-platforms';
 import {
   createRadialStageTransition,
@@ -91,6 +92,7 @@ const COPY = {
     copyDesktopLink: 'Copy link for desktop',
     copiedLink: 'Link copied',
     openSource: 'GPLv3 open source · 100% local',
+    watchFilm: 'Watch 80s film',
     listSep: ', ',
     listLastSep: ' & ',
     stripLabel: 'Works across 30+ AI platforms you already use',
@@ -105,6 +107,7 @@ const COPY = {
     copyDesktopLink: '复制链接到电脑安装',
     copiedLink: '已复制安装链接',
     openSource: 'GPLv3 开源免费 · 数据只存本地',
+    watchFilm: '80 秒宣传片',
     listSep: '、',
     listLastSep: ' 与 ',
     stripLabel: '支持 30+ 你已经在用的 AI 平台',
@@ -403,6 +406,15 @@ export function Hero({
             </span>
             <span aria-hidden="true">·</span>
             <span>{ui.openSource}</span>
+            <span aria-hidden="true">·</span>
+            <button
+              type="button"
+              onClick={() => openPromoFilm(0)}
+              className="inline-flex cursor-pointer items-center gap-1 font-medium text-[color:var(--accent)] transition-opacity hover:underline hover:opacity-90"
+            >
+              <Play className="h-3 w-3 fill-current" aria-hidden="true" />
+              <span>{ui.watchFilm}</span>
+            </button>
           </p>
         </div>
 

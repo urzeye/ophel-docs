@@ -8,6 +8,7 @@ import '@fontsource/noto-serif-sc/400.css';
 import '@fontsource/noto-serif-sc/600.css';
 import '../styles/global.css';
 import { getLatestVersion } from '../lib/changelog';
+import { MEDIA_BASE_URL } from '../lib/media';
 import { SCRIPTCAT_URL } from '../i18n';
 
 interface Props {
@@ -143,6 +144,7 @@ const homeJsonLdSchemas: Record<string, unknown>[] = withJsonLd
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#faf9f5" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#101113" media="(prefers-color-scheme: dark)" />
+    <link rel="dns-prefetch" href={MEDIA_BASE_URL} />
     <ClientRouter />
 
     <script is:inline>
