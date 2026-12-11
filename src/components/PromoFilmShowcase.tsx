@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Film, Play, RotateCw, Volume2, X } from 'lucide-react';
+import { Play, RotateCw, X } from 'lucide-react';
 import { getPromoFilmMedia, PROMO_FILM_OPEN_EVENT, type MediaLocale } from '../lib/media';
 
 interface PromoFilmShowcaseProps {
@@ -9,12 +9,9 @@ interface PromoFilmShowcaseProps {
 
 const COPY = {
   zh: {
-    kicker: '80 秒产品宣传片',
-    spec: '1080p · 60fps · 中文配音',
     title: '80 秒，看懂 Ophel 如何接管长对话',
-    desc: '从第 12 轮的公式定位，到跨站全局搜索、长图导出与 24 套主题——点下方任意章节，直接从对应片段起播。',
-    watchBtn: '播放完整宣传片',
-    chaptersHint: '章节直达',
+    desc: '从第 12 轮的公式定位，到跨站秒搜、长图导出与 24 套主题——点左侧从头看，或点任意章节直达。',
+    watchInline: '从头播放（含中文配音）',
     modalTitle: 'Ophel Atlas · 80 秒产品宣传片',
     closeLabel: '关闭宣传片播放器',
     playAria: '播放 Ophel 80 秒产品宣传片',
@@ -23,12 +20,9 @@ const COPY = {
     retryBtn: '重新加载',
   },
   en: {
-    kicker: '80-Second Product Film',
-    spec: '1080p · 60fps · Narrated',
     title: 'See the full workflow in 80 seconds.',
-    desc: 'From locating turn 12’s formula to cross-site search, clean exports, and 24 themes — jump straight to any chapter below.',
-    watchBtn: 'Watch full film',
-    chaptersHint: 'Jump to chapter',
+    desc: 'From locating turn 12’s formula to cross-site search, clean exports, and 24 themes — watch from the start or jump to any chapter.',
+    watchInline: 'Play from start with narration',
     modalTitle: 'Ophel Atlas · 80-Second Film',
     closeLabel: 'Close film player',
     playAria: 'Play 80-second Ophel product film',
@@ -71,7 +65,7 @@ export function PromoFilmShowcase({ locale = 'en' }: PromoFilmShowcaseProps) {
     setIsOpen(false);
   }, []);
 
-  // Listen to global open triggers (e.g., Hero inline link & Features 01 header shortcut)
+  // Listen to global open triggers (e.g., Hero inline film link)
   useEffect(() => {
     const handler = (ev: Event) => {
       const detail = (ev as CustomEvent<{ startSec?: number }>).detail;
@@ -145,14 +139,14 @@ export function PromoFilmShowcase({ locale = 'en' }: PromoFilmShowcaseProps) {
         <div className="op-wrap">
           <div
             data-reveal
-            className="op-panel-card grid grid-cols-1 items-stretch overflow-hidden lg:grid-cols-[minmax(0,1.22fr)_minmax(0,0.92fr)]"
+            className="op-panel-card grid grid-cols-1 items-center overflow-hidden lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.88fr)]"
           >
-            {/* Left: Crisp 16:9 custom artwork poster with cinema play overlay */}
+            {/* Left: Exact 16:9 uncropped custom poster with a single quiet play trigger */}
             <button
               type="button"
               onClick={() => openModalAt(0)}
               aria-label={ui.playAria}
-              className="group relative block w-full cursor-pointer overflow-hidden bg-[color:var(--bg-soft)] text-left focus-visible:outline-none"
+              className="group relative block aspect-video w-full cursor-pointer overflow-hidden bg-[color:var(--bg-soft)] text-left focus-visible:outline-none"
             >
               <img
                 src={media.poster}
@@ -161,85 +155,61 @@ export function PromoFilmShowcase({ locale = 'en' }: PromoFilmShowcaseProps) {
                 height="1080"
                 loading="lazy"
                 decoding="async"
-                className="block aspect-video h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+                className="block h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.018]"
               />
 
-              {/* Subtle bottom vignette so duration & play affordance read crisply on light artwork */}
+              {/* Centered play emblem — sole heavy focal trigger inside this card */}
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/30 via-black/5 to-transparent transition-opacity duration-300 group-hover:from-black/38"
-              />
-
-              {/* Centered glass-ink play emblem */}
-              <span
-                aria-hidden="true"
-                className="absolute top-1/2 left-1/2 inline-flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-[#141311]/86 text-[#faf9f5] shadow-[0_18px_40px_-8px_rgba(0,0,0,0.45)] ring-1 ring-white/25 backdrop-blur-md transition-transform duration-300 group-hover:scale-110 group-hover:bg-[#141311] sm:h-[68px] sm:w-[68px]"
+                className="absolute top-1/2 left-1/2 inline-flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-[#141311]/84 text-[#faf9f5] shadow-[0_14px_34px_-8px_rgba(0,0,0,0.42)] ring-1 ring-white/25 backdrop-blur-md transition-transform duration-300 group-hover:scale-108 group-hover:bg-[#141311] sm:h-16 sm:w-16"
               >
-                <Play className="ml-0.5 h-6 w-6 fill-current" />
+                <Play className="ml-0.5 h-5 w-5 fill-current sm:h-6 sm:w-6" />
               </span>
 
-              {/* Bottom-right duration & fidelity pill */}
-              <span className="pointer-events-none absolute right-3.5 bottom-3.5 inline-flex items-center gap-1.5 rounded-full bg-[#141311]/82 px-3 py-1 font-mono text-[11.5px] font-medium text-[#faf9f5] tabular-nums ring-1 ring-white/15 backdrop-blur-md">
-                <Volume2 className="h-3 w-3 text-[#ff8c5a]" aria-hidden="true" />
+              {/* Single concise monochrome duration + framerate badge (never duplicated on the right) */}
+              <span className="pointer-events-none absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-full bg-[#141311]/78 px-2.5 py-1 font-mono text-[12px] font-medium text-[#faf9f5] tabular-nums ring-1 ring-white/15 backdrop-blur-md">
                 <span>{media.durationLabel}</span>
                 <span aria-hidden="true" className="opacity-45">
                   ·
                 </span>
-                <span>1080p 60fps</span>
+                <span>60fps</span>
               </span>
             </button>
 
-            {/* Right: Editorial pitch + clickable 6-chapter quick-jump chips */}
-            <div className="flex flex-col justify-between gap-6 border-t border-[color:var(--line)] bg-[color:var(--card)] p-6 sm:p-8 lg:border-t-0 lg:border-l">
-              <div>
-                <div className="inline-flex items-center gap-2 font-mono text-[11.5px] font-medium text-[color:var(--accent)]">
-                  <Film className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  <span>{ui.kicker}</span>
-                  <span aria-hidden="true" className="text-[color:var(--line-strong)]">
-                    ·
-                  </span>
-                  <span className="text-[color:var(--faint)]">{ui.spec}</span>
-                </div>
+            {/* Right: Quiet editorial heading + calm 2-column chapter index (zero pill or orange clutter) */}
+            <div className="flex h-full flex-col justify-center border-t border-[color:var(--line)] bg-[color:var(--card)] p-6 sm:p-8 lg:border-t-0 lg:border-l">
+              <h2 className="op-film-title">{ui.title}</h2>
+              <p className="mt-2.5 text-[14px] leading-[1.68] text-[color:var(--muted)]">
+                {ui.desc}
+              </p>
 
-                <h2 className="op-film-title mt-3">{ui.title}</h2>
-                <p className="mt-3 text-[14.5px] leading-[1.68] text-[color:var(--muted)]">
-                  {ui.desc}
-                </p>
-
-                <div className="mt-5">
-                  <div className="mb-2 font-mono text-[11px] font-medium tracking-[0.04em] text-[color:var(--faint)] uppercase">
-                    {ui.chaptersHint}
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {media.chapters.map((ch) => (
-                      <button
-                        key={ch.id}
-                        type="button"
-                        onClick={() => openModalAt(ch.startSec)}
-                        className="group inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[color:var(--bg-soft)] px-2.5 py-1 text-[12px] text-[color:var(--muted)] [box-shadow:inset_0_0_0_0.5px_var(--line)] transition-colors hover:bg-[color:var(--solid)] hover:text-[color:var(--on-solid)]"
-                      >
-                        <span className="font-mono text-[11px] text-[color:var(--accent)] tabular-nums group-hover:text-[color:var(--on-solid)] group-hover:opacity-80">
-                          {ch.timeLabel}
-                        </span>
-                        <span className="font-medium">{ch.label}</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
+              <div className="mt-5 grid grid-cols-2 gap-x-3 gap-y-0.5 border-t border-[color:var(--line)] pt-3.5">
+                {media.chapters.map((ch) => (
+                  <button
+                    key={ch.id}
+                    type="button"
+                    onClick={() => openModalAt(ch.startSec)}
+                    className="group flex cursor-pointer items-center gap-2 rounded-[8px] px-2 py-1.5 text-left transition-colors hover:bg-[color:var(--bg-soft)]"
+                  >
+                    <span className="font-mono text-[12px] text-[color:var(--faint)] tabular-nums transition-colors group-hover:text-[color:var(--accent)]">
+                      {ch.timeLabel}
+                    </span>
+                    <span className="truncate text-[13px] font-medium text-[color:var(--ink)] transition-colors group-hover:text-[color:var(--title)]">
+                      {ch.label}
+                    </span>
+                  </button>
+                ))}
               </div>
 
-              <div className="flex flex-wrap items-center gap-3 pt-1">
+              <div className="mt-4 pt-1">
                 <button
                   type="button"
                   onClick={() => openModalAt(0)}
-                  className="op-btn-primary op-btn-pill"
+                  className="inline-flex cursor-pointer items-center gap-1.5 text-[13.5px] font-medium text-[color:var(--title)] underline decoration-[color:var(--line-strong)] underline-offset-[4px] transition-colors hover:decoration-current"
                 >
                   <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
-                  <span>{ui.watchBtn}</span>
+                  <span>{ui.watchInline}</span>
                 </button>
-                <span className="font-mono text-[12px] text-[color:var(--faint)] tabular-nums">
-                  {media.durationLabel}
-                </span>
               </div>
             </div>
           </div>
@@ -273,7 +243,7 @@ export function PromoFilmShowcase({ locale = 'en' }: PromoFilmShowcaseProps) {
                   <span className="truncate text-[14px] font-medium text-[#f5f3ee]">
                     {ui.modalTitle}
                   </span>
-                  <span className="hidden rounded-full bg-white/8 px-2 py-0.5 font-mono text-[11px] text-white/65 tabular-nums sm:inline-flex">
+                  <span className="hidden font-mono text-[12px] text-white/50 tabular-nums sm:inline">
                     1080p · 60fps
                   </span>
                 </div>
@@ -356,12 +326,12 @@ export function PromoFilmShowcase({ locale = 'en' }: PromoFilmShowcaseProps) {
                       className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3 py-1 text-[12px] transition-colors ${
                         active
                           ? 'bg-[#f5f3ee] font-semibold text-[#141311]'
-                          : 'bg-white/8 text-white/75 hover:bg-white/15 hover:text-white'
+                          : 'bg-white/6 text-white/72 hover:bg-white/14 hover:text-white'
                       }`}
                     >
                       <span
-                        className={`font-mono text-[11px] tabular-nums ${
-                          active ? 'text-[#c2410c]' : 'text-[#ff8c5a]'
+                        className={`font-mono text-[12px] tabular-nums ${
+                          active ? 'text-[#c2410c]' : 'text-white/48'
                         }`}
                       >
                         {ch.timeLabel}

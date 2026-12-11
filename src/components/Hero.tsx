@@ -410,9 +410,9 @@ export function Hero({
             <button
               type="button"
               onClick={() => openPromoFilm(0)}
-              className="inline-flex cursor-pointer items-center gap-1 font-medium text-[color:var(--accent)] transition-opacity hover:underline hover:opacity-90"
+              className="inline-flex cursor-pointer items-center gap-1 font-medium text-[color:var(--title)] underline decoration-[color:var(--line-strong)] underline-offset-[3px] transition-colors hover:decoration-current"
             >
-              <Play className="h-3 w-3 fill-current" aria-hidden="true" />
+              <Play className="h-3 w-3 fill-current opacity-80" aria-hidden="true" />
               <span>{ui.watchFilm}</span>
             </button>
           </p>

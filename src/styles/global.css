@@ -688,34 +688,6 @@ section[id] {
   background: var(--line-strong);
 }
 
-/* Compact Spec Chips under Editorial Chapter Headings */
-.op-spec-tags {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 4px;
-}
-
-.op-sec-head--left .op-spec-tags {
-  justify-content: flex-start;
-}
-
-.op-spec-tag {
-  display: inline-flex;
-  align-items: center;
-  border-radius: 9999px;
-  border: 0.5px solid var(--line-strong);
-  background: color-mix(in srgb, var(--card) 82%, transparent);
-  padding: 3.5px 11px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 450;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-
 /* Subtle Warm Editorial Hero Ambient Glow */
 .op-hero-glow {
   pointer-events: none;

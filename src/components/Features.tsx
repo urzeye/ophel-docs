@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Anchor,
-  ArrowUpRight,
   Check,
   Loader2,
   Maximize2,
@@ -15,7 +14,7 @@ import {
 } from 'lucide-react';
 import { ThemeShowcase } from './ThemeShowcase';
 import { GlobalSearchDemo } from './GlobalSearchDemo';
-import { getRealDemoMedia, openPromoFilm } from '../lib/media';
+import { getRealDemoMedia } from '../lib/media';
 import { getShortcuts, useIsMac } from '../lib/platform';
 
 type Locale = 'en' | 'zh';
@@ -65,9 +64,6 @@ const getCopy = (locale: Locale, searchKey: string, themeKey: string) =>
           search: { num: '02', label: '全局搜索' },
           themes: { num: '03', label: '外观主题' },
         },
-        outlineTags: ['H1–H6 深度滑块', '星标只看重点', '返回锚点回溯'],
-        searchTags: [searchKey, '双击 Shift', '模糊高亮匹配'],
-        themeTags: ['12 浅 / 12 深预置', '原站深浅同步', '自定义 CSS'],
         detailCards: [
           {
             title: '24 套预置主题',
@@ -119,7 +115,6 @@ const getCopy = (locale: Locale, searchKey: string, themeKey: string) =>
         videoFullscreen: '全屏观看',
         videoRestart: '从头重播',
         videoLoading: '加载高清演示…',
-        videoFullFilm: '80s 完整宣传片',
       }
     : {
         chapters: {
@@ -127,9 +122,6 @@ const getCopy = (locale: Locale, searchKey: string, themeKey: string) =>
           search: { num: '02', label: 'Global Search' },
           themes: { num: '03', label: 'Appearance' },
         },
-        outlineTags: ['H1–H6 Depth Slider', 'Starred Focus', 'Return Anchor'],
-        searchTags: [searchKey, 'Double Shift', 'Fuzzy Highlight'],
-        themeTags: ['12 Light / 12 Dark', 'Host-Site Sync', 'Custom CSS'],
         detailCards: [
           {
             title: '24 built-in themes',
@@ -183,7 +175,6 @@ const getCopy = (locale: Locale, searchKey: string, themeKey: string) =>
         videoFullscreen: 'Fullscreen',
         videoRestart: 'Replay from start',
         videoLoading: 'Loading HD demo…',
-        videoFullFilm: '80s full film',
       };
 
 export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: FeaturesProps) {
@@ -354,13 +345,6 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
                 : ui.outlineTitle}
             </h2>
             <p className="op-lede">{ui.outlineSub}</p>
-            <div className="op-spec-tags">
-              {ui.outlineTags.map((tag) => (
-                <span key={tag} className="op-spec-tag">
-                  {tag}
-                </span>
-              ))}
-            </div>
           </div>
 
           <div
@@ -373,22 +357,14 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
               <div className="flex items-center justify-between border-b border-[color:var(--line)] px-4 py-2.5">
                 <span className="inline-flex items-center gap-2 text-[12.5px] font-medium text-[color:var(--muted)]">
                   <span
-                    className={`h-2 w-2 rounded-full ${
-                      isPlaying ? 'bg-[color:var(--accent-vivid)]' : 'bg-[color:var(--faint)]'
+                    className={`h-1.5 w-1.5 rounded-full ${
+                      isPlaying ? 'bg-[color:var(--ok)]' : 'bg-[color:var(--faint)]'
                     }`}
                     aria-hidden="true"
                   />
                   <span>{ui.videoBadge}</span>
                 </span>
                 <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => openPromoFilm(0)}
-                    className="mr-1 hidden cursor-pointer items-center gap-1 rounded-full bg-[color:var(--bg-soft)] px-2.5 py-1 text-[11.5px] font-medium text-[color:var(--accent)] [box-shadow:inset_0_0_0_0.5px_var(--line)] transition-colors hover:bg-[color:var(--wash)] sm:inline-flex"
-                  >
-                    <span>{ui.videoFullFilm}</span>
-                    <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
-                  </button>
                   <button
                     type="button"
                     onClick={togglePlay}
@@ -604,13 +580,6 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
                     : ui.searchTitle}
                 </h2>
                 <p className="op-lede">{ui.searchSub}</p>
-                <div className="op-spec-tags">
-                  {ui.searchTags.map((tag) => (
-                    <span key={tag} className="op-spec-tag">
-                      {tag}
-                    </span>
-                  ))}
-                </div>
               </div>
 
               <ul className="space-y-3 text-[14.5px] text-[color:var(--muted)]">
@@ -653,13 +622,6 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
                 : featuresTitle}
             </h2>
             <p className="op-lede">{featuresSubtitle}</p>
-            <div className="op-spec-tags">
-              {ui.themeTags.map((tag) => (
-                <span key={tag} className="op-spec-tag">
-                  {tag}
-                </span>
-              ))}
-            </div>
           </div>
 
           <div data-reveal data-reveal-delay="1">
