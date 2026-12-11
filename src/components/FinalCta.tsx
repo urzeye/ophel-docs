@@ -164,14 +164,14 @@ export function FinalCta({ t, version, locale = 'en' }: FinalCtaProps) {
   const downloadBase = isZh ? '/zh/download/' : '/download/';
   const ui = isZh
     ? {
-        metaLine: `${version ? `v${version} · ` : ''}GPLv3 开源免费 · 100% 本地浏览器存储 · 支持 30+ AI 平台`,
+        metaLine: `${version ? `v${version} · ` : ''}支持 30+ AI 平台 · 零账号开箱即用`,
         matchedBadge: '已为你匹配当前浏览器',
         userscriptLabel: '油猴脚本（Greasy Fork / ScriptCat）',
         copyDesktop: '复制链接到电脑安装',
         copiedDesktop: '已复制安装链接',
       }
     : {
-        metaLine: `${version ? `v${version} · ` : ''}Free & open source (GPLv3) · 100% local · 30+ AI platforms`,
+        metaLine: `${version ? `v${version} · ` : ''}30+ AI platforms · No sign-up required`,
         matchedBadge: 'Matched for your browser',
         userscriptLabel: 'Userscript (Greasy Fork / ScriptCat)',
         copyDesktop: 'Copy link for desktop',
@@ -181,28 +181,8 @@ export function FinalCta({ t, version, locale = 'en' }: FinalCtaProps) {
   return (
     <section id="install" className="op-sec">
       <div className="op-wrap">
-        {/* 3 quiet local-first / permission / open-source commitment cards */}
-        <div className="grid grid-cols-1 gap-3.5 md:grid-cols-3">
-          {t.pillars.map((pillar, idx) => {
-            const Icon = PILLAR_ICONS[idx % PILLAR_ICONS.length] ?? HardDrive;
-            return (
-              <div key={pillar.title} className="op-card p-5 sm:p-6">
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded-[9px] bg-[color:var(--bg-soft)] text-[color:var(--title)] [box-shadow:inset_0_0_0_0.5px_var(--line)]">
-                  <Icon className="h-4 w-4" aria-hidden="true" />
-                </span>
-                <h3 className="mt-3.5 text-[15px] font-semibold text-[color:var(--title)]">
-                  {pillar.title}
-                </h3>
-                <p className="mt-1.5 text-[14px] leading-relaxed text-[color:var(--muted)]">
-                  {pillar.detail}
-                </p>
-              </div>
-            );
-          })}
-        </div>
-
         {/* Centered Editorial Closing CTA + 4-Browser Auto-Matched Card Matrix */}
-        <div className="mx-auto mt-16 max-w-[980px] border-t border-[color:var(--line)] pt-16 text-center sm:mt-20 sm:pt-20">
+        <div className="mx-auto max-w-[980px] text-center">
           <img
             src="/logo.png"
             alt="Ophel"
@@ -292,6 +272,27 @@ export function FinalCta({ t, version, locale = 'en' }: FinalCtaProps) {
               <span>{t.privacyCta}</span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </a>
+          </div>
+
+          {/* Borderless editorial trust footnotes aligned beneath the install matrix */}
+          <div className="mt-14 grid grid-cols-1 gap-7 border-t border-[color:var(--line)] pt-10 text-left sm:mt-16 sm:pt-12 md:grid-cols-3 md:gap-9">
+            {t.pillars.map((pillar, idx) => {
+              const Icon = PILLAR_ICONS[idx % PILLAR_ICONS.length] ?? HardDrive;
+              return (
+                <div key={pillar.title}>
+                  <div className="flex items-center gap-2 text-[color:var(--title)]">
+                    <Icon
+                      className="h-4 w-4 shrink-0 text-[color:var(--faint)]"
+                      aria-hidden="true"
+                    />
+                    <h3 className="text-[14px] font-semibold tracking-[-0.01em]">{pillar.title}</h3>
+                  </div>
+                  <p className="mt-2 text-[13.5px] leading-[1.65] text-[color:var(--muted)]">
+                    {pillar.detail}
+                  </p>
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>

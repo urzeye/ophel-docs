@@ -93,7 +93,7 @@ const en = {
   },
   finalCta: {
     title: 'Every prompt leaves a trace.',
-    desc: 'Install once and never lose a thread again. Free, open-source under GPLv3, and 100% local in your browser — no sign-up, no servers reading your chats.',
+    desc: 'Install once and keep every long AI thread within reach.',
     pillars: [
       {
         title: '100% local by default',
@@ -316,7 +316,7 @@ const zh = {
   },
   finalCta: {
     title: '凡所问，皆有迹',
-    desc: '给每一次长对话，留一条清晰的路。GPLv3 开源免费、零账号，所有数据 100% 留在你本地浏览器，没有任何服务器会读取你的对话。',
+    desc: '给每一次长对话，留一条清晰的路',
     pillars: [
       {
         title: '100% 留在你本地',
