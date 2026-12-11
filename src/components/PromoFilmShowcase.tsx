@@ -139,6 +139,7 @@ export function PromoFilmShowcase({ locale = 'en' }: PromoFilmShowcaseProps) {
         <div className="op-wrap">
           <div
             data-reveal
+            suppressHydrationWarning
             className="op-panel-card grid grid-cols-1 items-center overflow-hidden lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.88fr)]"
           >
             {/* Left: Exact 16:9 uncropped custom poster with a single quiet play trigger */}

@@ -328,7 +328,7 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
       {/* ─── Chapter 01: Real DeepSeek Recording + Synced Chapter Cards (breaks Hero WorkspaceWindow cadence) ─── */}
       <section ref={outlineSectionRef} id="outline-demo" className="op-sec">
         <div className="op-wrap">
-          <div data-reveal className="op-sec-head">
+          <div data-reveal suppressHydrationWarning className="op-sec-head">
             <div className="op-chapter-kicker">
               <span className="op-chapter-num">{ui.chapters.outline.num}</span>
               <span className="op-chapter-rule" aria-hidden="true" />
@@ -350,6 +350,7 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
           <div
             data-reveal
             data-reveal-delay="1"
+            suppressHydrationWarning
             className="op-panel-card grid grid-cols-1 lg:grid-cols-[minmax(0,1.28fr)_minmax(0,0.72fr)]"
           >
             {/* Left: Clean DeepSeek real screen recording */}
@@ -562,7 +563,7 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
         <div className="op-wrap">
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(0,0.42fr)_minmax(0,0.58fr)] lg:gap-12">
             {/* Left column: Editorial Global Search copy */}
-            <div data-reveal>
+            <div data-reveal suppressHydrationWarning>
               <div className="op-sec-head op-sec-head--left">
                 <div className="op-chapter-kicker">
                   <span className="op-chapter-num">{ui.chapters.search.num}</span>
@@ -595,7 +596,7 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
             </div>
 
             {/* Right column: 1:1 Interactive Ophel Global Search (fixed height + keyword highlight) */}
-            <div data-reveal data-reveal-delay="1" className="min-w-0">
+            <div data-reveal data-reveal-delay="1" suppressHydrationWarning className="min-w-0">
               <GlobalSearchDemo locale={locale} />
             </div>
           </div>
@@ -605,7 +606,7 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
       {/* ─── Chapter 03: Live 24-Theme Studio on Warm Tonal Band (separated from Hero stage) ─── */}
       <section id="themes" className="op-sec--banded">
         <div className="op-wrap">
-          <div data-reveal className="op-sec-head">
+          <div data-reveal suppressHydrationWarning className="op-sec-head">
             <div className="op-chapter-kicker">
               <span className="op-chapter-num">{ui.chapters.themes.num}</span>
               <span className="op-chapter-rule" aria-hidden="true" />
@@ -624,7 +625,7 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
             <p className="op-lede">{featuresSubtitle}</p>
           </div>
 
-          <div data-reveal data-reveal-delay="1">
+          <div data-reveal data-reveal-delay="1" suppressHydrationWarning>
             <ThemeShowcase locale={locale} />
           </div>
 

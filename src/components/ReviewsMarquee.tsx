@@ -195,7 +195,7 @@ export function ReviewsMarquee({ title, subtitle, locale = 'en' }: ReviewsMarque
       aria-label={copy.sectionLabel}
     >
       <div className="op-wrap">
-        <div data-reveal className="op-sec-head">
+        <div data-reveal suppressHydrationWarning className="op-sec-head">
           <div className="op-chapter-kicker">
             <span className="op-chapter-num">{copy.chapterNum}</span>
             <span className="op-chapter-rule" aria-hidden="true" />

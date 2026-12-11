@@ -182,7 +182,7 @@ export function FinalCta({ t, version, locale = 'en' }: FinalCtaProps) {
     <section id="install" className="op-sec">
       <div className="op-wrap">
         {/* Centered Editorial Closing CTA + 4-Browser Auto-Matched Card Matrix */}
-        <div data-reveal className="mx-auto max-w-[980px] text-center">
+        <div data-reveal suppressHydrationWarning className="mx-auto max-w-[980px] text-center">
           <img
             src="/logo.png"
             alt="Ophel"

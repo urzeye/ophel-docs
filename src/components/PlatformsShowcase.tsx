@@ -197,6 +197,8 @@ const COPY = {
     requestHref: 'https://github.com/urzeye/ophel/issues/new?template=feature_request_zh.yml',
     sitePackTag: '适配包',
     orbitAria: 'Ophel 标志周围环绕着 16 个主流 AI 平台图标',
+    hubAria: '点击中央 Ophel 标志，触发星盘漩涡收束与绽放动效',
+    hubTitle: '点击收束并重新绽放星盘',
   },
   en: {
     chapterNum: '05',
@@ -213,10 +215,13 @@ const COPY = {
     requestHref: 'https://github.com/urzeye/ophel/issues/new?template=feature_request_en.yml',
     sitePackTag: 'Pack',
     orbitAria: 'Ophel logo surrounded by 16 orbiting AI platform icons',
+    hubAria: 'Click center Ophel logo to converge and re-bloom the platform orbit',
+    hubTitle: 'Click to converge & re-bloom orbit',
   },
 } as const;
 
 type MotionPhase = 'ready' | 'active';
+type VortexPhase = 'idle' | 'collapse' | 'pulse' | 'bloom';
 
 function OdometerNumber({
   value,
@@ -302,9 +307,12 @@ export function PlatformsShowcase({
 }: PlatformsShowcaseProps) {
   const stageRef = useRef<HTMLDivElement | null>(null);
   const [motion, setMotion] = useState<MotionPhase>('ready');
+  const [vortex, setVortex] = useState<VortexPhase>('idle');
+  const [hasPlayedVortex, setHasPlayedVortex] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
   const highlightTimerRef = useRef<number | null>(null);
+  const vortexTimersRef = useRef<number[]>([]);
 
   const ui = COPY[locale];
 
@@ -342,8 +350,35 @@ export function PlatformsShowcase({
   useEffect(() => {
     return () => {
       if (highlightTimerRef.current) window.clearTimeout(highlightTimerRef.current);
+      vortexTimersRef.current.forEach((id) => window.clearTimeout(id));
+      vortexTimersRef.current = [];
     };
   }, []);
+
+  const triggerVortex = () => {
+    if (vortex !== 'idle') return;
+    vortexTimersRef.current.forEach((id) => window.clearTimeout(id));
+    vortexTimersRef.current = [];
+
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReduced) {
+      setVortex('pulse');
+      vortexTimersRef.current.push(window.setTimeout(() => setVortex('idle'), 520));
+      return;
+    }
+
+    setHasPlayedVortex(true);
+    setVortex('collapse');
+    vortexTimersRef.current.push(
+      window.setTimeout(() => setVortex('pulse'), 620),
+      window.setTimeout(() => setVortex('bloom'), 980),
+      window.setTimeout(() => setVortex('idle'), 1760),
+    );
+  };
 
   const allItems = [
     ...builtIn.map((p) => ({
@@ -382,6 +417,9 @@ export function PlatformsShowcase({
     const displayName = locale === 'zh' ? (item.zhName ?? item.name) : item.name;
     const isActive = highlightedId === item.id;
 
+    const inDelay = idx < 5 ? idx * 18 : 65 + (idx - 5) * 12;
+    const outDelay = idx < 5 ? idx * 20 : 75 + (idx - 5) * 14;
+
     return (
       <div
         key={item.id}
@@ -392,6 +430,8 @@ export function PlatformsShowcase({
             '--by': `${y}px`,
             '--b-size': `${item.size}px`,
             '--b-delay': `${90 + idx * 40}ms`,
+            '--b-in-delay': `${inDelay}ms`,
+            '--b-out-delay': `${outDelay}ms`,
           } as React.CSSProperties
         }
       >
@@ -438,43 +478,58 @@ export function PlatformsShowcase({
               ref={stageRef}
               className="op-orbit-stage"
               data-motion={motion}
+              data-vortex={vortex}
+              data-vortex-played={hasPlayedVortex ? 'true' : undefined}
               role="region"
               aria-label={ui.orbitAria}
             >
               {/* Crisp outer & inner warm hairline guide rings */}
               <div
-                className="pointer-events-none absolute inset-[26px] rounded-full border border-[color:var(--line-strong)] opacity-80"
+                className="op-orbit-guide pointer-events-none absolute inset-[26px] rounded-full border border-[color:var(--line-strong)] opacity-80"
                 aria-hidden="true"
               />
               <div
-                className="pointer-events-none absolute inset-[84px] rounded-full border border-dashed border-[color:var(--line-strong)] opacity-90"
+                className="op-orbit-guide pointer-events-none absolute inset-[84px] rounded-full border border-dashed border-[color:var(--line-strong)] opacity-90"
                 aria-hidden="true"
               />
 
-              {/* Outer ring: 11 platforms rotating counter-clockwise */}
-              <div className="op-orbit-ring-ccw">
-                {OUTER_ORBIT.map((item, idx) => renderOrbitNode(item, idx + 5, 'ccw'))}
+              {/* Vortex twist layer: adds smooth CCW spiral convergence and CW unwind without resetting base orbit rings */}
+              <div className="op-orbit-vortex-layer">
+                {/* Outer ring: 11 platforms rotating counter-clockwise */}
+                <div className="op-orbit-ring-ccw">
+                  {OUTER_ORBIT.map((item, idx) => renderOrbitNode(item, idx + 5, 'ccw'))}
+                </div>
+
+                {/* Inner ring: 5 flagship platforms rotating clockwise */}
+                <div className="op-orbit-ring-cw">
+                  {INNER_ORBIT.map((item, idx) => renderOrbitNode(item, idx, 'cw'))}
+                </div>
               </div>
 
-              {/* Inner ring: 5 flagship platforms rotating clockwise */}
-              <div className="op-orbit-ring-cw">
-                {INNER_ORBIT.map((item, idx) => renderOrbitNode(item, idx, 'cw'))}
-              </div>
-
-              {/* Center hub pulse + borderless enlarged Ophel emblem */}
+              {/* Center hub glow, concentric convergence ripples & clickable Ophel iris button */}
               <div className="op-hub-glow" aria-hidden="true" />
-              <img
-                src="/logo.png"
-                alt="Ophel"
-                width="64"
-                height="64"
-                className="pointer-events-none relative z-10 h-16 w-16 rounded-full drop-shadow-[0_10px_22px_rgba(124,58,237,0.24)]"
-              />
+              <span className="op-hub-ripple op-hub-ripple-1" aria-hidden="true" />
+              <span className="op-hub-ripple op-hub-ripple-2" aria-hidden="true" />
+              <button
+                type="button"
+                onClick={triggerVortex}
+                aria-label={ui.hubAria}
+                title={ui.hubTitle}
+                className="op-hub-btn"
+              >
+                <img
+                  src="/logo.png"
+                  alt="Ophel"
+                  width="64"
+                  height="64"
+                  className="op-hub-logo h-16 w-16 rounded-full drop-shadow-[0_10px_22px_rgba(124,58,237,0.24)]"
+                />
+              </button>
             </div>
           </div>
 
           {/* Right copy + mechanical odometer ticker */}
-          <div data-reveal className="text-center md:text-left">
+          <div data-reveal suppressHydrationWarning className="text-center md:text-left">
             <div className="op-chapter-kicker mb-3.5 justify-center md:justify-start">
               <span className="op-chapter-num">{ui.chapterNum}</span>
               <span className="op-chapter-rule" aria-hidden="true" />
