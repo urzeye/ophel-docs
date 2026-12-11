@@ -44,6 +44,8 @@ export function PromoFilmShowcase({ locale = 'en' }: PromoFilmShowcaseProps) {
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const pendingSeekRef = useRef<number | null>(null);
+  const overlayRef = useRef<HTMLDivElement | null>(null);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
   const triggerElRef = useRef<HTMLElement | null>(null);
 
@@ -86,18 +88,78 @@ export function PromoFilmShowcase({ locale = 'en' }: PromoFilmShowcaseProps) {
     return () => window.removeEventListener(PROMO_FILM_OPEN_EVENT, handler);
   }, [openModalAt]);
 
-  // Body scroll lock + Escape / Space keyboard controls when cinema Lightbox is open
+  // Body scroll lock, background inertness, focus trap + Escape/Space controls when Lightbox is open
   useEffect(() => {
     if (!isOpen) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+
+    // Make all background siblings inert & aria-hidden so keyboard/AT focus cannot escape the dialog
+    const portalRoot = overlayRef.current;
+    const savedSiblings: Array<{
+      el: HTMLElement;
+      inert: boolean;
+      ariaHidden: string | null;
+    }> = [];
+    for (const child of Array.from(document.body.children)) {
+      if (
+        child === portalRoot ||
+        !(child instanceof HTMLElement) ||
+        child.tagName === 'SCRIPT' ||
+        child.tagName === 'STYLE' ||
+        child.tagName === 'TEMPLATE'
+      ) {
+        continue;
+      }
+      savedSiblings.push({
+        el: child,
+        inert: child.inert,
+        ariaHidden: child.getAttribute('aria-hidden'),
+      });
+      child.inert = true;
+      child.setAttribute('aria-hidden', 'true');
+    }
+
     closeBtnRef.current?.focus();
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
         closeModal();
-      } else if (
+        return;
+      }
+
+      if (e.key === 'Tab') {
+        const dialog = dialogRef.current;
+        if (!dialog) return;
+        const focusables = Array.from(
+          dialog.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), video[controls], [tabindex]:not([tabindex="-1"])',
+          ),
+        ).filter((el) => el.offsetParent !== null);
+
+        if (focusables.length === 0) {
+          e.preventDefault();
+          return;
+        }
+
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const active = document.activeElement;
+
+        if (e.shiftKey) {
+          if (active === first || !dialog.contains(active)) {
+            e.preventDefault();
+            last.focus();
+          }
+        } else if (active === last || !dialog.contains(active)) {
+          e.preventDefault();
+          first.focus();
+        }
+        return;
+      }
+
+      if (
         e.key === ' ' &&
         e.target instanceof HTMLElement &&
         e.target.tagName !== 'BUTTON' &&
@@ -116,6 +178,11 @@ export function PromoFilmShowcase({ locale = 'en' }: PromoFilmShowcaseProps) {
     return () => {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', onKeyDown);
+      for (const { el, inert, ariaHidden } of savedSiblings) {
+        el.inert = inert;
+        if (ariaHidden === null) el.removeAttribute('aria-hidden');
+        else el.setAttribute('aria-hidden', ariaHidden);
+      }
     };
   }, [isOpen, closeModal]);
 
@@ -231,24 +298,28 @@ export function PromoFilmShowcase({ locale = 'en' }: PromoFilmShowcaseProps) {
         typeof document !== 'undefined' &&
         createPortal(
           <div
+            ref={overlayRef}
             role="dialog"
             aria-modal="true"
             aria-label={ui.modalTitle}
-            className="fixed inset-0 z-[120] flex items-center justify-center bg-[#0c0b0a]/88 p-3 backdrop-blur-md sm:p-6"
+            className="fixed inset-0 z-[120] flex items-start justify-center overflow-y-auto bg-[#0c0b0a]/88 p-3 backdrop-blur-md sm:p-6"
             onClick={(e) => {
               if (e.target === e.currentTarget) closeModal();
             }}
           >
-            <div className="flex w-full max-w-[1060px] flex-col overflow-hidden rounded-[20px] bg-[#141311] text-[#f5f3ee] shadow-[0_32px_90px_-18px_rgba(0,0,0,0.85)] ring-1 ring-white/12">
+            <div
+              ref={dialogRef}
+              className="my-auto flex max-h-[calc(100dvh-1.5rem)] w-full max-w-[1060px] flex-col overflow-y-auto rounded-[20px] bg-[#141311] text-[#f5f3ee] shadow-[0_32px_90px_-18px_rgba(0,0,0,0.85)] ring-1 ring-white/12 sm:max-h-[calc(100dvh-3rem)]"
+            >
               {/* Modal header bar */}
-              <div className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3 sm:px-5">
+              <div className="sticky top-0 z-10 flex shrink-0 items-center justify-between gap-3 border-b border-white/10 bg-[#141311] px-4 py-3 sm:px-5">
                 <div className="flex min-w-0 items-center gap-2.5">
                   <img
                     src="/logo.png"
                     alt=""
                     width="22"
                     height="22"
-                    className="h-[22px] w-[22px] shrink-0 rounded-[6px]"
+                    className="h-[22px] w-[22px] shrink-0 rounded-full"
                   />
                   <span className="truncate text-[14px] font-medium text-[#f5f3ee]">
                     {ui.modalTitle}
@@ -268,8 +339,8 @@ export function PromoFilmShowcase({ locale = 'en' }: PromoFilmShowcaseProps) {
                 </button>
               </div>
 
-              {/* 16:9 Video Stage */}
-              <div className="relative aspect-video w-full bg-black">
+              {/* 16:9 Video Stage constrained to available viewport height */}
+              <div className="relative aspect-video max-h-[calc(100dvh-9.5rem)] w-full shrink-0 bg-black">
                 {videoError ? (
                   <div className="flex h-full w-full flex-col items-center justify-center gap-3 p-6 text-center">
                     <p className="text-[15px] font-medium text-[#f5f3ee]">{ui.errorTitle}</p>
@@ -325,7 +396,7 @@ export function PromoFilmShowcase({ locale = 'en' }: PromoFilmShowcaseProps) {
               </div>
 
               {/* Bottom chapter jump pills */}
-              <div className="flex items-center gap-1.5 overflow-x-auto border-t border-white/10 px-4 py-3 sm:flex-wrap sm:justify-center sm:px-5">
+              <div className="flex shrink-0 items-center gap-1.5 overflow-x-auto border-t border-white/10 px-4 py-3 sm:flex-wrap sm:justify-center sm:px-5">
                 {media.chapters.map((ch) => {
                   const active = ch.id === activeChapterId;
                   return (
