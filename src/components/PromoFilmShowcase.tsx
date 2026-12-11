@@ -45,9 +45,13 @@ export function PromoFilmShowcase({ locale = 'en' }: PromoFilmShowcaseProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const pendingSeekRef = useRef<number | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+  const triggerElRef = useRef<HTMLElement | null>(null);
 
   const openModalAt = useCallback(
     (targetSec = 0) => {
+      if (typeof document !== 'undefined' && document.activeElement instanceof HTMLElement) {
+        triggerElRef.current = document.activeElement;
+      }
       setVideoError(false);
       setStartSec(targetSec);
       pendingSeekRef.current = targetSec > 0 ? targetSec : null;
@@ -63,6 +67,11 @@ export function PromoFilmShowcase({ locale = 'en' }: PromoFilmShowcaseProps) {
     const v = videoRef.current;
     if (v && !v.paused) v.pause();
     setIsOpen(false);
+    const prevEl = triggerElRef.current;
+    triggerElRef.current = null;
+    if (prevEl && prevEl.isConnected) {
+      window.requestAnimationFrame(() => prevEl.focus());
+    }
   }, []);
 
   // Listen to global open triggers (e.g., Hero inline film link)

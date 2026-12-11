@@ -66,16 +66,16 @@ const getCopy = (locale: Locale, searchKey: string, themeKey: string) =>
         },
         detailCards: [
           {
-            title: '24 套预置主题',
-            desc: '12 套浅色与 12 套深色方案按站点独立记忆，还支持自定义 CSS 精调细节。',
+            title: '按站点独立记忆',
+            desc: 'ChatGPT、Claude、DeepSeek 等平台可分别指定偏好的配色方案，打开即自动恢复。',
           },
           {
-            title: '深浅一键同步',
-            desc: `按 ${themeKey} 或跟随系统切换深浅色，AI 原生页面自动同步，夜间阅读不刺眼。`,
+            title: '原站深浅一键同步',
+            desc: `按 ${themeKey} 或跟随系统切换深浅色，AI 原生页面与侧栏同步变色，夜间阅读不刺眼。`,
           },
           {
-            title: '全键盘流操作',
-            desc: `${searchKey} 全局秒搜、双击 Shift 唤起，手不用离开键盘。`,
+            title: '自定义 CSS 细节精调',
+            desc: '内置样式编辑器可随时微调字体、行距与局部外观，保存即刻在当前站点生效。',
           },
         ],
         outlineTitle: '百屏长对话，像翻目录一样轻松',
@@ -124,16 +124,16 @@ const getCopy = (locale: Locale, searchKey: string, themeKey: string) =>
         },
         detailCards: [
           {
-            title: '24 built-in themes',
-            desc: '12 light and 12 dark presets remembered per site, plus live Custom CSS.',
+            title: 'Per-site theme memory',
+            desc: 'Assign different presets to ChatGPT, Claude, or DeepSeek — each platform restores its own look.',
           },
           {
             title: 'Instant light & dark sync',
-            desc: `Press ${themeKey} or follow system mode — the host AI site switches with Ophel.`,
+            desc: `Press ${themeKey} or follow system mode — the host AI page and Ophel panel switch together.`,
           },
           {
-            title: 'Keyboard-first controls',
-            desc: `${searchKey} Global Search, double-Shift invoke, and Escape to dismiss.`,
+            title: 'Live Custom CSS tuning',
+            desc: 'Fine-tune typography, spacing, and subtle UI details with Custom CSS that applies immediately.',
           },
         ],
         outlineTitle: 'Hundred-screen threads, mapped like a book.',
@@ -370,6 +370,7 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
                     type="button"
                     onClick={togglePlay}
                     aria-label={isPlaying ? ui.videoPause : ui.videoPlay}
+                    title={isPlaying ? ui.videoPause : ui.videoPlay}
                     className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[7px] bg-[color:var(--bg-soft)] text-[color:var(--title)] [box-shadow:inset_0_0_0_0.5px_var(--line)] hover:bg-[color:var(--wash)]"
                   >
                     {isPlaying ? (
@@ -382,6 +383,7 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
                     type="button"
                     onClick={toggleMute}
                     aria-label={isMuted ? ui.videoUnmute : ui.videoMute}
+                    title={isMuted ? ui.videoUnmute : ui.videoMute}
                     className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[7px] bg-[color:var(--bg-soft)] text-[color:var(--muted)] [box-shadow:inset_0_0_0_0.5px_var(--line)] hover:text-[color:var(--title)]"
                   >
                     {isMuted ? (
@@ -397,6 +399,7 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
                     type="button"
                     onClick={() => seekChapter(0)}
                     aria-label={ui.videoRestart}
+                    title={ui.videoRestart}
                     className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[7px] bg-[color:var(--bg-soft)] text-[color:var(--muted)] [box-shadow:inset_0_0_0_0.5px_var(--line)] hover:text-[color:var(--title)]"
                   >
                     <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
@@ -405,6 +408,7 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
                     type="button"
                     onClick={openFullscreen}
                     aria-label={ui.videoFullscreen}
+                    title={ui.videoFullscreen}
                     className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[7px] bg-[color:var(--bg-soft)] text-[color:var(--muted)] [box-shadow:inset_0_0_0_0.5px_var(--line)] hover:text-[color:var(--title)]"
                   >
                     <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />

@@ -188,7 +188,7 @@ export function FinalCta({ t, version, locale = 'en' }: FinalCtaProps) {
             alt="Ophel"
             width="52"
             height="52"
-            className="mx-auto h-[52px] w-[52px] rounded-[14px] shadow-[0_12px_28px_-8px_rgba(20,19,17,0.18)]"
+            className="mx-auto h-[52px] w-[52px] rounded-full drop-shadow-[0_10px_22px_rgba(124,58,237,0.2)]"
           />
 
           <h2 className="op-h2--cta mt-6">{t.title}</h2>

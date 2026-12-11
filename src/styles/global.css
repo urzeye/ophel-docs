@@ -998,7 +998,8 @@ section[id] {
   transition:
     transform 180ms var(--ease),
     box-shadow 180ms var(--ease),
-    background-color 180ms var(--ease);
+    background-color 180ms var(--ease),
+    color 180ms var(--ease);
 }
 
 .op-browser-card:hover {
@@ -1034,7 +1035,7 @@ section[id] {
   align-items: center;
   border-radius: 9999px;
   padding: 2.5px 9px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   background: rgba(250, 249, 245, 0.16);
   color: var(--on-solid);

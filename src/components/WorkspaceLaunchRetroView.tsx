@@ -294,9 +294,9 @@ export function WorkspaceLaunchRetroView({
 
       {/* Section 1: Mermaid Interactive Flow Card (faithful blue / green / slate / purple palette) */}
       <section className="space-y-1.5">
-        <h4 className="m-0 text-[14px] font-semibold tracking-[-0.01em] [color:var(--gh-text)]">
+        <div className="m-0 text-[14px] font-semibold tracking-[-0.01em] [color:var(--gh-text)]">
           {c.section1Title}
-        </h4>
+        </div>
 
         <div
           className="overflow-hidden rounded-[12px] border [border-color:var(--gh-border)] [background:var(--gh-bg)]"
@@ -887,7 +887,7 @@ export function WorkspaceLaunchRetroView({
 
       {/* Section 1.1: Rollout Scorecard Table + Inline One-Click Copy Markdown Button */}
       <section className="space-y-1.5">
-        <h5 className="m-0 text-[13px] font-semibold [color:var(--gh-text)]">{c.tableTitle}</h5>
+        <div className="m-0 text-[13px] font-semibold [color:var(--gh-text)]">{c.tableTitle}</div>
 
         <div className="overflow-x-auto rounded-[10px] border [border-color:var(--gh-border)] [background:var(--gh-bg)]">
           <table className="w-full border-collapse text-left text-[12px]">
@@ -949,9 +949,9 @@ export function WorkspaceLaunchRetroView({
 
       {/* Section 1.2 (below the fold on compact scroll): Release Gate Snippet */}
       <section className="space-y-2 pt-1">
-        <h5 className="m-0 text-[13.5px] font-semibold [color:var(--gh-text)]">
+        <div className="m-0 text-[13.5px] font-semibold [color:var(--gh-text)]">
           {c.section2Title}
-        </h5>
+        </div>
         <p className="m-0 text-[12.5px] leading-relaxed [color:var(--gh-text-secondary)]">
           {c.section2IntroPre}
           <code className="rounded-[4px] px-1.5 py-[1px] font-mono text-[11.5px] [background:var(--gh-bg-tertiary)] [color:var(--gh-text)]">

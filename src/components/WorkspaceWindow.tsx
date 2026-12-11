@@ -2893,7 +2893,7 @@ export function WorkspaceWindow({
                 alt=""
                 width="20"
                 height="20"
-                className="h-[20px] w-[20px]"
+                className="h-[20px] w-[20px] object-contain"
               />
             </span>
             <span className="flex h-7 w-7 items-center justify-center rounded-lg opacity-75">
@@ -4598,7 +4598,7 @@ export function WorkspaceWindow({
                               alt=""
                               width="16"
                               height="16"
-                              className="h-4 w-4 shrink-0"
+                              className="h-4 w-4 shrink-0 object-contain"
                             />
                             <span className="truncate">
                               {labels.currentPlatformPrefix} · DeepSeek

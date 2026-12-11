@@ -89,7 +89,7 @@ const en = {
   },
   reviews: {
     title: 'Shaped with daily AI users.',
-    subtitle: 'Real 5-star reviews from the Chrome Web Store, unedited.',
+    subtitle: 'Real 5-star reviews from the Chrome Web Store, unedited — also on Firefox Add-ons.',
   },
   finalCta: {
     title: 'Every prompt leaves a trace.',
@@ -312,7 +312,7 @@ const zh = {
   },
   reviews: {
     title: '由高频 AI 用户共同打磨',
-    subtitle: '来自 Chrome 网上应用店的真实五星评价，保留完整原文。',
+    subtitle: '精选 Chrome 商店真实五星评价原文，也可前往 Firefox 附加组件页查看。',
   },
   finalCta: {
     title: '凡所问，皆有迹',
