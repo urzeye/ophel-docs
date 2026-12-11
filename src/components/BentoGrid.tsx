@@ -20,8 +20,10 @@ interface BentoGridProps {
 
 const COPY = {
   zh: {
-    heading: '就在对话旁边',
-    sub: '长图导出、文件夹标签、变量提示词、完成提醒与宽屏禅模式，用时一点即开。',
+    chapterNum: '04',
+    chapterLabel: '顺手工具',
+    heading: '顺手的小工具，都收在手边',
+    sub: '分享长图、对话文件夹、变量提示词队列、完成提醒与禅模式，用时一点即开。',
     cards: {
       export: {
         title: '分享长图与多格式导出',
@@ -99,8 +101,10 @@ const COPY = {
     },
   },
   en: {
-    heading: 'Right beside every conversation',
-    sub: 'Shareable exports, chat folders, variable prompt queues, done alerts, and Zen wide view — one click away.',
+    chapterNum: '04',
+    chapterLabel: 'Right at Hand',
+    heading: 'Quiet tools, right when you need them.',
+    sub: 'Shareable long images, chat folders, variable prompt queues, done alerts, and Zen Mode — one click away.',
     cards: {
       export: {
         title: 'Shareable long images & exports',
@@ -187,7 +191,21 @@ export function BentoGrid({ locale = 'en' }: BentoGridProps) {
     <section className="op-sec">
       <div className="op-wrap">
         <div className="op-sec-head">
-          <h2 className="op-h2">{ui.heading}</h2>
+          <div className="op-chapter-kicker">
+            <span className="op-chapter-num">{ui.chapterNum}</span>
+            <span className="op-chapter-rule" aria-hidden="true" />
+            <span>{ui.chapterLabel}</span>
+          </div>
+          <h2 className="op-h2">
+            {locale === 'zh' && ui.heading.includes('，')
+              ? ui.heading.split('，').map((part, idx, arr) => (
+                  <span key={idx} className="inline-block">
+                    {part}
+                    {idx < arr.length - 1 ? '，' : ''}
+                  </span>
+                ))
+              : ui.heading}
+          </h2>
           <p className="op-lede">{ui.sub}</p>
         </div>
 

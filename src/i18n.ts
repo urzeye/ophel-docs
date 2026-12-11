@@ -44,12 +44,12 @@ const en = {
   hero: {
     titleLine1: 'Long AI chats,',
     titleGradient: 'finally readable.',
-    desc: 'Real-time outlines, chat folders, and reusable prompts — right beside every AI chat.',
+    desc: 'Live outlines, cross-site search, folders, and prompt queues — right beside every AI chat.',
     ctaPrimary: 'Install on Chrome',
   },
   features: {
-    title: 'Every detail, considered',
-    desc: '24 light and dark themes, automatic host-site sync, and keyboard-first shortcuts crafted like a native desktop tool.',
+    title: '24 themes that shift with the host site.',
+    desc: '12 light and 12 dark presets remembered per site, synced automatically with your AI page and tunable with Custom CSS.',
     items: [
       {
         code: 'PNG · MD · ZIP',
@@ -84,16 +84,16 @@ const en = {
     ],
   },
   platforms: {
-    title: 'Works where you already chat',
+    title: 'Works where you already chat.',
     desc: 'Built-in support for major AI platforms, one-click community Site Packs, and custom URLs for self-hosted tools.',
   },
   reviews: {
-    title: 'Shaped with daily AI users',
+    title: 'Shaped with daily AI users.',
     subtitle: 'Real 5-star reviews from the Chrome Web Store, unedited.',
   },
   finalCta: {
-    title: 'Install once. Never lose a thread again.',
-    desc: 'Free, open-source under GPLv3, and 100% local in your browser — no sign-up, no servers reading your chats.',
+    title: 'Every prompt leaves a trace.',
+    desc: 'Install once and never lose a thread again. Free, open-source under GPLv3, and 100% local in your browser — no sign-up, no servers reading your chats.',
     pillars: [
       {
         title: '100% local by default',
@@ -118,7 +118,7 @@ const en = {
     privacyHref: '/privacy/',
   },
   footer: {
-    tagline: 'Turn AI chats into documents you can read, navigate, and reuse.',
+    tagline: 'Every prompt leaves a trace.',
     desc: 'Open-source browser extension and userscript bringing real-time outlines, chat folders, and prompt workflows to major AI platforms and extensible Site Packs.',
     product: 'Product',
     support: 'Community & Support',
@@ -267,12 +267,12 @@ const zh = {
   hero: {
     titleLine1: '长 AI 对话，',
     titleGradient: '一眼看清',
-    desc: '大纲、文件夹与提示词，直接长在你的 AI 对话窗旁边。',
+    desc: '实时大纲、跨站秒搜、文件夹与提示词队列，直接长在你的 AI 对话窗旁边',
     ctaPrimary: '安装 Chrome 扩展',
   },
   features: {
-    title: '每个细节，都打磨过',
-    desc: '24 套浅深预置主题、宿主页面深浅同步与全键盘操作，按原生工具的标准来做。',
+    title: '24 套主题，白天深夜都顺眼',
+    desc: '12 套浅色与 12 套深色方案按站点独立记忆，与原站深浅无缝同步，还支持自定义 CSS 精调细节。',
     items: [
       {
         code: 'PNG · MD · ZIP',
@@ -308,15 +308,15 @@ const zh = {
   },
   platforms: {
     title: '用你顺手的 AI 平台',
-    desc: '内置主流平台开箱即用，适配中心一键扩展社区站点包，还支持绑定私有自部署地址。',
+    desc: '内置主流平台开箱即用，适配中心一键扩展社区站点适配包，还支持绑定私有自部署地址。',
   },
   reviews: {
-    title: '由真实高频用户口碑打磨',
+    title: '由高频 AI 用户共同打磨',
     subtitle: '来自 Chrome 网上应用店的真实五星评价，保留完整原文。',
   },
   finalCta: {
-    title: '装上就行，长对话从此不再迷路',
-    desc: 'GPLv3 开源免费、零账号、100% 保存在本地浏览器，没有任何服务器会读取你的对话。',
+    title: '凡所问，皆有迹',
+    desc: '给每一次长对话，留一条清晰的路。GPLv3 开源免费、零账号，所有数据 100% 留在你本地浏览器，没有任何服务器会读取你的对话。',
     pillars: [
       {
         title: '100% 留在你本地',
@@ -339,7 +339,7 @@ const zh = {
     privacyHref: '/zh/privacy/',
   },
   footer: {
-    tagline: '让 AI 对话可读、可导航、可沉淀。',
+    tagline: '凡所问，皆有迹。',
     desc: '开源免费的浏览器扩展与油猴脚本，为主流 AI 平台与持续扩充的社区适配包提供统一的大纲导航、对话整理与提示词工作流。',
     product: '产品',
     support: '社区与支持',

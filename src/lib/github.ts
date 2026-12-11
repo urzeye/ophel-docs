@@ -1,10 +1,16 @@
 const SHIELDS_STARS_JSON = 'https://img.shields.io/github/stars/urzeye/ophel.json';
 const UNGH_REPO_API = 'https://ungh.cc/repos/urzeye/ophel';
 
-let cachedBuildStarLabel: Promise<string | null> | null = null;
+export interface GitHubStarsInfo {
+  count: number | null;
+  exactLabel: string | null;
+  compactLabel: string | null;
+}
+
+let cachedBuildStars: Promise<GitHubStarsInfo> | null = null;
 
 /**
- * Format a numeric GitHub star count compactly (e.g. 1055 -> "1.1k", 980 -> "980").
+ * Format a numeric GitHub star count compactly (e.g. 1095 -> "1.1k", 980 -> "980").
  */
 export function formatStarCount(count: number): string {
   if (!Number.isFinite(count) || count < 0) return '';
@@ -15,14 +21,46 @@ export function formatStarCount(count: number): string {
 }
 
 /**
- * Dynamically fetch live GitHub stars label (e.g. "1.1k") at build time via
- * CDN-cached Shields JSON endpoint (no GitHub 403 rate limits), with ungh.cc fallback.
- * Returns null gracefully when offline — never fabricates a number.
+ * Format a numeric GitHub star count with exact comma separators (e.g. 1095 -> "1,095").
  */
-export function getGitHubStarLabel(): Promise<string | null> {
-  if (cachedBuildStarLabel) return cachedBuildStarLabel;
+export function formatExactStarCount(count: number): string {
+  if (!Number.isFinite(count) || count < 0) return '';
+  return new Intl.NumberFormat('en-US').format(Math.round(count));
+}
 
-  cachedBuildStarLabel = (async () => {
+/**
+ * Dynamically fetch live GitHub stars at build time:
+ * - Prefers ungh.cc (returns exact integer star count without GitHub API 403 rate limits)
+ *   so Hero can render exact "1,095" while Navbar keeps compact "1.1k".
+ * - Falls back to Shields JSON if ungh.cc is unavailable.
+ * - Returns null fields gracefully when offline — never fabricates a number.
+ */
+export function getGitHubStars(): Promise<GitHubStarsInfo> {
+  if (cachedBuildStars) return cachedBuildStars;
+
+  cachedBuildStars = (async () => {
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 4500);
+      const res = await fetch(UNGH_REPO_API, {
+        headers: { Accept: 'application/json' },
+        signal: controller.signal,
+      });
+      clearTimeout(timer);
+      if (res.ok) {
+        const data = (await res.json()) as { repo?: { stars?: unknown } };
+        if (typeof data.repo?.stars === 'number' && data.repo.stars > 0) {
+          return {
+            count: Math.round(data.repo.stars),
+            exactLabel: formatExactStarCount(data.repo.stars),
+            compactLabel: formatStarCount(data.repo.stars),
+          };
+        }
+      }
+    } catch {
+      // Fall through to Shields CDN JSON
+    }
+
     try {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 4500);
@@ -40,33 +78,28 @@ export function getGitHubStarLabel(): Promise<string | null> {
               ? data.message
               : '';
         if (raw && /^\d+(?:\.\d+)?[kKmM]?$/.test(raw.trim())) {
-          return raw.trim();
-        }
-      }
-    } catch {
-      // Fall through to secondary mirror
-    }
-
-    try {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 4500);
-      const res = await fetch(UNGH_REPO_API, {
-        headers: { Accept: 'application/json' },
-        signal: controller.signal,
-      });
-      clearTimeout(timer);
-      if (res.ok) {
-        const data = (await res.json()) as { repo?: { stars?: unknown } };
-        if (typeof data.repo?.stars === 'number' && data.repo.stars > 0) {
-          return formatStarCount(data.repo.stars);
+          const compact = raw.trim();
+          return {
+            count: null,
+            exactLabel: compact,
+            compactLabel: compact,
+          };
         }
       }
     } catch {
       // Offline fallback: omit badge cleanly
     }
 
-    return null;
+    return { count: null, exactLabel: null, compactLabel: null };
   })();
 
-  return cachedBuildStarLabel;
+  return cachedBuildStars;
+}
+
+/**
+ * Backward-compatible helper returning the compact GitHub stars label (e.g. "1.1k").
+ */
+export async function getGitHubStarLabel(): Promise<string | null> {
+  const stars = await getGitHubStars();
+  return stars.compactLabel;
 }

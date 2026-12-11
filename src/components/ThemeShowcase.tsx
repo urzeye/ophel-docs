@@ -465,9 +465,9 @@ export function ThemeShowcase({ locale = 'en' }: { locale?: 'en' | 'zh' }) {
         type="button"
         aria-pressed={selected}
         onClick={(e) => triggerPresetChange(preset.id, e.currentTarget)}
-        className={`inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-2 text-[12px] font-medium whitespace-nowrap transition-all ${
+        className={`inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-[12px] font-medium whitespace-nowrap transition-all ${
           selected
-            ? 'bg-[color:var(--card)] text-[color:var(--title)] [box-shadow:0_0_0_1px_var(--line-strong),0_2px_6px_rgba(0,0,0,0.06)]'
+            ? 'bg-[color:var(--bg-soft)] text-[color:var(--title)] [box-shadow:inset_0_0_0_1px_var(--line-strong)]'
             : 'text-[color:var(--muted)] hover:bg-[color:var(--wash)] hover:text-[color:var(--title)]'
         }`}
       >
@@ -488,7 +488,7 @@ export function ThemeShowcase({ locale = 'en' }: { locale?: 'en' | 'zh' }) {
       {/* Curated Ophel 24-preset interactive swatch bar (4 light + 4 dark + 16 more = 24) */}
       <div
         data-testid="theme-swatch-bar"
-        className="mb-4 flex items-center justify-between gap-2 rounded-[14px] bg-[color:var(--bg-soft)] px-2.5 py-2 [box-shadow:inset_0_0_0_0.5px_var(--line)]"
+        className="mb-4 flex items-center justify-between gap-2 rounded-[14px] bg-[color:var(--card)] px-2.5 py-2 [box-shadow:var(--shadow)]"
       >
         <div className="flex min-w-0 flex-1 flex-nowrap items-center gap-0.5 overflow-x-auto pr-3 no-scrollbar [mask-image:linear-gradient(to_right,black_0%,black_88%,transparent_100%)] sm:gap-1 lg:pr-0 lg:[mask-image:none]">
           <span className="shrink-0 px-1 text-[12px] font-medium text-[color:var(--faint)]">

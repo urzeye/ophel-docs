@@ -55,6 +55,14 @@ const VIDEO_CHAPTERS: Record<Locale, DemoChapter[]> = {
 const getCopy = (locale: Locale, searchKey: string, themeKey: string) =>
   locale === 'zh'
     ? {
+        chapters: {
+          outline: { num: '01', label: '实时大纲' },
+          search: { num: '02', label: '全局搜索' },
+          themes: { num: '03', label: '外观主题' },
+        },
+        outlineTags: ['H1–H6 深度滑块', '星标只看重点', '返回锚点回溯'],
+        searchTags: [searchKey, '双击 Shift', '模糊高亮匹配'],
+        themeTags: ['12 浅 / 12 深预置', '原站深浅同步', '自定义 CSS'],
         detailCards: [
           {
             title: '24 套预置主题',
@@ -69,8 +77,8 @@ const getCopy = (locale: Locale, searchKey: string, themeKey: string) =>
             desc: `${searchKey} 全局秒搜、双击 Shift 唤起，手不用离开键盘。`,
           },
         ],
-        outlineTitle: '万字长回复，想看哪一段，一眼找到',
-        outlineSub: '真实 DeepSeek 长对话 24 秒实机录屏：大纲分级、星标聚焦与锚点回溯一气呵成。',
+        outlineTitle: '百屏长对话，像翻目录一样轻松',
+        outlineSub: '真实 DeepSeek 长对话实机录屏：大纲分级、星标聚焦与锚点回溯一气呵成。',
         outlineModes: [
           {
             id: 'depth' as const,
@@ -91,7 +99,7 @@ const getCopy = (locale: Locale, searchKey: string, themeKey: string) =>
             videoSec: 17,
           },
         ],
-        searchTitle: `按下 ${searchKey}，搜遍所有对话`,
+        searchTitle: `按下 ${searchKey}，跨平台捞回那句结论`,
         searchSub: '无需来回切标签页。一次搜遍当前大纲、各平台已同步对话、提示词词库与设置。',
         searchBullets: [
           '支持按当前大纲、历史对话、提示词与设置实时计数分流',
@@ -105,6 +113,14 @@ const getCopy = (locale: Locale, searchKey: string, themeKey: string) =>
         videoLoading: '加载演示视频…',
       }
     : {
+        chapters: {
+          outline: { num: '01', label: 'Live Outline' },
+          search: { num: '02', label: 'Global Search' },
+          themes: { num: '03', label: 'Appearance' },
+        },
+        outlineTags: ['H1–H6 Depth Slider', 'Starred Focus', 'Return Anchor'],
+        searchTags: [searchKey, 'Double Shift', 'Fuzzy Highlight'],
+        themeTags: ['12 Light / 12 Dark', 'Host-Site Sync', 'Custom CSS'],
         detailCards: [
           {
             title: '24 built-in themes',
@@ -119,9 +135,9 @@ const getCopy = (locale: Locale, searchKey: string, themeKey: string) =>
             desc: `${searchKey} Global Search, double-Shift invoke, and Escape to dismiss.`,
           },
         ],
-        outlineTitle: 'Hundred-screen threads, mapped at a glance',
+        outlineTitle: 'Hundred-screen threads, mapped like a book.',
         outlineSub:
-          'Watch a real 24-second DeepSeek session: live H1–H6 depth control, star focus, and anchor bounce-back.',
+          'Watch a real DeepSeek session: live H1–H6 depth control, star focus, and anchor bounce-back.',
         outlineModes: [
           {
             id: 'depth' as const,
@@ -142,7 +158,7 @@ const getCopy = (locale: Locale, searchKey: string, themeKey: string) =>
             videoSec: 17,
           },
         ],
-        searchTitle: `Press ${searchKey}, find anything across sites`,
+        searchTitle: `Press ${searchKey}, find any answer across sites.`,
         searchSub:
           'Search your live outline, synced chats across platforms, prompts, and settings from one bar.',
         searchBullets: [
@@ -278,42 +294,37 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
 
   return (
     <div id="features">
-      {/* ─── Section 2: Every detail, considered (Live 24-Theme Studio + Radial Expand/Shrink) ─── */}
-      <section className="op-sec">
+      {/* ─── Chapter 01: Real DeepSeek Recording + Synced Chapter Cards (breaks Hero WorkspaceWindow cadence) ─── */}
+      <section ref={outlineSectionRef} id="outline-demo" className="op-sec--divided">
         <div className="op-wrap">
           <div className="op-sec-head">
-            <h2 className="op-h2">{featuresTitle}</h2>
-            <p className="op-lede">{featuresSubtitle}</p>
-          </div>
-
-          <ThemeShowcase locale={locale} />
-
-          {/* 3-column quiet detail cards */}
-          <div className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-3">
-            {ui.detailCards.map((card) => (
-              <div key={card.title} className="op-surface p-5">
-                <h3 className="text-[15px] font-semibold text-[color:var(--title)]">
-                  {card.title}
-                </h3>
-                <p className="mt-1.5 text-[14px] leading-relaxed text-[color:var(--muted)]">
-                  {card.desc}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ─── Section 3: Pure 24s Live DeepSeek Recording + Synced Chapter Cards ─── */}
-      <section ref={outlineSectionRef} className="op-sec">
-        <div className="op-wrap">
-          <div className="op-sec-head">
-            <h2 className="op-h2">{ui.outlineTitle}</h2>
+            <div className="op-chapter-kicker">
+              <span className="op-chapter-num">{ui.chapters.outline.num}</span>
+              <span className="op-chapter-rule" aria-hidden="true" />
+              <span>{ui.chapters.outline.label}</span>
+            </div>
+            <h2 className="op-h2">
+              {locale === 'zh' && ui.outlineTitle.includes('，')
+                ? ui.outlineTitle.split('，').map((part, idx, arr) => (
+                    <span key={idx} className="inline-block">
+                      {part}
+                      {idx < arr.length - 1 ? '，' : ''}
+                    </span>
+                  ))
+                : ui.outlineTitle}
+            </h2>
             <p className="op-lede">{ui.outlineSub}</p>
+            <div className="op-spec-tags">
+              {ui.outlineTags.map((tag) => (
+                <span key={tag} className="op-spec-tag">
+                  {tag}
+                </span>
+              ))}
+            </div>
           </div>
 
           <div className="op-panel-card grid grid-cols-1 lg:grid-cols-[minmax(0,1.28fr)_minmax(0,0.72fr)]">
-            {/* Left: Clean 24s DeepSeek real screen recording */}
+            {/* Left: Clean DeepSeek real screen recording */}
             <div className="flex flex-col justify-between border-b border-[color:var(--line)] lg:border-r lg:border-b-0">
               <div className="flex items-center justify-between border-b border-[color:var(--line)] px-4 py-2.5">
                 <span className="inline-flex items-center gap-2 text-[12.5px] font-medium text-[color:var(--muted)]">
@@ -464,7 +475,9 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
                     type="button"
                     onClick={() => activateOutlineMode(mode.id, mode.videoSec)}
                     className={`flex w-full cursor-pointer items-start gap-3.5 rounded-[12px] p-4 text-left transition-colors ${
-                      selected ? 'bg-[color:var(--card)]' : 'hover:bg-[color:var(--wash)]'
+                      selected
+                        ? 'bg-[color:var(--card)] [box-shadow:var(--shadow)]'
+                        : 'hover:bg-[color:var(--wash)]'
                     }`}
                   >
                     <span
@@ -493,13 +506,18 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
         </div>
       </section>
 
-      {/* ─── Section 4: 1:1 Authentic Ophel Global Search ⌘K ─── */}
-      <section className="op-sec">
+      {/* ─── Chapter 02: 1:1 Authentic Ophel Global Search ⌘K ─── */}
+      <section id="global-search" className="op-sec--divided">
         <div className="op-wrap">
-          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(0,0.4fr)_minmax(0,0.6fr)] lg:gap-12">
-            {/* Left column: Pure Global Search copy */}
+          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(0,0.42fr)_minmax(0,0.58fr)] lg:gap-12">
+            {/* Left column: Editorial Global Search copy */}
             <div>
               <div className="op-sec-head op-sec-head--left">
+                <div className="op-chapter-kicker">
+                  <span className="op-chapter-num">{ui.chapters.search.num}</span>
+                  <span className="op-chapter-rule" aria-hidden="true" />
+                  <span>{ui.chapters.search.label}</span>
+                </div>
                 <h2 className="op-h2">
                   {locale === 'zh' && ui.searchTitle.includes('，')
                     ? ui.searchTitle.split('，').map((part, idx, arr) => (
@@ -511,6 +529,13 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
                     : ui.searchTitle}
                 </h2>
                 <p className="op-lede">{ui.searchSub}</p>
+                <div className="op-spec-tags">
+                  {ui.searchTags.map((tag) => (
+                    <span key={tag} className="op-spec-tag">
+                      {tag}
+                    </span>
+                  ))}
+                </div>
               </div>
 
               <ul className="space-y-3 text-[14.5px] text-[color:var(--muted)]">
@@ -529,6 +554,53 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
             <div className="min-w-0">
               <GlobalSearchDemo locale={locale} />
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ─── Chapter 03: Live 24-Theme Studio on Warm Tonal Band (separated from Hero stage) ─── */}
+      <section id="themes" className="op-sec--banded">
+        <div className="op-wrap">
+          <div className="op-sec-head">
+            <div className="op-chapter-kicker">
+              <span className="op-chapter-num">{ui.chapters.themes.num}</span>
+              <span className="op-chapter-rule" aria-hidden="true" />
+              <span>{ui.chapters.themes.label}</span>
+            </div>
+            <h2 className="op-h2">
+              {locale === 'zh' && featuresTitle.includes('，')
+                ? featuresTitle.split('，').map((part, idx, arr) => (
+                    <span key={idx} className="inline-block">
+                      {part}
+                      {idx < arr.length - 1 ? '，' : ''}
+                    </span>
+                  ))
+                : featuresTitle}
+            </h2>
+            <p className="op-lede">{featuresSubtitle}</p>
+            <div className="op-spec-tags">
+              {ui.themeTags.map((tag) => (
+                <span key={tag} className="op-spec-tag">
+                  {tag}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <ThemeShowcase locale={locale} />
+
+          {/* 3-column quiet detail cards (crisp cards on warm band) */}
+          <div className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-3">
+            {ui.detailCards.map((card) => (
+              <div key={card.title} className="op-card p-5">
+                <h3 className="text-[15px] font-semibold text-[color:var(--title)]">
+                  {card.title}
+                </h3>
+                <p className="mt-1.5 text-[14px] leading-relaxed text-[color:var(--muted)]">
+                  {card.desc}
+                </p>
+              </div>
+            ))}
           </div>
         </div>
       </section>

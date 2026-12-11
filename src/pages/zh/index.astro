@@ -1,6 +1,7 @@
 ---
 import { translations, CHROME_STORE_URL, EDGE_STORE_URL, FIREFOX_STORE_URL } from '../../i18n';
 import { getLatestVersion } from '../../lib/changelog';
+import { getGitHubStars } from '../../lib/github';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Navbar from '../../components/Navbar.astro';
 import { Hero } from '../../components/Hero';
@@ -13,6 +14,7 @@ import Footer from '../../components/Footer.astro';
 
 const t = translations.zh;
 const latestVersion = getLatestVersion();
+const githubStars = await getGitHubStars();
 
 const browserCtas = {
   chrome: { label: '安装 Chrome 扩展', href: CHROME_STORE_URL, external: true },
@@ -42,6 +44,7 @@ const browserCtas = {
       alternateInstallLabel="全部渠道"
       alternateInstallLink="/zh/download/"
       version={latestVersion}
+      initialStarCount={githubStars.exactLabel ?? undefined}
       locale="zh"
       browserCtas={browserCtas}
     />
@@ -65,6 +68,7 @@ const browserCtas = {
       t={t.finalCta}
       primaryLink={CHROME_STORE_URL}
       browserCtas={browserCtas}
+      version={latestVersion}
       locale="zh"
     />
   </main>

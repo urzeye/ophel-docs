@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Check, ChevronRight, Copy, Download } from 'lucide-react';
+import { Check, ChevronRight, Copy, Download, Star } from 'lucide-react';
 import { CHROME_STORE_URL, EDGE_STORE_URL, FIREFOX_STORE_URL } from '../i18n';
 import { getAllSupportedSites } from '../lib/supported-platforms';
 import {
@@ -25,6 +25,7 @@ interface HeroProps {
   alternateInstallLink: string;
   browserCtas?: Record<string, BrowserCta>;
   version?: string;
+  initialStarCount?: string;
   locale?: 'en' | 'zh';
 }
 
@@ -82,27 +83,31 @@ function getInstallChannels(locale: 'en' | 'zh'): InstallChannel[] {
 
 const COPY = {
   en: {
-    newBadge: 'New',
-    whatsNew: "See what's new",
-    githubBtn: 'View on GitHub',
+    pillTagline: 'Free open-source AI chat organizer',
+    whatsNew: 'Changelog',
+    starBtn: 'Star on GitHub',
+    starAria: (count: string | null) =>
+      count ? `Star Ophel on GitHub, currently ${count} stars` : 'Star Ophel on GitHub',
     copyDesktopLink: 'Copy link for desktop',
     copiedLink: 'Link copied',
-    openSource: 'Free & open source',
+    openSource: 'GPLv3 open source · 100% local',
     listSep: ', ',
     listLastSep: ' & ',
-    stripLabel: 'Supports the AI platforms you already use',
+    stripLabel: 'Works across 30+ AI platforms you already use',
     changelogHref: '/changelog/',
   },
   zh: {
-    newBadge: '新',
-    whatsNew: '看看有什么新变化',
-    githubBtn: '在 GitHub 上查看',
+    pillTagline: '免费开源 AI 长对话工作台',
+    whatsNew: '更新日志',
+    starBtn: '为我 Star',
+    starAria: (count: string | null) =>
+      count ? `为 Ophel 点 Star，当前 ${count} 个 GitHub Star` : '在 GitHub 为 Ophel 点 Star',
     copyDesktopLink: '复制链接到电脑安装',
     copiedLink: '已复制安装链接',
-    openSource: '开源免费',
+    openSource: 'GPLv3 开源免费 · 数据只存本地',
     listSep: '、',
     listLastSep: ' 与 ',
-    stripLabel: '支持你已经在用的 AI 平台',
+    stripLabel: '支持 30+ 你已经在用的 AI 平台',
     changelogHref: '/zh/changelog/',
   },
 } as const;
@@ -121,6 +126,7 @@ export function Hero({
   alternateInstallLink,
   browserCtas,
   version,
+  initialStarCount,
   locale = 'en',
 }: HeroProps) {
   const [ctaLabel, setCtaLabel] = useState(primaryCta);
@@ -130,6 +136,7 @@ export function Hero({
   const [browserIcon, setBrowserIcon] = useState<string | null>('/icons/chrome.svg');
   const [isMobile, setIsMobile] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [starCount, setStarCount] = useState<string | null>(initialStarCount ?? null);
 
   // Sandboxed Hero workbench theme: follows global site theme by default (forcedTheme="auto"),
   // while clicking the panel moon icon toggles ONLY this demo window via a local radial sweep.
@@ -161,6 +168,30 @@ export function Hero({
     return () => {
       heroTransitionCtrlRef.current?.cancel();
     };
+  }, []);
+
+  // Keep exact GitHub Star count synced with Navbar's single ungh.cc fetch/cache.
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem('ophel-gh-stars-v2');
+      if (raw) {
+        const parsed = JSON.parse(raw) as { exact?: unknown };
+        if (typeof parsed.exact === 'string' && /^[\d,]+(?:\.\d+)?[kKmM]?$/.test(parsed.exact)) {
+          setStarCount(parsed.exact);
+        }
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+
+    const onStarsUpdate = (ev: Event) => {
+      const exact = (ev as CustomEvent<{ exact?: unknown }>).detail?.exact;
+      if (typeof exact === 'string' && /^[\d,]+(?:\.\d+)?[kKmM]?$/.test(exact)) {
+        setStarCount(exact);
+      }
+    };
+    window.addEventListener('ophel-stars-update', onStarsUpdate);
+    return () => window.removeEventListener('ophel-stars-update', onStarsUpdate);
   }, []);
 
   // When the global Navbar toggle changes ophel.app's theme, clear any local Hero override so Hero stays in sync.
@@ -235,34 +266,42 @@ export function Hero({
   };
 
   return (
-    <section className="pt-7 sm:pt-12">
-      <div className="op-wrap">
-        {/* Centered opening: crisp release pill, refined display title, focused CTA pair */}
+    <section className="relative overflow-x-clip pt-8 sm:pt-12">
+      <div className="op-hero-glow" aria-hidden="true" />
+      <div className="op-wrap relative z-10">
+        {/* Centered editorial opening: crisp version pill, serif display title, focused CTA pair */}
         <div className="mx-auto flex max-w-[920px] flex-col items-center text-center">
           {version && (
             <a
               href={ui.changelogHref}
-              className="group mb-5 inline-flex items-center gap-2 rounded-full bg-[color:var(--bg-soft)] py-1 pr-3 pl-1.5 text-[13px] font-[450] text-[color:var(--muted)] [box-shadow:inset_0_0_0_0.5px_var(--line)] transition-colors hover:bg-[color:var(--rim)] hover:text-[color:var(--title)] sm:mb-6 sm:text-[13.5px]"
+              className="group mb-5 inline-flex items-center gap-2 rounded-full bg-[color:var(--card)]/85 py-1.5 pr-3.5 pl-3 text-[12.5px] font-[450] text-[color:var(--muted)] [box-shadow:var(--shadow)] backdrop-blur-sm transition-colors hover:bg-[color:var(--card)] hover:text-[color:var(--title)] sm:mb-6 sm:text-[13px]"
             >
-              <span className="inline-flex items-center rounded-full bg-[color:var(--accent-tint)] px-2 py-0.5 text-[12px] font-semibold text-[color:var(--accent)]">
-                {ui.newBadge}
-              </span>
+              <span
+                className="h-1.5 w-1.5 shrink-0 rounded-full bg-[color:var(--accent-vivid)]"
+                aria-hidden="true"
+              />
               <span className="inline-flex items-center gap-1.5 tabular-nums">
-                <span className="font-medium text-[color:var(--title)]">v{version}</span>
-                <span aria-hidden="true">·</span>
+                <span className="font-mono font-medium text-[color:var(--title)]">v{version}</span>
+                <span aria-hidden="true" className="opacity-45">
+                  ·
+                </span>
+                <span className="hidden sm:inline">{ui.pillTagline}</span>
+                <span aria-hidden="true" className="hidden opacity-45 sm:inline">
+                  ·
+                </span>
                 <span>{ui.whatsNew}</span>
               </span>
               <ChevronRight
-                className="h-3.5 w-3.5 opacity-60 transition-transform group-hover:translate-x-0.5"
+                className="h-3.5 w-3.5 opacity-55 transition-transform group-hover:translate-x-0.5"
                 aria-hidden="true"
               />
             </a>
           )}
 
           <h1 className="op-h1">
-            <span>{titleLine1}</span>
+            <span className={locale === 'zh' ? 'inline-block' : undefined}>{titleLine1}</span>
             {locale === 'en' ? ' ' : ''}
-            <span>{titleLine2}</span>
+            <span className={locale === 'zh' ? 'inline-block' : undefined}>{titleLine2}</span>
           </h1>
 
           <p className="op-lede mt-4 sm:mt-5">
@@ -276,14 +315,14 @@ export function Hero({
               : description}
           </p>
 
-          {/* Clean 2-button CTA pair */}
+          {/* Clean 2-button CTA pair: Browser-matched Install + Exact-count Star on GitHub */}
           <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5 sm:mt-7 sm:gap-3">
             {isMobile ? (
               <button
                 type="button"
                 id="hero-primary-cta"
                 onClick={handleCopyDesktopLink}
-                className="op-btn-primary"
+                className="op-btn-primary op-btn-pill"
               >
                 {copied ? (
                   <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -297,7 +336,7 @@ export function Hero({
                 id="hero-primary-cta"
                 href={ctaHref}
                 {...(ctaExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                className="op-btn-primary group"
+                className="op-btn-primary op-btn-pill group"
               >
                 {browserIcon ? (
                   <img
@@ -318,26 +357,26 @@ export function Hero({
               href="https://github.com/urzeye/ophel"
               target="_blank"
               rel="noopener noreferrer"
-              className="op-btn-secondary"
+              aria-label={ui.starAria(starCount)}
+              className="op-btn-secondary op-btn-pill group"
             >
-              <svg
-                className="h-4 w-4 shrink-0"
-                viewBox="0 0 24 24"
-                fill="currentColor"
+              <Star
+                className="h-[15px] w-[15px] shrink-0 text-[color:var(--amber)] transition-transform duration-200 group-hover:scale-110 group-hover:fill-[color:var(--amber)]"
                 aria-hidden="true"
+              />
+              <span>{ui.starBtn}</span>
+              <span
+                data-ophel-stars-exact
+                hidden={!starCount}
+                className="inline-flex items-center rounded-full bg-[color:var(--bg-soft)] px-2 py-0.5 font-mono text-[12px] font-medium text-[color:var(--muted)] tabular-nums transition-colors group-hover:text-[color:var(--title)]"
               >
-                <path
-                  fillRule="evenodd"
-                  clipRule="evenodd"
-                  d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"
-                />
-              </svg>
-              <span>{ui.githubBtn}</span>
+                {starCount ?? ''}
+              </span>
             </a>
           </div>
 
           {/* Single quiet channel line: active browser muted, alternatives underlined */}
-          <p className="mt-3.5 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[13.5px] font-[450] text-[color:var(--faint)] sm:mt-4">
+          <p className="mt-3.5 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[13px] font-[450] text-[color:var(--faint)] sm:mt-4">
             {primaryChannel && (
               <>
                 <span>{primaryChannel.label}</span>
@@ -371,7 +410,7 @@ export function Hero({
         <div
           ref={heroStageRef}
           data-testid="hero-workspace-stage"
-          className="op-stage-frame relative mt-9 sm:mt-12"
+          className="op-stage-frame relative mt-8 sm:mt-10"
         >
           <div ref={heroBaseRef} className="relative z-0 isolate">
             <WorkspaceWindow

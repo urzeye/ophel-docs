@@ -184,6 +184,8 @@ const OUTER_ORBIT: OrbitItem[] = [
 
 const COPY = {
   zh: {
+    chapterNum: '05',
+    chapterLabel: '广泛适配',
     statSuffix: '个 AI 平台开箱与一键适配',
     statSub: '涵盖内置原生适配、持续扩充的社区站点适配包，以及 Open WebUI 等自部署站点。',
     expandAll: '展开更多代表平台',
@@ -197,6 +199,8 @@ const COPY = {
     orbitAria: 'Ophel 标志周围环绕着 16 个主流 AI 平台图标',
   },
   en: {
+    chapterNum: '05',
+    chapterLabel: 'Platform Coverage',
     statSuffix: 'AI platforms ready to use',
     statSub:
       'Built-in native adapters, growing community Site Packs, plus self-hosted Open WebUI & LibreChat.',
@@ -234,7 +238,7 @@ function OdometerNumber({
   ];
 
   return (
-    <span className="inline-flex items-baseline font-display text-[48px] font-semibold leading-none tracking-[-0.04em] text-[color:var(--title)]">
+    <span className="inline-flex items-center font-editorial text-[48px] font-semibold leading-none tracking-[-0.03em] text-[color:var(--title)]">
       <span className="sr-only">
         {value}
         {suffix}
@@ -280,7 +284,7 @@ function OdometerNumber({
       {suffix && (
         <span
           aria-hidden="true"
-          className="ml-[2px] -translate-y-[8px] font-display text-[32px] font-semibold leading-none text-[color:var(--title)]"
+          className="ml-[2px] -translate-y-[4px] font-editorial text-[34px] font-semibold leading-none text-[color:var(--accent)]"
         >
           {suffix}
         </span>
@@ -424,7 +428,7 @@ export function PlatformsShowcase({
   };
 
   return (
-    <section className="op-sec overflow-x-clip" id="platforms">
+    <section className="op-sec--divided overflow-x-clip" id="platforms">
       <div className="op-wrap">
         {/* Top split: Dual-orbit 16-platform constellation (left) + headline & odometer count (right) */}
         <div className="mx-auto grid max-w-[960px] grid-cols-1 items-center gap-10 md:grid-cols-[340px_minmax(0,1fr)] md:gap-14">
@@ -437,13 +441,13 @@ export function PlatformsShowcase({
               role="region"
               aria-label={ui.orbitAria}
             >
-              {/* Soft outer & inner hairline guide rings */}
+              {/* Crisp outer & inner warm hairline guide rings */}
               <div
-                className="pointer-events-none absolute inset-[26px] rounded-full border border-[color:var(--line-strong)] opacity-45"
+                className="pointer-events-none absolute inset-[26px] rounded-full border border-[color:var(--line-strong)] opacity-80"
                 aria-hidden="true"
               />
               <div
-                className="pointer-events-none absolute inset-[84px] rounded-full border border-dashed border-[color:var(--line-strong)] opacity-55"
+                className="pointer-events-none absolute inset-[84px] rounded-full border border-dashed border-[color:var(--line-strong)] opacity-90"
                 aria-hidden="true"
               />
 
@@ -471,10 +475,15 @@ export function PlatformsShowcase({
 
           {/* Right copy + mechanical odometer ticker */}
           <div className="text-center md:text-left">
+            <div className="op-chapter-kicker mb-3.5 justify-center md:justify-start">
+              <span className="op-chapter-num">{ui.chapterNum}</span>
+              <span className="op-chapter-rule" aria-hidden="true" />
+              <span>{ui.chapterLabel}</span>
+            </div>
             <h2 className="op-h2">{title}</h2>
             <p className="op-lede mt-3.5">{desc}</p>
 
-            <div className="mt-6 flex flex-wrap items-baseline justify-center gap-3 md:justify-start">
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3 md:justify-start">
               <OdometerNumber value={milestoneCount} suffix="+" motion={motion} />
               <span className="text-[15px] text-[color:var(--muted)]">{ui.statSuffix}</span>
             </div>

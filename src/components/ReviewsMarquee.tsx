@@ -121,6 +121,8 @@ interface ReviewsMarqueeProps {
 
 const TRUST_COPY = {
   en: {
+    chapterNum: '06',
+    chapterLabel: 'User Reviews',
     sectionLabel: 'User reviews',
     starLabel: '5 out of 5 stars',
     cwsLink: 'All reviews on Chrome Web Store',
@@ -129,6 +131,8 @@ const TRUST_COPY = {
     resume: 'Resume',
   },
   zh: {
+    chapterNum: '06',
+    chapterLabel: '真实口碑',
     sectionLabel: '用户真实评价',
     starLabel: '五星好评（5/5）',
     cwsLink: '前往 Chrome 应用店查看全部评价',
@@ -187,6 +191,11 @@ export function ReviewsMarquee({ title, subtitle, locale = 'en' }: ReviewsMarque
     >
       <div className="op-wrap">
         <div className="op-sec-head">
+          <div className="op-chapter-kicker">
+            <span className="op-chapter-num">{copy.chapterNum}</span>
+            <span className="op-chapter-rule" aria-hidden="true" />
+            <span>{copy.chapterLabel}</span>
+          </div>
           <h2 className="op-h2">{title}</h2>
           <p className="op-lede">
             {locale === 'zh' && subtitle.includes('，')
