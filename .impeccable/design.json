@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-04T11:48:00+08:00",
+  "generatedAt": "2026-12-11T17:33:00+08:00",
   "title": "Design System: Ophel Atlas",
   "extensions": {
     "colorMeta": {
@@ -66,47 +66,62 @@
       },
       "solid-light": {
         "role": "neutral",
-        "displayName": "Solid Action Ink",
-        "canonical": "#18181b",
+        "displayName": "Warm Action Ink",
+        "canonical": "#141311",
         "tonalRamp": [
-          "#09090b",
-          "#141417",
-          "#18181b",
-          "#2c2c31",
-          "#52525b",
-          "#a1a1aa",
-          "#e4e4e7",
-          "#f4f4f5"
+          "#0b0a09",
+          "#141311",
+          "#2a2824",
+          "#44403a",
+          "#5a554d",
+          "#a49f96",
+          "#ebe7de",
+          "#faf9f5"
         ]
       },
       "canvas-light": {
         "role": "neutral",
-        "displayName": "Pure White Canvas",
-        "canonical": "#ffffff",
+        "displayName": "Warm Archival Paper",
+        "canonical": "#faf9f5",
         "tonalRamp": [
-          "#141417",
-          "#27272a",
-          "#52525b",
-          "#5e5e68",
-          "#a1a1aa",
-          "#f1f1f3",
-          "#f7f7f8",
-          "#ffffff"
+          "#141311",
+          "#292723",
+          "#5a554d",
+          "#635e56",
+          "#a49f96",
+          "#ebe7de",
+          "#f3f0e8",
+          "#faf9f5"
+        ]
+      },
+      "band-light": {
+        "role": "neutral",
+        "displayName": "Warm Tonal Band",
+        "canonical": "#f3f0e8",
+        "tonalRamp": [
+          "#1c1a17",
+          "#3a3630",
+          "#635e56",
+          "#8e887d",
+          "#c9c2b5",
+          "#ebe7de",
+          "#f3f0e8",
+          "#faf9f5"
         ]
       },
       "canvas-dark": {
         "role": "neutral",
-        "displayName": "Deep Charcoal Canvas",
-        "canonical": "#0e0f11",
+        "displayName": "Warm Charcoal Canvas",
+        "canonical": "#101113",
         "tonalRamp": [
           "#090a0b",
-          "#0e0f11",
+          "#101113",
           "#141619",
-          "#15171a",
-          "#1d2024",
-          "#92929d",
-          "#a1a1aa",
-          "#f5f5f7"
+          "#17191d",
+          "#202328",
+          "#948f86",
+          "#a49f96",
+          "#f5f3ee"
         ]
       },
       "status-ok-light": {
@@ -166,7 +181,7 @@
           "#0d9488",
           "#2dd4bf",
           "#99f6e4",
-          "#f0fdfa"
+          "#f0fdf4"
         ]
       },
       "tag-violet-light": {
@@ -187,24 +202,40 @@
     },
     "typographyMeta": {
       "display": {
-        "displayName": "Display (EN)",
-        "purpose": "Centered Hero and page masthead h1 titles in English."
+        "displayName": "Editorial Display (EN)",
+        "purpose": "Centered Hero and masthead h1 titles in Newsreader Variable (600 weight, -0.024em tracking)."
       },
       "display-zh": {
-        "displayName": "Display (ZH)",
-        "purpose": "Calibrated Simplified Chinese h1 titles at 650 weight and -0.015em tracking."
+        "displayName": "Editorial Display (ZH)",
+        "purpose": "Calibrated Simplified Chinese h1 titles in Noto Serif SC (600 weight, -0.016em tracking, no trailing period)."
       },
       "headline": {
-        "displayName": "Headline",
-        "purpose": "Major landing section headings at 550 weight with tight tracking."
+        "displayName": "Editorial Headline (EN)",
+        "purpose": "Major landing section h2 headings in Newsreader Variable (600 weight, -0.022em)."
+      },
+      "headline-zh": {
+        "displayName": "Editorial Headline (ZH)",
+        "purpose": "Major landing section h2 headings in Noto Serif SC (600 weight, 1.2 line-height, no trailing period)."
+      },
+      "cta-headline": {
+        "displayName": "Closing CTA Headline",
+        "purpose": "Editorial serif tagline anchoring the closing 4-browser install matrix."
+      },
+      "film-title": {
+        "displayName": "Promo Film Card Title",
+        "purpose": "Editorial serif title inside the compact 80-second product film split panel."
+      },
+      "odometer": {
+        "displayName": "Odometer Counter",
+        "purpose": "48px editorial serif rolling milestone counter (30+) beside the dual-orbit constellation."
       },
       "docs-title": {
         "displayName": "Docs Article Title",
-        "purpose": "Documentation article h1 headings above the 0.5px header divider."
+        "purpose": "Documentation article h1 headings in Inter Variable above the 0.5px header divider."
       },
       "title": {
         "displayName": "Title",
-        "purpose": "Bento cards, install channel headings, community & sponsor sections, changelog categories, and panel headers."
+        "purpose": "Bento cards, feature detail cards, install channel headings, community & sponsor sections, changelog categories, and panel headers."
       },
       "lede": {
         "displayName": "Lede",
@@ -220,46 +251,61 @@
       },
       "label": {
         "displayName": "Label / Mono",
-        "purpose": "Version badges, release dates, keyboard shortcuts, and code spans (12px floor)."
+        "purpose": "Version badges, chapter indices, release dates, matched-browser pills, keyboard shortcuts, and code spans (12px floor)."
       }
     },
     "shadows": [
       {
         "name": "hairline-ring",
-        "value": "0 0 0 0.5px rgba(24, 24, 27, 0.09)",
-        "purpose": "Flat optical 0.5px boundary for compact buttons, mobile docs controls, community social chips, and inset elements."
+        "value": "0 0 0 0.5px rgba(20, 19, 17, 0.09)",
+        "purpose": "Flat optical 0.5px warm-ink boundary for compact buttons, mobile docs controls, community social chips, and inset elements."
       },
       {
         "name": "hairline-card",
-        "value": "0 0 0 0.5px rgba(24, 24, 27, 0.08), 0 1px 2px 0 rgba(24, 24, 27, 0.04)",
-        "purpose": "Default optical hairline border for cards, secondary buttons, directory tiles, community channel cards, search triggers, and split panels."
+        "value": "0 0 0 0.5px rgba(20, 19, 17, 0.08), 0 1px 2px 0 rgba(20, 19, 17, 0.04)",
+        "purpose": "Default optical hairline border for cards, secondary buttons, browser install cards, directory tiles, community cards, search triggers, and split panels."
       },
       {
         "name": "floating-md",
-        "value": "0 0 0 0.5px rgba(24, 24, 27, 0.09), 0 12px 28px -12px rgba(24, 24, 27, 0.12), 0 2px 6px -1px rgba(24, 24, 27, 0.05)",
-        "purpose": "Skip links, popovers, docs width menu, mobile TOC dropdowns, and elevated hover states."
+        "value": "0 0 0 0.5px rgba(20, 19, 17, 0.09), 0 12px 28px -12px rgba(20, 19, 17, 0.12), 0 2px 6px -1px rgba(20, 19, 17, 0.05)",
+        "purpose": "Floating pill navbar, skip links, popovers, docs width menu, mobile TOC dropdowns, and elevated hover states."
       },
       {
         "name": "modal-lg",
-        "value": "0 0 0 0.5px rgba(24, 24, 27, 0.1), 0 30px 64px -28px rgba(24, 24, 27, 0.2), 0 10px 24px -12px rgba(24, 24, 27, 0.08)",
-        "purpose": "Slide-over mobile docs drawer, full-text search dialog, and QR lightbox."
+        "value": "0 0 0 0.5px rgba(20, 19, 17, 0.1), 0 30px 64px -28px rgba(20, 19, 17, 0.18), 0 10px 24px -12px rgba(20, 19, 17, 0.08)",
+        "purpose": "Slide-over mobile docs drawer, full-text search dialog, cinema video Lightbox, and QR lightbox."
       },
       {
         "name": "stage-frame",
         "value": "0 0 0 1px rgba(24, 24, 27, 0.075), 0 24px 60px -22px rgba(24, 24, 27, 0.14), 0 4px 14px -4px rgba(24, 24, 27, 0.05)",
         "purpose": "Diffuse elevation beneath full-width interactive Hero, Theme Comparison, and static OG preview windows."
+      },
+      {
+        "name": "emblem-drop-shadow",
+        "value": "drop-shadow(0 10px 22px rgba(124, 58, 237, 0.2))",
+        "purpose": "Contour-following elevation for circular or alpha-transparent logos and brand marks (never rectangular box-shadow)."
       }
     ],
     "motion": [
       {
         "name": "ease-instrument",
         "value": "cubic-bezier(0.2, 0.8, 0.2, 1)",
-        "purpose": "Primary easing for button hover, header hairline reveal, width switcher, community cards, and UI state transitions."
+        "purpose": "Primary easing for button hover, browser card lift, floating pill transitions, width switcher, and UI state changes."
       },
       {
         "name": "radial-theme-sweep",
         "value": "380ms cubic-bezier(0.22, 1, 0.36, 1)",
         "purpose": "Circular clip-path reveal expanding or shrinking from theme toggle click coordinates."
+      },
+      {
+        "name": "editorial-scroll-reveal",
+        "value": "620ms opacity / 680ms translateY(16px -> 0) cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "purpose": "Zero-dependency IntersectionObserver section reveal with 70ms stagger increments and prefers-reduced-motion bypass."
+      },
+      {
+        "name": "orbit-spiral-vortex",
+        "value": "1760ms cycle (620ms CCW -220deg collapse -> 360ms pulse & ripples -> 780ms CW unwind to 0deg)",
+        "purpose": "Clickable center Ophel hub spiral convergence matching logo.png blade geometry without disrupting base orbit animations."
       },
       {
         "name": "route-view-transition",
@@ -278,28 +324,36 @@
   },
   "components": [
     {
-      "name": "Primary Button",
+      "name": "Primary Pill CTA",
       "kind": "button",
-      "refersTo": "button-primary",
-      "description": "Crisp 41px-tall, 9px-radius solid carbon CTA for browser install.",
-      "html": "<button class=\"ds-btn-primary\">Install on Chrome</button>",
-      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 41px; padding: 0 18px; border: none; border-radius: 9px; background: var(--solid, #18181b); color: var(--on-solid, #ffffff); font-size: 14px; font-weight: 500; cursor: pointer; box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.14), 0 2px 6px -1px rgba(0, 0, 0, 0.18); transition: background-color 150ms cubic-bezier(0.2, 0.8, 0.2, 1), transform 150ms cubic-bezier(0.2, 0.8, 0.2, 1); } .ds-btn-primary:hover { background: var(--solid-hover, #2c2c31); transform: translateY(-0.5px); } .ds-btn-primary:active { transform: translateY(0) scale(0.99); } .ds-btn-primary:focus-visible { outline: 2px solid var(--accent, #c2410c); outline-offset: 2px; }"
+      "refersTo": "button-primary-pill",
+      "description": "44px-tall full-pill warm ink CTA for browser-matched Hero installation.",
+      "html": "<button class=\"ds-btn-primary-pill\">Install on Chrome</button>",
+      "css": ".ds-btn-primary-pill { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 20px; border: none; border-radius: 9999px; background: var(--solid, #141311); color: var(--on-solid, #faf9f5); font-size: 14px; font-weight: 500; cursor: pointer; box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.14), 0 2px 6px -1px rgba(0, 0, 0, 0.18); transition: background-color 150ms cubic-bezier(0.2, 0.8, 0.2, 1), transform 150ms cubic-bezier(0.2, 0.8, 0.2, 1); } .ds-btn-primary-pill:hover { background: var(--solid-hover, #2a2824); transform: translateY(-0.5px); } .ds-btn-primary-pill:active { transform: translateY(0) scale(0.99); } .ds-btn-primary-pill:focus-visible { outline: 2px solid var(--accent, #c2410c); outline-offset: 2px; }"
     },
     {
       "name": "Secondary Button",
       "kind": "button",
       "refersTo": "button-secondary",
-      "description": "Hairline-bordered 41px neutral action button for GitHub and secondary channels.",
-      "html": "<button class=\"ds-btn-secondary\">Open GitHub Releases</button>",
-      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 41px; padding: 0 18px; border: none; border-radius: 9px; background: var(--card, #ffffff); color: var(--title, #141417); font-size: 14px; font-weight: 500; cursor: pointer; box-shadow: var(--shadow, 0 0 0 0.5px rgba(24, 24, 27, 0.08), 0 1px 2px rgba(24, 24, 27, 0.04)); transition: background-color 150ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 150ms cubic-bezier(0.2, 0.8, 0.2, 1), transform 150ms cubic-bezier(0.2, 0.8, 0.2, 1); } .ds-btn-secondary:hover { background: var(--bg-soft, #f7f7f8); box-shadow: 0 0 0 0.5px var(--line-strong, rgba(24, 24, 27, 0.14)), 0 2px 6px -1px rgba(0, 0, 0, 0.08); } .ds-btn-secondary:active { transform: translateY(0) scale(0.99); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--accent, #c2410c); outline-offset: 2px; }"
+      "description": "Hairline-bordered 41px warm-card action button for GitHub Star, reviews, and secondary channels.",
+      "html": "<button class=\"ds-btn-secondary\">Star on GitHub <span class=\"ds-star-pill\">1,095</span></button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 41px; padding: 0 18px; border: none; border-radius: 9px; background: var(--card, #ffffff); color: var(--title, #141311); font-size: 14px; font-weight: 500; cursor: pointer; box-shadow: var(--shadow, 0 0 0 0.5px rgba(20, 19, 17, 0.08), 0 1px 2px rgba(20, 19, 17, 0.04)); transition: background-color 150ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 150ms cubic-bezier(0.2, 0.8, 0.2, 1), transform 150ms cubic-bezier(0.2, 0.8, 0.2, 1); } .ds-btn-secondary:hover { background: var(--bg-soft, #f4f1ea); box-shadow: 0 0 0 0.5px var(--line-strong, rgba(20, 19, 17, 0.15)), 0 2px 6px -1px rgba(0, 0, 0, 0.08); } .ds-btn-secondary:active { transform: translateY(0) scale(0.99); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--accent, #c2410c); outline-offset: 2px; } .ds-star-pill { display: inline-flex; align-items: center; border-radius: 9999px; background: var(--bg-soft, #f4f1ea); padding: 2px 8px; font-family: var(--font-mono, monospace); font-size: 12px; color: var(--muted, #5a554d); font-variant-numeric: tabular-nums; }"
     },
     {
-      "name": "Seamless Sticky Navigation",
+      "name": "Floating Pill Navigation",
       "kind": "nav",
       "refersTo": "nav-header",
-      "description": "64px translucent header with 5 primary links, monochrome aria-current wash, and 1024px desktop switch.",
-      "html": "<header class=\"ds-nav\"><span class=\"ds-nav-brand\">Ophel</span><nav class=\"ds-nav-links\"><a href=\"#\">Sites</a><a href=\"#\" aria-current=\"page\">Docs</a><a href=\"#\">Changelog</a><a href=\"#\">Community</a><a href=\"#\">Sponsor</a></nav></header>",
-      "css": ".ds-nav { display: flex; align-items: center; justify-content: space-between; height: 64px; padding: 0 24px; background: var(--bg, #ffffff); box-shadow: 0 0.5px 0 var(--line-strong, rgba(24, 24, 27, 0.14)); } .ds-nav-brand { font-weight: 600; font-size: 18.5px; letter-spacing: -0.015em; color: var(--title, #141417); } .ds-nav-links { display: flex; gap: 2px; } .ds-nav-links a { display: inline-flex; align-items: center; height: 36px; padding: 0 11px; border-radius: 8px; font-size: 15.5px; font-weight: 450; color: var(--muted, #52525b); text-decoration: none; white-space: nowrap; transition: background-color 150ms cubic-bezier(0.2, 0.8, 0.2, 1), color 150ms cubic-bezier(0.2, 0.8, 0.2, 1); } .ds-nav-links a:hover, .ds-nav-links a[aria-current=\"page\"] { background: var(--wash, rgba(24, 24, 27, 0.038)); color: var(--title, #141417); font-weight: 500; } .ds-nav-links a:focus-visible { outline: 2px solid var(--accent, #c2410c); outline-offset: 2px; }"
+      "description": "Flush 64px header at scrollY=0 that morphs into a centered 980px translucent floating pill (52px tall) on scroll.",
+      "html": "<header class=\"ds-nav-pill\"><span class=\"ds-nav-brand\">Ophel</span><nav class=\"ds-nav-links\"><a href=\"#\">Sites</a><a href=\"#\" aria-current=\"page\">Docs</a><a href=\"#\">Changelog</a><a href=\"#\">Community</a><a href=\"#\">Sponsor</a></nav><a class=\"ds-nav-cta\" href=\"#\">Install</a></header>",
+      "css": ".ds-nav-pill { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 52px; max-width: 980px; padding: 0 10px 0 18px; border-radius: 9999px; background: color-mix(in srgb, var(--card, #ffffff) 86%, transparent); backdrop-filter: blur(18px); box-shadow: 0 0 0 0.5px var(--line-strong, rgba(20, 19, 17, 0.15)), 0 14px 36px -14px rgba(20, 19, 17, 0.16), 0 2px 8px -2px rgba(20, 19, 17, 0.06); } .ds-nav-brand { font-weight: 600; font-size: 17.5px; letter-spacing: -0.015em; color: var(--title, #141311); } .ds-nav-links { display: flex; gap: 2px; } .ds-nav-links a { display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border-radius: 9999px; font-size: 14.5px; font-weight: 450; color: var(--muted, #5a554d); text-decoration: none; white-space: nowrap; transition: background-color 150ms cubic-bezier(0.2, 0.8, 0.2, 1), color 150ms cubic-bezier(0.2, 0.8, 0.2, 1); } .ds-nav-links a:hover, .ds-nav-links a[aria-current=\"page\"] { background: var(--wash, rgba(20, 19, 17, 0.042)); color: var(--title, #141311); font-weight: 500; } .ds-nav-cta { display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border-radius: 9999px; background: var(--solid, #141311); color: var(--on-solid, #faf9f5); font-size: 13px; font-weight: 500; text-decoration: none; }"
+    },
+    {
+      "name": "Auto-Matched Browser Install Card",
+      "kind": "card",
+      "refersTo": "browser-card-active",
+      "description": "16px-radius closing CTA browser card auto-highlighted in solid warm ink with a 12px matched pill.",
+      "html": "<a class=\"ds-browser-card\" href=\"#\"><span class=\"ds-browser-title\">Install on Chrome</span><span class=\"ds-browser-meta\">Chrome Web Store</span><span class=\"ds-browser-badge\">Matched for your browser</span></a>",
+      "css": ".ds-browser-card { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-height: 126px; width: 224px; padding: 20px 16px; border-radius: 16px; background: var(--solid, #141311); color: var(--on-solid, #faf9f5); text-decoration: none; box-shadow: 0 0 0 0.5px rgba(20, 19, 17, 0.2), 0 18px 40px -16px rgba(20, 19, 17, 0.34); transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 180ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 180ms cubic-bezier(0.2, 0.8, 0.2, 1), color 180ms cubic-bezier(0.2, 0.8, 0.2, 1); } .ds-browser-card:hover { background: var(--solid-hover, #2a2824); transform: translateY(-2px); } .ds-browser-title { font-size: 14.5px; font-weight: 600; } .ds-browser-meta { margin-top: 6px; font-family: var(--font-mono, monospace); font-size: 12px; opacity: 0.75; } .ds-browser-badge { margin-top: 10px; display: inline-flex; align-items: center; border-radius: 9999px; padding: 2.5px 9px; font-size: 12px; font-weight: 500; background: rgba(250, 249, 245, 0.16); color: var(--on-solid, #faf9f5); }"
     },
     {
       "name": "Search & Filter Input",
@@ -307,15 +361,15 @@
       "refersTo": "search-input",
       "description": "Soft-surface 8px search field with monospace shortcut keycap and flame-orange focus ring.",
       "html": "<label class=\"ds-search-box\"><svg class=\"ds-search-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></svg><input type=\"search\" placeholder=\"Search docs or releases...\" /><kbd class=\"ds-kbd\">⌘K</kbd></label>",
-      "css": ".ds-search-box { display: inline-flex; align-items: center; gap: 8px; height: 36px; min-width: 248px; padding: 0 9px 0 11px; border-radius: 8px; background: var(--bg-soft, #f7f7f8); color: var(--faint, #5e5e68); box-shadow: inset 0 0 0 0.5px var(--line-strong, rgba(24, 24, 27, 0.14)); transition: box-shadow 150ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 150ms cubic-bezier(0.2, 0.8, 0.2, 1); } .ds-search-box:hover { background: var(--wash, rgba(24, 24, 27, 0.038)); } .ds-search-box:focus-within { box-shadow: inset 0 0 0 1px var(--accent, #c2410c); background: var(--card, #ffffff); } .ds-search-icon { width: 15px; height: 15px; flex-shrink: 0; } .ds-search-box input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--title, #141417); font-size: 13.5px; outline: none; } .ds-search-box input::placeholder { color: var(--faint, #5e5e68); } .ds-kbd { display: inline-flex; align-items: center; justify-content: center; height: 20px; padding: 0 6px; border-radius: 6px; background: var(--card, #ffffff); box-shadow: inset 0 0 0 0.5px var(--line-strong, rgba(24, 24, 27, 0.14)); font-family: var(--font-mono, monospace); font-size: 12px; font-weight: 500; color: var(--faint, #5e5e68); }"
+      "css": ".ds-search-box { display: inline-flex; align-items: center; gap: 8px; height: 36px; min-width: 248px; padding: 0 9px 0 11px; border-radius: 8px; background: var(--bg-soft, #f4f1ea); color: var(--faint, #635e56); box-shadow: inset 0 0 0 0.5px var(--line-strong, rgba(20, 19, 17, 0.15)); transition: box-shadow 150ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 150ms cubic-bezier(0.2, 0.8, 0.2, 1); } .ds-search-box:hover { background: var(--wash, rgba(20, 19, 17, 0.042)); } .ds-search-box:focus-within { box-shadow: inset 0 0 0 1px var(--accent, #c2410c); background: var(--card, #ffffff); } .ds-search-icon { width: 15px; height: 15px; flex-shrink: 0; } .ds-search-box input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--title, #141311); font-size: 13.5px; outline: none; } .ds-search-box input::placeholder { color: var(--faint, #635e56); } .ds-kbd { display: inline-flex; align-items: center; justify-content: center; height: 20px; padding: 0 6px; border-radius: 6px; background: var(--card, #ffffff); box-shadow: inset 0 0 0 0.5px var(--line-strong, rgba(20, 19, 17, 0.15)); font-family: var(--font-mono, monospace); font-size: 12px; font-weight: 500; color: var(--faint, #635e56); }"
     },
     {
       "name": "Integrated Split Panel Card",
       "kind": "card",
       "refersTo": "panel-card",
-      "description": "Single-level Bento card with a flat tonal top preview band and crisp 0.5px divider.",
+      "description": "Single-level Bento card with a flat warm tonal top preview band and crisp 0.5px divider.",
       "html": "<article class=\"ds-panel-card\"><div class=\"ds-panel-visual\">PNG · MD · ZIP</div><div class=\"ds-panel-body\"><h4>Shareable long images</h4><p>Export clean cards or Markdown in one click.</p></div></article>",
-      "css": ".ds-panel-card { overflow: hidden; border-radius: 16px; background: var(--card, #ffffff); box-shadow: var(--shadow, 0 0 0 0.5px rgba(24, 24, 27, 0.08), 0 1px 2px rgba(24, 24, 27, 0.04)); max-width: 320px; transition: box-shadow 180ms cubic-bezier(0.2, 0.8, 0.2, 1); } .ds-panel-card:hover { box-shadow: var(--shadow-md, 0 0 0 0.5px rgba(24, 24, 27, 0.09), 0 12px 28px -12px rgba(24, 24, 27, 0.12), 0 2px 6px -1px rgba(24, 24, 27, 0.05)); } .ds-panel-visual { padding: 18px 20px; background: var(--bg-soft, #f7f7f8); border-bottom: 0.5px solid var(--line, rgba(24, 24, 27, 0.075)); font-family: var(--font-mono, monospace); font-size: 12px; font-weight: 500; color: var(--muted, #52525b); } .ds-panel-body { padding: 18px 20px; } .ds-panel-body h4 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -0.015em; color: var(--title, #141417); } .ds-panel-body p { margin: 6px 0 0; font-size: 13.5px; line-height: 1.55; color: var(--muted, #52525b); }"
+      "css": ".ds-panel-card { overflow: hidden; border-radius: 16px; background: var(--card, #ffffff); box-shadow: var(--shadow, 0 0 0 0.5px rgba(20, 19, 17, 0.08), 0 1px 2px rgba(20, 19, 17, 0.04)); max-width: 320px; transition: box-shadow 180ms cubic-bezier(0.2, 0.8, 0.2, 1); } .ds-panel-card:hover { box-shadow: var(--shadow-md, 0 0 0 0.5px rgba(20, 19, 17, 0.09), 0 12px 28px -12px rgba(20, 19, 17, 0.12), 0 2px 6px -1px rgba(20, 19, 17, 0.05)); } .ds-panel-visual { padding: 18px 20px; background: var(--bg-soft, #f4f1ea); border-bottom: 0.5px solid var(--line, rgba(20, 19, 17, 0.08)); font-family: var(--font-mono, monospace); font-size: 12px; font-weight: 500; color: var(--muted, #5a554d); } .ds-panel-body { padding: 18px 20px; } .ds-panel-body h4 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -0.015em; color: var(--title, #141311); } .ds-panel-body p { margin: 6px 0 0; font-size: 13.5px; line-height: 1.55; color: var(--muted, #5a554d); }"
     },
     {
       "name": "Platform Directory Tile",
@@ -323,23 +377,15 @@
       "refersTo": "directory-tile",
       "description": "Shared 44px rectangular directory tile with 10px radius used on both homepage and /download/.",
       "html": "<a class=\"ds-dir-tile\" href=\"#\"><span class=\"ds-dir-dot\"></span><span class=\"ds-dir-label\">DeepSeek</span></a>",
-      "css": ".ds-dir-tile { display: inline-flex; align-items: center; gap: 10px; height: 44px; min-width: 164px; padding: 0 12px; border-radius: 10px; background: var(--card, #ffffff); color: var(--ink, #27272a); text-decoration: none; font-size: 13px; font-weight: 500; box-shadow: var(--shadow, 0 0 0 0.5px rgba(24, 24, 27, 0.08), 0 1px 2px rgba(24, 24, 27, 0.04)); transition: transform 170ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 170ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 170ms cubic-bezier(0.2, 0.8, 0.2, 1); } .ds-dir-tile:hover { transform: translateY(-1.5px); box-shadow: 0 0 0 0.5px var(--line-strong, rgba(24, 24, 27, 0.14)), 0 8px 18px -10px rgba(0, 0, 0, 0.18); } .ds-dir-tile:focus-visible { outline: 2px solid var(--accent, #c2410c); outline-offset: 2px; } .ds-dir-dot { width: 18px; height: 18px; border-radius: 5px; background: var(--accent-tint, rgba(242, 88, 27, 0.08)); box-shadow: inset 0 0 0 0.5px var(--accent-line, rgba(242, 88, 27, 0.24)); }"
-    },
-    {
-      "name": "Community Channel Card",
-      "kind": "card",
-      "refersTo": "community-card",
-      "description": "14px hairline community entry card with 34px soft icon plate and diagonal arrow hover nudge.",
-      "html": "<a class=\"ds-comm-card\" href=\"#\"><div class=\"ds-comm-top\"><span class=\"ds-comm-ico\"><svg width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9.5\"/><circle cx=\"12\" cy=\"12\" r=\"2\" fill=\"currentColor\" stroke=\"none\"/></svg></span><div><div class=\"ds-comm-name\">Issues &amp; feature ideas</div><div class=\"ds-comm-meta\">GitHub Issues</div></div></div><p class=\"ds-comm-desc\">Report broken site adapters, file bugs, or propose new features to track.</p><span class=\"ds-comm-cta\"><span>Open an issue</span><svg class=\"ds-comm-arrow\" width=\"13\" height=\"13\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 7h10v10\"/><path d=\"M7 17 17 7\"/></svg></span></a>",
-      "css": ".ds-comm-card { display: flex; flex-direction: column; max-width: 340px; padding: 18px 20px; border-radius: 14px; background: var(--card, #ffffff); box-shadow: var(--shadow, 0 0 0 0.5px rgba(24, 24, 27, 0.08), 0 1px 2px rgba(24, 24, 27, 0.04)); color: inherit; text-decoration: none; transition: transform 170ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 170ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 170ms cubic-bezier(0.2, 0.8, 0.2, 1); } .ds-comm-card:hover { transform: translateY(-1px); background: var(--card-subtle, #fafafa); box-shadow: var(--shadow-md, 0 0 0 0.5px rgba(24, 24, 27, 0.09), 0 12px 28px -12px rgba(24, 24, 27, 0.12), 0 2px 6px -1px rgba(24, 24, 27, 0.05)); } .ds-comm-card:focus-visible { outline: 2px solid var(--accent, #c2410c); outline-offset: 2px; } .ds-comm-top { display: flex; align-items: center; gap: 11px; } .ds-comm-ico { display: inline-flex; width: 34px; height: 34px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 9px; background: var(--bg-soft, #f7f7f8); color: var(--title, #141417); box-shadow: inset 0 0 0 0.5px var(--line, rgba(24, 24, 27, 0.075)); } .ds-comm-name { font-size: 14.5px; font-weight: 580; line-height: 1.3; color: var(--title, #141417); } .ds-comm-meta { margin-top: 2px; font-family: var(--font-mono, monospace); font-size: 12px; color: var(--faint, #5e5e68); } .ds-comm-desc { margin: 12px 0 0; font-size: 13.5px; line-height: 1.6; color: var(--muted, #52525b); } .ds-comm-cta { margin-top: 14px; display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 500; color: var(--title, #141417); } .ds-comm-arrow { color: var(--faint, #5e5e68); transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1), color 160ms cubic-bezier(0.2, 0.8, 0.2, 1); } .ds-comm-card:hover .ds-comm-arrow { color: var(--title, #141417); transform: translate(1.5px, -1.5px); }"
+      "css": ".ds-dir-tile { display: inline-flex; align-items: center; gap: 10px; height: 44px; min-width: 164px; padding: 0 12px; border-radius: 10px; background: var(--card, #ffffff); color: var(--ink, #292723); text-decoration: none; font-size: 13px; font-weight: 500; box-shadow: var(--shadow, 0 0 0 0.5px rgba(20, 19, 17, 0.08), 0 1px 2px rgba(20, 19, 17, 0.04)); transition: transform 170ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 170ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 170ms cubic-bezier(0.2, 0.8, 0.2, 1); } .ds-dir-tile:hover { transform: translateY(-1.5px); box-shadow: 0 0 0 0.5px var(--line-strong, rgba(20, 19, 17, 0.15)), 0 8px 18px -10px rgba(0, 0, 0, 0.18); } .ds-dir-tile:focus-visible { outline: 2px solid var(--accent, #c2410c); outline-offset: 2px; } .ds-dir-dot { width: 18px; height: 18px; border-radius: 5px; background: var(--accent-tint, rgba(242, 88, 27, 0.085)); box-shadow: inset 0 0 0 0.5px var(--accent-line, rgba(242, 88, 27, 0.24)); }"
     },
     {
       "name": "Status Badge",
       "kind": "chip",
       "refersTo": "status-badge",
-      "description": "Restrained 6px architectural status badge in flame-orange, amber, warm-rose, and neutral variants.",
+      "description": "Restrained 6px architectural status badge in flame-orange, amber, warm-rose, and neutral variants (12px floor).",
       "html": "<div class=\"ds-badge-row\"><span class=\"ds-badge ds-badge--accent\">Latest</span><span class=\"ds-badge ds-badge--amber\">macOS · Experimental</span><span class=\"ds-badge ds-badge--love\">Angel Support</span><span class=\"ds-badge ds-badge--neutral\">Minor</span></div>",
-      "css": ".ds-badge-row { display: inline-flex; flex-wrap: wrap; gap: 8px; align-items: center; } .ds-badge { display: inline-flex; align-items: center; border-radius: 6px; padding: 2.5px 8px; font-size: 12px; font-weight: 550; line-height: 1.4; } .ds-badge--accent { background: var(--accent-tint, rgba(242, 88, 27, 0.08)); color: var(--accent, #c2410c); box-shadow: inset 0 0 0 0.5px var(--accent-line, rgba(242, 88, 27, 0.24)); } .ds-badge--amber { background: rgba(180, 83, 9, 0.1); color: var(--tag-amber, #b45309); } .ds-badge--love { background: var(--love-tint, rgba(225, 29, 72, 0.055)); color: var(--love, #be123c); box-shadow: inset 0 0 0 0.5px var(--love-line, rgba(225, 29, 72, 0.22)); } .ds-badge--neutral { background: var(--chip, rgba(24, 24, 27, 0.055)); color: var(--muted, #52525b); }"
+      "css": ".ds-badge-row { display: inline-flex; flex-wrap: wrap; gap: 8px; align-items: center; } .ds-badge { display: inline-flex; align-items: center; border-radius: 6px; padding: 2.5px 8px; font-size: 12px; font-weight: 550; line-height: 1.4; } .ds-badge--accent { background: var(--accent-tint, rgba(242, 88, 27, 0.085)); color: var(--accent, #c2410c); box-shadow: inset 0 0 0 0.5px var(--accent-line, rgba(242, 88, 27, 0.24)); } .ds-badge--amber { background: rgba(180, 83, 9, 0.1); color: var(--tag-amber, #b45309); } .ds-badge--love { background: var(--love-tint, rgba(225, 29, 72, 0.055)); color: var(--love, #be123c); box-shadow: inset 0 0 0 0.5px var(--love-line, rgba(225, 29, 72, 0.22)); } .ds-badge--neutral { background: var(--chip, rgba(20, 19, 17, 0.058)); color: var(--muted, #5a554d); }"
     },
     {
       "name": "Documentation Callout",
@@ -347,65 +393,74 @@
       "refersTo": "docs-callout",
       "description": "10px GitHub/Obsidian semantic callout box with tinted header strip and calm prose body.",
       "html": "<aside class=\"ds-callout\"><div class=\"ds-callout-head\"><svg class=\"ds-callout-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4\"/><path d=\"M12 8h.01\"/></svg><span>Note</span></div><div class=\"ds-callout-body\">Permissions for notifications and extra Site Pack hosts are requested only when enabled.</div></aside>",
-      "css": ".ds-callout { --ds-c: var(--docs-callout-note, #0969da); max-width: 420px; border-radius: 10px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--ds-c) 24%, transparent); background: color-mix(in srgb, var(--ds-c) 4%, var(--bg, #ffffff)); color: var(--ink, #27272a); } .ds-callout-head { display: flex; align-items: center; gap: 8px; padding: 9px 15px; background: color-mix(in srgb, var(--ds-c) 8.5%, var(--bg, #ffffff)); border-bottom: 0.5px solid color-mix(in srgb, var(--ds-c) 16%, transparent); color: var(--ds-c); font-size: 13.5px; font-weight: 600; } .ds-callout-icon { width: 16px; height: 16px; flex-shrink: 0; } .ds-callout-body { padding: 12px 15px 13px; font-size: 14.5px; line-height: 1.7; }"
+      "css": ".ds-callout { --ds-c: var(--docs-callout-note, #0969da); max-width: 420px; border-radius: 10px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--ds-c) 24%, transparent); background: color-mix(in srgb, var(--ds-c) 4%, var(--bg, #faf9f5)); color: var(--ink, #292723); } .ds-callout-head { display: flex; align-items: center; gap: 8px; padding: 9px 15px; background: color-mix(in srgb, var(--ds-c) 8.5%, var(--bg, #faf9f5)); border-bottom: 0.5px solid color-mix(in srgb, var(--ds-c) 16%, transparent); color: var(--ds-c); font-size: 13.5px; font-weight: 600; } .ds-callout-icon { width: 16px; height: 16px; flex-shrink: 0; } .ds-callout-body { padding: 12px 15px 13px; font-size: 14.5px; line-height: 1.7; }"
     },
     {
       "name": "Review Marquee Card",
       "kind": "card",
       "refersTo": "review-card",
-      "description": "340px neutral hairline testimonial card used inside the dual-row Chrome Web Store marquee.",
+      "description": "340px crisp white hairline testimonial card resting on the warm tonal band.",
       "html": "<figure class=\"ds-review-card\"><figcaption class=\"ds-review-head\"><strong>Derek Carr</strong><span>★★★★★</span></figcaption><blockquote>An amazing local-first tool across all my AI chats.</blockquote></figure>",
-      "css": ".ds-review-card { margin: 0; width: 340px; padding: 18px 20px; border-radius: 14px; background: var(--card, #ffffff); box-shadow: var(--shadow, 0 0 0 0.5px rgba(24, 24, 27, 0.08), 0 1px 2px rgba(24, 24, 27, 0.04)); transition: box-shadow 180ms cubic-bezier(0.2, 0.8, 0.2, 1); } .ds-review-card:hover { box-shadow: 0 0 0 0.5px var(--line-strong, rgba(24, 24, 27, 0.14)), 0 8px 20px -10px rgba(0, 0, 0, 0.14); } .ds-review-head { display: flex; justify-content: space-between; font-size: 13.5px; color: var(--title, #141417); } .ds-review-head span { color: var(--amber, #b45309); font-size: 12px; } .ds-review-card blockquote { margin: 10px 0 0; font-size: 13.5px; line-height: 1.6; color: var(--muted, #52525b); }"
+      "css": ".ds-review-card { margin: 0; width: 340px; padding: 18px 20px; border-radius: 14px; background: var(--card, #ffffff); box-shadow: var(--shadow, 0 0 0 0.5px rgba(20, 19, 17, 0.08), 0 1px 2px rgba(20, 19, 17, 0.04)); transition: box-shadow 180ms cubic-bezier(0.2, 0.8, 0.2, 1); } .ds-review-card:hover { box-shadow: 0 0 0 0.5px var(--line-strong, rgba(20, 19, 17, 0.15)), 0 8px 20px -10px rgba(0, 0, 0, 0.14); } .ds-review-head { display: flex; justify-content: space-between; font-size: 13.5px; color: var(--title, #141311); } .ds-review-head span { color: var(--amber, #b45309); font-size: 12px; } .ds-review-card blockquote { margin: 10px 0 0; font-size: 13.5px; line-height: 1.6; color: var(--muted, #5a554d); }"
     }
   ],
   "narrative": {
-    "northStar": "The Precision Reading Instrument",
-    "overview": "Ophel Atlas's unified website, documentation portal, and social-preview card system treat the browser extension like a finely tuned desktop reading instrument rather than a loud SaaS campaign. Across the marketing homepage, three-column documentation portal, editorial changelog ledger, installation directory, sponsor page, community & credits orbit, and static Open Graph / GitHub preview cards, over 95% of every viewport stays calm pure white in light mode or deep charcoal in dark mode so that crisp interactive UI demonstrations—live outlines, light/dark theme comparisons, animated Mermaid diagrams, `⌘K` Global Search, structured release notes, technical guides, and real user voices—carry the visual authority.\n\nEvery surface rejects warm ambient aura washes, multi-color gradient headers, dark purple AI clichés, eyebrow kickers, and pill-badge clutter. Instead, optical `0.5px` hairline rings, calibrated Latin/CJK display weights, and generous vertical rhythm create an effortless studio cadence across English and Simplified Chinese.",
+    "northStar": "The Warm Editorial Reading Instrument",
+    "overview": "Ophel Atlas's unified website, documentation portal, and social-preview card system pair warm archival paper tones (`#faf9f5` light / `#101113` warm charcoal dark) with editorial serif display typography (`Newsreader Variable` + `Noto Serif SC`) and crisp neutral instrument UI (`Inter Variable` + `JetBrains Mono Variable`). Over 95% of every viewport stays calm warm-neutral ground and clean white cards so live interactive workspace demos, 60fps bilingual screen recordings, `⌘K` Global Search, 24-theme radial switching, structured docs, and authentic Chrome Web Store reviews carry the visual authority.\n\nEvery surface rejects loud neon SaaS gradients, dark purple AI clichés, boxy icon drop-shadows, and nested card clutter. Instead, optical `0.5px` warm-ink hairline rings, quiet numbered chapter kickers (`01 — Live Outline`), alternating `#f3f0e8` warm tonal bands, and restrained flame-orange focal markers create an effortless studio cadence across English and Simplified Chinese.",
     "keyCharacteristics": [
-      "Pure white (`#ffffff`) and deep charcoal (`#0e0f11`) dual themes toggled seamlessly with a `380ms` circular View Transitions reveal (`cubic-bezier(0.22, 1, 0.36, 1)`) matching the extension's own theme switch, paired with a header-edge route loading indicator.",
-      "Single restrained flame-orange accent (`#f2581b` graphic / `#c2410c` text in light mode; `#ff6728` graphic / `#ff8c5a` text in dark mode — aligned 1:1 with `/thanks/`) reserved strictly for search match highlights, text selection wash, focus rings, latest timeline dot, and sparse focal markers—keeping navigation, tabs, filters, and inline text links calm monochrome with subtle underlines.",
+      "Warm archival paper (`#faf9f5` / `#f3f0e8` alternating bands) and warm charcoal (`#101113` / `#141619`) dual themes toggled seamlessly with a `380ms` circular View Transitions reveal (`cubic-bezier(0.22, 1, 0.36, 1)`) matching the extension's own theme switch, paired with a header-edge route loading indicator.",
+      "Self-hosted editorial serif display font (`Newsreader Variable` + unicode-range chunked `Noto Serif SC` 400/600) strictly scoped to display headings (`.op-h1`, `.op-h2`, `.op-h2--cta`, `.op-film-title`, and odometer numerals), while all UI controls, panels, tables, and docs prose remain crisp `Inter Variable` + `JetBrains Mono Variable`.",
+      "Single restrained flame-orange accent (`#f2581b` graphic / `#c2410c` text in light mode; `#ff6728` graphic / `#ff8c5a` text in dark mode — aligned 1:1 with `/thanks/`) reserved for chapter indices, search match highlights, text selection wash, focus rings, latest timeline dot, and sparse focal markers.",
       "Dedicated warm-rose emotion token (`#be123c` light / `#fb7185` dark) scoped exclusively to Sponsor Angel Support (`special love`) recognition.",
-      "Integrated single-level split panels with flat soft-surface visual bands rather than nested cards inside cards.",
-      "High-sharpness live interactive HTML/CSS product demonstrations paired with clean lazy-loaded video playback, a width-adjustable three-column documentation shell, shared `.op-platform-card` platform directories, and deterministic light-mode Open Graph / GitHub social cards rendered from the same tokens."
+      "Desktop floating pill navbar (`.op-head--floating`) on editorial/landing routes that morphs cleanly past `24px` scroll (`max-width: 980px`, `52px` tall) without layout shift, while `/docs/*` keeps a flush full-width header aligned with its three-column reading shell.",
+      "High-sharpness live interactive HTML/CSS workspace demonstrations (with ambient choreography that yields immediately to user interaction) paired with Cloudflare R2-streamed `1080p@60fps` bilingual videos (`PromoFilmShowcase` Lightbox + `24.4s` `real-demo` loop), clickable center-hub spiral-vortex orbit convergence, zero-dependency `IntersectionObserver` scroll reveals, and deterministic Open Graph social cards."
     ],
     "rules": [
       {
         "name": "The Role-Separated Restraint Rule",
-        "body": "Over 95% of every viewport remains calm neutral monochrome—including inline text links (`--title` with `--line-strong` underline), docs sidebar active rows, TOC indicators, tabs, filter chips, section numbers, and secondary links. Flame orange appears only on search `<mark>` hits, subtle `::selection` wash, focus rings, and sparse focal markers; warm rose appears only on Sponsor Angel Support.",
+        "body": "Over 95% of every viewport remains calm warm-neutral monochrome—including inline text links (`--title` with `--line-strong` underline), docs sidebar active rows, TOC indicators, tabs, filter chips, and secondary links. Flame orange appears only on chapter numbers, search `<mark>` hits, subtle `::selection` wash, focus rings, and sparse focal markers; warm rose appears only on Sponsor Angel Support.",
         "section": "colors"
       },
       {
         "name": "The AA Neutral Floor Rule",
-        "body": "Secondary and faint metadata text never drop below `#5e5e68` on light surfaces or `#92929d` on dark surfaces, keeping all functional copy at ≥4.5:1 contrast.",
+        "body": "Secondary and faint metadata text never drop below `#635e56` on light warm-paper surfaces or `#948f86` on dark charcoal surfaces, keeping all functional copy at ≥4.5:1 contrast.",
         "section": "colors"
       },
       {
-        "name": "The Bilingual Display Calibration Rule",
-        "body": "English display headings stay at `580` (`-0.032em`), section headings at `550`, and Simplified Chinese `h1` titles step up to `650` (`-0.015em`, `1.14` leading) so CJK headlines match Latin optical presence without collapsing into heavy blocks.",
+        "name": "The Bilingual Editorial Calibration Rule",
+        "body": "English display headings use `Newsreader Variable` at `600` (`-0.024em`, `1.08` leading), while Simplified Chinese landing headings pair `Noto Serif SC` (`600`, `-0.016em`, `1.16`–`1.2` leading) and omit trailing `。` periods so CJK headlines breathe with equal editorial authority without collapsing into dense blocks.",
         "section": "typography"
       },
       {
         "name": "The 12px Functional Floor Rule",
-        "body": "No functional label, code header, release date, or metadata tag renders below `12px`.",
+        "body": "No functional label, badge, code header, release date, or metadata tag renders below `12px`. (Only 1:1 miniature product UI recreations inside `.op-stage-frame` or `.op-panel-visual` may render sub-12px chrome to mirror the real extension scale.)",
         "section": "typography"
       },
       {
         "name": "The Zero Nested-Card Rule",
         "body": "Preview bands inside Bento cards, split explorers, and closing CTAs separate from copy with a flat soft-surface band and a `0.5px` divider—never a bordered, shadowed card nested inside another card.",
         "section": "elevation"
+      },
+      {
+        "name": "The Silhouette-Matched Icon Shadow Rule",
+        "body": "Never apply a rectangular or rounded-rectangle CSS `box-shadow` (such as `rounded-[14px] shadow-[...]`) to circular, organic, or alpha-transparent logos and brand icons—box shadows follow the element's bounding box and cast a visible square/squircle halo around round marks. Always use `filter: drop-shadow(...)` (paired with `rounded-full` for circular emblems) so elevation traces the real icon contour, and always apply `object-contain` to non-square brand icons (such as `1.35:1` `/icons/deepseek.svg`) so marks never stretch.",
+        "section": "elevation"
       }
     ],
     "dos": [
-      "Do keep ≥95% of each viewport neutral (`#ffffff` / `#f7f7f8` or `#0e0f11` / `#15171a`), use monochrome chrome and underlined neutral text links, reserve flame orange for sparse focal markers, subtle `::selection` wash, focus rings, and search match highlights, and scope warm rose strictly to Sponsor Angel Support.",
+      "Do keep ≥95% of each viewport warm neutral (`#faf9f5` / `#f3f0e8` or `#101113` / `#141619`), use monochrome chrome and underlined neutral text links, reserve flame orange for chapter numbers, focal markers, subtle `::selection` wash, focus rings, and search match highlights, and scope warm rose strictly to Sponsor Angel Support.",
       "Do separate preview graphics from card copy with flat tonal bands and `0.5px` dividers (`.op-panel-card`).",
+      "Do use `filter: drop-shadow(...)` (with `rounded-full` for circular emblems) when elevating circular or transparent-alpha logos/icons, and always apply `object-contain` to non-square brand icons so aspect ratios stay intact.",
       "Do maintain full light/dark theme parity, apply `.icon-invert-on-dark` only to true alpha-transparent monochrome black icons, and keep all functional UI text ≥`12px` with ≥4.5:1 contrast.",
       "Do preserve all real Chrome Web Store reviews in `ReviewsMarquee`, `#safari`/`#userscript` anchors on `/download/`, and the hidden `.footer-tooltivity-link` anchor in `Footer.astro`.",
       "Do generate Open Graph and GitHub social preview cards deterministically via `pnpm generate:og` using the light precision-instrument canvas, exact platform dimensions (`1200×630` OG / `1280×640` GitHub), ≥`44px`–`56px` safe margins, current brand icons, and future-proof `30+` site counts."
     ],
     "donts": [
-      "Don't add eyebrow kickers above headings, gradient text, colored radial background halos, or rows of `rounded-full` platform/browser capsules.",
-      "Don't nest shadowed cards inside rounded containers.",
-      "Don't reintroduce heavy dark-blue/black full-width bands that break the continuous light-mode canvas.",
+      "Don't apply rectangular or rounded-square CSS `box-shadow` halos (such as `rounded-[14px] shadow-[...]`) to circular, organic, or alpha-transparent logos and brand icons—always use silhouette-following `drop-shadow` instead.",
+      "Don't omit `object-contain` on brand icons rendered inside square icon slots (preventing aspect-ratio stretching such as `1.35:1` `/icons/deepseek.svg`).",
+      "Don't add loud neon marketing pills, rainbow gradient text, heavy colored page glows, or trailing `。` periods on Chinese landing display headlines.",
+      "Don't nest shadowed cards inside rounded containers or place semantic heading tags (`<h4>`/`<h5>`) inside decorative UI mockups that break document heading hierarchy.",
+      "Don't reintroduce heavy dark-blue/black full-width bands that break the continuous warm-paper light-mode canvas.",
       "Don't use Unicode emoji in place of Lucide or authored SVG UI icons.",
       "Don't use AI image generators for text-bearing Open Graph or social preview banners, or revert social assets to dark purple neon aesthetics that clash with `ophel.app`."
     ]

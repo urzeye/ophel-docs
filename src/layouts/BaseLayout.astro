@@ -2,8 +2,13 @@
 import { ClientRouter } from 'astro:transitions';
 import '@fontsource-variable/inter';
 import '@fontsource-variable/jetbrains-mono';
+import '@fontsource-variable/newsreader';
+import '@fontsource-variable/newsreader/wght-italic.css';
+import '@fontsource/noto-serif-sc/400.css';
+import '@fontsource/noto-serif-sc/600.css';
 import '../styles/global.css';
 import { getLatestVersion } from '../lib/changelog';
+import { MEDIA_BASE_URL } from '../lib/media';
 import { SCRIPTCAT_URL } from '../i18n';
 
 interface Props {
@@ -137,8 +142,9 @@ const homeJsonLdSchemas: Record<string, unknown>[] = withJsonLd
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="generator" content={Astro.generator} />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0e0f11" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#faf9f5" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#101113" media="(prefers-color-scheme: dark)" />
+    <link rel="dns-prefetch" href={MEDIA_BASE_URL} />
     <ClientRouter />
 
     <script is:inline>
@@ -442,12 +448,62 @@ const homeJsonLdSchemas: Record<string, unknown>[] = withJsonLd
               requestAnimationFrame(function () {
                 var target = document.getElementById(hashId);
                 if (target) target.scrollIntoView({ behavior: 'instant', block: 'start' });
+                initScrollReveal();
               });
             }
           });
+          var revealObserver = null;
+          var initScrollReveal = function () {
+            if (revealObserver) {
+              revealObserver.disconnect();
+              revealObserver = null;
+            }
+            var nodes = document.querySelectorAll('[data-reveal]');
+            if (!nodes.length) return;
+            var reduced =
+              window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (reduced || typeof IntersectionObserver === 'undefined') {
+              document.documentElement.classList.remove('op-reveal-ready');
+              nodes.forEach(function (el) {
+                el.setAttribute('data-revealed', 'true');
+              });
+              return;
+            }
+            var vh = window.innerHeight || 900;
+            var pending = [];
+            nodes.forEach(function (el) {
+              if (el.getAttribute('data-revealed') === 'true') return;
+              var rect = el.getBoundingClientRect();
+              if (rect.top <= vh * 0.94) {
+                el.setAttribute('data-revealed', 'true');
+              } else {
+                pending.push(el);
+              }
+            });
+            document.documentElement.classList.add('op-reveal-ready');
+            if (!pending.length) return;
+            revealObserver = new IntersectionObserver(
+              function (entries) {
+                entries.forEach(function (entry) {
+                  if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight) {
+                    entry.target.setAttribute('data-revealed', 'true');
+                    if (revealObserver) revealObserver.unobserve(entry.target);
+                  }
+                });
+              },
+              { rootMargin: '0px 0px -6% 0px', threshold: 0.06 },
+            );
+            pending.forEach(function (el) {
+              if (revealObserver) revealObserver.observe(el);
+            });
+          };
           document.addEventListener('astro:page-load', function () {
             enableSmoothScrollAfterSettle();
             recoverSwappedVideos();
+            initScrollReveal();
+          });
+          window.addEventListener('hashchange', function () {
+            requestAnimationFrame(initScrollReveal);
           });
           window.addEventListener('beforeunload', function () {
             activeNavId++;

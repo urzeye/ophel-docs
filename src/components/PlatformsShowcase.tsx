@@ -184,6 +184,8 @@ const OUTER_ORBIT: OrbitItem[] = [
 
 const COPY = {
   zh: {
+    chapterNum: '05',
+    chapterLabel: '广泛适配',
     statSuffix: '个 AI 平台开箱与一键适配',
     statSub: '涵盖内置原生适配、持续扩充的社区站点适配包，以及 Open WebUI 等自部署站点。',
     expandAll: '展开更多代表平台',
@@ -195,8 +197,12 @@ const COPY = {
     requestHref: 'https://github.com/urzeye/ophel/issues/new?template=feature_request_zh.yml',
     sitePackTag: '适配包',
     orbitAria: 'Ophel 标志周围环绕着 16 个主流 AI 平台图标',
+    hubAria: '点击中央 Ophel 标志，触发星盘漩涡收束与绽放动效',
+    hubTitle: '点击收束并重新绽放星盘',
   },
   en: {
+    chapterNum: '05',
+    chapterLabel: 'Platform Coverage',
     statSuffix: 'AI platforms ready to use',
     statSub:
       'Built-in native adapters, growing community Site Packs, plus self-hosted Open WebUI & LibreChat.',
@@ -209,10 +215,13 @@ const COPY = {
     requestHref: 'https://github.com/urzeye/ophel/issues/new?template=feature_request_en.yml',
     sitePackTag: 'Pack',
     orbitAria: 'Ophel logo surrounded by 16 orbiting AI platform icons',
+    hubAria: 'Click center Ophel logo to converge and re-bloom the platform orbit',
+    hubTitle: 'Click to converge & re-bloom orbit',
   },
 } as const;
 
 type MotionPhase = 'ready' | 'active';
+type VortexPhase = 'idle' | 'collapse' | 'pulse' | 'bloom';
 
 function OdometerNumber({
   value,
@@ -234,7 +243,7 @@ function OdometerNumber({
   ];
 
   return (
-    <span className="inline-flex items-baseline font-display text-[48px] font-semibold leading-none tracking-[-0.04em] text-[color:var(--title)]">
+    <span className="inline-flex items-center font-editorial text-[48px] font-semibold leading-none tracking-[-0.03em] text-[color:var(--title)]">
       <span className="sr-only">
         {value}
         {suffix}
@@ -280,7 +289,7 @@ function OdometerNumber({
       {suffix && (
         <span
           aria-hidden="true"
-          className="ml-[2px] -translate-y-[8px] font-display text-[32px] font-semibold leading-none text-[color:var(--title)]"
+          className="ml-[2px] -translate-y-[4px] font-editorial text-[34px] font-semibold leading-none text-[color:var(--accent)]"
         >
           {suffix}
         </span>
@@ -298,9 +307,12 @@ export function PlatformsShowcase({
 }: PlatformsShowcaseProps) {
   const stageRef = useRef<HTMLDivElement | null>(null);
   const [motion, setMotion] = useState<MotionPhase>('ready');
+  const [vortex, setVortex] = useState<VortexPhase>('idle');
+  const [hasPlayedVortex, setHasPlayedVortex] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
   const highlightTimerRef = useRef<number | null>(null);
+  const vortexTimersRef = useRef<number[]>([]);
 
   const ui = COPY[locale];
 
@@ -338,8 +350,35 @@ export function PlatformsShowcase({
   useEffect(() => {
     return () => {
       if (highlightTimerRef.current) window.clearTimeout(highlightTimerRef.current);
+      vortexTimersRef.current.forEach((id) => window.clearTimeout(id));
+      vortexTimersRef.current = [];
     };
   }, []);
+
+  const triggerVortex = () => {
+    if (vortex !== 'idle') return;
+    vortexTimersRef.current.forEach((id) => window.clearTimeout(id));
+    vortexTimersRef.current = [];
+
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReduced) {
+      setVortex('pulse');
+      vortexTimersRef.current.push(window.setTimeout(() => setVortex('idle'), 520));
+      return;
+    }
+
+    setHasPlayedVortex(true);
+    setVortex('collapse');
+    vortexTimersRef.current.push(
+      window.setTimeout(() => setVortex('pulse'), 620),
+      window.setTimeout(() => setVortex('bloom'), 980),
+      window.setTimeout(() => setVortex('idle'), 1760),
+    );
+  };
 
   const allItems = [
     ...builtIn.map((p) => ({
@@ -378,6 +417,9 @@ export function PlatformsShowcase({
     const displayName = locale === 'zh' ? (item.zhName ?? item.name) : item.name;
     const isActive = highlightedId === item.id;
 
+    const inDelay = idx < 5 ? idx * 18 : 65 + (idx - 5) * 12;
+    const outDelay = idx < 5 ? idx * 20 : 75 + (idx - 5) * 14;
+
     return (
       <div
         key={item.id}
@@ -388,6 +430,8 @@ export function PlatformsShowcase({
             '--by': `${y}px`,
             '--b-size': `${item.size}px`,
             '--b-delay': `${90 + idx * 40}ms`,
+            '--b-in-delay': `${inDelay}ms`,
+            '--b-out-delay': `${outDelay}ms`,
           } as React.CSSProperties
         }
       >
@@ -424,7 +468,7 @@ export function PlatformsShowcase({
   };
 
   return (
-    <section className="op-sec overflow-x-clip" id="platforms">
+    <section className="op-sec--divided overflow-x-clip" id="platforms">
       <div className="op-wrap">
         {/* Top split: Dual-orbit 16-platform constellation (left) + headline & odometer count (right) */}
         <div className="mx-auto grid max-w-[960px] grid-cols-1 items-center gap-10 md:grid-cols-[340px_minmax(0,1fr)] md:gap-14">
@@ -434,47 +478,67 @@ export function PlatformsShowcase({
               ref={stageRef}
               className="op-orbit-stage"
               data-motion={motion}
+              data-vortex={vortex}
+              data-vortex-played={hasPlayedVortex ? 'true' : undefined}
               role="region"
               aria-label={ui.orbitAria}
             >
-              {/* Soft outer & inner hairline guide rings */}
+              {/* Crisp outer & inner warm hairline guide rings */}
               <div
-                className="pointer-events-none absolute inset-[26px] rounded-full border border-[color:var(--line-strong)] opacity-45"
+                className="op-orbit-guide pointer-events-none absolute inset-[26px] rounded-full border border-[color:var(--line-strong)] opacity-80"
                 aria-hidden="true"
               />
               <div
-                className="pointer-events-none absolute inset-[84px] rounded-full border border-dashed border-[color:var(--line-strong)] opacity-55"
+                className="op-orbit-guide pointer-events-none absolute inset-[84px] rounded-full border border-dashed border-[color:var(--line-strong)] opacity-90"
                 aria-hidden="true"
               />
 
-              {/* Outer ring: 11 platforms rotating counter-clockwise */}
-              <div className="op-orbit-ring-ccw">
-                {OUTER_ORBIT.map((item, idx) => renderOrbitNode(item, idx + 5, 'ccw'))}
+              {/* Vortex twist layer: adds smooth CCW spiral convergence and CW unwind without resetting base orbit rings */}
+              <div className="op-orbit-vortex-layer">
+                {/* Outer ring: 11 platforms rotating counter-clockwise */}
+                <div className="op-orbit-ring-ccw">
+                  {OUTER_ORBIT.map((item, idx) => renderOrbitNode(item, idx + 5, 'ccw'))}
+                </div>
+
+                {/* Inner ring: 5 flagship platforms rotating clockwise */}
+                <div className="op-orbit-ring-cw">
+                  {INNER_ORBIT.map((item, idx) => renderOrbitNode(item, idx, 'cw'))}
+                </div>
               </div>
 
-              {/* Inner ring: 5 flagship platforms rotating clockwise */}
-              <div className="op-orbit-ring-cw">
-                {INNER_ORBIT.map((item, idx) => renderOrbitNode(item, idx, 'cw'))}
-              </div>
-
-              {/* Center hub pulse + borderless enlarged Ophel emblem */}
+              {/* Center hub glow, concentric convergence ripples & clickable Ophel iris button */}
               <div className="op-hub-glow" aria-hidden="true" />
-              <img
-                src="/logo.png"
-                alt="Ophel"
-                width="64"
-                height="64"
-                className="pointer-events-none relative z-10 h-16 w-16 rounded-full drop-shadow-[0_10px_22px_rgba(124,58,237,0.24)]"
-              />
+              <span className="op-hub-ripple op-hub-ripple-1" aria-hidden="true" />
+              <span className="op-hub-ripple op-hub-ripple-2" aria-hidden="true" />
+              <button
+                type="button"
+                onClick={triggerVortex}
+                aria-label={ui.hubAria}
+                title={ui.hubTitle}
+                className="op-hub-btn"
+              >
+                <img
+                  src="/logo.png"
+                  alt="Ophel"
+                  width="64"
+                  height="64"
+                  className="op-hub-logo h-16 w-16 rounded-full drop-shadow-[0_10px_22px_rgba(124,58,237,0.24)]"
+                />
+              </button>
             </div>
           </div>
 
           {/* Right copy + mechanical odometer ticker */}
-          <div className="text-center md:text-left">
+          <div data-reveal suppressHydrationWarning className="text-center md:text-left">
+            <div className="op-chapter-kicker mb-3.5 justify-center md:justify-start">
+              <span className="op-chapter-num">{ui.chapterNum}</span>
+              <span className="op-chapter-rule" aria-hidden="true" />
+              <span>{ui.chapterLabel}</span>
+            </div>
             <h2 className="op-h2">{title}</h2>
             <p className="op-lede mt-3.5">{desc}</p>
 
-            <div className="mt-6 flex flex-wrap items-baseline justify-center gap-3 md:justify-start">
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3 md:justify-start">
               <OdometerNumber value={milestoneCount} suffix="+" motion={motion} />
               <span className="text-[15px] text-[color:var(--muted)]">{ui.statSuffix}</span>
             </div>

@@ -52,160 +52,169 @@ const isLinkActive = (href: string) => {
 };
 
 const themeToggleLabel = isZh ? '切换浅色或深色主题' : 'Toggle light or dark theme';
+const isFloating = !compactMobile;
 ---
 
-<header class="op-head" id="site-header">
+<header
+  class={`op-head${isFloating ? ' op-head--floating' : ''}`}
+  id="site-header"
+  data-scrolled="false"
+>
   <div class="op-wrap">
-    <div class="op-head-in">
-      <div class="flex items-center gap-7">
-        <a
-          href={homeHref}
-          data-astro-prefetch="viewport"
-          class="group inline-flex min-h-[44px] items-center gap-2 transition-opacity hover:opacity-80 lg:min-h-[38px]"
-          aria-label={t.homeLabel}
-        >
-          <img
-            src="/logo.png"
-            alt="Ophel"
-            width="30"
-            height="30"
-            class="h-[30px] w-[30px] rounded-[7px]"
-          />
-          <span
-            class="font-display text-[18.5px] font-semibold tracking-[-0.015em] text-[color:var(--title)]"
+    <div class="op-head-bar">
+      <div class="op-head-in">
+        <div class="flex items-center gap-6">
+          <a
+            href={homeHref}
+            data-astro-prefetch="viewport"
+            class="group inline-flex min-h-[44px] items-center gap-2 transition-opacity hover:opacity-80 lg:min-h-[36px]"
+            aria-label={t.homeLabel}
           >
-            Ophel
-          </span>
-        </a>
+            <img
+              src="/logo.png"
+              alt="Ophel"
+              width="28"
+              height="28"
+              class="h-[28px] w-[28px] rounded-[7px]"
+            />
+            <span
+              class="font-display text-[17.5px] font-semibold tracking-[-0.015em] text-[color:var(--title)]"
+            >
+              Ophel
+            </span>
+          </a>
 
-        <nav class="hidden items-center gap-0.5 lg:flex" aria-label={t.ariaLabel}>
-          {
-            navLinks.map((link) => {
-              const active = isLinkActive(link.href);
-              return (
-                <a
-                  href={link.href}
-                  data-astro-prefetch={link.href === t.docsHref ? 'viewport' : undefined}
-                  aria-current={active ? 'page' : undefined}
-                  class={`group inline-flex h-9 items-center gap-1 whitespace-nowrap rounded-[8px] px-[11px] text-[15.5px] transition-colors ${
-                    active
-                      ? 'bg-[color:var(--wash)] font-medium text-[color:var(--title)]'
-                      : 'font-[450] text-[color:var(--muted)] hover:bg-[color:var(--wash)] hover:text-[color:var(--title)]'
-                  }`}
-                >
-                  <span>{link.label}</span>
-                  {link.external && (
-                    <svg
-                      class="h-[13px] w-[13px] shrink-0 opacity-55 transition-opacity group-hover:opacity-90"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
-                    >
-                      <path d="M7 7h10v10" />
-                      <path d="M7 17 17 7" />
-                    </svg>
-                  )}
-                </a>
-              );
-            })
-          }
-        </nav>
-      </div>
+          <nav class="hidden items-center gap-0.5 lg:flex" aria-label={t.ariaLabel}>
+            {
+              navLinks.map((link) => {
+                const active = isLinkActive(link.href);
+                return (
+                  <a
+                    href={link.href}
+                    data-astro-prefetch={link.href === t.docsHref ? 'viewport' : undefined}
+                    aria-current={active ? 'page' : undefined}
+                    class={`group inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-full px-3 text-[14.5px] transition-colors ${
+                      active
+                        ? 'bg-[color:var(--wash)] font-medium text-[color:var(--title)]'
+                        : 'font-[450] text-[color:var(--muted)] hover:bg-[color:var(--wash)] hover:text-[color:var(--title)]'
+                    }`}
+                  >
+                    <span>{link.label}</span>
+                    {link.external && (
+                      <svg
+                        class="h-[13px] w-[13px] shrink-0 opacity-55 transition-opacity group-hover:opacity-90"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M7 7h10v10" />
+                        <path d="M7 17 17 7" />
+                      </svg>
+                    )}
+                  </a>
+                );
+              })
+            }
+          </nav>
+        </div>
 
-      <div class="flex shrink-0 items-center gap-0.5 sm:gap-2">
-        <a
-          id="ophel-lang-switch"
-          href={resolvedLangSwitchHref}
-          data-base-href={resolvedLangSwitchHref}
-          class="inline-flex h-11 items-center whitespace-nowrap rounded-[8px] px-1.5 text-[14px] font-[450] text-[color:var(--muted)] transition-colors hover:bg-[color:var(--wash)] hover:text-[color:var(--title)] sm:px-2.5 sm:text-[14.5px] lg:h-9"
-          aria-label={t.langSwitchAriaLabel}
-        >
-          {t.langSwitch}
-        </a>
-
-        <button
-          type="button"
-          id="ophel-theme-toggle"
-          class="inline-flex h-11 w-10 cursor-pointer items-center justify-center rounded-[8px] text-[color:var(--muted)] transition-colors hover:bg-[color:var(--wash)] hover:text-[color:var(--title)] sm:w-11 lg:h-9 lg:w-9"
-          aria-label={themeToggleLabel}
-          title={themeToggleLabel}
-        >
-          <!-- Sun icon shown in dark mode -->
-          <svg
-            class="theme-icon-sun hidden h-[17px] w-[17px]"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
+        <div class="flex shrink-0 items-center gap-0.5 sm:gap-1.5">
+          <a
+            id="ophel-lang-switch"
+            href={resolvedLangSwitchHref}
+            data-base-href={resolvedLangSwitchHref}
+            class="inline-flex h-11 items-center whitespace-nowrap rounded-full px-2 text-[14px] font-[450] text-[color:var(--muted)] transition-colors hover:bg-[color:var(--wash)] hover:text-[color:var(--title)] sm:px-2.5 sm:text-[14px] lg:h-8"
+            aria-label={t.langSwitchAriaLabel}
           >
-            <circle cx="12" cy="12" r="4"></circle>
-            <path d="M12 2v2"></path>
-            <path d="M12 20v2"></path>
-            <path d="m4.93 4.93 1.41 1.41"></path>
-            <path d="m17.66 17.66 1.41 1.41"></path>
-            <path d="M2 12h2"></path>
-            <path d="M20 12h2"></path>
-            <path d="m6.34 17.66-1.41 1.41"></path>
-            <path d="m19.07 4.93-1.41 1.41"></path>
-          </svg>
-          <!-- Moon icon shown in light mode -->
-          <svg
-            class="theme-icon-moon h-[16px] w-[16px]"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
-          </svg>
-        </button>
+            {t.langSwitch}
+          </a>
 
-        <a
-          href={t.githubHref}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="inline-flex h-11 min-w-[40px] items-center justify-center gap-1.5 rounded-[8px] px-1.5 text-[color:var(--muted)] transition-colors hover:bg-[color:var(--wash)] hover:text-[color:var(--title)] sm:min-w-[44px] sm:px-2.5 lg:h-9 lg:min-w-0"
-          aria-label={t.githubAriaLabel}
-        >
-          <svg
-            class="h-[18px] w-[18px] shrink-0"
-            viewBox="0 0 24 24"
-            fill="currentColor"
-            aria-hidden="true"
+          <button
+            type="button"
+            id="ophel-theme-toggle"
+            class="inline-flex h-11 w-10 cursor-pointer items-center justify-center rounded-full text-[color:var(--muted)] transition-colors hover:bg-[color:var(--wash)] hover:text-[color:var(--title)] sm:w-11 lg:h-8 lg:w-8"
+            aria-label={themeToggleLabel}
+            title={themeToggleLabel}
           >
-            <path
-              fill-rule="evenodd"
-              clip-rule="evenodd"
-              d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"
-            ></path>
-          </svg>
-          <span
-            id="ophel-github-stars"
-            class={`hidden text-[15px] font-medium tabular-nums sm:inline ${initialStarLabel ? '' : 'sm:hidden'}`}
-          >
-            {initialStarLabel}
-          </span>
-        </a>
+            <!-- Sun icon shown in dark mode -->
+            <svg
+              class="theme-icon-sun hidden h-[16px] w-[16px]"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2"></path>
+              <path d="M12 20v2"></path>
+              <path d="m4.93 4.93 1.41 1.41"></path>
+              <path d="m17.66 17.66 1.41 1.41"></path>
+              <path d="M2 12h2"></path>
+              <path d="M20 12h2"></path>
+              <path d="m6.34 17.66-1.41 1.41"></path>
+              <path d="m19.07 4.93-1.41 1.41"></path>
+            </svg>
+            <!-- Moon icon shown in light mode -->
+            <svg
+              class="theme-icon-moon h-[15px] w-[15px]"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+            </svg>
+          </button>
 
-        <a
-          href={t.installHref}
-          aria-current={isLinkActive(t.installHref) ? 'page' : undefined}
-          class={`op-btn-secondary op-btn-sm ml-0.5 whitespace-nowrap sm:ml-1 ${
-            isLinkActive(t.installHref) ? 'bg-[color:var(--wash)] text-[color:var(--title)]' : ''
-          }`}
-        >
-          {t.install}
-        </a>
+          <a
+            href={t.githubHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex h-11 min-w-[40px] items-center justify-center gap-1.5 rounded-full px-1.5 text-[color:var(--muted)] transition-colors hover:bg-[color:var(--wash)] hover:text-[color:var(--title)] sm:min-w-[44px] sm:px-2.5 lg:h-8 lg:min-w-0"
+            aria-label={t.githubAriaLabel}
+          >
+            <svg
+              class="h-[17px] w-[17px] shrink-0"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              <path
+                fill-rule="evenodd"
+                clip-rule="evenodd"
+                d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"
+              ></path>
+            </svg>
+            <span
+              id="ophel-github-stars"
+              class={`hidden text-[14px] font-medium tabular-nums sm:inline ${initialStarLabel ? '' : 'sm:hidden'}`}
+            >
+              {initialStarLabel}
+            </span>
+          </a>
+
+          <a
+            href={t.installHref}
+            aria-current={isLinkActive(t.installHref) ? 'page' : undefined}
+            class={`op-head-cta ml-1 whitespace-nowrap ${
+              isLinkActive(t.installHref)
+                ? 'op-btn-secondary bg-[color:var(--wash)] text-[color:var(--title)]'
+                : 'op-btn-primary'
+            }`}
+          >
+            {t.install}
+          </a>
+        </div>
       </div>
     </div>
 
@@ -277,8 +286,9 @@ const themeToggleLabel = isZh ? '切换浅色或深色主题' : 'Toggle light or
 
     const header = document.getElementById('site-header');
     if (header) {
+      const threshold = header.classList.contains('op-head--floating') ? 24 : 8;
       const onScroll = () => {
-        header.setAttribute('data-scrolled', window.scrollY > 8 ? 'true' : 'false');
+        header.setAttribute('data-scrolled', window.scrollY > threshold ? 'true' : 'false');
       };
       onScroll();
       window.addEventListener('scroll', onScroll, { passive: true, signal });
@@ -333,57 +343,94 @@ const themeToggleLabel = isZh ? '切换浅色或深色主题' : 'Toggle light or
       langLink.addEventListener('click', syncLangHref, { signal });
     }
 
-    // Live dynamic GitHub stars via CDN-cached Shields JSON (zero GitHub 403 rate limits)
+    // Live dynamic GitHub stars via ungh.cc (exact count for Hero + compact "1.1k" for Navbar),
+    // with CDN-cached Shields JSON fallback (zero GitHub API 403 rate limits).
     const starsEl = document.getElementById('ophel-github-stars');
-    if (starsEl) {
-      const CACHE_KEY = 'ophel-gh-stars-label-v1';
+    const exactEls = document.querySelectorAll<HTMLElement>('[data-ophel-stars-exact]');
+    if (starsEl || exactEls.length > 0) {
+      const CACHE_KEY = 'ophel-gh-stars-v2';
       const TTL_MS = 15 * 60 * 1000;
-      const renderStars = (label: string) => {
-        if (label && /^\d+(?:\.\d+)?[kKmM]?$/.test(label)) {
-          starsEl.textContent = label;
+      const formatCompact = (n: number) =>
+        n >= 1000 ? `${(n / 1000).toFixed(1).replace(/\.0$/, '')}k` : String(Math.round(n));
+      const formatExact = (n: number) => new Intl.NumberFormat('en-US').format(Math.round(n));
+      const applyStars = (compact: string, exact: string) => {
+        if (starsEl && compact && /^\d+(?:\.\d+)?[kKmM]?$/.test(compact)) {
+          starsEl.textContent = compact;
           starsEl.classList.remove('sm:hidden');
         }
+        if (exact && /^[\d,]+(?:\.\d+)?[kKmM]?$/.test(exact)) {
+          document.querySelectorAll<HTMLElement>('[data-ophel-stars-exact]').forEach((el) => {
+            el.textContent = exact;
+            el.hidden = false;
+          });
+          window.dispatchEvent(
+            new CustomEvent('ophel-stars-update', { detail: { compact, exact } }),
+          );
+        }
       };
+
       let fresh = false;
       try {
         const raw = sessionStorage.getItem(CACHE_KEY);
         if (raw) {
-          const parsed = JSON.parse(raw) as { label?: string; ts?: number };
+          const parsed = JSON.parse(raw) as { compact?: string; exact?: string; ts?: number };
           if (
-            typeof parsed.label === 'string' &&
+            typeof parsed.compact === 'string' &&
+            typeof parsed.exact === 'string' &&
             typeof parsed.ts === 'number' &&
             Date.now() - parsed.ts < TTL_MS
           ) {
-            renderStars(parsed.label);
+            applyStars(parsed.compact, parsed.exact);
             fresh = true;
           }
         }
       } catch {
         // Ignore storage access errors
       }
+
       if (!fresh) {
-        fetch('https://img.shields.io/github/stars/urzeye/ophel.json', {
+        const persistAndApply = (compact: string, exact: string) => {
+          applyStars(compact, exact);
+          try {
+            sessionStorage.setItem(CACHE_KEY, JSON.stringify({ compact, exact, ts: Date.now() }));
+          } catch {
+            // Ignore storage access errors
+          }
+        };
+
+        fetch('https://ungh.cc/repos/urzeye/ophel', {
           headers: { Accept: 'application/json' },
           signal,
         })
           .then((res) => (res.ok ? res.json() : null))
-          .then((data: { value?: unknown; message?: unknown } | null) => {
-            const val =
-              typeof data?.value === 'string'
-                ? data.value.trim()
-                : typeof data?.message === 'string'
-                  ? data.message.trim()
-                  : '';
-            if (val && /^\d+(?:\.\d+)?[kKmM]?$/.test(val)) {
-              renderStars(val);
-              try {
-                sessionStorage.setItem(CACHE_KEY, JSON.stringify({ label: val, ts: Date.now() }));
-              } catch {
-                // Ignore storage access errors
-              }
+          .then((data: { repo?: { stars?: unknown } } | null) => {
+            if (typeof data?.repo?.stars === 'number' && data.repo.stars > 0) {
+              persistAndApply(formatCompact(data.repo.stars), formatExact(data.repo.stars));
+              return true;
             }
+            return false;
           })
-          .catch(() => {});
+          .catch(() => false)
+          .then((ok) => {
+            if (ok) return;
+            return fetch('https://img.shields.io/github/stars/urzeye/ophel.json', {
+              headers: { Accept: 'application/json' },
+              signal,
+            })
+              .then((res) => (res.ok ? res.json() : null))
+              .then((data: { value?: unknown; message?: unknown } | null) => {
+                const val =
+                  typeof data?.value === 'string'
+                    ? data.value.trim()
+                    : typeof data?.message === 'string'
+                      ? data.message.trim()
+                      : '';
+                if (val && /^\d+(?:\.\d+)?[kKmM]?$/.test(val)) {
+                  persistAndApply(val, val);
+                }
+              })
+              .catch(() => {});
+          });
       }
     }
   }
