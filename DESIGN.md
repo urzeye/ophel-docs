@@ -1,6 +1,6 @@
 ---
 name: Ophel Atlas
-description: Calm, neutral desktop-instrument web, documentation, and social-preview design system with dual light/dark themes, monochrome chrome, a single restrained flame-orange accent, and a dedicated warm-rose sponsor token.
+description: Warm editorial desktop-instrument web, documentation, and social-preview design system pairing warm paper (#faf9f5) and warm charcoal (#101113) canvases, Newsreader + Noto Serif SC display typography, monochrome chrome, a single restrained flame-orange accent, and a dedicated warm-rose sponsor token.
 colors:
   accent-orange: '#c2410c'
   accent-orange-strong: '#9a3412'
@@ -22,27 +22,30 @@ colors:
   callout-warning-dark: '#d29922'
   callout-caution-light: '#cf222e'
   callout-caution-dark: '#f85149'
-  solid-light: '#18181b'
-  solid-hover-light: '#2c2c31'
-  solid-dark: '#f4f4f5'
+  solid-light: '#141311'
+  solid-hover-light: '#2a2824'
+  solid-dark: '#f5f3ee'
   solid-hover-dark: '#ffffff'
-  canvas-light: '#ffffff'
-  surface-soft-light: '#f7f7f8'
-  rim-light: '#f1f1f3'
-  card-subtle-light: '#fafafa'
-  title-light: '#141417'
-  ink-light: '#27272a'
-  muted-light: '#52525b'
-  faint-light: '#5e5e68'
-  canvas-dark: '#0e0f11'
-  surface-soft-dark: '#15171a'
-  rim-dark: '#1d2024'
-  card-dark: '#141619'
-  card-subtle-dark: '#181a1e'
-  title-dark: '#f5f5f7'
-  ink-dark: '#e4e4e7'
-  muted-dark: '#a1a1aa'
-  faint-dark: '#92929d'
+  canvas-light: '#faf9f5'
+  band-light: '#f3f0e8'
+  surface-soft-light: '#f4f1ea'
+  rim-light: '#ebe7de'
+  card-light: '#ffffff'
+  card-subtle-light: '#f7f5ef'
+  title-light: '#141311'
+  ink-light: '#292723'
+  muted-light: '#5a554d'
+  faint-light: '#635e56'
+  canvas-dark: '#101113'
+  band-dark: '#141619'
+  surface-soft-dark: '#17191d'
+  rim-dark: '#202328'
+  card-dark: '#15171b'
+  card-subtle-dark: '#1a1c21'
+  title-dark: '#f5f3ee'
+  ink-dark: '#e5e2da'
+  muted-dark: '#a49f96'
+  faint-dark: '#948f86'
   status-ok-light: '#15803d'
   status-ok-dark: '#4ade80'
   amber-light: '#b45309'
@@ -57,23 +60,23 @@ colors:
   tag-violet-dark: '#a78bfa'
 typography:
   display:
-    fontFamily: "'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system, 'PingFang SC', 'Segoe UI', sans-serif"
-    fontSize: 'clamp(36px, 4.8vw, 64px)'
-    fontWeight: 580
+    fontFamily: "'Newsreader Variable', 'Newsreader', 'Noto Serif SC', 'Songti SC', 'STSong', Georgia, serif"
+    fontSize: 'clamp(36px, 4.9vw, 62px)'
+    fontWeight: 600
     lineHeight: 1.08
-    letterSpacing: '-0.032em'
+    letterSpacing: '-0.024em'
   display-zh:
-    fontFamily: "'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system, 'PingFang SC', 'Segoe UI', sans-serif"
-    fontSize: 'clamp(36px, 4.3vw, 58px)'
-    fontWeight: 650
-    lineHeight: 1.14
-    letterSpacing: '-0.015em'
+    fontFamily: "'Newsreader Variable', 'Newsreader', 'Noto Serif SC', 'Songti SC', 'STSong', Georgia, serif"
+    fontSize: 'clamp(34px, 4.2vw, 54px)'
+    fontWeight: 600
+    lineHeight: 1.16
+    letterSpacing: '-0.016em'
   headline:
-    fontFamily: "'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system, 'PingFang SC', 'Segoe UI', sans-serif"
-    fontSize: 'clamp(30px, 4.1vw, 50px)'
-    fontWeight: 550
-    lineHeight: 1.12
-    letterSpacing: '-0.03em'
+    fontFamily: "'Newsreader Variable', 'Newsreader', 'Noto Serif SC', 'Songti SC', 'STSong', Georgia, serif"
+    fontSize: 'clamp(30px, 3.8vw, 46px)'
+    fontWeight: 600
+    lineHeight: 1.14
+    letterSpacing: '-0.022em'
   docs-title:
     fontFamily: "'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system, 'PingFang SC', 'Segoe UI', sans-serif"
     fontSize: 'clamp(28px, 3vw, 36px)'
@@ -217,19 +220,20 @@ components:
 
 ## Overview
 
-**Creative North Star: "The Precision Reading Instrument"**
+**Creative North Star: "The Warm Editorial Reading Instrument"**
 
-Ophel Atlas's unified website, documentation portal, and social-preview card system treat the browser extension like a finely tuned desktop reading instrument rather than a loud SaaS campaign. Across the marketing homepage, three-column documentation portal, editorial changelog ledger, installation directory, sponsor page, community & credits orbit, and static Open Graph / GitHub preview cards, over 95% of every viewport stays calm pure white in light mode or deep charcoal in dark mode so that crisp interactive UI demonstrations—live outlines, light/dark theme comparisons, animated Mermaid diagrams, `⌘K` Global Search, structured release notes, technical guides, and real user voices—carry the visual authority.
+Ophel Atlas's unified website, documentation portal, and social-preview card system pair warm archival paper tones (`#faf9f5` light / `#101113` warm charcoal dark) with editorial serif display typography (`Newsreader Variable` + `Noto Serif SC`) and crisp neutral instrument UI (`Inter Variable` + `JetBrains Mono Variable`). Over 95% of every viewport stays calm warm-neutral ground and clean white cards so live interactive workspace demos, 60fps bilingual screen recordings, `⌘K` Global Search, 24-theme radial switching, structured docs, and authentic Chrome Web Store reviews carry the visual authority.
 
-Every surface rejects warm ambient aura washes, multi-color gradient headers, dark purple AI clichés, eyebrow kickers, and pill-badge clutter. Instead, optical `0.5px` hairline rings, calibrated Latin/CJK display weights, and generous vertical rhythm create an effortless studio cadence across English and Simplified Chinese.
+Every surface rejects loud neon SaaS gradients, dark purple AI clichés, and nested card clutter. Instead, optical `0.5px` hairline rings, quiet numbered chapter kickers (`01 — Live Outline`), alternating `#f3f0e8` warm tonal bands, and restrained flame-orange focal markers create an effortless studio cadence across English and Simplified Chinese.
 
 **Key Characteristics:**
 
-- Pure white (`#ffffff`) and deep charcoal (`#0e0f11`) dual themes toggled seamlessly with a `380ms` circular View Transitions reveal (`cubic-bezier(0.22, 1, 0.36, 1)`) matching the extension's own theme switch, paired with a header-edge route loading indicator.
-- Single restrained flame-orange accent (`#f2581b` graphic / `#c2410c` text in light mode; `#ff6728` graphic / `#ff8c5a` text in dark mode — aligned 1:1 with `/thanks/`) reserved strictly for search match highlights, text selection wash, focus rings, latest timeline dot, and sparse focal markers—keeping navigation, tabs, filters, and inline text links calm monochrome with subtle underlines.
+- Warm archival paper (`#faf9f5` / `#f3f0e8` alternating bands) and warm charcoal (`#101113` / `#141619`) dual themes toggled seamlessly with a `380ms` circular View Transitions reveal (`cubic-bezier(0.22, 1, 0.36, 1)`) matching the extension's own theme switch, paired with a header-edge route loading indicator.
+- Self-hosted editorial serif display font (`Newsreader Variable` + unicode-range chunked `Noto Serif SC` 400/600) strictly scoped to display headings (`.op-h1`, `.op-h2`, `.op-h2--cta`, `.op-film-title`), while all UI controls, panels, tables, and docs prose remain crisp `Inter Variable` + `JetBrains Mono Variable`.
+- Single restrained flame-orange accent (`#f2581b` graphic / `#c2410c` text in light mode; `#ff6728` graphic / `#ff8c5a` text in dark mode — aligned 1:1 with `/thanks/`) reserved for chapter indices, search match highlights, text selection wash, focus rings, latest timeline dot, and sparse focal markers.
 - Dedicated warm-rose emotion token (`#be123c` light / `#fb7185` dark) scoped exclusively to Sponsor Angel Support (`special love`) recognition.
-- Integrated single-level split panels with flat soft-surface visual bands rather than nested cards inside cards.
-- High-sharpness live interactive HTML/CSS product demonstrations paired with clean lazy-loaded video playback, a width-adjustable three-column documentation shell, shared `.op-platform-card` platform directories, and deterministic light-mode Open Graph / GitHub social cards rendered from the same tokens.
+- Desktop floating pill navbar (`.op-head--floating`) on editorial/landing routes that morphs cleanly on scroll without layout shift while `/docs/*` keeps a flush full-width header aligned with its three-column reading shell.
+- High-sharpness live interactive HTML/CSS workspace demonstrations (with one-shot ambient choreography that yields immediately to user interaction) paired with Cloudflare R2-streamed `1080p@60fps` bilingual videos (`PromoFilmShowcase` Lightbox + 24.4s `real-demo` loop), zero-dependency native `IntersectionObserver` scroll reveals, and deterministic Open Graph social cards.
 
 ## Colors
 
@@ -242,10 +246,10 @@ The palette commits to ultra-clean neutral grays anchored by a single restrained
 
 ### Neutral
 
-- **Pure White Canvas** (`canvas-light` `#ffffff`) & **Deep Charcoal Canvas** (`canvas-dark` `#0e0f11`): Primary page ground for light and dark modes.
-- **Quiet Soft Surface & Subtle Card** (`surface-soft-light` `#f7f7f8`, `card-subtle-light` `#fafafa`, `rim-light` `#f1f1f3` / dark counterparts `#15171a`, `#141619`, `#181a1e`, `#1d2024`): Flat secondary sections, monochrome active sidebar/TOC/filter states, integrated Bento preview bands, search controls, community channel strips, and secondary channel cards.
-- **Solid Action Ink** (`solid-light` `#18181b`, `solid-hover-light` `#2c2c31`, `solid-dark` `#f4f4f5`, `solid-hover-dark` `#ffffff`): Primary CTA button fills with inverted text (`--on-solid`).
-- **Carbon Title & Neutral Text Hierarchy** (`title-light` `#141417`, `ink-light` `#27272a`, `muted-light` `#52525b`, `faint-light` `#5e5e68` / dark counterparts `#f5f5f7`, `#e4e4e7`, `#a1a1aa`, `#92929d`): Calibrated for ≥4.5:1 WCAG AA contrast across white and soft-gray surfaces.
+- **Warm Paper Canvas & Tonal Band** (`canvas-light` `#faf9f5`, `band-light` `#f3f0e8`) & **Warm Charcoal Canvas** (`canvas-dark` `#101113`, `band-dark` `#141619`): Primary page ground and alternating editorial bands for light and dark modes.
+- **Crisp Card & Soft Surface** (`card-light` `#ffffff`, `surface-soft-light` `#f4f1ea`, `card-subtle-light` `#f7f5ef`, `rim-light` `#ebe7de` / dark counterparts `#15171b`, `#17191d`, `#1a1c21`, `#202328`): Elevated white cards resting gently on warm paper, flat secondary sections, monochrome active sidebar/TOC/filter states, integrated Bento preview bands, and search controls.
+- **Solid Action Ink** (`solid-light` `#141311`, `solid-hover-light` `#2a2824`, `solid-dark` `#f5f3ee`, `solid-hover-dark` `#ffffff`): Primary CTA button fills and active matched browser card with inverted text (`--on-solid`).
+- **Warm Ink Text Hierarchy** (`title-light` `#141311`, `ink-light` `#292723`, `muted-light` `#5a554d`, `faint-light` `#635e56` / dark counterparts `#f5f3ee`, `#e5e2da`, `#a49f96`, `#948f86`): Calibrated for ≥4.5:1 WCAG AA contrast across warm paper and white card surfaces.
 
 ### Semantic Accents
 
@@ -264,10 +268,11 @@ The palette commits to ultra-clean neutral grays anchored by a single restrained
 
 ## Typography
 
-**Display & Body Font:** Self-hosted `Inter Variable` (loaded from Fontsource in `src/layouts/BaseLayout.astro`) paired with `ui-sans-serif, system-ui, -apple-system, 'PingFang SC', 'Segoe UI', sans-serif` (zero third-party font network blocking; Windows resolves CJK cleanly to `Microsoft YaHei UI` and macOS to `PingFang SC`).
-**Label/Mono Font:** Self-hosted `JetBrains Mono Variable` (loaded from Fontsource in `src/layouts/BaseLayout.astro`) with `ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`.
+**Editorial Display Font:** Self-hosted `Newsreader Variable` (roman + italic) paired with unicode-range chunked `Noto Serif SC` (`400` / `600`, loaded from Fontsource in `src/layouts/BaseLayout.astro`; English pages load 0 bytes of CJK chunks) for Hero and section display headlines (`.op-h1`, `.op-h2`, `.op-h2--cta`, `.op-film-title`).
+**UI & Body Font:** Self-hosted `Inter Variable` paired with `ui-sans-serif, system-ui, -apple-system, 'PingFang SC', 'Segoe UI', sans-serif` (zero third-party font network blocking).
+**Label/Mono Font:** Self-hosted `JetBrains Mono Variable` with `ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`.
 
-**Character:** Neutral grotesque Latin lettering (`cv02`, `cv03`, `cv04`, `cv11`) paired with crisp native UI CJK rendering. English display headlines use tight tracking (`-0.032em`) at `580` weight, while `:lang(zh)` headlines step to `650` weight with `-0.015em` tracking and `1.14` line-height so CJK glyphs maintain authority without crowding.
+**Character:** Literary editorial serifs give landing headings warmth and hierarchy (`-0.024em` EN / `-0.016em` ZH at `600` weight; Chinese landing H1/H2 headings omit trailing periods `。`), while product workbenches, documentation prose, tables, and interactive controls stay razor-sharp in `Inter Variable` and `JetBrains Mono Variable`.
 
 ### Hierarchy
 
@@ -290,14 +295,15 @@ The palette commits to ultra-clean neutral grays anchored by a single restrained
 
 Primary marketing sections and the shared sticky Navbar / Footer stay locked to a `1200px` centered container (`.op-wrap`) so switching routes never triggers horizontal shell shifts, while focused Read/Operate subpages narrow intentionally for reading comfort:
 
-- **Homepage (`/`, `/zh/`):** `1200px` `.op-wrap` container with `112px` section top spacing (`76px` at `<= 768px`) in this cadence:
-  1. Centered Hero & full-width (`1200px`) interactive workspace stage + continuous platform marquee (`Hero`)
-  2. Interactive feature stages: light/dark theme comparison slider (with Launch Retro Mermaid & table chat), live outline & anchor explorer, and `⌘K` Global Search + DeepSeek demo recording (`Features`)
-  3. Asymmetric 5-card visual capability overview (`BentoGrid`, including one dark featured focal tile)
-  4. Dual-orbit platform constellation + expandable 6-column directory (`Platforms`)
-  5. Full-bleed dual-row Chrome Web Store user reviews marquee (`ReviewsMarquee`)
-  6. Three-column privacy guarantees + split closing CTA panel (`FinalCta`)
-  7. Seamless four-column footer (`Footer`)
+- **Homepage (`/`, `/zh/`):** `1200px` `.op-wrap` container with alternating warm paper (`#faf9f5`) and warm tonal bands (`#f3f0e8`) in this cadence:
+  1. Centered Hero (`#faf9f5` + subtle warm ambient glow): version pill, serif headline, 2-button pill CTA pair (auto-detected browser Install + `Star on GitHub` with exact live star count from `ungh.cc`), quiet channel strip with inline `Watch 80s film` trigger, full-width `1200px` interactive `WorkspaceWindow` (with one-shot ambient outline jump), and slow continuous platform marquee (`Hero`)
+  2. Compact editorial split 80-second product film showcase on warm band (`#f3f0e8`) with 16:9 WebP cover, 6 chapter quick-jump pills, and on-demand theater Lightbox streaming `1080p@60fps` MP4 from Cloudflare R2 (`PromoFilmShowcase`)
+  3. Numbered feature chapters (`Features`): `01 Live Outline` (R2-streamed `24.4s` 60fps bilingual captioned DeepSeek recording with mute/fullscreen/chapter sync), `02 Global Search` (1:1 interactive `⌘K` palette), and `03 Appearance` on warm band (24-preset `ThemeShowcase` with continuous Light↔Dark radial tour pausing on hover and yielding permanently on user interaction)
+  4. `04 Everyday Tools`: Asymmetric 5-card visual capability overview (`BentoGrid`, including one dark featured focal tile and calm CSS micro-states)
+  5. `05 Wide Support`: Dual-orbit platform constellation + `30+` odometer ticker + expandable 6-column directory (`Platforms`)
+  6. `06 Real Reviews`: Full-bleed dual-row Chrome Web Store user reviews marquee on warm band (`ReviewsMarquee`)
+  7. Centered editorial closing CTA (`FinalCta`): Ophel emblem, serif tagline (`Every prompt leaves a trace.` / `凡所问，皆有迹`), 4-browser auto-matched install matrix (`Chrome` / `Edge` / `Firefox` / `Safari`), quiet Userscript / All channels / Privacy strip, and borderless 3-column trust footnotes
+  8. Seamless four-column footer (`Footer`)
 - **Documentation (`/docs/*`, `/docs/zh/*`):** Responsive three-column shell (`.docs-shell`): `244px` sticky left sidebar (`>= 1024px`) | centered article column with user-switchable width (`standard` `720px` article / `1200px` shell, `wide` `920px` / `1440px`, `full` `1160px` / `1680px`) | `204px` sticky right TOC (`>= 1280px`). Below `1024px`, a sticky `49px` mobile docs sub-bar opens the slide-over navigation drawer, search modal, and dropdown TOC.
 - **Download Directory (`/download/`, `/zh/download/`):** `1040px` centered container (`.dl-wrap`).
 - **Editorial Changelog (`/changelog/`, `/zh/changelog/`):** `960px` centered container (`.cl-wrap`).
@@ -338,7 +344,7 @@ Controls reject full-pill `9999px` capsules in favor of crisp architectural rect
 
 ### Navigation & Footer (`.op-head`, `.op-foot`)
 
-- **Sticky Header (`.op-head`):** Translucent canvas (`color-mix` 90% opacity + `14px` blur, `54px` mobile / `64px` `>= 768px`) with zero border at scroll top on landing pages, a `0.5px` bottom hairline once scrolled (`data-scrolled="true"`; docs pages keep a continuous inset `0.5px` bottom hairline), and a thin header-edge loading progress bar during Astro route transitions.
+- **Sticky & Floating Pill Header (`.op-head`, `.op-head--floating`):** On non-docs pages (`>= 1024px`), sits flush on warm paper at `scrollY = 0` and smoothly morphs past `24px` scroll (`data-scrolled="true"`) into a centered translucent floating pill (`max-width: 1080px`, `border-radius: 9999px`) with a high-contrast solid pill Install CTA (`.op-head-cta`) and compact GitHub star count (`1.1k`). Docs pages (`compactMobile={true}`) stay flush full-width with a continuous `0.5px` bottom hairline aligned to the three-column docs shell. Both carry a thin header-edge loading progress bar during Astro route transitions.
 - **Responsive & Active State:** Desktop links (`Sites`, `Docs`, `Changelog`, `Community`, `Sponsor`) switch at `1024px` (`lg`) to a compact single-row scrollable sub-bar on non-docs pages (hidden on docs via `compactMobile`, where all 5 site links move into the docs drawer above a full-width Install CTA spanning `grid-column: 1 / -1`). Active routes carry `aria-current="page"` with a monochrome `--wash` highlight alongside the language switcher, `380ms` radial theme toggle, CDN-cached GitHub star count, and compact Install button.
 - **Minimal Footer (`.op-foot`):** Four-column grid (`96px` top margin, `0.5px` top hairline). The left brand column contains only the Ophel mark, concise product description, and 6 social/community icon links—keeping visual height aligned with the three 3-link columns (`Product`, `Community & Support`, `Legal`) without non-clickable browser text lists.
 
@@ -389,7 +395,7 @@ Controls reject full-pill `9999px` capsules in favor of crisp architectural rect
 
 ### Do:
 
-- **Do** keep ≥95% of each viewport neutral (`#ffffff` / `#f7f7f8` or `#0e0f11` / `#15171a`), use monochrome chrome and underlined neutral text links, reserve flame orange for sparse focal markers, subtle `::selection` wash, focus rings, and search match highlights, and scope warm rose strictly to Sponsor Angel Support.
+- **Do** keep ≥95% of each viewport warm neutral (`#faf9f5` / `#f3f0e8` or `#101113` / `#141619`), use monochrome chrome and underlined neutral text links, reserve flame orange for chapter numbers, focal markers, subtle `::selection` wash, focus rings, and search match highlights, and scope warm rose strictly to Sponsor Angel Support.
 - **Do** separate preview graphics from card copy with flat tonal bands and `0.5px` dividers (`.op-panel-card`).
 - **Do** maintain full light/dark theme parity, apply `.icon-invert-on-dark` only to true alpha-transparent monochrome black icons, and keep all functional UI text ≥`12px` with ≥4.5:1 contrast.
 - **Do** preserve all real Chrome Web Store reviews in `ReviewsMarquee`, `#safari`/`#userscript` anchors on `/download/`, and the hidden `.footer-tooltivity-link` anchor in `Footer.astro`.
@@ -397,7 +403,7 @@ Controls reject full-pill `9999px` capsules in favor of crisp architectural rect
 
 ### Don't:
 
-- **Don't** add eyebrow kickers above headings, gradient text, colored radial background halos, or rows of `rounded-full` platform/browser capsules.
+- **Don't** add loud neon marketing pills, rainbow gradient text, heavy colored page glows, or trailing `。` periods on Chinese landing display headlines.
 - **Don't** nest shadowed cards inside rounded containers.
 - **Don't** reintroduce heavy dark-blue/black full-width bands that break the continuous light-mode canvas.
 - **Don't** use Unicode emoji in place of Lucide or authored SVG UI icons.

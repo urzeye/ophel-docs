@@ -143,7 +143,10 @@ export function PromoFilmShowcase({ locale = 'en' }: PromoFilmShowcaseProps) {
     <>
       <section id="promo-film" className="op-sec--banded op-sec--banded-compact">
         <div className="op-wrap">
-          <div className="op-panel-card grid grid-cols-1 items-stretch overflow-hidden lg:grid-cols-[minmax(0,1.22fr)_minmax(0,0.92fr)]">
+          <div
+            data-reveal
+            className="op-panel-card grid grid-cols-1 items-stretch overflow-hidden lg:grid-cols-[minmax(0,1.22fr)_minmax(0,0.92fr)]"
+          >
             {/* Left: Crisp 16:9 custom artwork poster with cinema play overlay */}
             <button
               type="button"

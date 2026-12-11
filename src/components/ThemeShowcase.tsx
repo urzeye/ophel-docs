@@ -330,6 +330,17 @@ const SHOWCASE_PRESETS: OphelThemeShowcasePreset[] = [
   },
 ];
 
+const AUTO_TOUR_ORDER = [
+  'google-gradient',
+  'sakura',
+  'classic-dark',
+  'porcelain',
+  'cyberpunk',
+  'mono-pro',
+  'midnight-blue',
+  'dracula',
+] as const;
+
 export function ThemeShowcase({ locale = 'en' }: { locale?: 'en' | 'zh' }) {
   const isZh = locale === 'zh';
   const stageRef = useRef<HTMLDivElement | null>(null);
@@ -338,19 +349,41 @@ export function ThemeShowcase({ locale = 'en' }: { locale?: 'en' | 'zh' }) {
   const transitionCtrlRef = useRef<RadialStageTransitionController | null>(null);
   const lastLightIdRef = useRef<string>('google-gradient');
   const lastDarkIdRef = useRef<string>('classic-dark');
+  const swatchRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const userInteractedRef = useRef(false);
+  const isHoveredRef = useRef(false);
+  const isInViewRef = useRef(false);
+  const autoDemoTimerRef = useRef<number | null>(null);
 
   if (!transitionCtrlRef.current) {
     transitionCtrlRef.current = createRadialStageTransition();
   }
 
   const [activeId, setActiveId] = useState<string>('google-gradient');
+  const [isAutoTouring, setIsAutoTouring] = useState(false);
+  const activeIdRef = useRef<string>(activeId);
+  activeIdRef.current = activeId;
 
   const activePreset = SHOWCASE_PRESETS.find((p) => p.id === activeId) ?? SHOWCASE_PRESETS[0];
   const lightGroup = SHOWCASE_PRESETS.filter((p) => p.mode === 'light');
   const darkGroup = SHOWCASE_PRESETS.filter((p) => p.mode === 'dark');
 
+  const clearAutoTimer = () => {
+    if (autoDemoTimerRef.current !== null) {
+      window.clearTimeout(autoDemoTimerRef.current);
+      autoDemoTimerRef.current = null;
+    }
+  };
+
+  const stopAutoTour = () => {
+    userInteractedRef.current = true;
+    clearAutoTimer();
+    setIsAutoTouring(false);
+  };
+
   useEffect(() => {
     return () => {
+      clearAutoTimer();
       transitionCtrlRef.current?.cancel();
     };
   }, []);
@@ -390,8 +423,14 @@ export function ThemeShowcase({ locale = 'en' }: { locale?: 'en' | 'zh' }) {
     targetId: string,
     originEl?: HTMLElement | null,
     explicitPoint?: { clientX: number; clientY: number },
+    fromAutoDemo = false,
   ) => {
-    if (targetId === activeId) return;
+    if (!fromAutoDemo) {
+      stopAutoTour();
+    }
+    const currentId = activeIdRef.current;
+    if (targetId === currentId) return;
+    const currentPreset = SHOWCASE_PRESETS.find((p) => p.id === currentId) ?? SHOWCASE_PRESETS[0];
     const nextPreset = SHOWCASE_PRESETS.find((p) => p.id === targetId);
     if (!nextPreset) return;
 
@@ -436,7 +475,7 @@ export function ThemeShowcase({ locale = 'en' }: { locale?: 'en' | 'zh' }) {
       Math.max(clampedY, rect.height - clampedY),
     );
 
-    const isShrinking = activePreset.mode === 'dark' && nextPreset.mode === 'light';
+    const isShrinking = currentPreset.mode === 'dark' && nextPreset.mode === 'light';
 
     transitionCtrlRef.current?.run({
       baseEl,
@@ -446,10 +485,62 @@ export function ThemeShowcase({ locale = 'en' }: { locale?: 'en' | 'zh' }) {
       y: clampedY,
       maxRadius,
       durationMs: 460,
-      oldTheme: activePreset.mode,
+      oldTheme: currentPreset.mode,
       commitNextTheme: () => setActiveId(targetId),
     });
   };
+
+  const triggerPresetChangeRef = useRef(triggerPresetChange);
+  triggerPresetChangeRef.current = triggerPresetChange;
+
+  // Continuous gentle Light <-> Dark theme tour while visible; pauses on hover/offscreen, yields permanently on user click.
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage || typeof IntersectionObserver === 'undefined') return;
+    const prefersReduced =
+      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
+
+    const scheduleNext = (delayMs: number) => {
+      clearAutoTimer();
+      if (userInteractedRef.current || !isInViewRef.current) return;
+      setIsAutoTouring(true);
+      autoDemoTimerRef.current = window.setTimeout(() => {
+        autoDemoTimerRef.current = null;
+        if (userInteractedRef.current || !isInViewRef.current) return;
+        if (isHoveredRef.current || document.visibilityState !== 'visible') {
+          scheduleNext(1400);
+          return;
+        }
+        const currIdx = AUTO_TOUR_ORDER.indexOf(
+          activeIdRef.current as (typeof AUTO_TOUR_ORDER)[number],
+        );
+        const nextId = AUTO_TOUR_ORDER[(currIdx + 1) % AUTO_TOUR_ORDER.length];
+        triggerPresetChangeRef.current(nextId, swatchRefs.current[nextId], undefined, true);
+        scheduleNext(3400);
+      }, delayMs);
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = Boolean(entries[0]?.isIntersecting);
+        isInViewRef.current = visible;
+        if (visible && !userInteractedRef.current) {
+          scheduleNext(1100);
+        } else {
+          clearAutoTimer();
+          setIsAutoTouring(false);
+        }
+      },
+      { threshold: 0.35 },
+    );
+
+    observer.observe(stage);
+    return () => {
+      observer.disconnect();
+      clearAutoTimer();
+    };
+  }, []);
 
   const handleModeToggle = (el: HTMLElement | null) => {
     const nextId = activePreset.mode === 'dark' ? lastLightIdRef.current : lastDarkIdRef.current;
@@ -462,6 +553,9 @@ export function ThemeShowcase({ locale = 'en' }: { locale?: 'en' | 'zh' }) {
     return (
       <button
         key={preset.id}
+        ref={(el) => {
+          swatchRefs.current[preset.id] = el;
+        }}
         type="button"
         aria-pressed={selected}
         onClick={(e) => triggerPresetChange(preset.id, e.currentTarget)}
@@ -484,7 +578,14 @@ export function ThemeShowcase({ locale = 'en' }: { locale?: 'en' | 'zh' }) {
   };
 
   return (
-    <div>
+    <div
+      onPointerEnter={() => {
+        isHoveredRef.current = true;
+      }}
+      onPointerLeave={() => {
+        isHoveredRef.current = false;
+      }}
+    >
       {/* Curated Ophel 24-preset interactive swatch bar (4 light + 4 dark + 16 more = 24) */}
       <div
         data-testid="theme-swatch-bar"
@@ -541,6 +642,7 @@ export function ThemeShowcase({ locale = 'en' }: { locale?: 'en' | 'zh' }) {
         ref={stageRef}
         data-testid="theme-showcase-stage"
         data-active-preset={activePreset.id}
+        onPointerDown={stopAutoTour}
         className="op-stage-frame relative"
       >
         <div ref={baseRef} className="relative z-0 isolate">
@@ -572,10 +674,26 @@ export function ThemeShowcase({ locale = 'en' }: { locale?: 'en' | 'zh' }) {
             {isZh ? activePreset.nameZh : activePreset.nameEn}
           </strong>
         </span>
-        <span className="hidden sm:inline">
-          {isZh
-            ? '点击上方配色或面板日夜图标，预览面板与 AI 页面同步换肤'
-            : 'Click any swatch or the panel theme icon to preview live panel & page sync'}
+        <span className="hidden items-center gap-2 sm:inline-flex">
+          {isAutoTouring ? (
+            <>
+              <span
+                className="op-bento-pulse h-1.5 w-1.5 rounded-full bg-[color:var(--accent-vivid)]"
+                aria-hidden="true"
+              />
+              <span>
+                {isZh
+                  ? '自动轮播演示换肤 · 点击任意配色或面板即刻接管'
+                  : 'Auto-previewing themes · Click any swatch or panel to take over'}
+              </span>
+            </>
+          ) : (
+            <span>
+              {isZh
+                ? '点击上方配色或面板日夜图标，预览面板与 AI 页面同步换肤'
+                : 'Click any swatch or the panel theme icon to preview live panel & page sync'}
+            </span>
+          )}
         </span>
       </div>
     </div>

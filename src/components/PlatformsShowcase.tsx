@@ -474,7 +474,7 @@ export function PlatformsShowcase({
           </div>
 
           {/* Right copy + mechanical odometer ticker */}
-          <div className="text-center md:text-left">
+          <div data-reveal className="text-center md:text-left">
             <div className="op-chapter-kicker mb-3.5 justify-center md:justify-start">
               <span className="op-chapter-num">{ui.chapterNum}</span>
               <span className="op-chapter-rule" aria-hidden="true" />

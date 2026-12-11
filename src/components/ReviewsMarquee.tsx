@@ -1,7 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ExternalLink, Pause, Play, Star } from 'lucide-react';
+import { ExternalLink, Pause, Play } from 'lucide-react';
 import { CHROME_STORE_URL } from '../i18n';
 import { buildMarqueeRows, type Review } from '../lib/reviews';
+
+const FIREFOX_REVIEWS_URL = {
+  en: 'https://addons.mozilla.org/en-US/firefox/addon/ophel-ai-chat-enhancer/reviews/',
+  zh: 'https://addons.mozilla.org/zh-CN/firefox/addon/ophel-ai-chat-enhancer/reviews/',
+} as const;
 
 const AVATAR_COLORS = [
   '#0d7a75',
@@ -125,8 +130,8 @@ const TRUST_COPY = {
     chapterLabel: 'User Reviews',
     sectionLabel: 'User reviews',
     starLabel: '5 out of 5 stars',
-    cwsLink: 'All reviews on Chrome Web Store',
-    githubLink: 'GitHub (GPLv3)',
+    cwsLink: 'Chrome Web Store reviews',
+    firefoxLink: 'Firefox Add-ons reviews',
     pause: 'Pause',
     resume: 'Resume',
   },
@@ -135,8 +140,8 @@ const TRUST_COPY = {
     chapterLabel: '真实口碑',
     sectionLabel: '用户真实评价',
     starLabel: '五星好评（5/5）',
-    cwsLink: '前往 Chrome 应用店查看全部评价',
-    githubLink: 'GitHub 开源仓库 (GPLv3)',
+    cwsLink: 'Chrome 应用店评价',
+    firefoxLink: 'Firefox 附加组件评价',
     pause: '暂停滚动',
     resume: '继续滚动',
   },
@@ -190,7 +195,7 @@ export function ReviewsMarquee({ title, subtitle, locale = 'en' }: ReviewsMarque
       aria-label={copy.sectionLabel}
     >
       <div className="op-wrap">
-        <div className="op-sec-head">
+        <div data-reveal className="op-sec-head">
           <div className="op-chapter-kicker">
             <span className="op-chapter-num">{copy.chapterNum}</span>
             <span className="op-chapter-rule" aria-hidden="true" />
@@ -215,21 +220,31 @@ export function ReviewsMarquee({ title, subtitle, locale = 'en' }: ReviewsMarque
               rel="noopener noreferrer"
               className="op-btn-secondary op-btn-sm"
             >
-              <Star
-                className="h-3.5 w-3.5 fill-[color:var(--amber)] text-[color:var(--amber)]"
-                aria-hidden="true"
+              <img
+                src="/icons/chrome.svg"
+                alt=""
+                width="15"
+                height="15"
+                className="h-[15px] w-[15px] shrink-0"
               />
               <span>{copy.cwsLink}</span>
               <ExternalLink className="h-3.5 w-3.5 opacity-60" aria-hidden="true" />
             </a>
 
             <a
-              href="https://github.com/urzeye/ophel"
+              href={FIREFOX_REVIEWS_URL[locale]}
               target="_blank"
               rel="noopener noreferrer"
               className="op-btn-secondary op-btn-sm"
             >
-              <span>{copy.githubLink}</span>
+              <img
+                src="/icons/firefox.svg"
+                alt=""
+                width="15"
+                height="15"
+                className="h-[15px] w-[15px] shrink-0"
+              />
+              <span>{copy.firefoxLink}</span>
               <ExternalLink className="h-3.5 w-3.5 opacity-60" aria-hidden="true" />
             </a>
 

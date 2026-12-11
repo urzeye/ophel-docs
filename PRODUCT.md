@@ -37,18 +37,18 @@ A local-first, zero-account, open-source workbench that sits natively beside AI 
 
 ## Brand Commitments
 
-- **Craft bar & aesthetic pin (user-confirmed)**: Prioritize desktop-instrument restraint, precision, and typographic polish — crisp pure-white / deep-charcoal dual light/dark neutral surfaces (`#ffffff` / `#f7f7f8` and `#0e0f11` / `#15171a`), `0.5px` hairline borders, calibrated `Inter Variable` display typography (`580` EN / `650` ZH), generous vertical rhythm, architectural rectangles over pill clutter, minimalist monochrome chrome/selection, one restrained flame-orange accent (`#f2581b` graphic / `#c2410c` text in light; `#ff6728` graphic / `#ff8c5a` text in dark, 100% aligned with `/thanks/`), and a dedicated warm-rose token (`#be123c` / `#fb7185`) scoped solely to Sponsor Angel Support.
-- **Presentation strategy (user-confirmed)**: Hybrid sharp showcase combining interactive HTML/CSS live UI components (Hero workbench, light/dark theme comparison slider, interactive outline & anchor explorer, `⌘K` search & bento UI miniatures) alongside the real 24-second DeepSeek screen recording (`ophel-demo.webm` / `.mp4`) presented cleanly without heavy dark chrome.
+- **Craft bar & aesthetic pin (user-confirmed)**: Warm editorial desktop-instrument aesthetic pairing warm paper (`#faf9f5` / `#f3f0e8` alternating bands) and warm charcoal (`#101113` / `#141619`) surfaces, self-hosted `Newsreader Variable` + `Noto Serif SC` editorial serif display headings (no trailing `。` on Chinese landing titles), `Inter Variable` + `JetBrains Mono Variable` UI/prose typography, `0.5px` hairline rings, desktop floating pill navbar (non-docs routes), one restrained flame-orange accent (`#f2581b` / `#c2410c` light; `#ff6728` / `#ff8c5a` dark), and a dedicated warm-rose token (`#be123c` / `#fb7185`) scoped solely to Sponsor Angel Support.
+- **Presentation strategy (user-confirmed)**: Hybrid sharp showcase combining interactive HTML/CSS live UI components (Hero workbench with one-shot ambient jump, 24-theme radial switcher, `⌘K` Global Search, and Bento miniatures) alongside Cloudflare R2-streamed `1080p@60fps` bilingual media (`PromoFilmShowcase` 80s narrated film Lightbox + Chapter 01 `24.4s` bilingual captioned DeepSeek real recording).
 - **Scope**: English (`/`) and Simplified Chinese (`/zh/`) homepages, editorial changelog pages (`/changelog/`, `/zh/changelog/`), and browser installation pages (`/download/`, `/zh/download/`) share the unified `DESIGN.md` system; remaining legal/utility pages stay token-compatible.
 
 ## Evidence on Hand
 
-- Real 24s DeepSeek demo recording: `public/media/ophel-demo.webm`, `public/media/ophel-demo.mp4`, `public/media/ophel-demo-poster.webp`.
+- Bilingual `1080p@60fps` promo films and `24.4s` captioned DeepSeek live recordings hosted on Cloudflare R2 (`https://media.ophel.app/videos/v1/`, configured in `src/lib/media.ts`), paired with same-origin `1920×1080` WebP posters in `public/media/`.
 - Real Chrome Web Store 5-star reviews with authentic names and avatars: `src/lib/reviews.ts`.
 - Real platform & Site Pack registry and icons: `src/lib/supported-platforms.ts`, `public/icons/`.
 - Real release versions and synced dates from changelog parser: `src/lib/changelog.ts`.
 - Brand logo: `public/logo.png`, `public/favicon.*`.
-- GitHub stars count: fetched at build time (`src/lib/github.ts`) and refreshed client-side via CDN-cached Shields JSON (`img.shields.io/github/stars/urzeye/ophel.json`, 15-minute `sessionStorage` cache) rather than hardcoded.
+- GitHub stars count: fetched at build time (`src/lib/github.ts`) and refreshed client-side via a single `ungh.cc/repos/urzeye/ophel` request (with Shields JSON fallback, 15-minute `sessionStorage` cache) displaying the exact integer (`1,095`) on the Hero Star CTA and compact notation (`1.1k`) in the Navbar.
 
 ## Product Principles
 

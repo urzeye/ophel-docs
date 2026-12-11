@@ -429,6 +429,7 @@ export function Hero({
               locale={locale}
               forcedTheme={heroThemeOverride ?? 'auto'}
               interactive={true}
+              autoDemoJumpId="isolation"
               onHeaderThemeToggle={handleHeroPanelThemeToggle}
             />
           </div>

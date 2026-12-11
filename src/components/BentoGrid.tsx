@@ -190,7 +190,7 @@ export function BentoGrid({ locale = 'en' }: BentoGridProps) {
   return (
     <section className="op-sec">
       <div className="op-wrap">
-        <div className="op-sec-head">
+        <div data-reveal className="op-sec-head">
           <div className="op-chapter-kicker">
             <span className="op-chapter-num">{ui.chapterNum}</span>
             <span className="op-chapter-rule" aria-hidden="true" />
@@ -212,7 +212,10 @@ export function BentoGrid({ locale = 'en' }: BentoGridProps) {
         {/* Asymmetric 2+3 Bento grid — featured dark-canvas focal anchor + calibrated supporting tiles */}
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-6">
           {/* Card 1 (top-left, 2 cols): Shareable long image export */}
-          <article className="op-panel-card flex flex-col justify-between lg:col-span-2">
+          <article
+            data-reveal
+            className="op-panel-card flex flex-col justify-between lg:col-span-2"
+          >
             <div className="op-panel-visual flex flex-1 flex-col justify-between p-4 sm:p-5">
               <div className="op-panel-specimen">
                 <div className="flex items-center justify-between gap-2">
@@ -251,7 +254,11 @@ export function BentoGrid({ locale = 'en' }: BentoGridProps) {
           </article>
 
           {/* Card 2 (top-right, 4 cols — Featured Focal Anchor): Chat folders, tags & pins */}
-          <article className="op-panel-card--featured flex flex-col justify-between lg:col-span-4">
+          <article
+            data-reveal
+            data-reveal-delay="1"
+            className="op-panel-card--featured flex flex-col justify-between lg:col-span-4"
+          >
             <div className="op-panel-featured-stage flex-1">
               <div
                 className="flex items-center justify-between gap-2 px-5 py-3.5 sm:px-6"
@@ -382,7 +389,11 @@ export function BentoGrid({ locale = 'en' }: BentoGridProps) {
           </article>
 
           {/* Card 3 (bottom-left, 2 cols): Variable Prompts & Queue */}
-          <article className="op-panel-card flex flex-col justify-between lg:col-span-2">
+          <article
+            data-reveal
+            data-reveal-delay="1"
+            className="op-panel-card flex flex-col justify-between lg:col-span-2"
+          >
             <div className="op-panel-visual flex-1 p-5">
               <div className="flex items-center justify-between text-[13px] font-medium text-[color:var(--title)]">
                 <span className="inline-flex items-center gap-1.5">
@@ -417,7 +428,7 @@ export function BentoGrid({ locale = 'en' }: BentoGridProps) {
                 </div>
                 <div className="relative flex items-center gap-2.5 text-[color:var(--faint)]">
                   <Clock
-                    className="h-3.5 w-3.5 shrink-0 bg-[color:var(--bg-soft)]"
+                    className="op-bento-pulse h-3.5 w-3.5 shrink-0 bg-[color:var(--bg-soft)] text-[color:var(--accent)]"
                     aria-hidden="true"
                   />
                   <span>{c.prompts.stepNext}</span>
@@ -436,7 +447,11 @@ export function BentoGrid({ locale = 'en' }: BentoGridProps) {
           </article>
 
           {/* Card 4 (bottom-center, 2 cols): Scroll Lock & Completion Alerts */}
-          <article className="op-panel-card flex flex-col justify-between lg:col-span-2">
+          <article
+            data-reveal
+            data-reveal-delay="2"
+            className="op-panel-card flex flex-col justify-between lg:col-span-2"
+          >
             <div className="op-panel-visual flex-1 space-y-2.5 p-5">
               <div className="flex items-center justify-between rounded-[8px] bg-[color:var(--card)] px-3 py-2 text-[12.5px] [box-shadow:inset_0_0_0_0.5px_var(--line)]">
                 <span className="inline-flex items-center gap-1.5 font-medium text-[color:var(--title)]">
@@ -445,7 +460,7 @@ export function BentoGrid({ locale = 'en' }: BentoGridProps) {
                 </span>
                 <span className="inline-flex items-center gap-1.5 font-mono text-[12px] text-[color:var(--muted)]">
                   <span
-                    className="h-1.5 w-1.5 rounded-full bg-[color:var(--ok)]"
+                    className="op-bento-pulse h-1.5 w-1.5 rounded-full bg-[color:var(--ok)]"
                     aria-hidden="true"
                   />
                   <span>{c.focus.lockOn}</span>
@@ -477,7 +492,11 @@ export function BentoGrid({ locale = 'en' }: BentoGridProps) {
           </article>
 
           {/* Card 5 (bottom-right, 2 cols): Zen mode, clean view & wide layout */}
-          <article className="op-panel-card flex flex-col justify-between lg:col-span-2">
+          <article
+            data-reveal
+            data-reveal-delay="3"
+            className="op-panel-card flex flex-col justify-between lg:col-span-2"
+          >
             <div className="op-panel-visual flex-1 space-y-2.5 p-5">
               <div className="flex items-center justify-between gap-2 rounded-[8px] bg-[color:var(--card)] px-3 py-2 text-[12.5px] [box-shadow:inset_0_0_0_0.5px_var(--line)]">
                 <span className="inline-flex min-w-0 items-center gap-1.5 font-medium text-[color:var(--title)]">
@@ -524,11 +543,11 @@ export function BentoGrid({ locale = 'en' }: BentoGridProps) {
                   aria-hidden="true"
                 >
                   <div
-                    className="h-full rounded-full bg-[color:var(--accent-vivid)]"
+                    className="op-bento-width-fill h-full rounded-full bg-[color:var(--accent-vivid)]"
                     style={{ width: c.layout.widthValue }}
                   />
                   <span
-                    className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[color:var(--card)] ring-[1.5px] ring-[color:var(--accent-vivid)]"
+                    className="op-bento-width-thumb absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[color:var(--card)] ring-[1.5px] ring-[color:var(--accent-vivid)]"
                     style={{ left: c.layout.widthValue }}
                   />
                 </div>

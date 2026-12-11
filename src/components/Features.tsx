@@ -337,7 +337,7 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
       {/* ─── Chapter 01: Real DeepSeek Recording + Synced Chapter Cards (breaks Hero WorkspaceWindow cadence) ─── */}
       <section ref={outlineSectionRef} id="outline-demo" className="op-sec">
         <div className="op-wrap">
-          <div className="op-sec-head">
+          <div data-reveal className="op-sec-head">
             <div className="op-chapter-kicker">
               <span className="op-chapter-num">{ui.chapters.outline.num}</span>
               <span className="op-chapter-rule" aria-hidden="true" />
@@ -363,7 +363,11 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
             </div>
           </div>
 
-          <div className="op-panel-card grid grid-cols-1 lg:grid-cols-[minmax(0,1.28fr)_minmax(0,0.72fr)]">
+          <div
+            data-reveal
+            data-reveal-delay="1"
+            className="op-panel-card grid grid-cols-1 lg:grid-cols-[minmax(0,1.28fr)_minmax(0,0.72fr)]"
+          >
             {/* Left: Clean DeepSeek real screen recording */}
             <div className="flex flex-col justify-between border-b border-[color:var(--line)] lg:border-r lg:border-b-0">
               <div className="flex items-center justify-between border-b border-[color:var(--line)] px-4 py-2.5">
@@ -582,7 +586,7 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
         <div className="op-wrap">
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(0,0.42fr)_minmax(0,0.58fr)] lg:gap-12">
             {/* Left column: Editorial Global Search copy */}
-            <div>
+            <div data-reveal>
               <div className="op-sec-head op-sec-head--left">
                 <div className="op-chapter-kicker">
                   <span className="op-chapter-num">{ui.chapters.search.num}</span>
@@ -622,7 +626,7 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
             </div>
 
             {/* Right column: 1:1 Interactive Ophel Global Search (fixed height + keyword highlight) */}
-            <div className="min-w-0">
+            <div data-reveal data-reveal-delay="1" className="min-w-0">
               <GlobalSearchDemo locale={locale} />
             </div>
           </div>
@@ -632,7 +636,7 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
       {/* ─── Chapter 03: Live 24-Theme Studio on Warm Tonal Band (separated from Hero stage) ─── */}
       <section id="themes" className="op-sec--banded">
         <div className="op-wrap">
-          <div className="op-sec-head">
+          <div data-reveal className="op-sec-head">
             <div className="op-chapter-kicker">
               <span className="op-chapter-num">{ui.chapters.themes.num}</span>
               <span className="op-chapter-rule" aria-hidden="true" />
@@ -658,7 +662,9 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
             </div>
           </div>
 
-          <ThemeShowcase locale={locale} />
+          <div data-reveal data-reveal-delay="1">
+            <ThemeShowcase locale={locale} />
+          </div>
 
           {/* 3-column quiet detail cards (crisp cards on warm band) */}
           <div className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-3">

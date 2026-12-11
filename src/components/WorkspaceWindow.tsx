@@ -84,6 +84,7 @@ interface WorkspaceWindowProps {
   defaultTab?: WorkspaceTab;
   defaultChatId?: string;
   compact?: boolean;
+  autoDemoJumpId?: string;
 }
 
 interface OutlineNode {
@@ -1896,7 +1897,9 @@ export function WorkspaceWindow({
   defaultTab = 'outline',
   defaultChatId = 'c-multi',
   compact = false,
+  autoDemoJumpId,
 }: WorkspaceWindowProps) {
+  const windowRootRef = useRef<HTMLDivElement | null>(null);
   const [activeTab, setActiveTab] = useState<WorkspaceTab>(defaultTab);
   const [activeId, setActiveId] = useState<string>('overview');
   const [prevId, setPrevId] = useState<string>('isolation');
@@ -2662,6 +2665,43 @@ export function WorkspaceWindow({
     scrollChatToSection(id, { pulse: true });
   };
 
+  // Optional one-shot gentle outline jump choreography on Hero mount; cancels immediately on user interaction.
+  const handleSelectNodeRef = useRef(handleSelectNode);
+  handleSelectNodeRef.current = handleSelectNode;
+
+  useEffect(() => {
+    if (!autoDemoJumpId || !interactive) return;
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
+
+    const root = windowRootRef.current;
+    let cancelled = false;
+    const cancel = () => {
+      cancelled = true;
+    };
+
+    root?.addEventListener('pointerenter', cancel, { passive: true, once: true });
+    root?.addEventListener('pointerdown', cancel, { passive: true, once: true });
+    root?.addEventListener('wheel', cancel, { passive: true, once: true });
+    root?.addEventListener('focusin', cancel, { passive: true, once: true });
+
+    const timer = window.setTimeout(() => {
+      if (cancelled || document.visibilityState !== 'visible' || window.scrollY > 160) return;
+      handleSelectNodeRef.current(autoDemoJumpId);
+    }, 1850);
+
+    return () => {
+      window.clearTimeout(timer);
+      root?.removeEventListener('pointerenter', cancel);
+      root?.removeEventListener('pointerdown', cancel);
+      root?.removeEventListener('wheel', cancel);
+      root?.removeEventListener('focusin', cancel);
+    };
+  }, [autoDemoJumpId, interactive]);
+
   const handleOpenChat = (item: ChatItem) => {
     if (!interactive) return;
     setActiveChatId(item.id);
@@ -2769,6 +2809,7 @@ export function WorkspaceWindow({
 
   return (
     <div
+      ref={windowRootRef}
       data-forced-theme={themeAttr}
       style={themeOverrides}
       className="ophel-panel-surface relative w-full select-none text-left [background:var(--gh-tray-bg)] [color:var(--gh-text)]"
