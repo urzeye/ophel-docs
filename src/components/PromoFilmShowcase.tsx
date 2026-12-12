@@ -232,7 +232,7 @@ export function PromoFilmShowcase({ locale = 'en' }: PromoFilmShowcaseProps) {
                 height="1080"
                 loading="lazy"
                 decoding="async"
-                className="block h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.018]"
+                className="op-film-poster block h-full w-full object-cover transition-[transform,filter] duration-500 ease-out group-hover:scale-[1.018]"
               />
 
               {/* Centered play emblem — sole heavy focal trigger inside this card */}

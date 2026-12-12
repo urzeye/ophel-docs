@@ -232,10 +232,7 @@ const secondaryChannels = [
           <>
             <span class="inline-block">{ui.ledeParts[0]}</span>
             <br class="hidden sm:inline" />
-            <span>
-              {ui.ledeParts[1]}
-              <span class="inline-block">{ui.ledeParts[2]}</span>
-            </span>
+            <span>{[ui.ledeParts[1], <span class="inline-block">{ui.ledeParts[2]}</span>]}</span>
           </>
         ) : (
           ui.ledeParts.map((part, idx) => (

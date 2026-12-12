@@ -371,7 +371,7 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
                     onClick={togglePlay}
                     aria-label={isPlaying ? ui.videoPause : ui.videoPlay}
                     title={isPlaying ? ui.videoPause : ui.videoPlay}
-                    className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[7px] bg-[color:var(--bg-soft)] text-[color:var(--title)] [box-shadow:inset_0_0_0_0.5px_var(--line)] hover:bg-[color:var(--wash)]"
+                    className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-[8px] bg-[color:var(--bg-soft)] text-[color:var(--title)] [box-shadow:inset_0_0_0_0.5px_var(--line)] hover:bg-[color:var(--wash)] sm:h-8 sm:w-8 sm:rounded-[7px]"
                   >
                     {isPlaying ? (
                       <Pause className="h-3.5 w-3.5" aria-hidden="true" />
@@ -384,7 +384,7 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
                     onClick={toggleMute}
                     aria-label={isMuted ? ui.videoUnmute : ui.videoMute}
                     title={isMuted ? ui.videoUnmute : ui.videoMute}
-                    className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[7px] bg-[color:var(--bg-soft)] text-[color:var(--muted)] [box-shadow:inset_0_0_0_0.5px_var(--line)] hover:text-[color:var(--title)]"
+                    className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-[8px] bg-[color:var(--bg-soft)] text-[color:var(--muted)] [box-shadow:inset_0_0_0_0.5px_var(--line)] hover:text-[color:var(--title)] sm:h-8 sm:w-8 sm:rounded-[7px]"
                   >
                     {isMuted ? (
                       <VolumeX className="h-3.5 w-3.5" aria-hidden="true" />
@@ -400,7 +400,7 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
                     onClick={() => seekChapter(0)}
                     aria-label={ui.videoRestart}
                     title={ui.videoRestart}
-                    className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[7px] bg-[color:var(--bg-soft)] text-[color:var(--muted)] [box-shadow:inset_0_0_0_0.5px_var(--line)] hover:text-[color:var(--title)]"
+                    className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-[8px] bg-[color:var(--bg-soft)] text-[color:var(--muted)] [box-shadow:inset_0_0_0_0.5px_var(--line)] hover:text-[color:var(--title)] sm:h-8 sm:w-8 sm:rounded-[7px]"
                   >
                     <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
@@ -409,7 +409,7 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
                     onClick={openFullscreen}
                     aria-label={ui.videoFullscreen}
                     title={ui.videoFullscreen}
-                    className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-[7px] bg-[color:var(--bg-soft)] text-[color:var(--muted)] [box-shadow:inset_0_0_0_0.5px_var(--line)] hover:text-[color:var(--title)]"
+                    className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-[8px] bg-[color:var(--bg-soft)] text-[color:var(--muted)] [box-shadow:inset_0_0_0_0.5px_var(--line)] hover:text-[color:var(--title)] sm:h-8 sm:w-8 sm:rounded-[7px]"
                   >
                     <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>

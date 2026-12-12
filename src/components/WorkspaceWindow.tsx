@@ -85,6 +85,7 @@ interface WorkspaceWindowProps {
   defaultChatId?: string;
   compact?: boolean;
   autoDemoJumpId?: string;
+  autoDemoSequence?: readonly string[];
 }
 
 interface OutlineNode {
@@ -1898,11 +1899,15 @@ export function WorkspaceWindow({
   defaultChatId = 'c-multi',
   compact = false,
   autoDemoJumpId,
+  autoDemoSequence,
 }: WorkspaceWindowProps) {
   const windowRootRef = useRef<HTMLDivElement | null>(null);
   const [activeTab, setActiveTab] = useState<WorkspaceTab>(defaultTab);
-  const [activeId, setActiveId] = useState<string>('overview');
+  const [mobilePane, setMobilePane] = useState<'panel' | 'chat'>('panel');
+  const [activeId, setActiveId] = useState<string>('q1');
   const [prevId, setPrevId] = useState<string>('isolation');
+  const activeIdRef = useRef<string>(activeId);
+  activeIdRef.current = activeId;
   const [focusedDocId, setFocusedDocId] = useState<string | null>(null);
   const [copiedCodeId, setCopiedCodeId] = useState<string | null>(null);
   const [openThoughtIds, setOpenThoughtIds] = useState<Record<string, boolean>>({});
@@ -2653,7 +2658,7 @@ export function WorkspaceWindow({
     : null;
   const activePlatformObj = PROMPT_PLATFORMS.find((p) => p.id === promptPlatform) ?? null;
 
-  const handleSelectNode = (id: string) => {
+  const handleSelectNode = (id: string, opts?: { fromAutoDemo?: boolean }) => {
     if (!interactive) return;
     if (activeChatId !== 'c-multi') {
       setActiveChatId('c-multi');
@@ -2662,45 +2667,130 @@ export function WorkspaceWindow({
       setPrevId(activeId);
       setActiveId(id);
     }
+    const isSmallViewport =
+      !opts?.fromAutoDemo &&
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      !window.matchMedia('(min-width: 1024px)').matches;
+
+    if (isSmallViewport && mobilePane !== 'chat') {
+      setMobilePane('chat');
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          scrollChatToSection(id, { pulse: true });
+        });
+      });
+      return;
+    }
+
     scrollChatToSection(id, { pulse: true });
   };
 
-  // Optional one-shot gentle outline jump choreography on Hero mount; cancels immediately on user interaction.
+  // Gentle cycling outline jump tour on desktop Hero while visible; pauses on hover/offscreen and yields permanently on user interaction.
   const handleSelectNodeRef = useRef(handleSelectNode);
   handleSelectNodeRef.current = handleSelectNode;
+  const autoDemoKey = autoDemoSequence?.join(',') ?? autoDemoJumpId ?? '';
 
   useEffect(() => {
-    if (!autoDemoJumpId || !interactive) return;
+    const seq = autoDemoSequence?.length
+      ? autoDemoSequence
+      : autoDemoJumpId
+        ? [autoDemoJumpId]
+        : null;
+    if (!seq || seq.length === 0 || !interactive) return;
+    if (typeof window === 'undefined') return;
+
     const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) return;
 
+    const desktopMedia = window.matchMedia ? window.matchMedia('(min-width: 1024px)') : null;
+    if (desktopMedia && !desktopMedia.matches) return;
+
     const root = windowRootRef.current;
-    let cancelled = false;
-    const cancel = () => {
-      cancelled = true;
+    if (!root) return;
+
+    let userTakenOver = false;
+    let isHovered = false;
+    let isInView = true;
+    let timerId: number | null = null;
+    const isSingleShot = seq.length === 1;
+
+    const clearTimer = () => {
+      if (timerId !== null) {
+        window.clearTimeout(timerId);
+        timerId = null;
+      }
     };
 
-    root?.addEventListener('pointerenter', cancel, { passive: true, once: true });
-    root?.addEventListener('pointerdown', cancel, { passive: true, once: true });
-    root?.addEventListener('wheel', cancel, { passive: true, once: true });
-    root?.addEventListener('focusin', cancel, { passive: true, once: true });
+    const stopForever = () => {
+      userTakenOver = true;
+      clearTimer();
+    };
 
-    const timer = window.setTimeout(() => {
-      if (cancelled || document.visibilityState !== 'visible' || window.scrollY > 160) return;
-      handleSelectNodeRef.current(autoDemoJumpId);
-    }, 1850);
+    const onPointerEnter = () => {
+      isHovered = true;
+    };
+    const onPointerLeave = () => {
+      isHovered = false;
+    };
+
+    const scheduleNext = (delayMs: number) => {
+      clearTimer();
+      if (userTakenOver || !isInView) return;
+      timerId = window.setTimeout(() => {
+        timerId = null;
+        if (userTakenOver || !isInView) return;
+        if (desktopMedia && !desktopMedia.matches) return;
+        if (isHovered || document.visibilityState !== 'visible') {
+          scheduleNext(1500);
+          return;
+        }
+        const currIdx = seq.indexOf(activeIdRef.current);
+        const nextId = isSingleShot ? seq[0] : seq[(currIdx + 1) % seq.length];
+        if (nextId && nextId !== activeIdRef.current) {
+          handleSelectNodeRef.current(nextId, { fromAutoDemo: true });
+        }
+        if (!isSingleShot) {
+          scheduleNext(3800);
+        }
+      }, delayMs);
+    };
+
+    root.addEventListener('pointerenter', onPointerEnter, { passive: true });
+    root.addEventListener('pointerleave', onPointerLeave, { passive: true });
+    root.addEventListener('pointerdown', stopForever, { passive: true, once: true });
+    root.addEventListener('wheel', stopForever, { passive: true, once: true });
+    root.addEventListener('keydown', stopForever, { passive: true, once: true });
+
+    let observer: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver !== 'undefined') {
+      observer = new IntersectionObserver(
+        (entries) => {
+          isInView = Boolean(entries[0]?.isIntersecting);
+          if (isInView && !userTakenOver) {
+            scheduleNext(2200);
+          } else {
+            clearTimer();
+          }
+        },
+        { threshold: 0.25 },
+      );
+      observer.observe(root);
+    } else {
+      scheduleNext(2200);
+    }
 
     return () => {
-      window.clearTimeout(timer);
-      root?.removeEventListener('pointerenter', cancel);
-      root?.removeEventListener('pointerdown', cancel);
-      root?.removeEventListener('wheel', cancel);
-      root?.removeEventListener('focusin', cancel);
+      clearTimer();
+      observer?.disconnect();
+      root.removeEventListener('pointerenter', onPointerEnter);
+      root.removeEventListener('pointerleave', onPointerLeave);
+      root.removeEventListener('pointerdown', stopForever);
+      root.removeEventListener('wheel', stopForever);
+      root.removeEventListener('keydown', stopForever);
     };
-  }, [autoDemoJumpId, interactive]);
+  }, [autoDemoKey, interactive]);
 
   const handleOpenChat = (item: ChatItem) => {
     if (!interactive) return;
@@ -2875,6 +2965,43 @@ export function WorkspaceWindow({
         </div>
       </div>
 
+      {/* Mobile / Tablet compact view switcher (<1024px) so outline clicks reveal synced AI chat */}
+      <div className="flex items-center justify-between gap-2.5 border-t px-3 py-1.5 lg:hidden [border-color:var(--gh-border)] [background:var(--gh-tray-bg)]">
+        <div
+          role="group"
+          aria-label={locale === 'zh' ? '切换预览视图' : 'Switch preview pane'}
+          className="inline-flex shrink-0 rounded-[7px] p-0.5 [background:var(--gh-bg-tertiary)]"
+        >
+          <button
+            type="button"
+            aria-pressed={mobilePane === 'panel'}
+            onClick={() => setMobilePane('panel')}
+            className={`shrink-0 cursor-pointer rounded-[5px] px-2.5 py-1 text-[12px] font-medium whitespace-nowrap transition-colors ${
+              mobilePane === 'panel'
+                ? '[background:var(--gh-bg)] [color:var(--gh-text)] shadow-xs'
+                : '[color:var(--gh-text-secondary)]'
+            }`}
+          >
+            {locale === 'zh' ? 'Ophel 面板' : 'Ophel panel'}
+          </button>
+          <button
+            type="button"
+            aria-pressed={mobilePane === 'chat'}
+            onClick={() => setMobilePane('chat')}
+            className={`shrink-0 cursor-pointer rounded-[5px] px-2.5 py-1 text-[12px] font-medium whitespace-nowrap transition-colors ${
+              mobilePane === 'chat'
+                ? '[background:var(--gh-bg)] [color:var(--gh-text)] shadow-xs'
+                : '[color:var(--gh-text-secondary)]'
+            }`}
+          >
+            {locale === 'zh' ? 'AI 对话' : 'AI chat'}
+          </button>
+        </div>
+        <span className="min-w-0 flex-1 truncate text-right text-[11.5px] [color:var(--gh-text-tertiary)]">
+          {activeSectionTitle}
+        </span>
+      </div>
+
       {/* Main 3-zone layered workbench: Host rail + Pure-white AI Chat Card + Pure-white Ophel Panel Card */}
       <div
         className={`flex flex-col lg:flex-row lg:gap-1.5 lg:px-1.5 lg:pb-1.5 ${
@@ -2918,7 +3045,11 @@ export function WorkspaceWindow({
         </div>
 
         {/* Zone 2: Pure-White Rounded AI Chat Reading Canvas synced with Outline */}
-        <div className="relative hidden min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-[10px] border lg:flex [border-color:var(--gh-border)] [background:var(--gh-bg)]">
+        <div
+          className={`relative min-h-0 min-w-0 flex-1 flex-col overflow-hidden border-t lg:flex lg:rounded-[10px] lg:border [border-color:var(--gh-border)] [background:var(--gh-bg)] ${
+            mobilePane === 'chat' ? 'flex' : 'hidden'
+          }`}
+        >
           {/* Authentic slim host header bar (avoids repeating the left-rail DeepSeek logo) */}
           <div className="flex h-[38px] shrink-0 items-center justify-between gap-3 border-b px-5 [border-color:var(--gh-border)] [background:var(--gh-bg)]">
             <div className="flex items-center gap-2">
@@ -3390,7 +3521,9 @@ export function WorkspaceWindow({
         {/* Zone 3: 1:1 Authentic Ophel MainPanel Card (google-gradient light / classic-dark dark) */}
         <aside
           aria-label={locale === 'zh' ? 'Ophel 侧边工作台预览' : 'Ophel side panel preview'}
-          className="flex min-h-0 flex-1 flex-col overflow-hidden border-t lg:w-[354px] lg:flex-none lg:shrink-0 lg:rounded-[10px] lg:border [border-color:var(--gh-border)] [background:var(--gh-bg)]"
+          className={`min-h-0 flex-1 flex-col overflow-hidden border-t lg:flex lg:w-[354px] lg:flex-none lg:shrink-0 lg:rounded-[10px] lg:border [border-color:var(--gh-border)] [background:var(--gh-bg)] ${
+            mobilePane === 'panel' ? 'flex' : 'hidden'
+          }`}
         >
           {/* 1. Authentic Ophel Header: pastel blue-mint wash + real SparkleIcon aurora gradient + 4 controls */}
           <div

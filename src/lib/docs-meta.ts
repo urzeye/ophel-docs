@@ -351,6 +351,18 @@ export function formatDocLastUpdated(iso: string, locale: DocsLocale): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return '';
   if (locale === 'zh') {
+    const parts = new Intl.DateTimeFormat('zh-CN', {
+      year: 'numeric',
+      month: 'numeric',
+      day: 'numeric',
+      timeZone: 'Asia/Shanghai',
+    }).formatToParts(date);
+    const year = parts.find((p) => p.type === 'year')?.value;
+    const month = parts.find((p) => p.type === 'month')?.value;
+    const day = parts.find((p) => p.type === 'day')?.value;
+    if (year && month && day) {
+      return `${year} 年 ${month} 月 ${day} 日`;
+    }
     return new Intl.DateTimeFormat('zh-CN', {
       year: 'numeric',
       month: 'long',

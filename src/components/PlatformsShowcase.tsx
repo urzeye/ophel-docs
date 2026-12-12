@@ -607,8 +607,10 @@ export function PlatformsShowcase({
               <span>{ui.docsText}</span>
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
             </a>
-            <span aria-hidden="true">·</span>
-            <span className="inline-flex items-center gap-1.5">
+            <span aria-hidden="true" className="hidden sm:inline">
+              ·
+            </span>
+            <span className="inline-flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5">
               <span>{ui.requestPrefix}</span>
               <a
                 href={ui.requestHref}
