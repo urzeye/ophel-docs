@@ -92,7 +92,14 @@ const tocItems = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
         </svg>
         <span>{isZh ? '在 GitHub 上编辑此页' : 'Edit this page on GitHub'}</span>
       </a>
-      <button type="button" class="docs-toc-action" data-docs-scroll-top>
+      <button
+        type="button"
+        class="docs-toc-action docs-toc-action--top"
+        data-docs-scroll-top
+        data-visible="false"
+        aria-hidden="true"
+        tabindex="-1"
+      >
         <svg
           width="14"
           height="14"

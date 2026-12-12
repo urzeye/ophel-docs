@@ -77,12 +77,14 @@ const suggestions = isZh
       <input
         id="docs-search-input"
         type="search"
+        role="combobox"
+        aria-expanded="false"
         class="docs-search-input"
         placeholder={isZh
           ? '搜索文档、功能、快捷键、设置项…'
           : 'Search docs, features, shortcuts, settings…'}
         aria-label={isZh ? '搜索文档' : 'Search documentation'}
-        aria-controls="docs-search-results"
+        aria-controls="docs-search-quick-list"
         aria-autocomplete="list"
         autocomplete="off"
         spellcheck="false"
@@ -124,7 +126,12 @@ const suggestions = isZh
     <div class="docs-search-body">
       <div class="docs-search-quick" data-docs-search-quick>
         <div class="docs-search-section-label">{isZh ? '常用入口' : 'Quick jump'}</div>
-        <ul class="docs-search-list" role="listbox" aria-label={isZh ? '常用入口' : 'Quick jump'}>
+        <ul
+          id="docs-search-quick-list"
+          class="docs-search-list"
+          role="listbox"
+          aria-label={isZh ? '常用入口' : 'Quick jump'}
+        >
           {
             quickLinks.map((item, idx) => (
               <li role="presentation">

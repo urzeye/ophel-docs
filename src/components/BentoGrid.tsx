@@ -423,10 +423,10 @@ export function BentoGrid({ locale = 'en' }: BentoGridProps) {
               </div>
 
               <div className="mt-3 flex flex-wrap gap-1.5">
-                <span className="rounded-[5px] bg-[color:var(--accent-tint)] px-2 py-0.5 font-mono text-[12px] text-[color:var(--accent)]">
+                <span className="rounded-[6px] bg-[color:var(--accent-tint)] px-2 py-0.5 font-mono text-[12px] text-[color:var(--accent-strong)]">
                   {'{{project}}'}
                 </span>
-                <span className="rounded-[5px] bg-[color:var(--accent-tint)] px-2 py-0.5 font-mono text-[12px] text-[color:var(--accent)]">
+                <span className="rounded-[6px] bg-[color:var(--accent-tint)] px-2 py-0.5 font-mono text-[12px] text-[color:var(--accent-strong)]">
                   {'{{tone}}'}
                 </span>
               </div>

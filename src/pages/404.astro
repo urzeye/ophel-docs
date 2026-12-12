@@ -5,6 +5,7 @@ import Footer from '../components/Footer.astro';
 import { translations } from '../i18n';
 
 const t = translations.en;
+const zh = translations.zh;
 ---
 
 <BaseLayout
@@ -126,10 +127,10 @@ const t = translations.en;
   }
 </style>
 
-<script>
-  // Localize 404 copy cleanly when the user hit a /zh/* or /docs/zh/* URL
+<script define:vars={{ zhNav: zh.nav, zhFooter: zh.footer }}>
+  // Localize 404 card, Navbar, and Footer cleanly when the user hit a /zh/* or /docs/zh/* URL
   function initNotFoundLocalization() {
-    const titleEl = document.querySelector<HTMLElement>('[data-nf-title]');
+    const titleEl = document.querySelector('[data-nf-title]');
     if (!titleEl) return;
 
     const path = window.location.pathname;
@@ -142,13 +143,17 @@ const t = translations.en;
       document.documentElement.lang = 'zh-CN';
       document.title = '404 · 页面不存在 · Ophel';
 
-      const setText = (sel: string, text: string, href?: string) => {
-        const el = document.querySelector<HTMLElement>(sel);
+      const setText = (sel, text, href) => {
+        const el = document.querySelector(sel);
         if (!el) return;
         el.textContent = text;
         if (href && el instanceof HTMLAnchorElement) el.href = href;
       };
 
+      // Skip link
+      setText('.skip-link', '跳转到正文内容');
+
+      // 404 card copy & links
       setText('[data-nf-title]', '找不到该页面');
       setText(
         '[data-nf-desc]',
@@ -160,8 +165,124 @@ const t = translations.en;
       setText('[data-nf-changelog]', '更新日志', '/zh/changelog/');
       setText('[data-nf-faq]', '常见问题', '/docs/zh/faq/');
       setText('[data-nf-alt-lang]', 'English Docs', '/docs/');
+      document.querySelector('.nf-links')?.setAttribute('aria-label', '常用链接');
+
+      // Navbar localization
+      const header = document.getElementById('site-header');
+      if (header) {
+        const homeLink = header.querySelector('.op-head-in a[aria-label]');
+        if (homeLink instanceof HTMLAnchorElement) {
+          homeLink.href = '/zh/';
+          homeLink.setAttribute('aria-label', zhNav.homeLabel);
+        }
+        const zhNavItems = [
+          { label: zhNav.platforms, href: '/zh/#platforms' },
+          { label: zhNav.docs, href: zhNav.docsHref },
+          { label: zhNav.changelog, href: zhNav.changelogHref },
+          { label: zhNav.community, href: zhNav.communityHref },
+          { label: zhNav.sponsor, href: zhNav.sponsorHref },
+        ];
+        header.querySelectorAll('nav').forEach((nav) => {
+          nav.setAttribute('aria-label', zhNav.ariaLabel);
+          const links = nav.querySelectorAll('a');
+          zhNavItems.forEach((item, idx) => {
+            const a = links[idx];
+            if (!a) return;
+            a.href = item.href;
+            const span = a.querySelector('span');
+            if (span) span.textContent = item.label;
+            else a.textContent = item.label;
+          });
+        });
+        const langSwitch = document.getElementById('ophel-lang-switch');
+        if (langSwitch instanceof HTMLAnchorElement) {
+          langSwitch.textContent = zhNav.langSwitch;
+          langSwitch.href = '/';
+          langSwitch.dataset.baseHref = '/';
+          langSwitch.setAttribute('aria-label', zhNav.langSwitchAriaLabel);
+        }
+        const themeBtn = document.getElementById('ophel-theme-toggle');
+        if (themeBtn) {
+          themeBtn.setAttribute('aria-label', '切换浅色或深色主题');
+          themeBtn.title = '切换浅色或深色主题';
+        }
+        const ghLink = header.querySelector('a[href*="github.com"]');
+        if (ghLink) ghLink.setAttribute('aria-label', zhNav.githubAriaLabel);
+        const cta = header.querySelector('.op-head-cta');
+        if (cta instanceof HTMLAnchorElement) {
+          cta.textContent = zhNav.install;
+          cta.href = zhNav.installHref;
+        }
+      }
+
+      // Footer localization
+      const footer = document.querySelector('footer.op-foot');
+      if (footer) {
+        const brandLink = footer.querySelector('a[href="/"]');
+        if (brandLink instanceof HTMLAnchorElement) brandLink.href = '/zh/';
+        const desc = footer.querySelector('.md\\:col-span-2 > p');
+        if (desc) desc.textContent = zhFooter.desc;
+        const socialRow = footer.querySelector('.footer-social-row');
+        if (socialRow) {
+          socialRow.setAttribute('aria-label', zhFooter.social.ariaLabel);
+          const socialLabels = [
+            zhFooter.social.github,
+            zhFooter.social.discord,
+            zhFooter.social.x,
+            zhFooter.social.linuxdo,
+            zhFooter.social.appinn,
+            zhFooter.social.watcha,
+          ];
+          socialRow.querySelectorAll('a.footer-social-link').forEach((a, idx) => {
+            const label = socialLabels[idx];
+            if (!label) return;
+            a.setAttribute('aria-label', label);
+            a.setAttribute('data-tooltip', label);
+          });
+        }
+        const colHeadings = footer.querySelectorAll('h3');
+        const headingLabels = [zhFooter.product, zhFooter.support, zhFooter.legal];
+        colHeadings.forEach((h3, idx) => {
+          if (headingLabels[idx]) h3.textContent = headingLabels[idx];
+        });
+        const colLists = footer.querySelectorAll('ul');
+        const colLinks = [
+          [
+            { label: zhFooter.links.download, href: zhFooter.links.downloadHref },
+            { label: zhFooter.links.changelog, href: zhFooter.links.changelogHref },
+            { label: zhFooter.links.docs, href: zhFooter.links.docsHref },
+          ],
+          [
+            { label: zhFooter.links.github, href: zhFooter.links.githubHref },
+            { label: zhFooter.links.issue, href: zhFooter.links.issueHref },
+            { label: zhFooter.links.sponsor, href: zhFooter.links.sponsorHref },
+          ],
+          [
+            { label: zhFooter.links.privacy, href: zhFooter.links.privacyHref },
+            { label: zhFooter.links.permissions, href: zhFooter.links.permissionsHref },
+            { label: zhFooter.links.license, href: zhFooter.links.licenseHref },
+          ],
+        ];
+        colLists.forEach((ul, listIdx) => {
+          const items = colLinks[listIdx];
+          if (!items) return;
+          ul.querySelectorAll('a').forEach((a, itemIdx) => {
+            const cfg = items[itemIdx];
+            if (!cfg) return;
+            a.textContent = cfg.label;
+            a.href = cfg.href;
+          });
+        });
+        const bottomParas = footer.querySelectorAll('.border-t > p');
+        const taglineEl = bottomParas[bottomParas.length - 1];
+        if (taglineEl) taglineEl.textContent = zhFooter.tagline;
+      }
     }
   }
 
-  document.addEventListener('astro:page-load', initNotFoundLocalization);
+  initNotFoundLocalization();
+  if (!window.__ophelNotFoundBound) {
+    window.__ophelNotFoundBound = true;
+    document.addEventListener('astro:page-load', initNotFoundLocalization);
+  }
 </script>

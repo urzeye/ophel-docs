@@ -259,12 +259,12 @@ const secondaryChannels = [
       <span class="inline-flex items-center gap-3">
         <a href={ui.changelogHref} class="dl-meta-link">
           <span>{ui.changelogText}</span>
-          <span aria-hidden="true" class="text-[11px] opacity-70">↗</span>
+          <span aria-hidden="true" class="text-[12px] opacity-70">→</span>
         </a>
         <span aria-hidden="true">·</span>
         <a href={ui.installGuideHref} class="dl-meta-link">
           <span>{ui.installGuideText}</span>
-          <span aria-hidden="true" class="text-[11px] opacity-70">↗</span>
+          <span aria-hidden="true" class="text-[12px] opacity-70">→</span>
         </a>
       </span>
     </div>
@@ -381,11 +381,13 @@ const secondaryChannels = [
                 class="op-btn-secondary op-btn-sm w-full justify-center"
               >
                 <span>{ch.cta}</span>
-                <span aria-hidden="true" class="text-[11px] opacity-75">
+                <span aria-hidden="true" class="text-[12px] opacity-75">
                   ↗
                 </span>
               </a>
-              <p class="mt-2.5 mb-0 font-mono text-[12px] text-[color:var(--faint)]">{ch.note}</p>
+              <p class="mt-2.5 mb-0 text-center font-mono text-[12px] text-[color:var(--faint)]">
+                {ch.note}
+              </p>
             </div>
           </article>
         ))
@@ -438,7 +440,7 @@ const secondaryChannels = [
         </a>
         <a href={ui.installGuideHref} class="dl-meta-link text-[12.5px]">
           <span>{ui.installGuideText}</span>
-          <span aria-hidden="true" class="text-[12px] opacity-70">↗</span>
+          <span aria-hidden="true" class="text-[12px] opacity-70">→</span>
         </a>
       </div>
     </div>
@@ -499,7 +501,7 @@ const secondaryChannels = [
         <span class="dl-section-hint">{ui.packsHint}</span>
         <a href={ui.sitePacksDocsHref} class="dl-meta-link text-[12.5px]">
           <span>{ui.sitePacksDocsText}</span>
-          <span aria-hidden="true" class="text-[12px] opacity-70">↗</span>
+          <span aria-hidden="true" class="text-[12px] opacity-70">→</span>
         </a>
       </div>
     </div>
@@ -592,6 +594,13 @@ const secondaryChannels = [
 
       const detectedBadge = card.querySelector<HTMLElement>('[data-badge-role="detected"]');
       if (detectedBadge) detectedBadge.hidden = false;
+
+      // Demote Chrome's default Recommended badge to neutral so only the visitor's browser carries accent highlight
+      const chromeBadge = chromeCard.querySelector<HTMLElement>('[data-badge-role="status"]');
+      if (chromeBadge) {
+        chromeBadge.classList.remove('dl-badge--accent');
+        chromeBadge.classList.add('dl-badge--neutral');
+      }
 
       const detectedBtn = card.querySelector<HTMLElement>('[data-cta-btn]');
       const chromeBtn = chromeCard.querySelector<HTMLElement>('[data-cta-btn]');

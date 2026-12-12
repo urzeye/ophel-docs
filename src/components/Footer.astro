@@ -19,7 +19,14 @@ const SHOW_CREDITS_LINK = false;
           href={homeHref}
           class="mb-3.5 inline-flex items-center gap-2.5 transition-opacity hover:opacity-80"
         >
-          <img src="/logo.png" alt="Ophel" width="24" height="24" class="h-6 w-6 rounded-full" />
+          <img
+            src="/logo.png"
+            alt=""
+            aria-hidden="true"
+            width="24"
+            height="24"
+            class="h-6 w-6 rounded-full"
+          />
           <span
             class="font-display text-[15.5px] font-semibold tracking-[-0.02em] text-[color:var(--title)]"
           >
@@ -101,7 +108,6 @@ const SHOW_CREDITS_LINK = false;
               width="16"
               height="16"
               class="footer-social-badge rounded-full"
-              loading="lazy"
               decoding="async"
               aria-hidden="true"
             />
@@ -120,7 +126,6 @@ const SHOW_CREDITS_LINK = false;
               width="17"
               height="17"
               class="footer-social-badge footer-social-badge--plain"
-              loading="lazy"
               decoding="async"
               aria-hidden="true"
             />
@@ -139,7 +144,6 @@ const SHOW_CREDITS_LINK = false;
               width="16"
               height="16"
               class="footer-social-badge rounded-[4px]"
-              loading="lazy"
               decoding="async"
               aria-hidden="true"
             />
@@ -259,8 +263,19 @@ const SHOW_CREDITS_LINK = false;
     <div
       class="mt-10 flex flex-col items-start justify-between gap-2 border-t border-[color:var(--line)] pt-6 text-[12.5px] text-[color:var(--faint)] sm:flex-row sm:items-center"
     >
-      <p class="m-0">
-        © {new Date().getFullYear()} Ophel Atlas · Made with ❤️
+      <p class="m-0 inline-flex items-center gap-1">
+        <span>© {new Date().getFullYear()} Ophel Atlas · Made with</span>
+        <svg
+          class="h-[13px] w-[13px] shrink-0 text-[color:var(--love)]"
+          viewBox="0 0 24 24"
+          fill="currentColor"
+          aria-label="love"
+          role="img"
+        >
+          <path
+            d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"
+          ></path>
+        </svg>
       </p>
       <p class="m-0">{t.tagline}</p>
     </div>
