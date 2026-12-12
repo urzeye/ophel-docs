@@ -226,18 +226,19 @@ const secondaryChannels = [
   <!-- Centered Editorial Masthead -->
   <header class="dl-masthead">
     <h1 class="op-h1">{ui.title}</h1>
-    <p class="op-lede mt-4">
+    <p class="op-lede op-lede--split mt-4">
       {
         isZh ? (
-          <>
-            <span class="inline-block">{ui.ledeParts[0]}</span>
-            <br class="hidden sm:inline" />
-            <span>{[ui.ledeParts[1], <span class="inline-block">{ui.ledeParts[2]}</span>]}</span>
-          </>
+          [
+            <span class="inline-block">{ui.ledeParts[0]}</span>,
+            <br class="hidden sm:inline" />,
+            <span>{[ui.ledeParts[1], <span class="inline-block">{ui.ledeParts[2]}</span>]}</span>,
+          ]
         ) : (
-          ui.ledeParts.map((part, idx) => (
-            <span class={idx > 0 ? 'inline sm:ml-1' : 'inline-block'}>{part}</span>
-          ))
+          <>
+            {ui.ledeParts[0]} <br class="hidden sm:inline" />
+            {ui.ledeParts[1]}
+          </>
         )
       }
     </p>

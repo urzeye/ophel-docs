@@ -206,7 +206,24 @@ export function BentoGrid({ locale = 'en' }: BentoGridProps) {
                 ))
               : ui.heading}
           </h2>
-          <p className="op-lede">{ui.sub}</p>
+          <p className={locale === 'en' ? 'op-lede op-lede--split' : 'op-lede'}>
+            {locale === 'zh' && ui.sub.includes('，') ? (
+              ui.sub.split('，').map((part, idx, arr) => (
+                <span key={idx} className="inline-block">
+                  {part}
+                  {idx < arr.length - 1 ? '，' : ''}
+                </span>
+              ))
+            ) : locale === 'en' && ui.sub.includes('queues, ') ? (
+              <>
+                {ui.sub.slice(0, ui.sub.indexOf('queues, ') + 'queues,'.length)}{' '}
+                <br className="hidden sm:inline" />
+                {ui.sub.slice(ui.sub.indexOf('queues, ') + 'queues, '.length)}
+              </>
+            ) : (
+              ui.sub
+            )}
+          </p>
         </div>
 
         {/* Asymmetric 2+3 Bento grid — featured dark-canvas focal anchor + calibrated supporting tiles */}

@@ -803,6 +803,11 @@ section[id] {
   text-wrap: balance;
 }
 
+.op-lede.op-lede--split {
+  max-width: none;
+  text-wrap: pretty;
+}
+
 [data-theme='dark'] .op-lede {
   color: var(--muted);
   letter-spacing: 0.005em;
@@ -3633,10 +3638,6 @@ section[id] {
   padding-bottom: 28px;
 }
 
-.sp-masthead .op-lede {
-  text-wrap: balance;
-}
-
 @media (min-width: 640px) {
   .sp-masthead {
     padding-top: 52px;
@@ -3894,6 +3895,10 @@ section[id] {
   line-height: 1.55;
   color: var(--muted);
   text-wrap: balance;
+}
+
+:lang(zh) .sp-qr-foot-text {
+  text-wrap: pretty;
 }
 
 /* Online Platforms Column */
