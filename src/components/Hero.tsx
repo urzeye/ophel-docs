@@ -238,7 +238,7 @@ export function Hero({
       x: cx,
       y: cy,
       maxRadius,
-      durationMs: 420,
+      durationMs: isShrinking ? 440 : 500,
       oldTheme: current,
       commitNextTheme: () => setHeroThemeOverride(next),
     });
