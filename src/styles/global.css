@@ -349,12 +349,22 @@ html[data-astro-transition] {
 }
 
 /* Radial Theme Switch (mirrors Ophel ThemeManager) — strictly scoped to [data-theme-transition] */
+:root[data-theme-transition] {
+  view-transition-name: root !important;
+}
+
 :root[data-theme-transition],
 :root[data-theme-transition] *,
 :root[data-theme-transition] *::before,
 :root[data-theme-transition] *::after {
   transition: none !important;
   animation-play-state: paused !important;
+}
+
+:root[data-theme-transition] *,
+:root[data-theme-transition] *::before,
+:root[data-theme-transition] *::after {
+  view-transition-name: none !important;
 }
 
 /* Scoped transition suppression for sandboxed Hero & ThemeShowcase radial theme switches */

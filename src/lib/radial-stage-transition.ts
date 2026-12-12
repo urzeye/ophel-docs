@@ -19,7 +19,8 @@ export interface RadialStageTransitionController {
   cancel: () => void;
 }
 
-const TRANSITION_EASING = 'cubic-bezier(0.22, 1, 0.36, 1)';
+const EXPAND_EASING = 'cubic-bezier(0.4, 0, 0.2, 1)';
+const SHRINK_EASING = 'cubic-bezier(0.22, 1, 0.36, 1)';
 const FOCUSABLE_SELECTOR =
   'a[href], area[href], button, input, select, textarea, iframe, summary, [tabindex], [contenteditable]';
 const URL_REF_ATTRS = [
@@ -348,7 +349,7 @@ export function createRadialStageTransition(): RadialStageTransitionController {
       { clipPath: keyframes },
       {
         duration: durationMs,
-        easing: TRANSITION_EASING,
+        easing: direction === 'shrink' ? SHRINK_EASING : EXPAND_EASING,
         fill: 'forwards',
       },
     );

@@ -484,7 +484,7 @@ export function ThemeShowcase({ locale = 'en' }: { locale?: 'en' | 'zh' }) {
       x: clampedX,
       y: clampedY,
       maxRadius,
-      durationMs: 460,
+      durationMs: isShrinking ? 460 : 520,
       oldTheme: currentPreset.mode,
       commitNextTheme: () => setActiveId(targetId),
     });

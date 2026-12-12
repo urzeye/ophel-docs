@@ -11,7 +11,7 @@ interface ViewTransitionLike {
 interface ThemeTransitionState {
   seq: number;
   activeTransition: ViewTransitionLike | null;
-  activeAnimation: Animation | null;
+  activeAnimations: Set<Animation>;
 }
 
 declare global {
@@ -21,15 +21,45 @@ declare global {
   }
 }
 
-// Mirrors Ophel ThemeManager radial expand/shrink timing & easing
-const THEME_TRANSITION_DURATION_MS = 380;
-const THEME_TRANSITION_EASING = 'cubic-bezier(0.22, 1, 0.36, 1)';
+// Calibrated asymmetric radial timing & easing:
+// - expand (light -> dark) eases in-out so the circular wave clearly emerges from the toggle
+//   before sweeping across the viewport instead of flashing past half-screen in the first 50ms.
+// - shrink (dark -> light) uses exponential ease-out to settle crisply back into the toggle.
+const THEME_EXPAND_DURATION_MS = 540;
+const THEME_SHRINK_DURATION_MS = 460;
+const THEME_EXPAND_EASING = 'cubic-bezier(0.4, 0, 0.2, 1)';
+const THEME_SHRINK_EASING = 'cubic-bezier(0.22, 1, 0.36, 1)';
 
 function getTransitionState(): ThemeTransitionState {
   if (!window.__ophelThemeTransitionState) {
-    window.__ophelThemeTransitionState = { seq: 0, activeTransition: null, activeAnimation: null };
+    window.__ophelThemeTransitionState = {
+      seq: 0,
+      activeTransition: null,
+      activeAnimations: new Set(),
+    };
+  } else if (!window.__ophelThemeTransitionState.activeAnimations) {
+    window.__ophelThemeTransitionState.activeAnimations = new Set();
   }
   return window.__ophelThemeTransitionState;
+}
+
+/**
+ * Cancels all View Transition Web Animations created by Ophel so `fill: 'forwards'`
+ * never lingers on `::view-transition-{old,new}(root)` into the next theme toggle
+ * (which would otherwise override CSS initial `clip-path` and flash the full new theme
+ * before the second radial animation starts).
+ */
+function cancelTransitionAnimations(state?: ThemeTransitionState) {
+  const animations = state?.activeAnimations;
+  if (!animations || animations.size === 0) return;
+  for (const anim of animations) {
+    try {
+      anim.cancel();
+    } catch {
+      // Ignore already-cancelled animations
+    }
+  }
+  animations.clear();
 }
 
 /**
@@ -40,16 +70,9 @@ export function cancelActiveThemeTransition() {
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
   const state = window.__ophelThemeTransitionState;
   const root = document.documentElement;
+  cancelTransitionAnimations(state);
   if (state?.activeTransition) {
     state.seq += 1;
-    if (state.activeAnimation) {
-      try {
-        state.activeAnimation.cancel();
-      } catch {
-        // Ignore already-cancelled animations
-      }
-      state.activeAnimation = null;
-    }
     try {
       state.activeTransition.skipTransition?.();
     } catch {
@@ -133,14 +156,7 @@ export function toggleSiteTheme(origin?: Element | TransitionPoint | null): Site
   // cancel it cleanly and apply the theme directly so Chromium's compositor never overlaps snapshots.
   if (state.activeTransition) {
     state.seq += 1;
-    if (state.activeAnimation) {
-      try {
-        state.activeAnimation.cancel();
-      } catch {
-        // Ignore already-cancelled animations
-      }
-      state.activeAnimation = null;
-    }
+    cancelTransitionAnimations(state);
     try {
       state.activeTransition.skipTransition?.();
     } catch {
@@ -153,6 +169,9 @@ export function toggleSiteTheme(origin?: Element | TransitionPoint | null): Site
     applyTheme(next);
     return next;
   }
+
+  // Ensure no prior filled pseudo-element animations remain attached before starting a new transition.
+  cancelTransitionAnimations(state);
 
   const { x, y } = resolveOrigin(origin);
   const maxRadius = Math.hypot(
@@ -185,19 +204,21 @@ export function toggleSiteTheme(origin?: Element | TransitionPoint | null): Site
       if (seq !== state.seq) return;
       const collapsed = `circle(0px at ${x}px ${y}px)`;
       const expanded = `circle(${maxRadius}px at ${x}px ${y}px)`;
-      state.activeAnimation = root.animate(
+      cancelTransitionAnimations(state);
+      const animation = root.animate(
         {
           clipPath: isShrinking ? [expanded, collapsed] : [collapsed, expanded],
         },
         {
-          duration: THEME_TRANSITION_DURATION_MS,
-          easing: THEME_TRANSITION_EASING,
-          fill: 'both',
+          duration: isShrinking ? THEME_SHRINK_DURATION_MS : THEME_EXPAND_DURATION_MS,
+          easing: isShrinking ? THEME_SHRINK_EASING : THEME_EXPAND_EASING,
+          fill: 'forwards',
           pseudoElement: isShrinking
             ? '::view-transition-old(root)'
             : '::view-transition-new(root)',
         },
       );
+      state.activeAnimations.add(animation);
     })
     .catch(() => {});
 
@@ -205,13 +226,13 @@ export function toggleSiteTheme(origin?: Element | TransitionPoint | null): Site
     .catch(() => {})
     .finally(() => {
       if (seq === state.seq) {
+        cancelTransitionAnimations(state);
         root.removeAttribute('data-theme-transition');
         root.style.removeProperty('--theme-x');
         root.style.removeProperty('--theme-y');
         if (state.activeTransition === transition) {
           state.activeTransition = null;
         }
-        state.activeAnimation = null;
       }
     });
 
