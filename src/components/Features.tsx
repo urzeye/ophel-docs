@@ -344,7 +344,17 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
                   ))
                 : ui.outlineTitle}
             </h2>
-            <p className="op-lede">{ui.outlineSub}</p>
+            <p className={locale === 'en' ? 'op-lede op-lede--split' : 'op-lede'}>
+              {locale === 'en' && ui.outlineSub.includes(', ') ? (
+                <>
+                  {ui.outlineSub.slice(0, ui.outlineSub.indexOf(', ') + 1)}{' '}
+                  <br className="hidden sm:inline" />
+                  {ui.outlineSub.slice(ui.outlineSub.indexOf(', ') + 2)}
+                </>
+              ) : (
+                ui.outlineSub
+              )}
+            </p>
           </div>
 
           <div
@@ -626,7 +636,23 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
                   ))
                 : featuresTitle}
             </h2>
-            <p className="op-lede">{featuresSubtitle}</p>
+            <p className="op-lede op-lede--split">
+              {locale === 'zh' && featuresSubtitle.includes('，') ? (
+                <>
+                  {featuresSubtitle.slice(0, featuresSubtitle.indexOf('，') + 1)}
+                  <br className="hidden sm:inline" />
+                  {featuresSubtitle.slice(featuresSubtitle.indexOf('，') + 1)}
+                </>
+              ) : locale === 'en' && featuresSubtitle.includes(', ') ? (
+                <>
+                  {featuresSubtitle.slice(0, featuresSubtitle.indexOf(', ') + 1)}{' '}
+                  <br className="hidden sm:inline" />
+                  {featuresSubtitle.slice(featuresSubtitle.indexOf(', ') + 2)}
+                </>
+              ) : (
+                featuresSubtitle
+              )}
+            </p>
           </div>
 
           <div data-reveal data-reveal-delay="1" suppressHydrationWarning>
