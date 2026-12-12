@@ -4,7 +4,6 @@ import '@fontsource-variable/inter';
 import '@fontsource-variable/jetbrains-mono';
 import '@fontsource-variable/newsreader';
 import '@fontsource-variable/newsreader/wght-italic.css';
-import '@fontsource/noto-serif-sc/400.css';
 import '@fontsource/noto-serif-sc/600.css';
 import '../styles/global.css';
 import { getLatestVersion } from '../lib/changelog';
@@ -491,7 +490,7 @@ const homeJsonLdSchemas: Record<string, unknown>[] = withJsonLd
                   }
                 });
               },
-              { rootMargin: '0px 0px -6% 0px', threshold: 0.06 },
+              { rootMargin: '0px 0px 40px 0px', threshold: 0.02 },
             );
             pending.forEach(function (el) {
               if (revealObserver) revealObserver.observe(el);

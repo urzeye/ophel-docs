@@ -557,13 +557,13 @@ section[id] {
 @media (prefers-reduced-motion: no-preference) {
   .op-reveal-ready [data-reveal] {
     transition:
-      opacity 620ms var(--ease),
-      transform 680ms var(--ease);
+      opacity 400ms var(--ease),
+      transform 440ms var(--ease);
   }
 
   .op-reveal-ready [data-reveal]:not([data-revealed='true']) {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(14px);
   }
 
   .op-reveal-ready [data-reveal][data-revealed='true'] {
@@ -572,19 +572,19 @@ section[id] {
   }
 
   .op-reveal-ready [data-reveal-delay='1'] {
-    transition-delay: 70ms;
+    transition-delay: 45ms;
   }
 
   .op-reveal-ready [data-reveal-delay='2'] {
-    transition-delay: 140ms;
+    transition-delay: 90ms;
   }
 
   .op-reveal-ready [data-reveal-delay='3'] {
-    transition-delay: 210ms;
+    transition-delay: 135ms;
   }
 
   .op-reveal-ready [data-reveal-delay='4'] {
-    transition-delay: 280ms;
+    transition-delay: 180ms;
   }
 
   @keyframes op-bento-pulse {
@@ -981,6 +981,31 @@ section[id] {
   border-radius: 9999px;
 }
 
+.op-head-cta--current {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--wash);
+  color: var(--title);
+  font-weight: 500;
+  box-shadow: inset 0 0 0 0.5px var(--line-strong);
+  transition:
+    background-color 150ms var(--ease),
+    color 150ms var(--ease);
+}
+
+.op-head-cta--current:hover {
+  background: var(--chip);
+}
+
+[data-theme='dark'] .op-film-poster {
+  filter: brightness(0.88) contrast(1.03);
+}
+
+[data-theme='dark'] .group:hover .op-film-poster {
+  filter: brightness(0.95) contrast(1.01);
+}
+
 /* Closing 4-Browser Auto-Matched Install Cards */
 .op-browser-card {
   position: relative;
@@ -1295,7 +1320,7 @@ section[id] {
     transform: translate3d(0, 0, 0);
   }
   to {
-    transform: translate3d(0, calc(var(--t-steps, 0) * -1.18em), 0);
+    transform: translate3d(0, calc(var(--t-steps, 0) * var(--ticker-cell-h, 1.18em) * -1), 0);
   }
 }
 
@@ -1550,9 +1575,10 @@ section[id] {
 
 /* ─── Mechanical Odometer Number Ticker ─── */
 .op-ticker {
+  --ticker-cell-h: 1.18em;
   display: inline-flex;
   align-items: center;
-  height: 1.18em;
+  height: var(--ticker-cell-h);
   line-height: 1;
   overflow: hidden;
   vertical-align: middle;
@@ -1570,14 +1596,14 @@ section[id] {
 .op-ticker-col {
   display: inline-flex;
   align-items: flex-start;
-  height: 1.18em;
+  height: var(--ticker-cell-h);
   overflow: hidden;
 }
 
 .op-ticker-stack {
   display: flex;
   flex-direction: column;
-  transform: translate3d(0, calc(var(--t-steps, 0) * -1.18em), 0);
+  transform: translate3d(0, calc(var(--t-steps, 0) * var(--ticker-cell-h) * -1), 0);
   will-change: transform;
 }
 
@@ -1588,8 +1614,8 @@ section[id] {
 
 .op-ticker-cell {
   display: flex;
-  flex: 0 0 1.18em;
-  height: 1.18em;
+  flex: 0 0 var(--ticker-cell-h);
+  height: var(--ticker-cell-h);
   align-items: center;
   justify-content: center;
   line-height: 1;
@@ -4748,18 +4774,18 @@ section[id] {
 
 .th-h1 {
   margin: 0;
-  font-family: var(--font-display);
+  font-family: var(--font-editorial);
   font-size: clamp(32px, 4.2vw, 48px);
-  font-weight: 560;
-  line-height: 1.08;
-  letter-spacing: -0.035em;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.024em;
   color: var(--title);
 }
 
 :lang(zh) .th-h1 {
-  font-weight: 650;
-  line-height: 1.14;
-  letter-spacing: -0.015em;
+  font-weight: 600;
+  line-height: 1.16;
+  letter-spacing: -0.016em;
 }
 
 .th-sub {
@@ -5912,7 +5938,11 @@ section[id] {
 
   .op-ticker-stack {
     animation: none !important;
-    transform: translate3d(0, calc(var(--t-steps, 0) * -1.06em), 0) !important;
+    transform: translate3d(
+      0,
+      calc(var(--t-steps, 0) * var(--ticker-cell-h, 1.18em) * -1),
+      0
+    ) !important;
     transition: none !important;
   }
 

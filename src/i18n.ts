@@ -385,7 +385,7 @@ const zh = {
   },
   privacy: {
     title: '隐私政策 · Ophel',
-    metaDesc: 'Ophel 的本地优先隐私承诺：您的数据始终留在本地设备。',
+    metaDesc: 'Ophel 的本地优先隐私承诺：你的数据始终留在本地设备。',
     h1: '隐私政策',
     updatedLabel: '最后更新：',
     updatedDate: '2026 年 11 月 28 日',
@@ -393,15 +393,15 @@ const zh = {
       collection: {
         title: '数据收集',
         p1: 'Ophel 是一款本地优先（Local-First）的浏览器扩展与油猴脚本。',
-        p1Strong: '我们不收集、不上传、不出售您的任何对话内容或个人数据。',
-        p2: '所有数据（对话标题、文件夹与标签、Prompt 词库、书签、界面偏好等）默认均存储在您本地浏览器的 ',
+        p1Strong: '我们不收集、不上传、不出售你的任何对话内容或个人数据。',
+        p2: '所有数据（对话标题、文件夹与标签、Prompt 词库、书签、界面偏好等）默认均存储在你本地浏览器的 ',
         p2Suffix:
-          '（油猴版为脚本管理器本地存储）中。当您主动启用 WebDAV 同步时，备份数据仅会发送至您自行配置的服务器地址。',
+          '（油猴版为脚本管理器本地存储）中。当你主动启用 WebDAV 同步时，备份数据仅会发送至你自行配置的服务器地址。',
       },
       permissions: {
         title: '权限说明',
         storage:
-          '在本地持久化保存您的设置、文件夹、标签、Prompt 词库、书签、阅读记录与已安装适配包（Safari 另含 unlimitedStorage）。',
+          '在本地持久化保存你的设置、文件夹、标签、Prompt 词库、书签、阅读记录与已安装适配包（Safari 另含 unlimitedStorage）。',
         alarms: '用于后台定时调度 WebDAV 自动备份与适配中心 24 小时签名索引检查。',
         dnr: '（Chrome / Edge / Firefox）：仅对扩展后台发往 Google 图片域名的请求补充 Referer/Origin 与 CORS 响应头，用于 Gemini 去水印与附件下载。',
         hostPermissions:
@@ -409,11 +409,11 @@ const zh = {
         optional:
           '仅在启用对应功能时按需申请：notifications（完成提醒通知）、cookies（Claude Session Key 导入与切换）、<all_urls>（WebDAV 跨主机同步与 Gemini 去水印），以及站点适配包的单域名访问权限。',
         noNetwork:
-          'Ophel 不包含任何后台遥测请求；网络通信仅发生在您启用 WebDAV 同步、适配中心检查只读签名更新索引（可关闭），或您自愿提交卸载问卷时。',
+          'Ophel 不包含任何后台遥测请求；网络通信仅发生在你启用 WebDAV 同步、适配中心检查只读签名更新索引（可关闭），或你自愿提交卸载问卷时。',
       },
       webdav: {
         title: 'WebDAV 同步（可选功能）',
-        p: '如果您启用 WebDAV 同步，Ophel 将直接从您的浏览器连接至您配置的 WebDAV 服务器，不经过任何 Ophel 中转服务器，数据完全由您掌控。',
+        p: '如果你启用 WebDAV 同步，Ophel 将直接从你的浏览器连接至你配置的 WebDAV 服务器，不经过任何 Ophel 中转服务器，数据完全由你掌控。',
       },
       thirdParty: {
         title: '第三方服务',

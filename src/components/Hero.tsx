@@ -84,8 +84,7 @@ function getInstallChannels(locale: 'en' | 'zh'): InstallChannel[] {
 
 const COPY = {
   en: {
-    pillTagline: 'Free open-source AI chat organizer',
-    whatsNew: 'Changelog',
+    whatsNew: 'See what’s new',
     starBtn: 'Star on GitHub',
     starAria: (count: string | null) =>
       count ? `Star Ophel on GitHub, currently ${count} stars` : 'Star Ophel on GitHub',
@@ -99,8 +98,7 @@ const COPY = {
     changelogHref: '/changelog/',
   },
   zh: {
-    pillTagline: '免费开源 AI 长对话工作台',
-    whatsNew: '更新日志',
+    whatsNew: '看看更新了什么',
     starBtn: '为我 Star',
     starAria: (count: string | null) =>
       count ? `为 Ophel 点 Star，当前 ${count} 个 GitHub Star` : '在 GitHub 为 Ophel 点 Star',
@@ -288,10 +286,6 @@ export function Hero({
                 <span aria-hidden="true" className="opacity-45">
                   ·
                 </span>
-                <span className="hidden sm:inline">{ui.pillTagline}</span>
-                <span aria-hidden="true" className="hidden opacity-45 sm:inline">
-                  ·
-                </span>
                 <span>{ui.whatsNew}</span>
               </span>
               <ChevronRight
@@ -379,42 +373,48 @@ export function Hero({
           </div>
 
           {/* Single quiet channel line: active browser muted, alternatives underlined */}
-          <p className="mt-3.5 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[13px] font-[450] text-[color:var(--faint)] sm:mt-4">
-            {primaryChannel && (
-              <>
-                <span>{primaryChannel.label}</span>
-                <span aria-hidden="true">·</span>
-              </>
-            )}
-            <span>
-              {alternateChannels.map((ch, idx) => (
-                <React.Fragment key={ch.id}>
-                  {idx > 0 && (
-                    <span>
-                      {idx === alternateChannels.length - 1 ? ui.listLastSep : ui.listSep}
-                    </span>
-                  )}
-                  <a
-                    href={ch.href}
-                    {...(ch.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                    className="underline decoration-[color:var(--faint)]/50 underline-offset-[3px] transition-colors hover:text-[color:var(--title)] hover:decoration-current"
-                  >
-                    {ch.label}
-                  </a>
-                </React.Fragment>
-              ))}
+          <p className="mt-3.5 flex flex-wrap items-center justify-center gap-x-2 gap-y-1.5 text-[13px] font-[450] text-[color:var(--faint)] sm:mt-4">
+            <span className="inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+              {primaryChannel && (
+                <>
+                  <span>{primaryChannel.label}</span>
+                  <span aria-hidden="true">·</span>
+                </>
+              )}
+              <span>
+                {alternateChannels.map((ch, idx) => (
+                  <React.Fragment key={ch.id}>
+                    {idx > 0 && (
+                      <span>
+                        {idx === alternateChannels.length - 1 ? ui.listLastSep : ui.listSep}
+                      </span>
+                    )}
+                    <a
+                      href={ch.href}
+                      {...(ch.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                      className="underline decoration-[color:var(--faint)]/50 underline-offset-[3px] transition-colors hover:text-[color:var(--title)] hover:decoration-current"
+                    >
+                      {ch.label}
+                    </a>
+                  </React.Fragment>
+                ))}
+              </span>
             </span>
-            <span aria-hidden="true">·</span>
-            <span>{ui.openSource}</span>
-            <span aria-hidden="true">·</span>
-            <button
-              type="button"
-              onClick={() => openPromoFilm(0)}
-              className="inline-flex cursor-pointer items-center gap-1 font-medium text-[color:var(--title)] underline decoration-[color:var(--line-strong)] underline-offset-[3px] transition-colors hover:decoration-current"
-            >
-              <Play className="h-3 w-3 fill-current opacity-80" aria-hidden="true" />
-              <span>{ui.watchFilm}</span>
-            </button>
+            <span aria-hidden="true" className="hidden sm:inline">
+              ·
+            </span>
+            <span className="inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+              <span>{ui.openSource}</span>
+              <span aria-hidden="true">·</span>
+              <button
+                type="button"
+                onClick={() => openPromoFilm(0)}
+                className="inline-flex cursor-pointer items-center gap-1 font-medium text-[color:var(--title)] underline decoration-[color:var(--line-strong)] underline-offset-[3px] transition-colors hover:decoration-current"
+              >
+                <Play className="h-3 w-3 fill-current opacity-80" aria-hidden="true" />
+                <span>{ui.watchFilm}</span>
+              </button>
+            </span>
           </p>
         </div>
 
@@ -429,7 +429,7 @@ export function Hero({
               locale={locale}
               forcedTheme={heroThemeOverride ?? 'auto'}
               interactive={true}
-              autoDemoJumpId="isolation"
+              autoDemoSequence={['q1', 'isolation', 'failover', 'metrics']}
               onHeaderThemeToggle={handleHeroPanelThemeToggle}
             />
           </div>

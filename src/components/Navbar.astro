@@ -75,7 +75,7 @@ const isFloating = !compactMobile;
               alt="Ophel"
               width="28"
               height="28"
-              class="h-[28px] w-[28px] rounded-[7px]"
+              class="h-[28px] w-[28px] rounded-full"
             />
             <span
               class="font-display text-[17.5px] font-semibold tracking-[-0.015em] text-[color:var(--title)]"
@@ -207,9 +207,7 @@ const isFloating = !compactMobile;
             href={t.installHref}
             aria-current={isLinkActive(t.installHref) ? 'page' : undefined}
             class={`op-head-cta ml-1 whitespace-nowrap ${
-              isLinkActive(t.installHref)
-                ? 'op-btn-secondary bg-[color:var(--wash)] text-[color:var(--title)]'
-                : 'op-btn-primary'
+              isLinkActive(t.installHref) ? 'op-head-cta--current' : 'op-btn-primary'
             }`}
           >
             {t.install}
