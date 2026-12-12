@@ -486,7 +486,7 @@ if (faqJsonLd) extraSchemas.push(faqJsonLd);
           data-copy-label={isZh ? '复制代码' : 'Copy code'}
           data-copied-label={isZh ? '已复制' : 'Copied'}
           data-zoom-label={isZh ? '放大查看图片' : 'Zoom image'}
-          data-anchor-prefix={isZh ? '链接到' : 'Link to'}
+          data-anchor-label={isZh ? '本节链接' : 'Section link'}
           data-table-scroll-label={isZh ? '可横向滚动的数据表' : 'Scrollable table'}
           data-code-scroll-label={isZh ? '可横向滚动的代码块' : 'Scrollable code block'}
         >
@@ -504,44 +504,65 @@ if (faqJsonLd) extraSchemas.push(faqJsonLd);
               <div />
             )
           }
-          <button
-            type="button"
-            class="docs-meta-action"
-            data-docs-copy-md
-            data-label={isZh ? '复制 Markdown' : 'Copy Markdown'}
-            data-copied-label={isZh ? '已复制 Markdown' : 'Copied Markdown'}
-          >
-            <svg
-              class="docs-copy-md-icon-copy"
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
+          <div class="docs-meta-actions">
+            <a href={editUrl} target="_blank" rel="noopener noreferrer" class="docs-meta-action">
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 20h9"></path>
+                <path
+                  d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"
+                ></path>
+              </svg>
+              <span>{isZh ? '在 GitHub 上编辑此页' : 'Edit on GitHub'}</span>
+            </a>
+            <button
+              type="button"
+              class="docs-meta-action"
+              data-docs-copy-md
+              data-label={isZh ? '复制 Markdown' : 'Copy Markdown'}
+              data-copied-label={isZh ? '已复制 Markdown' : 'Copied Markdown'}
             >
-              <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
-              <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
-            </svg>
-            <svg
-              class="docs-copy-md-icon-check"
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <polyline points="20 6 9 17 4 12"></polyline>
-            </svg>
-            <span data-docs-copy-md-label>{isZh ? '复制 Markdown' : 'Copy Markdown'}</span>
-          </button>
+              <svg
+                class="docs-copy-md-icon-copy"
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+                <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+              </svg>
+              <svg
+                class="docs-copy-md-icon-check"
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              <span data-docs-copy-md-label>{isZh ? '复制 Markdown' : 'Copy Markdown'}</span>
+            </button>
+          </div>
         </div>
 
         {
@@ -721,7 +742,19 @@ if (faqJsonLd) extraSchemas.push(faqJsonLd);
       if (idx >= 0 && (firstPos === -1 || idx < firstPos)) firstPos = idx;
     }
     if (firstPos === -1) return `${source.slice(0, maxLen).trimEnd()}…`;
-    const start = Math.max(0, firstPos - 36);
+    let start = Math.max(0, firstPos - 36);
+    // Avoid slicing mid-word inside Latin/alphanumeric identifiers when trimming snippet head
+    if (start > 0 && /[A-Za-z0-9]/.test(source[start]) && /[A-Za-z0-9]/.test(source[start - 1])) {
+      let shifted = start;
+      const limit = Math.min(firstPos, start + 14);
+      while (shifted < limit && /[A-Za-z0-9]/.test(source[shifted])) {
+        shifted += 1;
+      }
+      while (shifted < limit && /\s/.test(source[shifted])) {
+        shifted += 1;
+      }
+      if (shifted < firstPos) start = shifted;
+    }
     const end = Math.min(source.length, start + maxLen);
     const prefix = start > 0 ? '…' : '';
     const suffix = end < source.length ? '…' : '';
@@ -956,15 +989,20 @@ if (faqJsonLd) extraSchemas.push(faqJsonLd);
     const sidebarEl = docsShell.querySelector<HTMLElement>('.docs-sidebar');
     const currentLocale = docsShell.dataset.docsLocale || '';
     if (sidebarEl) {
-      if (savedSidebarScroll && savedSidebarScroll.locale === currentLocale) {
+      const restoredSameLocale = Boolean(
+        savedSidebarScroll && savedSidebarScroll.locale === currentLocale,
+      );
+      if (restoredSameLocale && savedSidebarScroll) {
         sidebarEl.scrollTop = savedSidebarScroll.top;
       }
       const activeSidebarLink = sidebarEl.querySelector<HTMLElement>('a[aria-current="page"]');
       if (activeSidebarLink) {
         const sRect = sidebarEl.getBoundingClientRect();
         const aRect = activeSidebarLink.getBoundingClientRect();
-        if (aRect.top < sRect.top + 56 || aRect.bottom > sRect.bottom - 24) {
-          activeSidebarLink.scrollIntoView({ block: 'nearest' });
+        if (aRect.top < sRect.top + 68 || aRect.bottom > sRect.bottom - 28) {
+          activeSidebarLink.scrollIntoView({
+            block: restoredSameLocale ? 'nearest' : 'center',
+          });
         }
       }
     }
@@ -1237,6 +1275,7 @@ if (faqJsonLd) extraSchemas.push(faqJsonLd);
         searchModal.setAttribute('data-open', 'true');
         searchModal.setAttribute('aria-hidden', 'false');
         searchOpenBtns.forEach((btn) => btn.setAttribute('aria-expanded', 'true'));
+        searchInput?.setAttribute('aria-expanded', 'true');
         syncBodyScrollLock();
         void loadSearchIndexForUrl(searchIndexUrl);
         searchInput?.focus();
@@ -1247,6 +1286,7 @@ if (faqJsonLd) extraSchemas.push(faqJsonLd);
         searchModal.setAttribute('data-open', 'false');
         searchModal.setAttribute('aria-hidden', 'true');
         searchOpenBtns.forEach((btn) => btn.setAttribute('aria-expanded', 'false'));
+        searchInput?.setAttribute('aria-expanded', 'false');
         syncBodyScrollLock();
         if (lastSearchTrigger && document.contains(lastSearchTrigger)) {
           lastSearchTrigger.focus();
@@ -1277,12 +1317,14 @@ if (faqJsonLd) extraSchemas.push(faqJsonLd);
         searchResultsList.innerHTML = '';
         if (searchErrorEl) searchErrorEl.hidden = true;
         searchEmptyEl.hidden = true;
+        searchInput?.setAttribute('aria-controls', 'docs-search-quick-list');
         setActiveSearchOption(0);
         return;
       }
 
       searchQuickEl.hidden = true;
       searchResultsWrap.hidden = false;
+      searchInput?.setAttribute('aria-controls', 'docs-search-results');
       if (searchErrorEl) searchErrorEl.hidden = true;
 
       let docs = searchIndexCache.get(searchIndexUrl) ?? null;
@@ -1785,13 +1827,29 @@ if (faqJsonLd) extraSchemas.push(faqJsonLd);
       }
     }
 
-    document.querySelector('[data-docs-scroll-top]')?.addEventListener(
-      'click',
-      () => {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      },
-      { signal },
-    );
+    const scrollTopBtn = document.querySelector<HTMLButtonElement>('[data-docs-scroll-top]');
+    if (scrollTopBtn) {
+      const syncScrollTopVisibility = () => {
+        const visible = window.scrollY > 320;
+        scrollTopBtn.setAttribute('data-visible', visible ? 'true' : 'false');
+        if (visible) {
+          scrollTopBtn.removeAttribute('aria-hidden');
+          scrollTopBtn.removeAttribute('tabindex');
+        } else {
+          scrollTopBtn.setAttribute('aria-hidden', 'true');
+          scrollTopBtn.setAttribute('tabindex', '-1');
+        }
+      };
+      syncScrollTopVisibility();
+      window.addEventListener('scroll', syncScrollTopVisibility, { passive: true, signal });
+      scrollTopBtn.addEventListener(
+        'click',
+        () => {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        },
+        { signal },
+      );
+    }
 
     // Copy clean Markdown action (fetches static `.md` endpoint on demand & caches in memory)
     const markdownUrl = docsShell.dataset.docsMarkdownUrl || '';
@@ -1848,18 +1906,17 @@ if (faqJsonLd) extraSchemas.push(faqJsonLd);
       const copyLabel = prose.dataset.copyLabel || 'Copy code';
       const copiedLabel = prose.dataset.copiedLabel || 'Copied';
       const zoomLabel = prose.dataset.zoomLabel || 'Zoom image';
-      const anchorPrefix = prose.dataset.anchorPrefix || 'Link to';
+      const anchorLabel = prose.dataset.anchorLabel || 'Section link';
       const tableScrollLabel = prose.dataset.tableScrollLabel || 'Scrollable table';
       const codeScrollLabel = prose.dataset.codeScrollLabel || 'Scrollable code block';
 
-      // Heading anchors
+      // Heading anchors (use concise label so screen readers don't announce the heading text twice)
       prose.querySelectorAll<HTMLElement>('h2[id], h3[id]').forEach((heading) => {
         if (heading.querySelector('.docs-heading-anchor')) return;
-        const headingLabel = heading.textContent?.trim() || 'section';
         const anchor = document.createElement('a');
         anchor.className = 'docs-heading-anchor';
         anchor.href = `#${heading.id}`;
-        anchor.setAttribute('aria-label', `${anchorPrefix} ${headingLabel}`);
+        anchor.setAttribute('aria-label', anchorLabel);
         anchor.textContent = '#';
         heading.appendChild(anchor);
       });

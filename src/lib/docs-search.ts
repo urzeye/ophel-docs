@@ -29,12 +29,14 @@ export interface DocsSearchDoc {
 function stripMarkdownToPlainText(md: string): string {
   return md
     .replace(/```[^\n]*\n([\s\S]*?)```/g, ' $1 ')
-    .replace(/!\[([^\]]*)\]\([^)]+\)/g, ' $1 ')
+    .replace(/!\[[^\]]*\]\([^)]+\)/g, ' ')
     .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
     .replace(/^\|?(?:\s*:?-{3,}:?\s*\|)+\s*$/gm, ' ')
     .replace(/\|/g, ' ')
     .replace(/^#{1,6}\s+/gm, '')
     .replace(/^>\s?/gm, '')
+    .replace(/\[!(?:NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*/gi, '')
+    .replace(/^\s*(?:[-*+]|\d+\.)\s+/gm, '')
     .replace(/[*_~`]+/g, '')
     .replace(/\s+/g, ' ')
     .trim();
