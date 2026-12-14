@@ -92,8 +92,8 @@ const en = {
     subtitle: 'Real 5-star reviews from the Chrome Web Store, unedited — also on Firefox Add-ons.',
   },
   finalCta: {
-    title: 'Every prompt leaves a trace.',
-    desc: 'Install once and keep every long AI thread within reach.',
+    title: 'Turn chats into knowledge, not just history.',
+    desc: 'Install once and navigate every long AI thread in one click.',
     pillars: [
       {
         title: '100% local by default',
@@ -118,7 +118,7 @@ const en = {
     privacyHref: '/privacy/',
   },
   footer: {
-    tagline: 'Every prompt leaves a trace.',
+    tagline: 'Knowledge, not just chat history.',
     desc: 'Open-source browser extension and userscript bringing real-time outlines, chat folders, and prompt workflows to major AI platforms and extensible Site Packs.',
     product: 'Product',
     support: 'Community & Support',
