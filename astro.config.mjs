@@ -132,6 +132,18 @@ export default defineConfig({
             priority: 0.8,
           };
         }
+        // 高意图平台专题与对比落地页
+        if (
+          item.url.includes('/chatgpt/') ||
+          item.url.includes('/gemini/') ||
+          item.url.includes('/compare/')
+        ) {
+          return {
+            ...base,
+            changefreq: ChangeFreqEnum.MONTHLY,
+            priority: 0.9,
+          };
+        }
         // download 页面较稳定
         if (item.url.includes('/download')) {
           return {

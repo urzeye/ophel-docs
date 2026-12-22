@@ -13,6 +13,7 @@ import type { BreadcrumbItem, DocsLocale, PrevNextLinks, ResolvedNavGroup } from
 
 interface Props {
   title: string;
+  seoTitle?: string;
   description: string;
   keywords?: string[];
   locale: DocsLocale;
@@ -28,10 +29,12 @@ interface Props {
   breadcrumbs: BreadcrumbItem[];
   headings: MarkdownHeading[];
   prevNext: PrevNextLinks;
+  showInstallCta?: boolean;
 }
 
 const {
   title,
+  seoTitle,
   description,
   keywords,
   locale,
@@ -47,6 +50,7 @@ const {
   breadcrumbs,
   headings,
   prevNext,
+  showInstallCta = false,
 } = Astro.props;
 
 const isZh = locale === 'zh';
@@ -54,9 +58,9 @@ const t = translations[locale];
 const homeHref = isZh ? '/zh/' : '/';
 const docsRootHref = isZh ? '/docs/zh/' : '/docs/';
 const isDocsIndex = currentHref === docsRootHref;
-const showBreadcrumbs = !isDocsIndex && breadcrumbs.length > 0;
+const showBreadcrumbs = !isDocsIndex;
 const langSwitchHref = isZh ? enHref : zhHref;
-const pageTitle = isZh ? `${title} · Ophel 文档` : `${title} · Ophel Docs`;
+const pageTitle = seoTitle ? seoTitle : isZh ? `${title} · Ophel 文档` : `${title} · Ophel Docs`;
 const tocItems = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
 const editUrl = `https://github.com/urzeye/ophel-docs/edit/main/src/content/docs/${sourceRelPath}`;
 const lastUpdatedLabel = lastUpdatedIso ? formatDocLastUpdated(lastUpdatedIso, locale) : '';
@@ -79,12 +83,16 @@ const techArticleJsonLd: Record<string, unknown> = {
   image: `${siteOrigin}${docsOgImage}`,
   author: {
     '@type': 'Organization',
+    '@id': `${siteOrigin}/#organization`,
     name: 'Ophel',
+    alternateName: 'Ophel Atlas',
     url: siteOrigin,
   },
   publisher: {
     '@type': 'Organization',
+    '@id': `${siteOrigin}/#organization`,
     name: 'Ophel',
+    alternateName: 'Ophel Atlas',
     url: siteOrigin,
     logo: {
       '@type': 'ImageObject',
@@ -380,13 +388,20 @@ if (faqJsonLd) extraSchemas.push(faqJsonLd);
             {
               showBreadcrumbs && (
                 <nav class="docs-breadcrumbs" aria-label={isZh ? '面包屑导航' : 'Breadcrumb'}>
-                  {breadcrumbs.map((crumb, idx) => (
+                  <a href={homeHref} class="docs-breadcrumb-link">
+                    {isZh ? '首页' : 'Home'}
+                  </a>
+                  <span class="docs-breadcrumb-sep" aria-hidden="true">
+                    /
+                  </span>
+                  <a href={docsRootHref} class="docs-breadcrumb-link">
+                    {isZh ? '文档' : 'Docs'}
+                  </a>
+                  {breadcrumbs.map((crumb) => (
                     <>
-                      {idx > 0 && (
-                        <span class="docs-breadcrumb-sep" aria-hidden="true">
-                          /
-                        </span>
-                      )}
+                      <span class="docs-breadcrumb-sep" aria-hidden="true">
+                        /
+                      </span>
                       {crumb.href ? (
                         <a href={crumb.href} class="docs-breadcrumb-link">
                           {crumb.label}
@@ -492,6 +507,43 @@ if (faqJsonLd) extraSchemas.push(faqJsonLd);
         >
           <slot />
         </article>
+
+        {
+          showInstallCta && (
+            <aside
+              class="docs-install-strip"
+              aria-label={isZh ? '安装 Ophel Atlas' : 'Install Ophel Atlas'}
+            >
+              <div class="docs-install-strip-copy">
+                <p class="docs-install-strip-title">
+                  {isZh
+                    ? '免费试用 Ophel Atlas（GPLv3 开源 · 数据存本地）'
+                    : 'Try Ophel Atlas free (GPLv3 open source · 100% local)'}
+                </p>
+                <p class="docs-install-strip-desc">
+                  {isZh
+                    ? '支持 Chrome、Edge、Firefox、macOS Safari 与油猴脚本，覆盖 ChatGPT、Gemini、Claude 等 30+ AI 平台。'
+                    : 'Available for Chrome, Edge, Firefox, macOS Safari, and userscripts across ChatGPT, Gemini, Claude, and 30+ AI platforms.'}
+                </p>
+              </div>
+              <div class="docs-install-strip-actions">
+                <a href={isZh ? '/zh/download/' : '/download/'} class="op-btn-primary op-btn-sm">
+                  {isZh ? '免费安装' : 'Install free'}
+                </a>
+                <a
+                  href={
+                    isZh
+                      ? '/zh/compare/ai-toolbox-alternative/'
+                      : '/compare/ai-toolbox-alternative/'
+                  }
+                  class="op-btn-secondary op-btn-sm"
+                >
+                  {isZh ? '对比同类扩展' : 'Compare extensions'}
+                </a>
+              </div>
+            </aside>
+          )
+        }
 
         <div class="docs-article-meta">
           {

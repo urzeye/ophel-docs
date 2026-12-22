@@ -5,9 +5,16 @@ import '@fontsource-variable/jetbrains-mono';
 import '@fontsource-variable/newsreader';
 import '@fontsource-variable/newsreader/wght-italic.css';
 import '@fontsource/noto-serif-sc/600.css';
+import interLatinWoff2 from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+import newsreaderLatinWoff2 from '@fontsource-variable/newsreader/files/newsreader-latin-wght-normal.woff2?url';
 import '../styles/global.css';
 import { getLatestVersion } from '../lib/changelog';
 import { MEDIA_BASE_URL } from '../lib/media';
+import {
+  BUILTIN_PLATFORM_COUNT,
+  SITE_PACK_COUNT,
+  TOTAL_SUPPORTED_SITES,
+} from '../lib/supported-platforms';
 import { SCRIPTCAT_URL } from '../i18n';
 
 interface Props {
@@ -28,8 +35,8 @@ interface Props {
 }
 
 const {
-  title = 'Ophel · AI Chat Outline & Organizer',
-  description = 'Ophel transforms AI chats into readable, navigable knowledge. Real-time outlines, chat folders & prompt library across major built-in AI platforms and extensible Site Packs.',
+  title = 'Ophel Atlas – AI Chat Outline & Folders for ChatGPT & Gemini',
+  description = 'Free, open-source AI chat organizer for ChatGPT, Gemini, Claude & 30+ sites. Live outlines, unlimited folders, Ctrl+K search & prompt queues. 100% local.',
   keywords,
   ogImage,
   ogType = 'website',
@@ -82,40 +89,16 @@ const sameAsUrls = [
   SCRIPTCAT_URL,
 ];
 
+const ORG_ID = 'https://ophel.app/#organization';
+const WEBSITE_ID = 'https://ophel.app/#website';
+const SOFTWARE_ID = 'https://ophel.app/#software';
+
 const homeJsonLdSchemas: Record<string, unknown>[] = withJsonLd
   ? [
       {
         '@context': 'https://schema.org',
-        '@type': 'SoftwareApplication',
-        name: 'Ophel',
-        alternateName: 'Ophel Atlas',
-        applicationCategory: 'BrowserApplication',
-        applicationSubCategory: 'ProductivityApplication',
-        operatingSystem: 'Chrome, Edge, Firefox, Safari, Tampermonkey, ScriptCat',
-        softwareVersion: getLatestVersion() || '1.3.6',
-        inLanguage: isZhLang ? 'zh-CN' : 'en',
-        url: isZhLang ? 'https://ophel.app/zh/' : 'https://ophel.app/',
-        description: isZhLang
-          ? '把超长 AI 对话变成清晰、可导航、可复用的知识：实时大纲、对话文件夹、提示词库、全局搜索与多格式导出，支持主流内置 AI 平台与社区站点适配包。'
-          : 'Transform AI conversations into readable, navigable, and reusable knowledge across major built-in AI platforms (including ChatGPT, Gemini, Claude, DeepSeek, Doubao/Dola) and extensible community Site Packs.',
-        screenshot: resolvedOgImageURL.toString(),
-        isAccessibleForFree: true,
-        license: 'https://www.gnu.org/licenses/gpl-3.0.html',
-        offers: {
-          '@type': 'Offer',
-          price: '0',
-          priceCurrency: 'USD',
-        },
-        author: {
-          '@type': 'Organization',
-          name: 'Ophel',
-          url: 'https://ophel.app/',
-        },
-        sameAs: sameAsUrls,
-      },
-      {
-        '@context': 'https://schema.org',
         '@type': 'Organization',
+        '@id': ORG_ID,
         name: 'Ophel',
         alternateName: 'Ophel Atlas',
         url: 'https://ophel.app/',
@@ -125,10 +108,41 @@ const homeJsonLdSchemas: Record<string, unknown>[] = withJsonLd
       {
         '@context': 'https://schema.org',
         '@type': 'WebSite',
-        name: isZhLang ? 'Ophel Atlas' : 'Ophel',
-        alternateName: isZhLang ? 'Ophel' : 'Ophel Atlas',
+        '@id': WEBSITE_ID,
+        name: 'Ophel',
+        alternateName: 'Ophel Atlas',
         url: isZhLang ? 'https://ophel.app/zh/' : 'https://ophel.app/',
         inLanguage: isZhLang ? 'zh-CN' : 'en',
+        publisher: { '@id': ORG_ID },
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'SoftwareApplication',
+        '@id': SOFTWARE_ID,
+        name: 'Ophel Atlas',
+        alternateName: ['Ophel'],
+        applicationCategory: 'BrowserApplication',
+        applicationSubCategory: 'ProductivityApplication',
+        operatingSystem: 'Chrome, Edge, Firefox, Safari, Tampermonkey, ScriptCat',
+        softwareVersion: getLatestVersion() || '1.3.13',
+        inLanguage: isZhLang ? 'zh-CN' : 'en',
+        url: isZhLang ? 'https://ophel.app/zh/' : 'https://ophel.app/',
+        installUrl: isZhLang ? 'https://ophel.app/zh/download/' : 'https://ophel.app/download/',
+        codeRepository: 'https://github.com/urzeye/ophel',
+        description: isZhLang
+          ? `免费开源（GPLv3）的本地优先浏览器扩展与油猴脚本，为 ${BUILTIN_PLATFORM_COUNT} 个内置 AI 平台（ChatGPT、Gemini、Claude、DeepSeek、豆包/Dola 等）及 ${SITE_PACK_COUNT} 个社区站点适配包（共 ${TOTAL_SUPPORTED_SITES} 个站点）提供实时大纲、无限对话文件夹、跨站搜索与提示词队列。`
+          : `Free, open-source (GPLv3), local-first browser extension and userscript adding live outlines, unlimited chat folders, global search, prompt queues, and multi-format export across ${BUILTIN_PLATFORM_COUNT} built-in AI platforms (ChatGPT, Gemini, Claude, DeepSeek, Grok, and more) plus ${SITE_PACK_COUNT} community Site Packs (${TOTAL_SUPPORTED_SITES} sites total).`,
+        screenshot: resolvedOgImageURL.toString(),
+        isAccessibleForFree: true,
+        license: 'https://www.gnu.org/licenses/gpl-3.0.html',
+        offers: {
+          '@type': 'Offer',
+          price: '0',
+          priceCurrency: 'USD',
+        },
+        author: { '@id': ORG_ID },
+        publisher: { '@id': ORG_ID },
+        sameAs: sameAsUrls,
       },
     ]
   : [];
@@ -143,6 +157,24 @@ const homeJsonLdSchemas: Record<string, unknown>[] = withJsonLd
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#faf9f5" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#101113" media="(prefers-color-scheme: dark)" />
+    {
+      !isZhLang && (
+        <link
+          rel="preload"
+          as="font"
+          type="font/woff2"
+          href={newsreaderLatinWoff2}
+          crossorigin="anonymous"
+        />
+      )
+    }
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href={interLatinWoff2}
+      crossorigin="anonymous"
+    />
     <link rel="dns-prefetch" href={MEDIA_BASE_URL} />
     <ClientRouter />
 

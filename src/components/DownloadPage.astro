@@ -577,6 +577,30 @@ const secondaryChannels = [
       </ol>
     </div>
   </section>
+
+  <!-- Quiet Workflow Guides & Comparison Strip -->
+  <nav
+    class="mt-8 flex flex-wrap items-center justify-center gap-x-3.5 gap-y-1.5 text-[13px] text-[color:var(--muted)]"
+    aria-label={isZh ? '平台专题与同类对比' : 'Platform guides and comparisons'}
+  >
+    <a href={isZh ? '/zh/chatgpt/' : '/chatgpt/'} class="dl-meta-link">
+      <span>{isZh ? 'ChatGPT 大纲与文件夹专题' : 'Ophel for ChatGPT'}</span>
+      <span aria-hidden="true" class="text-[12px] opacity-70">→</span>
+    </a>
+    <span aria-hidden="true" class="text-[color:var(--line-strong)]">·</span>
+    <a href={isZh ? '/zh/gemini/' : '/gemini/'} class="dl-meta-link">
+      <span>{isZh ? 'Gemini 文件夹与去水印专题' : 'Ophel for Gemini'}</span>
+      <span aria-hidden="true" class="text-[12px] opacity-70">→</span>
+    </a>
+    <span aria-hidden="true" class="text-[color:var(--line-strong)]">·</span>
+    <a
+      href={isZh ? '/zh/compare/ai-toolbox-alternative/' : '/compare/ai-toolbox-alternative/'}
+      class="dl-meta-link"
+    >
+      <span>{isZh ? '对比 AI Toolbox 等付费插件' : 'Compare vs AI Toolbox'}</span>
+      <span aria-hidden="true" class="text-[12px] opacity-70">→</span>
+    </a>
+  </nav>
 </div>
 
 <script>

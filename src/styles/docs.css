@@ -3017,6 +3017,48 @@ html[data-docs-width='full'] {
   }
 }
 
+/* ─── Lightweight Feature-Docs Install Strip (Monochrome Hairline, DESIGN.md aligned) ─── */
+.docs-install-strip {
+  margin-top: 2.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 20px;
+  border-radius: 12px;
+  background: var(--bg-soft);
+  box-shadow: var(--shadow);
+  padding: 16px 18px;
+}
+
+.docs-install-strip-copy {
+  min-width: 0;
+  flex: 1 1 280px;
+}
+
+.docs-install-strip-title {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--title);
+}
+
+.docs-install-strip-desc {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.docs-install-strip-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
 /* ─── Clean Print Layout for Docs ─── */
 @media print {
   .op-head,
@@ -3027,6 +3069,7 @@ html[data-docs-width='full'] {
   .docs-width-control,
   .docs-article-meta,
   .docs-pager,
+  .docs-install-strip,
   .docs-search-modal,
   .docs-lightbox,
   .docs-code-copy,

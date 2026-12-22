@@ -58,6 +58,7 @@ const markdownHref = docIdToMarkdownHref(entry.id);
 
 <DocsLayout
   title={entry.data.title}
+  seoTitle={entry.data.seoTitle}
   description={entry.data.description}
   keywords={entry.data.keywords}
   locale="zh"
@@ -73,6 +74,7 @@ const markdownHref = docIdToMarkdownHref(entry.id);
   breadcrumbs={breadcrumbs}
   headings={headings}
   prevNext={prevNext}
+  showInstallCta={Boolean(slug?.startsWith('features/'))}
 >
   <DocsMdxContent Content={Content} />
 </DocsLayout>

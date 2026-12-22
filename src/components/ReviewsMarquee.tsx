@@ -84,10 +84,33 @@ interface MarqueeRowProps {
   duration: number;
   paused: boolean;
   hydrated: boolean;
+  locale: 'en' | 'zh';
   starLabel: string;
 }
 
-function MarqueeRow({ items, direction, duration, paused, hydrated, starLabel }: MarqueeRowProps) {
+const SSR_PREVIEW_COUNT = 6;
+const CJK_RE = /[\u3400-\u9fff]/;
+
+function MarqueeRow({
+  items,
+  direction,
+  duration,
+  paused,
+  hydrated,
+  locale,
+  starLabel,
+}: MarqueeRowProps) {
+  // SSR renders only 6 top-weighted locale-matched reviews per row (filling desktop viewport without CLS)
+  // to keep static HTML lean and language-pure; all 85 real CWS reviews mount after hydration.
+  const visibleItems = hydrated
+    ? items
+    : (() => {
+        const matched = items.filter((r) =>
+          locale === 'zh' ? CJK_RE.test(r.text) : !CJK_RE.test(r.text),
+        );
+        return (matched.length >= SSR_PREVIEW_COUNT ? matched : items).slice(0, SSR_PREVIEW_COUNT);
+      })();
+
   return (
     <div className="reviews-row-outer">
       <div
@@ -101,7 +124,7 @@ function MarqueeRow({ items, direction, duration, paused, hydrated, starLabel }:
             : undefined
         }
       >
-        {items.map((review) => (
+        {visibleItems.map((review) => (
           <ReviewCard key={review.id} review={review} starLabel={starLabel} />
         ))}
         {hydrated &&
@@ -303,6 +326,7 @@ export function ReviewsMarquee({ title, subtitle, locale = 'en' }: ReviewsMarque
           duration={210}
           paused={isPaused}
           hydrated={isHydrated}
+          locale={locale}
           starLabel={copy.starLabel}
         />
         <MarqueeRow
@@ -311,6 +335,7 @@ export function ReviewsMarquee({ title, subtitle, locale = 'en' }: ReviewsMarque
           duration={240}
           paused={isPaused}
           hydrated={isHydrated}
+          locale={locale}
           starLabel={copy.starLabel}
         />
       </div>
