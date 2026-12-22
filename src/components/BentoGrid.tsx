@@ -22,7 +22,7 @@ const COPY = {
   zh: {
     chapterNum: '04',
     chapterLabel: '顺手工具',
-    heading: '对话文件夹、提示词队列与多格式导出',
+    heading: '顺手的小工具，都收在手边',
     sub: '分享长图、对话文件夹、变量提示词队列、完成提醒与禅模式，用时一点即开。',
     cards: {
       export: {
@@ -103,7 +103,7 @@ const COPY = {
   en: {
     chapterNum: '04',
     chapterLabel: 'Right at Hand',
-    heading: 'Chat folders, prompt queues, and clean exports.',
+    heading: 'Quiet tools, right when you need them.',
     sub: 'Shareable long images, chat folders, variable prompt queues, done alerts, and Zen Mode — one click away.',
     cards: {
       export: {

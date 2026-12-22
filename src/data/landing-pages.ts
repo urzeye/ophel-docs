@@ -6,18 +6,20 @@ import {
 
 export type LandingLocale = 'en' | 'zh';
 export type LandingPageKey = 'chatgpt' | 'gemini' | 'ai-toolbox-alternative';
+export type RichSegment = string | { shortcut: string; mac?: string; sameOnMac?: boolean };
+export type RichText = string | readonly RichSegment[];
 
 export interface LandingCapability {
   tag: string;
-  title: string;
-  desc: string;
+  title: RichText;
+  desc: RichText;
   docHref?: string;
   docLabel?: string;
 }
 
 export interface LandingComparisonRow {
   criterion: string;
-  ophel: string;
+  ophel: RichText;
   freemium: string;
   singleSite: string;
 }
@@ -44,7 +46,7 @@ export interface LandingPageContent {
   kicker: string;
   h1: string;
   lede: string;
-  summaryPoints: string[];
+  summaryPoints: RichText[];
   capabilitiesHeading: string;
   capabilitiesLead: string;
   capabilities: LandingCapability[];
@@ -63,7 +65,7 @@ export interface LandingPageContent {
     considerOtherItems: string[];
   };
   stepsHeading: string;
-  steps: Array<{ num: string; title: string; desc: string }>;
+  steps: Array<{ num: string; title: string; desc: RichText }>;
   faqHeading: string;
   faqs: LandingFaq[];
   relatedHeading: string;
@@ -94,7 +96,11 @@ export const LANDING_PAGES: Record<LandingPageKey, Record<LandingLocale, Landing
       summaryPoints: [
         'Free forever under GPLv3 — no folder cap, no prompt cap, no login',
         'Auto-built live table of contents for prompts and H1–H6 headings',
-        'Personal & Team workspace isolation, API-first export, and Ctrl+K cross-site search',
+        [
+          'Personal & Team workspace isolation, API-first export, and ',
+          { shortcut: 'ctrl+k' },
+          ' cross-site search',
+        ],
       ],
       capabilitiesHeading: 'Built for long ChatGPT research and coding sessions',
       capabilitiesLead:
@@ -130,7 +136,7 @@ export const LANDING_PAGES: Record<LandingPageKey, Record<LandingLocale, Landing
         },
         {
           tag: 'GLOBAL SEARCH',
-          title: 'Ctrl/⌘+K search across ChatGPT, Gemini & Claude',
+          title: [{ shortcut: 'ctrl+k' }, ' search across ChatGPT, Gemini & Claude'],
           desc: 'Search your current ChatGPT outline, synced chats across all built-in AI platforms, saved prompts, and settings from one keyboard-first bar with folder:, tag:, and type: filters.',
           docHref: '/docs/features/global-search/',
           docLabel: 'Global Search docs',
@@ -158,7 +164,11 @@ export const LANDING_PAGES: Record<LandingPageKey, Record<LandingLocale, Landing
         {
           num: '03',
           title: 'Jump, file, and search with shortcuts',
-          desc: 'Click any outline heading to jump instantly, file threads into local folders, or press Ctrl/⌘+K to search across all synced chats.',
+          desc: [
+            'Click any outline heading to jump instantly, file threads into local folders, or press ',
+            { shortcut: 'ctrl+k' },
+            ' to search across all synced chats.',
+          ],
         },
       ],
       faqHeading: 'Frequently asked questions about Ophel Atlas on ChatGPT',
@@ -181,7 +191,7 @@ export const LANDING_PAGES: Record<LandingPageKey, Record<LandingLocale, Landing
         {
           question: 'Which browsers are supported for ChatGPT?',
           answer:
-            'Ophel Atlas supports Chrome (plus Brave, Arc, Vivaldi), Microsoft Edge, Firefox, experimental macOS Safari builds, and Tampermonkey / Violentmonkey / ScriptCat userscripts.',
+            'Ophel Atlas supports Chrome (plus Brave, Arc, Vivaldi), Microsoft Edge, Firefox, experimental macOS Safari builds, and Tampermonkey / Violentmonkey / ScriptCat userscripts. Core features run across every build; browser-specific limitations (such as desktop notifications on Safari or global browser shortcuts in userscripts) are listed in the Installation guide.',
         },
       ],
       relatedHeading: 'Explore related pages',
@@ -225,7 +235,11 @@ export const LANDING_PAGES: Record<LandingPageKey, Record<LandingLocale, Landing
       summaryPoints: [
         'GPLv3 完全免费开源——文件夹、标签、提示词与导出均无数量上限',
         '实时提取每轮提问与 H1–H6 标题，百屏长对话一键定位不卡顿',
-        '自动隔离个人与 Team 工作空间，支持 API 级无损导出与 Ctrl+K 跨站秒搜',
+        [
+          '自动隔离个人与 Team 工作空间，支持 API 级无损导出与 ',
+          { shortcut: 'ctrl+k' },
+          ' 跨站秒搜',
+        ],
       ],
       capabilitiesHeading: '为高频 ChatGPT 研发、调研与长文写作打造',
       capabilitiesLead:
@@ -261,7 +275,7 @@ export const LANDING_PAGES: Record<LandingPageKey, Record<LandingLocale, Landing
         },
         {
           tag: '全局搜索',
-          title: '按 Ctrl/⌘+K 跨平台检索所有 AI 结论',
+          title: ['按 ', { shortcut: 'ctrl+k' }, ' 跨平台检索所有 AI 结论'],
           desc: '一个搜索框同时检索当前 ChatGPT 大纲、跨平台已同步的历史对话、提示词库与设置项，支持 folder:、tag:、type: 等精准过滤语法。',
           docHref: '/docs/zh/features/global-search/',
           docLabel: '查看全局搜索文档',
@@ -289,7 +303,11 @@ export const LANDING_PAGES: Record<LandingPageKey, Record<LandingLocale, Landing
         {
           num: '03',
           title: '用大纲与快捷键接管长对话',
-          desc: '点击大纲节点直达历史回复，把常用对话拖入项目文件夹，随时按 Ctrl/⌘+K 跨站捞回过往结论。',
+          desc: [
+            '点击大纲节点直达历史回复，把常用对话拖入项目文件夹，随时按 ',
+            { shortcut: 'ctrl+k' },
+            ' 跨站捞回过往结论。',
+          ],
         },
       ],
       faqHeading: 'ChatGPT 使用常见问题',
@@ -312,7 +330,7 @@ export const LANDING_PAGES: Record<LandingPageKey, Record<LandingLocale, Landing
         {
           question: '支持哪些浏览器使用？',
           answer:
-            '支持 Chrome（及 Brave、Arc、Vivaldi 等 Chromium 浏览器）、Microsoft Edge、Firefox、macOS Safari 实验版，以及 Tampermonkey / Violentmonkey / ScriptCat 油猴脚本。',
+            '支持 Chrome（及 Brave、Arc、Vivaldi 等 Chromium 浏览器）、Microsoft Edge、Firefox、macOS Safari 实验版，以及 Tampermonkey / Violentmonkey / ScriptCat 油猴脚本。核心功能在各形态下均可用，Safari 与油猴的运行时差异已在安装指南中列出。',
         },
       ],
       relatedHeading: '继续了解',
@@ -390,13 +408,13 @@ export const LANDING_PAGES: Record<LandingPageKey, Record<LandingLocale, Landing
         {
           tag: 'MEDIA & EXPORT',
           title: 'Gemini image watermark removal & ZIP/Markdown export',
-          desc: 'Remove Gemini image watermarks locally with on-demand permissions, and export full or selected turns to Markdown, HTML, JSON, TXT, shareable PNG/JPG cards, or ZIP bundles with images.',
+          desc: 'Remove Gemini image watermarks locally with on-demand permissions (Chrome, Edge, Firefox & userscript; not supported on Safari), and export full or selected turns to Markdown, HTML, JSON, TXT, shareable PNG/JPG cards, or ZIP bundles with images.',
           docHref: '/docs/features/export/',
           docLabel: 'Export & media docs',
         },
         {
           tag: 'PROMPTS & SEARCH',
-          title: 'Reusable prompt library & Ctrl/⌘+K cross-site search',
+          title: ['Reusable prompt library & ', { shortcut: 'ctrl+k' }, ' cross-site search'],
           desc: 'Insert {{variable}} templates, queue follow-up prompts automatically, and search synced Gemini chats alongside ChatGPT and Claude threads from one keyboard shortcut.',
           docHref: '/docs/features/global-search/',
           docLabel: 'Global Search docs',
@@ -424,7 +442,11 @@ export const LANDING_PAGES: Record<LandingPageKey, Record<LandingLocale, Landing
         {
           num: '03',
           title: 'Create folders, tag threads & navigate outlines',
-          desc: 'Drag chats into project folders, switch between Chat / Deep Research / Canvas outlines, and press Ctrl/⌘+K anytime to locate past answers.',
+          desc: [
+            'Drag chats into project folders, switch between Chat / Deep Research / Canvas outlines, and press ',
+            { shortcut: 'ctrl+k' },
+            ' anytime to locate past answers.',
+          ],
         },
       ],
       faqHeading: 'Frequently asked questions about Ophel Atlas on Gemini',
@@ -514,21 +536,25 @@ export const LANDING_PAGES: Record<LandingPageKey, Record<LandingLocale, Landing
         {
           tag: 'Google AI 全家桶',
           title: '内置 AI Studio、Gemini Notebook 与企业版适配',
-          desc: 'Google AI Studio 支持 API 级完整大纲与导出及侧栏折叠；Gemini Notebook 支持 Sources / Chat / Studio 三源大纲与 DOM 快照导出；Gemini 企业版可在适配中心一键开启。',
+          desc: 'Google AI Studio 支持 API 级完整大纲与导出及侧栏折叠；Gemini Notebook 支持 Sources / Chat / Studio 三源大纲与 DOM 快照导出；Gemini 企业版也已原生内置支持。',
           docHref: '/docs/zh/',
           docLabel: '查看内置平台清单',
         },
         {
           tag: '媒体与导出',
           title: 'Gemini 图片去水印与多格式无损导出',
-          desc: '按需开启 Gemini 生成图片去水印功能；支持把完整或选定对话导出为 Markdown、带图附件 ZIP、HTML、JSON、TXT 与自动配色分享长图。',
+          desc: '在 Chrome、Edge、Firefox 与油猴脚本中按需开启 Gemini 生成图片去水印（Safari 实验版暂不支持）；支持把完整或选定对话导出为 Markdown、带图附件 ZIP、HTML、JSON、TXT 与自动配色分享长图。',
           docHref: '/docs/zh/features/export/',
           docLabel: '查看导出与内容增强文档',
         },
         {
           tag: '提示词与秒搜',
-          title: '跨平台变量提示词库与 Ctrl/⌘+K 全局搜索',
-          desc: '把常用调研、写作、代码提示词保存为带 {{变量}} 的模板并排队自动发送；按下 Ctrl/⌘+K 同时搜遍 Gemini、ChatGPT 与 Claude 的已同步记录。',
+          title: ['跨平台变量提示词库与 ', { shortcut: 'ctrl+k' }, ' 全局搜索'],
+          desc: [
+            '把常用调研、写作、代码提示词保存为带 {{变量}} 的模板并排队自动发送；按下 ',
+            { shortcut: 'ctrl+k' },
+            ' 同时搜遍 Gemini、ChatGPT 与 Claude 的已同步记录。',
+          ],
           docHref: '/docs/zh/features/global-search/',
           docLabel: '查看全局搜索文档',
         },
@@ -555,7 +581,11 @@ export const LANDING_PAGES: Record<LandingPageKey, Record<LandingLocale, Landing
         {
           num: '03',
           title: '用文件夹归类并用多源大纲跳转',
-          desc: '把历史对话拖入项目文件夹，阅读 Deep Research 或 Canvas 时一键切换大纲源，随时按 Ctrl/⌘+K 秒搜。',
+          desc: [
+            '把历史对话拖入项目文件夹，阅读 Deep Research 或 Canvas 时一键切换大纲源，随时按 ',
+            { shortcut: 'ctrl+k' },
+            ' 秒搜。',
+          ],
         },
       ],
       faqHeading: 'Gemini 使用常见问题',
@@ -675,8 +705,10 @@ export const LANDING_PAGES: Record<LandingPageKey, Record<LandingLocale, Landing
           },
           {
             criterion: 'Cross-site global search',
-            ophel:
-              'Ctrl/⌘+K searches current outline, synced chats across sites, prompts & settings with filter syntax.',
+            ophel: [
+              { shortcut: 'ctrl+k' },
+              ' searches current outline, synced chats across sites, prompts & settings with filter syntax.',
+            ],
             freemium: 'Usually limited to one platform or Pro-tier cloud index.',
             singleSite: 'Current platform only.',
           },
@@ -690,7 +722,7 @@ export const LANDING_PAGES: Record<LandingPageKey, Record<LandingLocale, Landing
           {
             criterion: 'Browsers & distribution',
             ophel:
-              'Chrome (Featured), Edge, Firefox, macOS Safari (Beta), plus Tampermonkey / ScriptCat userscript.',
+              'Chrome (Featured), Edge, Firefox, experimental macOS Safari, plus Tampermonkey / ScriptCat userscript (core features on all; runtime differences documented).',
             freemium: 'Primarily Chrome / Chromium stores.',
             singleSite: 'Primarily Chrome Web Store.',
           },
@@ -719,14 +751,18 @@ export const LANDING_PAGES: Record<LandingPageKey, Record<LandingLocale, Landing
         {
           tag: 'NO SUBSCRIPTIONS',
           title: 'Inspectable GPLv3 code with zero feature gating',
-          desc: 'Every feature documented on ophel.app ships unlocked in Chrome, Edge, Firefox, Safari Beta, and userscript builds. You can audit the repository on GitHub and export your data anytime.',
-          docHref: '/docs/data/privacy/',
-          docLabel: 'Privacy & open-source guarantees',
+          desc: 'No paid tiers or paywalls in any build: every capability supported by your runtime (Chrome, Edge, Firefox, experimental macOS Safari, or userscript — exact runtime differences such as Safari notifications/watermark limits and userscript browser shortcuts are listed in the Installation matrix) is unlocked under GPLv3, and you can export your data anytime.',
+          docHref: '/docs/installation/',
+          docLabel: 'Platform capability comparison',
         },
         {
           tag: 'ALL-IN-ONE PANEL',
           title: 'Replace 3–5 separate extensions with one',
-          desc: 'Combine live outlines, folders and tags, variable prompt queues, Ctrl/⌘+K global search, 24 synced themes, scroll lock, and Markdown/ZIP/PNG exports without overlapping sidebars.',
+          desc: [
+            'Combine live outlines, folders and tags, variable prompt queues, ',
+            { shortcut: 'ctrl+k' },
+            ' global search, 24 synced themes, scroll lock, and Markdown/ZIP/PNG exports without overlapping sidebars.',
+          ],
           docHref: '/docs/panel-overview/',
           docLabel: 'Panel Overview',
         },
@@ -864,7 +900,10 @@ export const LANDING_PAGES: Record<LandingPageKey, Record<LandingLocale, Landing
           },
           {
             criterion: '跨平台全局搜索',
-            ophel: 'Ctrl/⌘+K 统一搜索当前大纲、跨站已同步对话、提示词与设置，支持组合过滤语法。',
+            ophel: [
+              { shortcut: 'ctrl+k' },
+              ' 统一搜索当前大纲、跨站已同步对话、提示词与设置，支持组合过滤语法。',
+            ],
             freemium: '通常限单平台搜索或依赖付费云端索引。',
             singleSite: '仅限当前站点内搜索。',
           },
@@ -878,7 +917,7 @@ export const LANDING_PAGES: Record<LandingPageKey, Record<LandingLocale, Landing
           {
             criterion: '浏览器与安装形态',
             ophel:
-              'Chrome（精选扩展）、Edge、Firefox、macOS Safari 实验版，以及油猴脚本（Greasy Fork / ScriptCat）。',
+              'Chrome（精选扩展）、Edge、Firefox、macOS Safari 实验版与油猴脚本（核心功能全覆盖，运行时差异已在安装指南标明）。',
             freemium: '主要仅覆盖 Chrome / Chromium 商店。',
             singleSite: '主要仅覆盖 Chrome 商店。',
           },
@@ -906,10 +945,10 @@ export const LANDING_PAGES: Record<LandingPageKey, Record<LandingLocale, Landing
       capabilities: [
         {
           tag: '零付费墙',
-          title: 'GPLv3 全功能开放，数据随时带走',
-          desc: '官网文档列出的全部功能在 Chrome、Edge、Firefox、Safari 实验版与油猴脚本中完全解锁，随时一键导出完整 JSON 备份。',
-          docHref: '/docs/zh/data/privacy/',
-          docLabel: '查看隐私与开源承诺',
+          title: 'GPLv3 全功能免费，零付费墙',
+          desc: '所有构建形态均无付费分级与功能阉割：各运行环境实际支持的全部能力均按 GPLv3 免费开放（Safari 实验版暂不支持桌面通知与 Gemini 去水印，油猴版不支持浏览器全局快捷键与 AI Studio 预加载优化，详见安装指南对比表），随时一键导出完整 JSON 备份。',
+          docHref: '/docs/zh/installation/',
+          docLabel: '查看各运行环境能力对比',
         },
         {
           tag: '一站整合',

@@ -2,6 +2,7 @@
 import type { LandingPageContent } from '../data/landing-pages';
 import { CHROME_STORE_URL, EDGE_STORE_URL, FIREFOX_STORE_URL } from '../i18n';
 import { getLatestVersion } from '../lib/changelog';
+import RichText from './RichText.astro';
 
 interface Props {
   content: LandingPageContent;
@@ -47,7 +48,9 @@ const latestVersion = getLatestVersion();
                 class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[color:var(--accent-vivid)]"
                 aria-hidden="true"
               />
-              <span class="leading-[1.55]">{pt}</span>
+              <span class="leading-[1.55]">
+                <RichText value={pt} />
+              </span>
             </li>
           ))
         }
@@ -163,7 +166,7 @@ const latestVersion = getLatestVersion();
                       {row.criterion}
                     </th>
                     <td class="w-[30%] bg-[color:var(--card-subtle)] px-4 py-3.5 align-top font-medium text-[color:var(--title)]">
-                      {row.ophel}
+                      <RichText value={row.ophel} />
                     </td>
                     <td class="w-[26%] px-4 py-3.5 align-top text-[color:var(--muted)]">
                       {row.freemium}
@@ -249,10 +252,10 @@ const latestVersion = getLatestVersion();
                   {cap.tag}
                 </span>
                 <h3 class="mt-3 text-[15.5px] font-semibold leading-[1.38] text-[color:var(--title)]">
-                  {cap.title}
+                  <RichText value={cap.title} />
                 </h3>
                 <p class="mt-2 text-[13.5px] leading-[1.65] text-[color:var(--muted)]">
-                  {cap.desc}
+                  <RichText value={cap.desc} />
                 </p>
               </div>
               {cap.docHref && cap.docLabel && (
@@ -288,7 +291,7 @@ const latestVersion = getLatestVersion();
                   {step.title}
                 </h3>
                 <p class="m-0 text-[13.5px] leading-[1.68] text-[color:var(--muted)]">
-                  {step.desc}
+                  <RichText value={step.desc} />
                 </p>
               </li>
             ))

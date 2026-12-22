@@ -44,7 +44,7 @@ const en = {
   hero: {
     titleLine1: 'Long AI chats,',
     titleGradient: 'finally readable.',
-    desc: 'Ophel Atlas (Ophel) is a free, open-source browser extension adding live outlines, unlimited chat folders, global search, and prompt queues to ChatGPT, Gemini, Claude, and 30+ AI platforms.',
+    desc: 'Live outlines, cross-site search, folders, and prompt queues — right beside every AI chat.',
     ctaPrimary: 'Install on Chrome',
   },
   features: {
@@ -52,13 +52,12 @@ const en = {
     desc: '12 light and 12 dark presets remembered per site, synced automatically with your AI page and tunable with Custom CSS.',
   },
   platforms: {
-    title: 'Built for ChatGPT, Gemini, Claude, and 30+ AI platforms.',
-    desc: '16 built-in AI platforms out of the box, 18 one-click community Site Packs, and custom URLs for self-hosted tools.',
+    title: 'Works where you already chat.',
+    desc: 'Built-in support for major AI platforms, one-click community Site Packs, and custom URLs for self-hosted tools.',
   },
   reviews: {
     title: 'Shaped with daily AI users.',
-    subtitle:
-      'Real 5-star reviews from the Chrome Web Store (Featured extension) — also on Firefox Add-ons.',
+    subtitle: 'Real 5-star reviews from the Chrome Web Store, unedited — also on Firefox Add-ons.',
   },
   finalCta: {
     title: 'Turn chats into knowledge, not just history.',
@@ -129,7 +128,7 @@ const en = {
   meta: {
     title: 'Ophel Atlas – AI Chat Outline & Folders for ChatGPT & Gemini',
     description:
-      'Free, open-source AI chat organizer for ChatGPT, Gemini, Claude & 30+ sites. Live outlines, unlimited folders, Ctrl+K search & prompt queues. 100% local.',
+      'Free, open-source AI chat organizer for ChatGPT, Gemini, Claude & 30+ sites. Live outlines, unlimited folders, global search & prompt queues. 100% local.',
   },
   privacy: {
     title: 'Privacy · Ophel',
@@ -236,7 +235,7 @@ const zh = {
   hero: {
     titleLine1: '长 AI 对话，',
     titleGradient: '一眼看清',
-    desc: 'Ophel Atlas（Ophel）是一款开源免费的浏览器扩展与油猴脚本，为 ChatGPT、Gemini、Claude、DeepSeek 等 30+ AI 平台提供实时大纲、无限对话文件夹、跨站秒搜与提示词队列。',
+    desc: '实时大纲、跨站秒搜、文件夹与提示词队列，直接长在你的 AI 对话窗旁边',
     ctaPrimary: '安装 Chrome 扩展',
   },
   features: {
@@ -244,12 +243,12 @@ const zh = {
     desc: '12 套浅色与 12 套深色方案按站点独立记忆，与原站深浅无缝同步，还支持自定义 CSS 精调细节。',
   },
   platforms: {
-    title: '原生支持 ChatGPT、Gemini、Claude 等 30+ AI 平台',
-    desc: '16 个内置主流平台开箱即用，适配中心一键启用 18 个社区站点适配包，还支持绑定私有自部署地址。',
+    title: '用你顺手的 AI 平台',
+    desc: '内置主流平台开箱即用，适配中心一键扩展社区站点适配包，还支持绑定私有自部署地址。',
   },
   reviews: {
     title: '由高频 AI 用户共同打磨',
-    subtitle: '精选 Chrome 应用商店（精选扩展）真实五星评价原文，也可前往 Firefox 附加组件页查看。',
+    subtitle: '精选 Chrome 商店真实五星评价原文，也可前往 Firefox 附加组件页查看。',
   },
   finalCta: {
     title: '凡所问，皆有迹',
@@ -316,7 +315,7 @@ const zh = {
     ariaLabel: '页脚导航',
   },
   meta: {
-    title: 'Ophel Atlas · AI 对话实时大纲、文件夹与提示词库（ChatGPT / Gemini）',
+    title: 'Ophel · 凡所问，皆有迹',
     description:
       '开源免费的浏览器扩展与油猴脚本，为 ChatGPT、Gemini、Claude、DeepSeek 等 30+ AI 平台提供实时大纲、无限对话文件夹、跨站搜索与提示词队列，数据 100% 本地存储。',
   },

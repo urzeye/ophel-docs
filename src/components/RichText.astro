@@ -1,0 +1,21 @@
+---
+import { Shortcut } from '@docs/snippets/shortcut';
+import type { RichText as RichTextValue } from '../data/landing-pages';
+
+interface Props {
+  value: RichTextValue;
+}
+
+const { value } = Astro.props;
+const segments = typeof value === 'string' ? [value] : value;
+---
+
+{
+  segments.map((seg) =>
+    typeof seg === 'string' ? (
+      seg
+    ) : (
+      <Shortcut combo={seg.shortcut} mac={seg.mac} sameOnMac={seg.sameOnMac} />
+    ),
+  )
+}

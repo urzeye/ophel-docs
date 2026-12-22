@@ -27,7 +27,7 @@ export const GET: APIRoute = async () => {
   const lines: string[] = [
     '# Ophel Atlas (Ophel)',
     '',
-    `> Ophel Atlas (also known as Ophel) is a free, local-first, GPLv3 open-source browser extension and userscript that adds a real-time outline, unlimited chat folders and tags, reusable prompt templates with queues, multi-format export, and Ctrl/Cmd+K global search across ${BUILTIN_PLATFORM_COUNT} built-in AI chat platforms plus ${SITE_PACK_COUNT} community Site Packs (${TOTAL_SUPPORTED_SITES} supported sites total).`,
+    `> Ophel Atlas (also known as Ophel) is a free, local-first, GPLv3 open-source browser extension and userscript that adds a real-time outline, unlimited chat folders and tags, reusable prompt templates with queues, multi-format export, and global search across ${BUILTIN_PLATFORM_COUNT} built-in AI chat platforms plus ${SITE_PACK_COUNT} community Site Packs (${TOTAL_SUPPORTED_SITES} supported sites total).`,
     '',
     '## Key Facts',
     '',

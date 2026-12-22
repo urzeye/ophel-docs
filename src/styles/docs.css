@@ -1579,13 +1579,8 @@ html[data-docs-width='full'] {
   filter: brightness(1.85) contrast(0.92);
 }
 
-/* ─── Shortcuts & Keyboard Keycaps ─── */
-.ophel-shortcut {
-  white-space: nowrap;
-}
-
-.docs-prose kbd,
-.ophel-shortcut kbd {
+/* ─── Shortcuts & Keyboard Keycaps (.ophel-shortcut base styles live in global.css) ─── */
+.docs-prose kbd {
   display: inline-flex;
   align-items: center;
   font-family: var(--font-mono);
@@ -1605,11 +1600,6 @@ html[data-docs-width='full'] {
 
 .docs-callout-body kbd {
   background: var(--bg);
-}
-
-.ophel-shortcut-separator {
-  color: var(--faint);
-  font-size: 0.85em;
 }
 
 /* ─── Callouts (GitHub Alerts & Obsidian Callout Palette) ─── */
