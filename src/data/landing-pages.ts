@@ -784,7 +784,7 @@ export const LANDING_PAGES: Record<LandingPageKey, Record<LandingLocale, Landing
         {
           num: '02',
           title: 'Sync existing chats locally in seconds',
-          desc: 'Open any supported AI site, click Sync in the Chats tab, and organize threads into unlimited project folders and color tags.',
+          desc: 'Open any of the 11 built-in platforms with chat history (such as ChatGPT, Gemini, Claude, DeepSeek, AI Studio, or Grok), click Sync in the Chats tab, and organize threads into unlimited project folders and color tags.',
         },
         {
           num: '03',
@@ -975,7 +975,7 @@ export const LANDING_PAGES: Record<LandingPageKey, Record<LandingLocale, Landing
         {
           num: '02',
           title: '在本地同步现有历史对话',
-          desc: '打开任意支持的 AI 网站，在「对话」标签点击同步，即可按项目文件夹与彩色标签归类。',
+          desc: '在 11 个支持历史对话列表的内置平台（如 ChatGPT、Gemini、Claude、DeepSeek、AI Studio、豆包等）中打开「对话」标签点击同步，即可按项目文件夹与彩色标签归类。',
         },
         {
           num: '03',
