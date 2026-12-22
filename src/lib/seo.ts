@@ -27,3 +27,46 @@ export function buildBreadcrumbJsonLd(
     })),
   };
 }
+
+export function buildLandingPageJsonLd(opts: {
+  locale: 'en' | 'zh';
+  path: string;
+  crumbLabel: string;
+  title: string;
+  description: string;
+  faqs: Array<{ question: string; answer: string }>;
+}): Record<string, unknown>[] {
+  const canonicalUrl = `${SITE_ORIGIN}${opts.path}`;
+  const inLanguage = opts.locale === 'zh' ? 'zh-CN' : 'en';
+  const schemas: Record<string, unknown>[] = [
+    buildBreadcrumbJsonLd(opts.locale, [{ name: opts.crumbLabel, path: opts.path }]),
+    {
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      name: opts.title,
+      description: opts.description,
+      url: canonicalUrl,
+      inLanguage,
+      isPartOf: { '@id': `${SITE_ORIGIN}/#website` },
+      about: { '@id': `${SITE_ORIGIN}/#software` },
+    },
+  ];
+
+  if (opts.faqs.length > 0) {
+    schemas.push({
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      inLanguage,
+      mainEntity: opts.faqs.map((item) => ({
+        '@type': 'Question',
+        name: item.question,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: item.answer,
+        },
+      })),
+    });
+  }
+
+  return schemas;
+}

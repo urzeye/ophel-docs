@@ -19,16 +19,9 @@ import { getShortcuts, useIsMac } from '../lib/platform';
 
 type Locale = 'en' | 'zh';
 
-interface FeatureItem {
-  code?: string;
-  title: string;
-  desc: string;
-}
-
 interface FeaturesProps {
   featuresTitle: string;
   featuresSubtitle: string;
-  items: readonly FeatureItem[];
   locale?: Locale;
 }
 
@@ -78,7 +71,7 @@ const getCopy = (locale: Locale, searchKey: string, themeKey: string) =>
             desc: '内置样式编辑器可随时微调字体、行距与局部外观，保存即刻在当前站点生效。',
           },
         ],
-        outlineTitle: '百屏长对话，像翻目录一样轻松',
+        outlineTitle: '百屏长对话，实时大纲一键定位',
         outlineSub: '真实 DeepSeek 长对话实机录屏：大纲分级、星标聚焦与锚点回溯一气呵成。',
         outlineModes: [
           {
@@ -100,7 +93,7 @@ const getCopy = (locale: Locale, searchKey: string, themeKey: string) =>
             videoSec: 15.5,
           },
         ],
-        searchTitle: `按下 ${searchKey}，跨平台捞回那句结论`,
+        searchTitle: `按下 ${searchKey}，跨平台全局秒搜 AI 对话`,
         searchSub: '无需来回切标签页。一次搜遍当前大纲、各平台已同步对话、提示词词库与设置。',
         searchBullets: [
           '支持按当前大纲、历史对话、提示词与设置实时计数分流',
@@ -136,7 +129,7 @@ const getCopy = (locale: Locale, searchKey: string, themeKey: string) =>
             desc: 'Fine-tune typography, spacing, and subtle UI details with Custom CSS that applies immediately.',
           },
         ],
-        outlineTitle: 'Hundred-screen threads, mapped like a book.',
+        outlineTitle: 'Live chat outline for long AI conversations.',
         outlineSub:
           'Watch a real DeepSeek session: live H1–H6 depth control, star focus, and anchor bounce-back.',
         outlineModes: [
@@ -159,7 +152,7 @@ const getCopy = (locale: Locale, searchKey: string, themeKey: string) =>
             videoSec: 15.5,
           },
         ],
-        searchTitle: `Press ${searchKey}, find any answer across sites.`,
+        searchTitle: `Press ${searchKey} for cross-platform AI chat search.`,
         searchSub:
           'Search your live outline, synced chats across platforms, prompts, and settings from one bar.',
         searchBullets: [

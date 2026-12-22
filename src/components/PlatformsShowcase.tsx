@@ -622,6 +622,40 @@ export function PlatformsShowcase({
               </a>
             </span>
           </div>
+
+          <nav
+            aria-label={locale === 'zh' ? '热门平台与对比专题' : 'Platform guides and comparisons'}
+            className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-[12.5px] text-[color:var(--muted)]"
+          >
+            <a
+              href={locale === 'zh' ? '/zh/chatgpt/' : '/chatgpt/'}
+              className="underline decoration-[color:var(--line-strong)] underline-offset-[3px] transition-colors hover:text-[color:var(--title)] hover:decoration-current"
+            >
+              {locale === 'zh' ? 'ChatGPT 大纲与文件夹' : 'Ophel for ChatGPT'}
+            </a>
+            <span aria-hidden="true" className="text-[color:var(--line-strong)]">
+              ·
+            </span>
+            <a
+              href={locale === 'zh' ? '/zh/gemini/' : '/gemini/'}
+              className="underline decoration-[color:var(--line-strong)] underline-offset-[3px] transition-colors hover:text-[color:var(--title)] hover:decoration-current"
+            >
+              {locale === 'zh' ? 'Gemini 文件夹与多源大纲' : 'Ophel for Gemini'}
+            </a>
+            <span aria-hidden="true" className="text-[color:var(--line-strong)]">
+              ·
+            </span>
+            <a
+              href={
+                locale === 'zh'
+                  ? '/zh/compare/ai-toolbox-alternative/'
+                  : '/compare/ai-toolbox-alternative/'
+              }
+              className="underline decoration-[color:var(--line-strong)] underline-offset-[3px] transition-colors hover:text-[color:var(--title)] hover:decoration-current"
+            >
+              {locale === 'zh' ? '对比 AI Toolbox 等付费插件' : 'Compare vs AI Toolbox'}
+            </a>
+          </nav>
         </div>
       </div>
     </section>

@@ -50,38 +50,6 @@ const en = {
   features: {
     title: '24 themes that shift with the host site.',
     desc: '12 light and 12 dark presets remembered per site, synced automatically with your AI page and tunable with Custom CSS.',
-    items: [
-      {
-        code: 'PNG · MD · ZIP',
-        title: 'Shareable Long Images & Clean Exports',
-        desc: 'Export full threads or selected turns into clean PNG/JPG share cards with auto-matched themes and custom watermarks, or save Markdown, HTML, JSON, TXT, and ZIP bundles with images.',
-      },
-      {
-        code: 'CTRL/⌘ + K',
-        title: 'Cross-Platform Global Search',
-        desc: 'Press Ctrl/⌘ + K (or double-tap Shift) to search across your live outline, synced chats from every AI site, prompts, and settings — narrow results by project folder or tag in seconds.',
-      },
-      {
-        code: 'LOCK · ALERT',
-        title: 'Focus Reading, Scroll Lock & Done Alerts',
-        desc: 'Lock scroll position while AI streams long answers, get desktop notifications and tab status markers (⏳/✅) when generation finishes, resume where you left off, and copy Mermaid or LaTeX cleanly.',
-      },
-      {
-        code: 'FOLDER · {{VAR}}',
-        title: 'Folders, Multi-Account Isolation & Prompt Queues',
-        desc: 'Organize chats with project folders and colored tags while keeping personal and team workspaces isolated. Reuse {{variable}} templates, quote selections, and send multi-step prompt chains automatically.',
-      },
-      {
-        code: 'SITE PACKS',
-        title: 'Extensible Site Packs & Fast Rule Updates',
-        desc: 'Works out of the box on major AI platforms, expands via one-click community Site Packs and self-hosted tools like Open WebUI, and adapts to site redesigns through signed rule updates without waiting on store reviews.',
-      },
-      {
-        code: 'LOCAL · WEBDAV',
-        title: 'Zero-Account Privacy & Scheduled WebDAV Backups',
-        desc: 'Free and open-source under GPLv3 with zero background telemetry. Everything stays in your browser by default, permissions are requested on demand, and optional WebDAV keeps 7 automatic backups per device.',
-      },
-    ],
   },
   platforms: {
     title: 'Works where you already chat.',
@@ -158,9 +126,9 @@ const en = {
     ariaLabel: 'Footer navigation',
   },
   meta: {
-    title: 'Ophel · AI Chat Outline & Organizer',
+    title: 'Ophel Atlas – AI Chat Outline & Folders for ChatGPT & Gemini',
     description:
-      'Turn AI chats into readable, navigable knowledge. Supports major built-in AI platforms (ChatGPT, Gemini, Claude, DeepSeek, Doubao/Dola) plus extensible Site Packs across Chrome, Edge, Firefox, Safari & Userscript.',
+      'Free, open-source AI chat organizer for ChatGPT, Gemini, Claude & 30+ sites. Live outlines, unlimited folders, global search & prompt queues. 100% local.',
   },
   privacy: {
     title: 'Privacy · Ophel',
@@ -273,38 +241,6 @@ const zh = {
   features: {
     title: '24 套主题，白天深夜都顺眼',
     desc: '12 套浅色与 12 套深色方案按站点独立记忆，与原站深浅无缝同步，还支持自定义 CSS 精调细节。',
-    items: [
-      {
-        code: 'PNG · MD · ZIP',
-        title: '分享长图与多格式精准导出',
-        desc: '一键把完整对话或选定轮次导出为自动配色、可加自定义水印的高清分享长图（PNG/JPG），或导出纯净 Markdown、带图附件 ZIP、HTML、JSON 与 TXT。',
-      },
-      {
-        code: 'CTRL/⌘ + K',
-        title: '跨平台全局秒搜',
-        desc: '随时按 Ctrl/⌘ + K（或双击 Shift）一次搜遍当前大纲、各平台已同步的历史对话、Prompt 词库与设置——按项目文件夹或标签快速定位曾经聊过的结论。',
-      },
-      {
-        code: 'LOCK · ALERT',
-        title: '滚动锁定、完成提醒与长文阅读增强',
-        desc: 'AI 正在输出时开启「滚动锁定」不再强制拉回底部；后台生成完毕后自动桌面通知、提示音并在标签页标出 ⏳/✅ 状态，支持断点续读与 Mermaid / 公式双击复制。',
-      },
-      {
-        code: 'FOLDER · {{VAR}}',
-        title: '多账号隔离归档与变量 Prompt 队列',
-        desc: '用项目文件夹与彩色标签整理历史对话，自动隔离个人与团队多工作区；内置带 {{变量}} 填空的提示词模板、划词一键引用与多步队列自动顺序发送。',
-      },
-      {
-        code: '适配中心',
-        title: '广泛平台覆盖与官网改版云端热修',
-        desc: '开箱支持主流 AI 平台，可通过社区适配包一键扩展更多站点及 Open WebUI、LibreChat 等自部署界面；遇到 AI 官网改版时通过只读签名规则快速热更新，无需苦等商店审核。',
-      },
-      {
-        code: 'LOCAL · WEBDAV',
-        title: '零账号本地优先与 WebDAV 定时备份',
-        desc: 'GPLv3 开源免费、无需登录、零后台遥测，所有数据默认 100% 保存在本地浏览器；敏感权限按需申请，可直连你自己的 WebDAV 自动定时备份（每台设备保留最近 7 份）。',
-      },
-    ],
   },
   platforms: {
     title: '用你顺手的 AI 平台',
@@ -381,7 +317,7 @@ const zh = {
   meta: {
     title: 'Ophel · 凡所问，皆有迹',
     description:
-      'Ophel 为 ChatGPT、Gemini、Claude、DeepSeek、豆包/Dola 等主流内置平台及持续扩展的站点适配包提供实时大纲、对话文件夹与 Prompt 词库，支持 Chrome、Edge、Firefox、Safari 与油猴脚本。',
+      '开源免费的浏览器扩展与油猴脚本，为 ChatGPT、Gemini、Claude、DeepSeek 等 30+ AI 平台提供实时大纲、无限对话文件夹、跨站搜索与提示词队列，数据 100% 本地存储。',
   },
   privacy: {
     title: '隐私政策 · Ophel',

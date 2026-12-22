@@ -1,0 +1,34 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Navbar from '../../components/Navbar.astro';
+import Footer from '../../components/Footer.astro';
+import SeoLandingPage from '../../components/SeoLandingPage.astro';
+import { LANDING_PAGES } from '../../data/landing-pages';
+import { buildLandingPageJsonLd } from '../../lib/seo';
+import { translations } from '../../i18n';
+
+const t = translations.en;
+const content = LANDING_PAGES.chatgpt.en;
+const extraJsonLd = buildLandingPageJsonLd({
+  locale: 'en',
+  path: content.path,
+  crumbLabel: content.crumbLabel,
+  title: content.title,
+  description: content.description,
+  faqs: content.faqs,
+});
+---
+
+<BaseLayout
+  title={content.title}
+  description={content.description}
+  keywords={content.keywords}
+  lang="en"
+  enPath={content.path}
+  zhPath={content.alternatePath}
+  extraJsonLd={extraJsonLd}
+>
+  <Navbar t={t.nav} langSwitchHref={content.alternatePath} />
+  <SeoLandingPage content={content} />
+  <Footer t={t.footer} homeHref="/" />
+</BaseLayout>

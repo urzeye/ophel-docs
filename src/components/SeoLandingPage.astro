@@ -1,0 +1,363 @@
+---
+import type { LandingPageContent } from '../data/landing-pages';
+import { CHROME_STORE_URL, EDGE_STORE_URL, FIREFOX_STORE_URL } from '../i18n';
+import { getLatestVersion } from '../lib/changelog';
+import RichText from './RichText.astro';
+
+interface Props {
+  content: LandingPageContent;
+}
+
+const { content } = Astro.props;
+const isZh = content.locale === 'zh';
+const homeHref = isZh ? '/zh/' : '/';
+const downloadHref = isZh ? '/zh/download/' : '/download/';
+const latestVersion = getLatestVersion();
+---
+
+<main id="main-content" class="min-h-screen bg-[color:var(--bg)] pb-16 sm:pb-24">
+  <div class="dl-wrap">
+    <!-- Breadcrumb trail aligned with BreadcrumbList JSON-LD -->
+    <nav
+      class="flex flex-wrap items-center gap-1.5 pt-8 text-[12.5px] font-medium text-[color:var(--muted)] sm:pt-10"
+      aria-label={isZh ? '面包屑导航' : 'Breadcrumb'}
+    >
+      <a href={homeHref} class="transition-colors hover:text-[color:var(--title)] hover:underline">
+        {isZh ? '首页' : 'Home'}
+      </a>
+      <span aria-hidden="true" class="text-[color:var(--faint)] opacity-65">/</span>
+      <span class="text-[color:var(--title)]">{content.crumbLabel}</span>
+    </nav>
+
+    <!-- Editorial Masthead (DESIGN.md Warm Paper + Newsreader/Noto Serif SC) -->
+    <header class="pt-7 pb-10 sm:pt-9 sm:pb-12">
+      <div class="op-chapter-kicker mb-4">
+        <span class="op-chapter-num">{content.kicker}</span>
+        <span class="op-chapter-rule" aria-hidden="true"></span>
+        <span>{latestVersion ? `v${latestVersion}` : 'GPLv3'}</span>
+      </div>
+
+      <h1 class="op-h1 max-w-[24ch]">{content.h1}</h1>
+      <p class="op-lede mt-4 max-w-[68ch]">{content.lede}</p>
+
+      <ul class="mt-6 grid gap-2.5 text-[14px] text-[color:var(--ink)] sm:grid-cols-3 sm:gap-4">
+        {
+          content.summaryPoints.map((pt) => (
+            <li class="flex items-start gap-2.5 rounded-[12px] bg-[color:var(--card)] p-3.5 [box-shadow:var(--shadow)]">
+              <span
+                class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[color:var(--accent-vivid)]"
+                aria-hidden="true"
+              />
+              <span class="leading-[1.55]">
+                <RichText value={pt} />
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+
+      <div class="mt-7 flex flex-wrap items-center gap-3">
+        <a
+          href={CHROME_STORE_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="op-btn-primary op-btn-pill"
+        >
+          <img
+            src="/icons/chrome.svg"
+            alt=""
+            width="17"
+            height="17"
+            class="h-[17px] w-[17px] shrink-0"
+          />
+          <span>{isZh ? '安装 Chrome 扩展' : 'Install on Chrome'}</span>
+        </a>
+        <a href={downloadHref} class="op-btn-secondary op-btn-pill">
+          <span
+            >{isZh ? 'Edge / Firefox / 油猴等全部渠道' : 'Edge, Firefox, Safari & Userscript'}</span
+          >
+        </a>
+      </div>
+
+      <p class="mt-3.5 text-[13px] text-[color:var(--faint)]">
+        {
+          isZh ? (
+            <>
+              <span>也支持 </span>
+              <a
+                href={EDGE_STORE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="underline decoration-[color:var(--line-strong)] underline-offset-[3px] hover:text-[color:var(--title)]"
+              >
+                Edge
+              </a>
+              <span>、</span>
+              <a
+                href={FIREFOX_STORE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="underline decoration-[color:var(--line-strong)] underline-offset-[3px] hover:text-[color:var(--title)]"
+              >
+                Firefox
+              </a>
+              <span> · Chrome 应用商店精选扩展 · 无需注册账号</span>
+            </>
+          ) : (
+            <>
+              <span>Also on </span>
+              <a
+                href={EDGE_STORE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="underline decoration-[color:var(--line-strong)] underline-offset-[3px] hover:text-[color:var(--title)]"
+              >
+                Edge
+              </a>
+              <span> & </span>
+              <a
+                href={FIREFOX_STORE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="underline decoration-[color:var(--line-strong)] underline-offset-[3px] hover:text-[color:var(--title)]"
+              >
+                Firefox
+              </a>
+              <span> · Chrome Web Store Featured extension · No account required</span>
+            </>
+          )
+        }
+      </p>
+    </header>
+
+    <!-- Optional Objective Comparison Matrix -->
+    {
+      content.comparison && (
+        <section
+          class="border-t border-[color:var(--line)] py-12 sm:py-14"
+          aria-labelledby="landing-compare-heading"
+        >
+          <h2 id="landing-compare-heading" class="op-h2">
+            {content.comparison.heading}
+          </h2>
+          <p class="op-lede mt-3">{content.comparison.lead}</p>
+
+          <div class="mt-7 overflow-x-auto rounded-[14px] bg-[color:var(--card)] [box-shadow:var(--shadow)]">
+            <table class="w-full min-w-[680px] border-collapse text-left text-[13.5px] leading-[1.6]">
+              <thead>
+                <tr class="border-b border-[color:var(--line-strong)] bg-[color:var(--bg-soft)] text-[12.5px] font-semibold text-[color:var(--title)]">
+                  {content.comparison.columns.map((col, idx) => (
+                    <th
+                      scope="col"
+                      class={`px-4 py-3.5 align-top ${idx === 1 ? 'text-[color:var(--accent-strong)]' : ''}`}
+                    >
+                      {col}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {content.comparison.rows.map((row) => (
+                  <tr class="border-b border-[color:var(--line)] last:border-b-0">
+                    <th
+                      scope="row"
+                      class="w-[18%] px-4 py-3.5 align-top font-semibold text-[color:var(--title)]"
+                    >
+                      {row.criterion}
+                    </th>
+                    <td class="w-[30%] bg-[color:var(--card-subtle)] px-4 py-3.5 align-top font-medium text-[color:var(--title)]">
+                      <RichText value={row.ophel} />
+                    </td>
+                    <td class="w-[26%] px-4 py-3.5 align-top text-[color:var(--muted)]">
+                      {row.freemium}
+                    </td>
+                    <td class="w-[26%] px-4 py-3.5 align-top text-[color:var(--muted)]">
+                      {row.singleSite}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <p class="mt-3 text-[12.5px] text-[color:var(--faint)]">
+            {content.comparison.disclaimer}
+          </p>
+        </section>
+      )
+    }
+
+    <!-- Optional Fit Guidance (Honest Trade-offs for High E-E-A-T) -->
+    {
+      content.fitSection && (
+        <section
+          class="border-t border-[color:var(--line)] py-12 sm:py-14"
+          aria-labelledby="landing-fit-heading"
+        >
+          <h2 id="landing-fit-heading" class="op-h2">
+            {content.fitSection.heading}
+          </h2>
+          <div class="mt-7 grid gap-4 md:grid-cols-2">
+            <div class="rounded-[14px] bg-[color:var(--card)] p-6 [box-shadow:var(--shadow)]">
+              <h3 class="text-[15.5px] font-semibold text-[color:var(--title)]">
+                {content.fitSection.chooseOphelTitle}
+              </h3>
+              <ul class="mt-4 space-y-2.5 text-[14px] leading-[1.6] text-[color:var(--ink)]">
+                {content.fitSection.chooseOphelItems.map((item) => (
+                  <li class="flex items-start gap-2.5">
+                    <span
+                      class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[color:var(--ok)]"
+                      aria-hidden="true"
+                    />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div class="rounded-[14px] bg-[color:var(--bg-soft)] p-6 [box-shadow:var(--shadow)]">
+              <h3 class="text-[15.5px] font-semibold text-[color:var(--title)]">
+                {content.fitSection.considerOtherTitle}
+              </h3>
+              <ul class="mt-4 space-y-2.5 text-[14px] leading-[1.6] text-[color:var(--muted)]">
+                {content.fitSection.considerOtherItems.map((item) => (
+                  <li class="flex items-start gap-2.5">
+                    <span
+                      class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[color:var(--faint)]"
+                      aria-hidden="true"
+                    />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
+      )
+    }
+
+    <!-- Core Capabilities Grid -->
+    <section
+      class="border-t border-[color:var(--line)] py-12 sm:py-14"
+      aria-labelledby="landing-caps-heading"
+    >
+      <h2 id="landing-caps-heading" class="op-h2">{content.capabilitiesHeading}</h2>
+      <p class="op-lede mt-3">{content.capabilitiesLead}</p>
+
+      <div class="mt-7 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {
+          content.capabilities.map((cap) => (
+            <article class="flex flex-col justify-between rounded-[14px] bg-[color:var(--card)] p-5 [box-shadow:var(--shadow)]">
+              <div>
+                <span class="inline-block rounded-[6px] bg-[color:var(--bg-soft)] px-2 py-0.5 font-mono text-[12px] font-medium text-[color:var(--accent)]">
+                  {cap.tag}
+                </span>
+                <h3 class="mt-3 text-[15.5px] font-semibold leading-[1.38] text-[color:var(--title)]">
+                  <RichText value={cap.title} />
+                </h3>
+                <p class="mt-2 text-[13.5px] leading-[1.65] text-[color:var(--muted)]">
+                  <RichText value={cap.desc} />
+                </p>
+              </div>
+              {cap.docHref && cap.docLabel && (
+                <a
+                  href={cap.docHref}
+                  class="mt-4 inline-flex items-center gap-1 text-[13px] font-medium text-[color:var(--title)] underline decoration-[color:var(--line-strong)] underline-offset-[3px] transition-colors hover:decoration-current"
+                >
+                  <span>{cap.docLabel}</span>
+                  <span aria-hidden="true">→</span>
+                </a>
+              )}
+            </article>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- 3-Step Quick Start -->
+    <section
+      class="border-t border-[color:var(--line)] py-12 sm:py-14"
+      aria-labelledby="landing-steps-heading"
+    >
+      <div class="dl-steps-panel">
+        <h2 id="landing-steps-heading" class="dl-section-title mb-6">{content.stepsHeading}</h2>
+        <ol class="m-0 grid list-none gap-6 p-0 md:grid-cols-3">
+          {
+            content.steps.map((step) => (
+              <li class="flex flex-col">
+                <span class="dl-step-num" aria-hidden="true">
+                  {step.num}
+                </span>
+                <h3 class="mt-3.5 mb-1.5 font-display text-[15px] font-semibold text-[color:var(--title)]">
+                  {step.title}
+                </h3>
+                <p class="m-0 text-[13.5px] leading-[1.68] text-[color:var(--muted)]">
+                  <RichText value={step.desc} />
+                </p>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </section>
+
+    <!-- FAQ Section (matches FAQPage JSON-LD) -->
+    <section
+      class="border-t border-[color:var(--line)] py-12 sm:py-14"
+      aria-labelledby="landing-faq-heading"
+    >
+      <h2 id="landing-faq-heading" class="op-h2">{content.faqHeading}</h2>
+      <div
+        class="mt-7 divide-y divide-[color:var(--line)] rounded-[14px] bg-[color:var(--card)] [box-shadow:var(--shadow)]"
+      >
+        {
+          content.faqs.map((item) => (
+            <details class="group px-5 py-4 sm:px-6" open>
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-[15px] font-semibold text-[color:var(--title)]">
+                <span>{item.question}</span>
+                <span
+                  class="shrink-0 font-mono text-[14px] text-[color:var(--faint)] transition-transform group-open:rotate-45"
+                  aria-hidden="true"
+                >
+                  +
+                </span>
+              </summary>
+              <p class="mt-2.5 mb-0 max-w-[72ch] text-[14px] leading-[1.68] text-[color:var(--muted)]">
+                {item.answer}
+              </p>
+            </details>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- Related Internal Links -->
+    <section
+      class="border-t border-[color:var(--line)] pt-12 sm:pt-14"
+      aria-labelledby="landing-related-heading"
+    >
+      <h2 id="landing-related-heading" class="dl-section-title mb-5">{content.relatedHeading}</h2>
+      <div class="grid gap-3.5 md:grid-cols-3">
+        {
+          content.relatedLinks.map((link) => (
+            <a
+              href={link.href}
+              class="group flex flex-col justify-between rounded-[12px] bg-[color:var(--card)] p-4 [box-shadow:var(--shadow)] transition-shadow hover:[box-shadow:var(--shadow-md)]"
+            >
+              <div>
+                <div class="text-[14.5px] font-semibold text-[color:var(--title)] group-hover:underline">
+                  {link.label}
+                </div>
+                <p class="mt-1.5 mb-0 text-[13px] leading-[1.58] text-[color:var(--muted)]">
+                  {link.desc}
+                </p>
+              </div>
+              <span class="mt-3 text-[12.5px] font-medium text-[color:var(--faint)] group-hover:text-[color:var(--title)]">
+                {isZh ? '查看详情 →' : 'Read more →'}
+              </span>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+  </div>
+</main>
