@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Anchor,
   Check,
@@ -183,6 +183,7 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const pendingSeekRef = useRef<number | null>(null);
   const userPausedRef = useRef(false);
+  const bufferingTimerRef = useRef<number | null>(null);
   const [hasLoadedVideo, setHasLoadedVideo] = useState(false);
   const [isVideoInView, setIsVideoInView] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -190,6 +191,35 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
   const [isBuffering, setIsBuffering] = useState(false);
   const [videoTime, setVideoTime] = useState(0);
   const [activeChapter, setActiveChapter] = useState(0);
+
+  const clearBuffering = useCallback(() => {
+    if (bufferingTimerRef.current !== null) {
+      window.clearTimeout(bufferingTimerRef.current);
+      bufferingTimerRef.current = null;
+    }
+    setIsBuffering(false);
+  }, []);
+
+  const scheduleBuffering = useCallback(() => {
+    if (bufferingTimerRef.current !== null) return;
+    bufferingTimerRef.current = window.setTimeout(() => {
+      bufferingTimerRef.current = null;
+      const v = videoRef.current;
+      // Only surface the indicator if the video is actively trying to play and lacks future frames.
+      if (v && !v.paused && v.readyState < 3) {
+        setIsBuffering(true);
+      }
+    }, 320);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (bufferingTimerRef.current !== null) {
+        window.clearTimeout(bufferingTimerRef.current);
+        bufferingTimerRef.current = null;
+      }
+    };
+  }, []);
 
   useEffect(() => {
     const el = outlineSectionRef.current;
@@ -206,7 +236,7 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
           preloadObserver.disconnect();
         }
       },
-      { rootMargin: '260px 0px' },
+      { rootMargin: '500px 0px' },
     );
 
     const visibilityObserver = new IntersectionObserver(
@@ -228,29 +258,26 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
     if (!hasLoadedVideo) return;
     const v = videoRef.current;
     if (!v) return;
-    if (v.networkState === 0 || v.readyState === 0) {
-      v.load();
-    }
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (isVideoInView && !prefersReduced && !userPausedRef.current) {
-      v.play().catch(() => setIsBuffering(false));
+      v.play().catch(() => clearBuffering());
     } else if (!isVideoInView && !v.paused) {
       v.pause();
     }
-  }, [hasLoadedVideo, isVideoInView]);
+  }, [hasLoadedVideo, isVideoInView, clearBuffering]);
 
   const togglePlay = () => {
     if (!hasLoadedVideo) {
       userPausedRef.current = false;
       setHasLoadedVideo(true);
-      setIsBuffering(true);
+      scheduleBuffering();
       return;
     }
     const v = videoRef.current;
     if (!v) return;
     if (v.paused) {
       userPausedRef.current = false;
-      v.play().catch(() => setIsBuffering(false));
+      v.play().catch(() => clearBuffering());
     } else {
       userPausedRef.current = true;
       v.pause();
@@ -265,7 +292,7 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
       v.muted = nextMuted;
       if (!nextMuted && v.paused) {
         userPausedRef.current = false;
-        v.play().catch(() => setIsBuffering(false));
+        v.play().catch(() => clearBuffering());
       }
     }
   };
@@ -290,7 +317,7 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
     if (!hasLoadedVideo) {
       pendingSeekRef.current = targetSec;
       setHasLoadedVideo(true);
-      setIsBuffering(true);
+      scheduleBuffering();
       return;
     }
     const v = videoRef.current;
@@ -301,7 +328,7 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
     } else {
       pendingSeekRef.current = targetSec;
     }
-    v.play().catch(() => setIsBuffering(false));
+    v.play().catch(() => clearBuffering());
   };
 
   const seekChapter = (idx: number) => {
@@ -358,15 +385,25 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
           >
             {/* Left: Clean DeepSeek real screen recording */}
             <div className="flex flex-col justify-between border-b border-[color:var(--line)] lg:border-r lg:border-b-0">
-              <div className="flex items-center justify-between border-b border-[color:var(--line)] px-4 py-2.5">
-                <span className="inline-flex items-center gap-2 text-[12.5px] font-medium text-[color:var(--muted)]">
+              <div className="flex items-center justify-between gap-2 border-b border-[color:var(--line)] px-4 py-2.5">
+                <span className="inline-flex min-w-0 items-center gap-2 text-[12.5px] font-medium text-[color:var(--muted)]">
                   <span
-                    className={`h-1.5 w-1.5 rounded-full ${
+                    className={`h-1.5 w-1.5 shrink-0 rounded-full ${
                       isPlaying ? 'bg-[color:var(--ok)]' : 'bg-[color:var(--faint)]'
                     }`}
                     aria-hidden="true"
                   />
-                  <span>{ui.videoBadge}</span>
+                  <span className="truncate">{ui.videoBadge}</span>
+                  {isBuffering && (
+                    <span
+                      role="status"
+                      aria-live="polite"
+                      className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[color:var(--bg-soft)] px-2 py-0.5 text-[11.5px] font-medium text-[color:var(--muted)] [box-shadow:inset_0_0_0_0.5px_var(--line)]"
+                    >
+                      <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
+                      <span>{ui.videoLoading}</span>
+                    </span>
+                  )}
                 </span>
                 <div className="flex items-center gap-1.5">
                   <button
@@ -431,7 +468,7 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
                     muted={isMuted}
                     playsInline
                     loop
-                    preload="none"
+                    preload={hasLoadedVideo ? 'auto' : 'none'}
                     onLoadedMetadata={() => {
                       const v = videoRef.current;
                       if (v && pendingSeekRef.current !== null) {
@@ -440,27 +477,39 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
                       }
                     }}
                     onCanPlay={() => {
-                      setIsBuffering(false);
+                      clearBuffering();
                       const v = videoRef.current;
                       if (v && pendingSeekRef.current !== null) {
                         v.currentTime = pendingSeekRef.current;
                         pendingSeekRef.current = null;
                       }
                     }}
-                    onWaiting={() => setIsBuffering(true)}
+                    onCanPlayThrough={() => clearBuffering()}
+                    onWaiting={() => scheduleBuffering()}
+                    onStalled={() => scheduleBuffering()}
+                    onSeeked={() => {
+                      const v = videoRef.current;
+                      if (v && v.readyState >= 3) clearBuffering();
+                    }}
                     onPlaying={() => {
-                      setIsBuffering(false);
+                      clearBuffering();
                       setIsPlaying(true);
                     }}
                     onPlay={() => setIsPlaying(true)}
-                    onPause={() => setIsPlaying(false)}
+                    onPause={() => {
+                      clearBuffering();
+                      setIsPlaying(false);
+                    }}
                     onError={() => {
-                      setIsBuffering(false);
+                      clearBuffering();
                       setIsPlaying(false);
                     }}
                     onTimeUpdate={() => {
                       const v = videoRef.current;
                       if (!v) return;
+                      if (v.readyState >= 3 && !v.paused) {
+                        clearBuffering();
+                      }
                       const t = v.currentTime;
                       setVideoTime(t);
                       const idx = chapters.findIndex((c) => t >= c.startSec && t < c.endSec);
@@ -472,15 +521,6 @@ export function Features({ featuresTitle, featuresSubtitle, locale = 'en' }: Fea
                     onClick={togglePlay}
                   />
                 </div>
-
-                {isBuffering && (
-                  <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-black/75 px-3 py-1 text-[12px] text-white backdrop-blur-sm">
-                      <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
-                      <span>{ui.videoLoading}</span>
-                    </span>
-                  </div>
-                )}
               </div>
 
               {/* Minimal 4-chapter hairline progress bar */}
