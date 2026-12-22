@@ -81,7 +81,7 @@ export const LANDING_PAGES: Record<LandingPageKey, Record<LandingLocale, Landing
       crumbLabel: 'Ophel Atlas for ChatGPT',
       title: 'ChatGPT Outline, Folders & Prompt Library Extension · Ophel Atlas',
       description:
-        'Free, open-source Chrome, Edge & Firefox extension for ChatGPT. Navigate long threads with a live H1–H6 outline, organize chats in unlimited local folders, queue prompts, and export Markdown or ZIP.',
+        'Free, open-source extension for ChatGPT. Add live H1–H6 outlines, unlimited local folders, prompt queues, and Markdown or ZIP export — 100% local.',
       keywords: [
         'chatgpt outline extension',
         'chatgpt folders extension',
@@ -362,7 +362,7 @@ export const LANDING_PAGES: Record<LandingPageKey, Record<LandingLocale, Landing
       crumbLabel: 'Ophel Atlas for Gemini',
       title: 'Gemini Chat Folders, Outline & Watermark Removal · Ophel Atlas',
       description:
-        'Free, open-source browser extension for Google Gemini, AI Studio, and Gemini Notebook. Add unlimited local chat folders, live outlines for chats/Deep Research/Canvas, watermark removal, and clean exports.',
+        'Free, open-source extension for Google Gemini, AI Studio, and Gemini Notebook. Add unlimited local folders, Deep Research/Canvas outlines, and exports.',
       keywords: [
         'gemini chat folders',
         'google gemini folders extension',
@@ -640,7 +640,7 @@ export const LANDING_PAGES: Record<LandingPageKey, Record<LandingLocale, Landing
       crumbLabel: 'AI Toolbox Alternative',
       title: 'Free Open-Source Alternative to AI Toolbox · Ophel Atlas',
       description:
-        'Looking for a free, open-source alternative to AI Toolbox (ChatGPT Toolbox) or Sortbase with no folder caps? Compare Ophel Atlas on pricing, privacy, outlines, and 34 supported AI platforms.',
+        'Free, open-source alternative to AI Toolbox and Sortbase with no folder caps. Compare Ophel Atlas on pricing, local privacy, outlines, and 34 AI sites.',
       keywords: [
         'ai toolbox alternative',
         'chatgpt toolbox alternative',
