@@ -13,6 +13,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { fetchWithRetry } from "./lib/fetch-with-retry.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, "..");
@@ -122,14 +123,18 @@ async function queryRemoteGitHubFirstDate(login) {
       headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
     }
     const firstUrl = `https://api.github.com/repos/urzeye/ophel/commits?author=${encodeURIComponent(login)}&per_page=100`;
-    const res = await fetch(firstUrl, { headers });
+    const res = await fetchWithRetry(firstUrl, { headers }, { allowGitHubRawFallback: false });
     if (!res.ok) return null;
 
     // GitHub returns newest commits first; jump straight to rel="last" when >100 commits exist
     const lastPageUrl = extractLastPageUrl(res.headers.get("link"));
     let commits;
     if (lastPageUrl) {
-      const lastRes = await fetch(lastPageUrl, { headers });
+      const lastRes = await fetchWithRetry(
+        lastPageUrl,
+        { headers },
+        { allowGitHubRawFallback: false },
+      );
       if (!lastRes.ok) return null;
       commits = await lastRes.json();
     } else {
@@ -152,7 +157,7 @@ async function loadAllContributorsRc() {
     return JSON.parse(readFileSync(localPath, "utf8"));
   }
   console.log(`Fetching ${RAW_RC_URL} …`);
-  const res = await fetch(RAW_RC_URL);
+  const res = await fetchWithRetry(RAW_RC_URL);
   if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText} (${RAW_RC_URL})`);
   return res.json();
 }

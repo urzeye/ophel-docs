@@ -20,6 +20,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from "fs";
 import { resolve, dirname } from "path";
 import { fileURLToPath } from "url";
+import { fetchWithRetry } from "./lib/fetch-with-retry.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, "..");
@@ -51,8 +52,8 @@ async function fetchSource(source) {
     return readFileSync(source.localPath, "utf8");
   }
   console.log(`Fetching ${source.url} …`);
-  const res = await fetch(source.url);
-  if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+  const res = await fetchWithRetry(source.url);
+  if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText} (${source.url})`);
   return res.text();
 }
 

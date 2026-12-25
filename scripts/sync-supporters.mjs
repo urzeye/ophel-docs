@@ -11,6 +11,7 @@
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "fs";
 import { dirname, resolve } from "path";
 import { fileURLToPath } from "url";
+import { fetchWithRetry } from "./lib/fetch-with-retry.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, "..");
@@ -50,7 +51,7 @@ async function syncFile(entry) {
 
   const url = `${RAW_BASE}/${entry.srcRel}`;
   console.log(`Fetching ${url} …`);
-  const res = await fetch(url);
+  const res = await fetchWithRetry(url);
   if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText} (${url})`);
 
   if (entry.binary) {
